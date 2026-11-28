@@ -15,7 +15,10 @@
 # ============================================================
 param(
     [string]$Root = (Split-Path -Parent $PSScriptRoot),
-    [switch]$Quiet
+    [switch]$Quiet,
+    [switch]$SelfTest,
+    [switch]$AllowUntrackedCiAssets,
+    [string]$ExpandSql
 )
 
 $ErrorActionPreference = 'Continue'
@@ -27,7 +30,159 @@ function Fail($msg) { $script:fail++; Write-Output "[FAIL] $msg" }
 function Warn($msg) { $script:warn++; Write-Output "[WARN] $msg" }
 function Ok($msg)   { Write-Line "[ OK ] $msg" }
 
+# CI 只使用仓库相对、独占一行的 SOURCE；展开后交给 mysql --batch，首个 SQL 错误即失败。
+function Get-SqlBatch([string]$Rel, [scriptblock]$ReadAsset, [string[]]$Stack = @()) {
+    $Rel = $Rel -replace '\\', '/' -replace '^\./', ''
+    if ($Rel -cnotmatch '^(db|sql|testdata)/[\w./-]+\.sql$' -or $Rel -match '(^|/)\.\.?(/|$)') {
+        throw "不支持的 SQL 路径：$Rel"
+    }
+    if ($Stack -ccontains $Rel) { throw "SOURCE 循环：$(($Stack + $Rel) -join ' -> ')" }
+    $text = & $ReadAsset $Rel
+    $lines = foreach ($line in ($text -split '\r?\n')) {
+        if ($line -match '^\s*(?:SOURCE\b|\\\.)\s*(.*)$') {
+            $target = ($Matches[1] -replace '\s*;\s*(?:--.*)?$', '').Trim().Trim('"', "'")
+            Get-SqlBatch -Rel $target -ReadAsset $ReadAsset -Stack ($Stack + $Rel)
+        } else {
+            $line
+        }
+    }
+    return ($lines -join "`n")
+}
+
+# 仅检查 ci.yml 中显式的 bin 脚本、SQL 路径及递归 SOURCE，不冒充通用 YAML/Shell 解析器。
+function Test-CiAssets([string]$Workflow, [scriptblock]$ReadAsset, [string[]]$Versioned) {
+    $assets = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    $versionedSet = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+    foreach ($rel in $Versioned) { [void]$versionedSet.Add($rel) }
+    $errors = [System.Collections.Generic.List[string]]::new()
+    $originalReader = $ReadAsset
+    $reader = {
+        param($rel)
+        if ($assets.Add($rel) -and -not $versionedSet.Contains($rel)) {
+            $errors.Add("CI 资产未纳入版本控制：$rel")
+        }
+        & $originalReader $rel
+    }.GetNewClosure()
+    $active = $Workflow -replace '(?m)^\s*#.*$', ''
+    $pattern = '(?<![\w/])(?:\./)?(?:bin/[\w./-]+\.(?:ps1|js)|(?:db|sql|testdata)/[\w./-]+\.sql)(?![\w./-])'
+    $refs = @([regex]::Matches($active, $pattern) | ForEach-Object { $_.Value -replace '^\./', '' } | Sort-Object -Unique)
+    if ($refs.Count -eq 0) { $errors.Add('CI 工作流未发现任何受检资产，拒绝空跑') }
+    foreach ($rel in $refs) {
+        try {
+            if ($rel.EndsWith('.sql')) {
+                $null = Get-SqlBatch -Rel $rel -ReadAsset $reader
+            } else {
+                $null = & $reader $rel
+            }
+        } catch {
+            $errors.Add("CI 资产不可用：$rel；$($_.Exception.Message)")
+        }
+    }
+    return [pscustomobject]@{ Assets = @($assets); Errors = @($errors.ToArray()) }
+}
+
+if ($SelfTest) {
+    $fixture = [System.Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+    $fixture['bin/check.js'] = '// 合成门禁'
+    $fixture['testdata/root.sql'] = "SELECT 1;`nSOURCE testdata/child.sql;`nSELECT 4;"
+    $fixture['testdata/child.sql'] = "SELECT 2;`nsource sql/leaf.sql;"
+    $fixture['sql/leaf.sql'] = 'SELECT 3;'
+    $workflow = "run: node bin/check.js`nrun: mysql -e 'source testdata/root.sql'"
+    $readFixture = {
+        param($rel)
+        if (-not $fixture.ContainsKey($rel)) { throw "文件不存在：$rel" }
+        return $fixture[$rel]
+    }
+    function Assert-Ci($condition, $message) { if (-not $condition) { throw $message } }
+    $cases = @(
+        @{ Name = '完整依赖闭包'; Run = {
+            $r = Test-CiAssets $workflow $readFixture @($fixture.Keys)
+            Assert-Ci ($r.Errors.Count -eq 0 -and $r.Assets.Count -eq 4) '未遍历全部依赖'
+        } },
+        @{ Name = '直接资产缺失'; Run = {
+            $r = Test-CiAssets 'run: node bin/missing.js' $readFixture @('bin/missing.js')
+            Assert-Ci ($r.Errors -match '文件不存在') '未拦截缺失脚本'
+        } },
+        @{ Name = '递归资产缺失'; Run = {
+            $reader = { param($rel); if ($rel -eq 'sql/leaf.sql') { throw '文件不存在' }; & $readFixture $rel }
+            $r = Test-CiAssets $workflow $reader @($fixture.Keys)
+            Assert-Ci ($r.Errors -match '文件不存在') '未拦截递归缺失'
+        } },
+        @{ Name = '本地存在但未跟踪'; Run = {
+            $r = Test-CiAssets $workflow $readFixture @('bin/check.js', 'testdata/root.sql', 'testdata/child.sql')
+            Assert-Ci ($r.Errors.Count -eq 1 -and $r.Errors[0] -match 'sql/leaf.sql') '未拦截未跟踪依赖'
+        } },
+        @{ Name = '大小写与 Linux 一致'; Run = {
+            $r = Test-CiAssets $workflow $readFixture @('bin/check.js', 'testdata/root.sql', 'testdata/child.sql', 'sql/Leaf.sql')
+            Assert-Ci ($r.Errors -match '未纳入版本控制') '路径大小写被错误忽略'
+        } },
+        @{ Name = 'SOURCE 循环'; Run = {
+            $r = Test-CiAssets 'run: mysql < testdata/root.sql' { param($rel); 'SOURCE testdata/root.sql;' } @('testdata/root.sql')
+            Assert-Ci ($r.Errors -match 'SOURCE 循环') '未拦截循环'
+        } },
+        @{ Name = 'SOURCE 越界'; Run = {
+            $r = Test-CiAssets 'run: mysql < testdata/root.sql' { param($rel); 'SOURCE ../private.sql;' } @('testdata/root.sql')
+            Assert-Ci ($r.Errors -match '不支持的 SQL 路径') '未拦截仓库外路径'
+        } },
+        @{ Name = '注释不算依赖'; Run = {
+            $r = Test-CiAssets "# node bin/missing.js`nrun: node bin/check.js" $readFixture @('bin/check.js')
+            $sql = Get-SqlBatch 'testdata/root.sql' { param($rel); '-- SOURCE testdata/missing.sql;' }
+            Assert-Ci ($r.Errors.Count -eq 0 -and $sql -like '-- SOURCE*') '错误展开注释'
+        } },
+        @{ Name = '空扫描拒绝'; Run = {
+            $r = Test-CiAssets '' $readFixture @($fixture.Keys)
+            Assert-Ci ($r.Errors -match '拒绝空跑') '空扫描错误放行'
+        } },
+        @{ Name = '展开保留顺序且无 SOURCE'; Run = {
+            $sql = Get-SqlBatch 'testdata/root.sql' $readFixture
+            Assert-Ci ($sql -ceq "SELECT 1;`nSELECT 2;`nSELECT 3;`nSELECT 4;") '展开丢失内容或顺序漂移'
+            $quoted = Get-SqlBatch './testdata/root.sql' { param($rel); if ($rel -eq 'testdata/root.sql') { 'SOURCE "./sql/leaf.sql"; -- 注释' } else { 'SELECT 3;' } }
+            Assert-Ci ($quoted -ceq 'SELECT 3;') '带引号相对路径展开失败'
+        } }
+    )
+    foreach ($case in $cases) {
+        try { & $case.Run; Ok $case.Name } catch { Fail "$($case.Name)：$($_.Exception.Message)" }
+    }
+    Write-Output "CI 资产自测：$($cases.Count) 项，失败 $fail"
+    if ($fail -gt 0) { exit 1 }
+    exit 0
+}
+
+$readDisk = {
+    param($rel)
+    Get-Content -LiteralPath (Join-Path $Root $rel) -Raw -Encoding UTF8 -ErrorAction Stop
+}
+if ($ExpandSql) {
+    try {
+        $sql = Get-SqlBatch -Rel $ExpandSql -ReadAsset $readDisk
+        [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+        [Console]::Out.WriteLine($sql)
+        exit 0
+    } catch {
+        [Console]::Error.WriteLine($_.Exception.Message)
+        exit 1
+    }
+}
+
 Write-Line "=== db-manifest-check：仓库根 $Root ==="
+
+# ---------- 0) CI 交付资产闭包 ----------
+try {
+    $gitArgs = @('-c', 'core.quotepath=false', '-C', $Root, 'ls-files', '--cached')
+    if ($AllowUntrackedCiAssets) {
+        if ($env:CI -eq 'true') { throw 'CI 不允许放宽未跟踪资产检查' }
+        $gitArgs += @('--others', '--exclude-standard')
+        Warn '本地预检允许尚未跟踪但未被忽略的资产；交付前仍须纳入版本控制'
+    }
+    $versioned = @(& git @gitArgs)
+    if ($LASTEXITCODE -ne 0) { throw 'git ls-files 执行失败' }
+    $workflow = & $readDisk '.github/workflows/ci.yml'
+    $result = Test-CiAssets $workflow $readDisk $versioned
+    foreach ($issue in $result.Errors) { Fail $issue }
+    Ok "CI 显式脚本与 SQL SOURCE 依赖检查完成：$($result.Assets.Count) 个资产"
+} catch {
+    Fail "CI 资产检查无法完成：$($_.Exception.Message)"
+}
 
 # ---------- 1) 解析清单 ----------
 $manifestPath = Join-Path $Root 'db/legacy/manifest.txt'

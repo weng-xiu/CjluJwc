@@ -92,6 +92,8 @@ bin/
 !/bin/body-validation-scan.js
 # V5.36 S-7：动态 SQL 拼接面棘轮门禁（CI 直接调用），须入库
 !/bin/sql-inject-scan.js
+# CI 引用的对话框契约门禁必须随检出交付
+!/bin/dialog-guard-contract-check.js
 
 ######################################################################
 # V4.0 §7.3/C1：含真实数据的整库 dump 禁止入库（Navicat 全量备份目录）
@@ -126,7 +128,18 @@ node_modules/.vite/
 ######################################################################
 # Q1 第十七批：E2E 工程产物与本地登录凭证（禁止入库）
 /e2e/
-/testdata/
+/testdata/*
+# 仅放行 CI 确定性合成夹具；本地配置、凭证和其他数据继续忽略
+!/testdata/reset-all.sql
+!/testdata/fix-drift.sql
+!/testdata/seed-selection.sql
+!/testdata/seed-grade.sql
+!/testdata/seed-portal-approval.sql
+!/testdata/reset/
+/testdata/reset/*
+!/testdata/reset/reset-selection.sql
+!/testdata/reset/reset-grade.sql
+!/testdata/reset/reset-portal-approval.sql
 /BOOT-INF/
 /META-INF/
 # 允许 doc/manual 目录下的所有 .md 文件

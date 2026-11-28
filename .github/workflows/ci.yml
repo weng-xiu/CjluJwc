@@ -173,7 +173,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check Flyway legacy manifest & rollback pairing
+      - name: CI asset checker self-tests
+        shell: pwsh
+        run: ./bin/db-manifest-check.ps1 -SelfTest
+
+      - name: Check CI assets, Flyway legacy manifest & rollback pairing
         shell: pwsh
         run: ./bin/db-manifest-check.ps1
 
@@ -309,19 +313,24 @@ jobs:
       # 而 it profile 的 flowable.database-schema-update=true 只会「升级」不会从零建，缺表即报
       # Table 'ACT_GE_PROPERTY' doesn't exist。
       - name: Load deterministic CI database baseline
+        env:
+          MYSQL_PWD: ${{ env.DB_PASSWORD }}
         run: |
           set -euo pipefail
-          MYSQL="mysql -h127.0.0.1 -P3306 -uroot --default-character-set=utf8mb4 --max_allowed_packet=512M yu_cjlujwc"
-          $MYSQL < db/ci/01-schema.sql
-          $MYSQL < db/ci/02-meta.sql
-          $MYSQL < sql/flowable_create_all.sql
-          $MYSQL < db/ci/03-anchors.sql
-          $MYSQL < sql/phase7_portal_selection_seed.sql
-          $MYSQL -e "source testdata/reset-all.sql"
+          # 展开 SOURCE 为普通批处理输入，避免嵌套 SOURCE 的错误退出语义掩盖失败。
+          pwsh -NoProfile -File bin/db-manifest-check.ps1 -ExpandSql testdata/reset-all.sql > "$RUNNER_TEMP/ci-fixtures.sql"
+          MYSQL=(mysql --batch --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" --default-character-set=utf8mb4 --max_allowed_packet=512M "$DB_NAME")
+          "${MYSQL[@]}" < db/ci/01-schema.sql
+          "${MYSQL[@]}" < db/ci/02-meta.sql
+          "${MYSQL[@]}" < sql/flowable_create_all.sql
+          "${MYSQL[@]}" < db/ci/03-anchors.sql
+          "${MYSQL[@]}" < sql/phase7_portal_selection_seed.sql
+          "${MYSQL[@]}" < "$RUNNER_TEMP/ci-fixtures.sql"
 
       # -Dexcluded.groups= 清空 surefire 默认的 integration 排除，-Dgroups=integration 反选标签
-      - name: Run integration tests (6 classes / 18 cases)
-        run: mvn -B -o -pl yu-admin test -Dexcluded.groups= -Dgroups=integration
+      # 集成子集不参与完整单测的覆盖率棘轮；零用例必须失败，不能空跑报绿。
+      - name: Run integration tests (integration tag)
+        run: mvn -B -o -pl yu-admin test -Dexcluded.groups= -Dgroups=integration -Djacoco.skip=true -DfailIfNoTests=true
 
       - name: Upload integration surefire reports on failure
         if: failure()
