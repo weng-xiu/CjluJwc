@@ -14,11 +14,12 @@ SET NAMES utf8mb4;
 DELETE FROM aem_grade_record WHERE grade_id = 9731;
 
 -- ---------- 草稿成绩记录（未提交/未审核，作为 E2E 提交→审核链路的起点）----------
+-- phase7 基线已占用 101/9301/1/0（正考）；本条使用补考类型，避免 uk_grade_scset 冲突。
 INSERT INTO aem_grade_record
 (grade_id, student_id, course_id, semester_id, exam_type, regular_score, exam_score, total_score,
  grade_point, grade_level, is_pass, is_reviewed, status, submit_status, submit_by, submit_time, create_by, create_time)
 VALUES
-(9731, 101, 9301, 1, '0', 85.00, 88.00, 87.00, 3.7, 'B', '1', '0', '0', '0', NULL, NULL, 'weng', NOW());
+(9731, 101, 9301, 1, '1', 85.00, 88.00, 87.00, 3.7, 'B', '1', '0', '0', '0', NULL, NULL, 'weng', NOW());
 
 -- ---------- 校验（期望: draft_grade=1）----------
 SELECT 'draft_grade' AS metric, COUNT(*) AS c
