@@ -27,7 +27,7 @@
           <el-descriptions-item label="通知类型"><dict-tag :options="dict.type.portal_notice_type" :value="currentNotice.noticeType"/></el-descriptions-item>
           <el-descriptions-item label="浏览次数">{{ currentNotice.viewCount }}</el-descriptions-item>
         </el-descriptions>
-        <div v-html="currentNotice.noticeContent" style="margin-top:20px;line-height:1.8"></div>
+        <rich-text-view :content="currentNotice.noticeContent" style="margin-top:20px;line-height:1.8" />
       </div>
     </el-dialog>
   </div>

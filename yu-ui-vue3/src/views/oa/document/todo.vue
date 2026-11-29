@@ -94,7 +94,7 @@
         </el-descriptions-item>
       </el-descriptions>
       <div class="content-title">正文内容</div>
-      <div v-if="viewForm.content" class="content-body" v-html="viewForm.content"></div>
+      <rich-text-view v-if="viewForm.content" class="content-body" :content="viewForm.content" />
       <div v-else class="content-body" style="color: var(--dt-text-secondary);">无正文内容</div>
       <template #footer>
         <div class="dialog-footer">

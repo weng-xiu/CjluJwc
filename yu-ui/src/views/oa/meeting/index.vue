@@ -179,7 +179,7 @@
       </el-descriptions>
       <template v-if="viewForm.minutes && viewForm.minutes.minutesContent">
         <div class="content-title">会议纪要</div>
-        <div class="content-body" v-html="viewForm.minutes.minutesContent"></div>
+        <rich-text-view class="content-body" :content="viewForm.minutes.minutesContent" />
       </template>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" icon="el-icon-edit" @click="viewOpen = false; handleUpdate(viewForm)" v-hasPermi="['oa:meeting:edit']">编 辑</el-button>

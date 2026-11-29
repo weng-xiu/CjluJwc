@@ -9,10 +9,12 @@ import App from './App'
 import store from './store'
 import router from './router'
 import { cancelPendingRequests } from '@/utils/request'
+import RichTextView from '@/components/RichTextView'
 
 initDarkMode()
 
 Vue.use(Element, { size: 'medium' })
+Vue.component('RichTextView', RichTextView)
 Vue.config.productionTip = false
 
 // A7：全局未捕获异常兑底，避免单页报错导致白屏无反馈

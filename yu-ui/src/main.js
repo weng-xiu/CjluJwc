@@ -29,6 +29,8 @@ import { t, setLocale, initI18n } from "@/utils/i18n" // E6 轻量 i18n（零依
 import Pagination from "@/components/Pagination"
 // 自定义表格工具组件
 import RightToolbar from "@/components/RightToolbar"
+// 富文本安全预览组件（输出侧兜底清洗）
+import RichTextView from '@/components/RichTextView'
 // 富文本组件
 import Editor from "@/components/Editor"
 // 文件上传组件
@@ -67,6 +69,7 @@ Vue.component('DictTag', DictTag)
 Vue.component('Pagination', Pagination)
 Vue.component('RightToolbar', RightToolbar)
 Vue.component('Editor', Editor)
+Vue.component('RichTextView', RichTextView)
 Vue.component('FileUpload', FileUpload)
 Vue.component('ImageUpload', ImageUpload)
 Vue.component('ImagePreview', ImagePreview)

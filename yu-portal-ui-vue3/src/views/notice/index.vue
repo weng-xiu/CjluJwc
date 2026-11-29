@@ -17,7 +17,8 @@
     <el-dialog :title="currentNotice.noticeTitle" v-model="detailVisible" width="700px">
       <div class="notice-detail">
         <div class="notice-meta">发布部门: {{ currentNotice.publishDeptName }} | 发布日期: {{ currentNotice.publishDate }} | 浏览: {{ currentNotice.viewCount }}次</div>
-        <div class="notice-content" v-html="currentNotice.noticeContent || '暂无详细内容'"></div>
+        <rich-text-view v-if="currentNotice.noticeContent" class="notice-content" :content="currentNotice.noticeContent" />
+        <div v-else class="notice-content">暂无详细内容</div>
       </div>
     </el-dialog>
   </div>

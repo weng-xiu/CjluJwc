@@ -43,6 +43,7 @@ import AppEmpty from '@/components/AppEmpty'
 import AppErrorState from '@/components/AppErrorState'
 import AppBatchProgress from '@/components/AppBatchProgress'
 import ImagePreview from '@/components/ImagePreview'
+import RichTextView from '@/components/RichTextView'
 
 /**
  * V4.0 §7.3/U1 包体治理：echarts（BaseChart）与富文本 quill（Editor）是两个重依赖，
@@ -91,6 +92,7 @@ app.component('RightToolbar', RightToolbar)
 app.component('SvgIcon', SvgIcon)
 app.component('ParentView', ParentView)
 app.component('Editor', Editor)
+app.component('RichTextView', RichTextView)
 app.component('TreePanel', TreePanel)
 app.component('ExcelImportDialog', ExcelImportDialog)
 // U3 统一状态反馈组件（全局可用，无需各页重复引入）

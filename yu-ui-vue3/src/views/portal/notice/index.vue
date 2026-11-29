@@ -53,8 +53,8 @@
           </el-descriptions-item>
           <el-descriptions-item label="浏览次数">{{ currentNotice.viewCount }}</el-descriptions-item>
         </el-descriptions>
-        <!-- 通知正文为后台富文本产物，此处与 Vue2 保持一致按 HTML 渲染 -->
-        <div v-html="currentNotice.noticeContent" class="notice-content__body"></div>
+        <!-- 通知正文为后台富文本产物，统一经 RichTextView 输出侧清洗 -->
+        <rich-text-view :content="currentNotice.noticeContent" class="notice-content__body" />
       </div>
       <template #footer>
         <div class="dialog-footer">

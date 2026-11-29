@@ -13,6 +13,7 @@ import App from './App.vue'
 import store from './store'
 import router from './router'
 import Pagination from '@/components/Pagination/index.vue'
+import RichTextView from '@/components/RichTextView/index.vue'
 
 const app = createApp(App)
 
@@ -60,5 +61,6 @@ app.config.globalProperties.$prompt = ElMessageBox.prompt
 
 // 全局注册通用组件（Pagination 对应报告第七节 P2 通用组件搬迁）
 app.component('Pagination', Pagination)
+app.component('RichTextView', RichTextView)
 
 app.mount('#app')

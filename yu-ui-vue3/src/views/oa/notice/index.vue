@@ -168,7 +168,7 @@
           <span>{{ viewForm.publisherName }}</span>
           <span style="margin-left: 15px;">{{ parseTime(viewForm.publishTime) }}</span>
         </p>
-        <div v-html="viewForm.noticeContent" style="line-height: 1.8;"></div>
+        <rich-text-view :content="viewForm.noticeContent" style="line-height: 1.8;" />
       </div>
       <template #footer>
         <div class="dialog-footer">

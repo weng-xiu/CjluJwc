@@ -42,7 +42,7 @@
         </div>
 
         <div class="notice-body">
-          <div v-if="hasContent" class="notice-content" v-html="detail.noticeContent" />
+          <rich-text-view v-if="hasContent" class="notice-content" :content="detail.noticeContent" />
           <div v-else class="notice-empty notice-empty--inner">
             <el-icon class="empty-icon"><Document /></el-icon> 暂无内容
           </div>

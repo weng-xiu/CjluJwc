@@ -24,7 +24,7 @@
           <div class="article-summary" v-if="article.summary">
             <p>{{ article.summary }}</p>
           </div>
-          <div class="article-content" v-html="article.content"></div>
+          <rich-text-view class="article-content" :content="article.content" />
 
           <!-- 上一篇/下一篇 -->
           <div class="article-nav" v-if="prev || next">

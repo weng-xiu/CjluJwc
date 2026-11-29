@@ -182,7 +182,7 @@
       </el-descriptions>
       <template v-if="viewForm.minutes && viewForm.minutes.minutesContent">
         <div class="content-title">会议纪要</div>
-        <div class="content-body" v-html="viewForm.minutes.minutesContent"></div>
+        <rich-text-view class="content-body" :content="viewForm.minutes.minutesContent" />
       </template>
       <template #footer>
         <div class="dialog-footer">

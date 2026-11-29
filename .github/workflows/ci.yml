@@ -110,6 +110,12 @@ jobs:
         working-directory: ${{ matrix.project }}
         run: npm ci
 
+      # S-2：四栈 richText.js 由静态门禁保证一致，运行时反例在管理端 Vue3 工程执行一次。
+      - name: Rich text sanitizer contract tests
+        if: matrix.project == 'yu-ui-vue3'
+        working-directory: ${{ matrix.project }}
+        run: npm run test:rich-text
+
       - name: Lint (ESLint, errors block)
         working-directory: ${{ matrix.project }}
         run: npm run lint
@@ -252,6 +258,11 @@ jobs:
       # R1~R4 判 FAIL、R5~R6 判 WARN，见 bin/dialog-guard-contract-check.js 头注释。
       - name: Check dialogGuard slot contract (E7)
         run: node bin/dialog-guard-contract-check.js
+
+      # S-2：业务富文本只允许经 RichTextView 清洗；高亮用途按文件 + 表达式精确豁免。
+      # 同时校验四栈组件/工具/注册/依赖一致，防止某一端栈漏改或重新退回 v-html 直出。
+      - name: Check rich-text rendering contract (S-2)
+        run: node bin/rich-text-contract-check.js --self-test
 
   integration-tests:
     # G4：@SpringBootTest 真实栈（MySQL + Redis + Flowable + MyBatis + Security 全装配）。
