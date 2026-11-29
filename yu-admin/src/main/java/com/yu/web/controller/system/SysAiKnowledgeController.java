@@ -24,9 +24,9 @@ import com.yu.common.core.domain.AjaxResult;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
-import com.yu.system.ai.AiAnswer;
-import com.yu.system.domain.SysAiChatRecord;
+import com.yu.system.ai.AiChatTaskRequest;
 import com.yu.system.domain.SysAiKnowledge;
+import com.yu.system.service.IAiChatTaskService;
 import com.yu.system.service.IAiLlmClient;
 import com.yu.system.service.ISysAiChatService;
 import com.yu.system.service.ISysAiKnowledgeService;
@@ -49,6 +49,9 @@ public class SysAiKnowledgeController extends BaseController
 
     @Autowired
     private ISysAiChatService sysAiChatService;
+
+    @Autowired
+    private IAiChatTaskService aiChatTaskService;
 
     @Autowired
     private IAiLlmClient aiLlmClient;
@@ -112,10 +115,9 @@ public class SysAiKnowledgeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:aiKnowledge:ask')")
     @Log(title = "AI问答自测", businessType = BusinessType.OTHER)
     @PostMapping("/ask")
-    public AjaxResult ask(@RequestBody SysAiChatRecord req)
+    public AjaxResult ask(@Validated @RequestBody AiChatTaskRequest req)
     {
-        AiAnswer answer = sysAiChatService.ask(req.getQuestion(), 0, "admin");
-        return success(answer);
+        return success(aiChatTaskService.submit(req.getQuestion(), "admin"));
     }
 
     /**

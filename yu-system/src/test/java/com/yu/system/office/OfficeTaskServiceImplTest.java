@@ -94,7 +94,7 @@ class OfficeTaskServiceImplTest
             assertNotNull(result.getPrincipalJson());
             assertNotNull(result.getRequestJson());
             assertFalse(result.getPrincipalJson().contains("password"));
-            verify(officeTaskRunner).executeAsync(9L);
+            verify(officeTaskRunner).executeAsync(9L, "grade-import");
         }
     }
 
@@ -129,7 +129,7 @@ class OfficeTaskServiceImplTest
                 task.setTaskId(11L);
                 return null;
             }).when(officeTaskStore).insert(any(OfficeTask.class));
-            doThrow(new RejectedExecutionException("queue full")).when(officeTaskRunner).executeAsync(11L);
+            doThrow(new RejectedExecutionException("queue full")).when(officeTaskRunner).executeAsync(11L, "grade-import");
 
             OfficeTask result = service.submit("grade-import", "grade-record", null, null, null);
 

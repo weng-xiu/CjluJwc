@@ -8,7 +8,19 @@ package com.yu.common.office;
  */
 public interface OfficeTaskHandler
 {
+    /** 默认使用通用导出池，已有导入导出处理器无需改动。 */
+    String EXECUTOR_EXPORT = "export";
+
+    /** AI 等阻塞网络 IO 任务使用独立线程池。 */
+    String EXECUTOR_AI = "ai";
+
     String type();
+
+    /** 正常提交与 Quartz 重派共用同一执行池路由。 */
+    default String executor()
+    {
+        return EXECUTOR_EXPORT;
+    }
 
     OfficeTaskResult execute(OfficeTaskContext context) throws Exception;
 }

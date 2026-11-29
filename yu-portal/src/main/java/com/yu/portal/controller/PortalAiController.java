@@ -2,6 +2,7 @@ package com.yu.portal.controller;
 
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,8 +16,8 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.portal.service.IPortalAiService;
-import com.yu.system.ai.AiAnswer;
-import com.yu.system.domain.SysAiChatRecord;
+import com.yu.system.ai.AiChatTaskRequest;
+import com.yu.system.service.IAiChatTaskService;
 import com.yu.system.service.IAiLlmClient;
 import com.yu.system.service.ISysAiChatService;
 
@@ -38,6 +39,9 @@ public class PortalAiController extends BaseController
     private ISysAiChatService sysAiChatService;
 
     @Autowired
+    private IAiChatTaskService aiChatTaskService;
+
+    @Autowired
     private IAiLlmClient aiLlmClient;
 
     @Autowired
@@ -47,10 +51,9 @@ public class PortalAiController extends BaseController
     @PreAuthorize("@ss.hasPermi('portal:ai:ask') and @ss.hasAnyRoles('admin,student,teacher')")
     @Log(title = "门户AI问答", businessType = BusinessType.OTHER)
     @PostMapping("/ask")
-    public AjaxResult ask(@RequestBody SysAiChatRecord req)
+    public AjaxResult ask(@Validated @RequestBody AiChatTaskRequest req)
     {
-        AiAnswer answer = sysAiChatService.ask(req.getQuestion(), 0, "portal");
-        return success(answer);
+        return success(aiChatTaskService.submit(req.getQuestion(), "portal"));
     }
 
     /** 推荐问法（取自知识库真实条目，供首页与提问页引导） */

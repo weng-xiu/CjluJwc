@@ -61,6 +61,9 @@ class OfficeTaskRunnerTest
     @Mock
     private Executor exportTaskExecutor;
 
+    @Mock
+    private Executor aiTaskExecutor;
+
     @InjectMocks
     private OfficeTaskRunner runner;
 
@@ -180,6 +183,44 @@ class OfficeTaskRunnerTest
         runner.execute(1L);
 
         verify(officeTaskStore).fail(eq(1L), eq("异步任务进度不合法"), any(Date.class));
+    }
+
+    @Test
+    @DisplayName("正常提交按 Handler 路由到 AI 池，不占用导出池")
+    void executeAsync_routesAiTaskToAiExecutor()
+    {
+        when(officeTaskHandlerRegistry.executor("ai-chat")).thenReturn(OfficeTaskHandler.EXECUTOR_AI);
+
+        runner.executeAsync(7L, "ai-chat");
+
+        verify(aiTaskExecutor).execute(any(Runnable.class));
+        verifyNoInteractions(exportTaskExecutor);
+    }
+
+    @Test
+    @DisplayName("Quartz 重派读取持久化类型后仍路由到 AI 池")
+    void dispatchPending_routesRecoveredAiTaskToAiExecutor()
+    {
+        OfficeTask task = task(7L);
+        task.setTaskType("ai-chat");
+        when(officeTaskStore.findPendingBefore(any(Date.class), eq(5))).thenReturn(List.of(7L));
+        when(officeTaskStore.findById(7L)).thenReturn(task);
+        when(officeTaskHandlerRegistry.executor("ai-chat")).thenReturn(OfficeTaskHandler.EXECUTOR_AI);
+
+        runner.dispatchPending();
+
+        verify(aiTaskExecutor).execute(any(Runnable.class));
+        verifyNoInteractions(exportTaskExecutor);
+    }
+
+    @Test
+    @DisplayName("未知执行池配置直接失败，不静默回落到导出池")
+    void executeAsync_rejectsUnknownExecutor()
+    {
+        when(officeTaskHandlerRegistry.executor("ai-chat")).thenReturn("unknown");
+
+        assertThrows(IllegalStateException.class, () -> runner.executeAsync(7L, "ai-chat"));
+        verifyNoInteractions(exportTaskExecutor, aiTaskExecutor);
     }
 
     @Test

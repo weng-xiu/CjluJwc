@@ -35,7 +35,7 @@ export function getAiEngine() {
   return request({ url: '/system/aiKnowledge/engine', method: 'get' })
 }
 
-// 后台自测问答
+// 后台自测问答（返回异步任务元数据，完成后轮询 /office/task/{taskId}）
 export function askAiKnowledge(question) {
   return request({ url: '/system/aiKnowledge/ask', method: 'post', data: { question: question } })
 }

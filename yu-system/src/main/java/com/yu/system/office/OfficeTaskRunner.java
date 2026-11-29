@@ -49,6 +49,10 @@ public class OfficeTaskRunner
     @Autowired
     private Executor exportTaskExecutor;
 
+    @Qualifier("aiTaskExecutor")
+    @Autowired
+    private Executor aiTaskExecutor;
+
     @Value("${yu.office-task.requeue-after-seconds:10}")
     private int requeueAfterSeconds;
 
@@ -64,10 +68,35 @@ public class OfficeTaskRunner
     @Value("${yu.office-task.cleanup-batch-size:200}")
     private int cleanupBatchSize;
 
-    /** 提交到有界导出池；队满由拒绝策略明确抛出，不进行同步回退。 */
+    /** 提交到有界线程池；队满由拒绝策略明确抛出，不进行同步回退。 */
     public void executeAsync(Long taskId)
     {
-        exportTaskExecutor.execute(() -> execute(taskId));
+        OfficeTask task = officeTaskStore.findById(taskId);
+        executeAsync(taskId, task == null ? null : task.getTaskType());
+    }
+
+    /** 正常提交已携带任务类型；Quartz 重派先读取持久化任务再进入同一路由。 */
+    public void executeAsync(Long taskId, String taskType)
+    {
+        executorFor(taskType).execute(() -> execute(taskId));
+    }
+
+    private Executor executorFor(String taskType)
+    {
+        if (taskType == null || taskType.isBlank())
+        {
+            return exportTaskExecutor;
+        }
+        String executor = officeTaskHandlerRegistry.executor(taskType);
+        if (OfficeTaskHandler.EXECUTOR_AI.equals(executor))
+        {
+            return aiTaskExecutor;
+        }
+        if (OfficeTaskHandler.EXECUTOR_EXPORT.equals(executor))
+        {
+            return exportTaskExecutor;
+        }
+        throw new IllegalStateException("异步任务执行池不合法：" + executor);
     }
 
     /** 执行一个已落库任务；线程池 worker、恢复调度与单测共用此入口。 */

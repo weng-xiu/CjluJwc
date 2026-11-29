@@ -253,7 +253,7 @@
       </div>
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="askOpen = false">关 闭</el-button>
+          <el-button @click="closeAsk">关 闭</el-button>
         </div>
       </template>
     </el-dialog>
@@ -271,6 +271,7 @@ import { listAiKnowledge, getAiKnowledge, addAiKnowledge, updateAiKnowledge, del
   getAiKnowledgeStat, getAiEngine, askAiKnowledge, suggestAiQuestion } from "@/api/system/aiKnowledge"
 import { req, reqChange } from "@/utils/validate"
 import dialogGuard from "@/utils/dialogGuard"
+import { getOfficeTask } from "@/api/common/officeTask"
 
 export default {
   name: "AiKnowledge",
@@ -294,6 +295,8 @@ export default {
       asking: false,
       askQuestion: "",
       answer: {},
+      askTimer: null,
+      askGeneration: 0,
       suggests: [],
       engine: {},
       stat: { categoryStat: [], hotKnowledge: [] },
@@ -327,6 +330,14 @@ export default {
       this.form.title = String(fillTitle).substring(0, 200)
       this.open = true
       this.title = "新增知识条目（补录未命中问题）"
+    }
+  },
+  beforeUnmount() {
+    this.stopAskPolling()
+  },
+  watch: {
+    askOpen(value) {
+      if (!value) this.stopAskPolling()
     }
   },
   methods: {
@@ -482,6 +493,7 @@ export default {
       }, `ai_knowledge_${new Date().getTime()}.xlsx`)
     },
     handleAskOpen() {
+      this.stopAskPolling()
       this.askOpen = true
       this.answer = {}
       if (!this.suggests.length) {
@@ -490,18 +502,88 @@ export default {
         })
       }
     },
+    closeAsk() {
+      this.askOpen = false
+    },
     handleAsk() {
-      if (!this.askQuestion || !this.askQuestion.trim()) {
+      const q = (this.askQuestion || '').trim()
+      if (!q) {
         this.$modal.msgWarning("请先输入问题")
         return
       }
+      if (this.asking) return
+      this.stopAskPolling()
+      const generation = this.askGeneration
       this.asking = true
-      askAiKnowledge(this.askQuestion.trim()).then(response => {
-        this.answer = response.data || {}
-      }).finally(() => {
-        this.asking = false
-        this.getList()
+      this.answer = {}
+      askAiKnowledge(q).then(response => {
+        if (generation !== this.askGeneration) return
+        const task = response.data || {}
+        if (task.taskStatus === '3') {
+          this.finishAiAsk(this.aiErrorAnswer('问答任务失败：' + (task.errorMsg || '请稍后重试')))
+          return
+        }
+        if (!task.taskId) {
+          this.finishAiAsk(this.aiErrorAnswer('问答任务提交失败，请稍后重试'))
+          return
+        }
+        this.pollAiTask(task.taskId, generation, 0, 0)
+      }).catch(() => {
+        if (generation !== this.askGeneration) return
+        this.finishAiAsk(this.aiErrorAnswer('问答服务暂时不可用，请稍后重试'))
       })
+    },
+    pollAiTask(taskId, generation, attempt, errors) {
+      if (generation !== this.askGeneration) return
+      getOfficeTask(taskId).then(response => {
+        if (generation !== this.askGeneration) return
+        const task = response.data || {}
+        if (task.taskStatus === '2') {
+          this.finishAiAsk(this.parseAiResult(task))
+          return
+        }
+        if (task.taskStatus === '3') {
+          this.finishAiAsk(this.aiErrorAnswer('问答任务失败：' + (task.errorMsg || '请稍后重试')))
+          return
+        }
+        if (attempt >= 120) {
+          this.finishAiAsk(this.aiErrorAnswer('问答等待超时，请稍后重试'))
+          return
+        }
+        this.askTimer = setTimeout(() => this.pollAiTask(taskId, generation, attempt + 1, 0), 2000)
+      }).catch(() => {
+        if (generation !== this.askGeneration) return
+        const nextErrors = errors + 1
+        if (nextErrors >= 3) {
+          this.finishAiAsk(this.aiErrorAnswer('问答状态查询失败，请稍后重试'))
+          return
+        }
+        this.askTimer = setTimeout(() => this.pollAiTask(taskId, generation, attempt + 1, nextErrors), 2000)
+      })
+    },
+    parseAiResult(task) {
+      try {
+        const result = JSON.parse(task.resultJson || '')
+        if (!result || typeof result !== 'object') throw new Error('invalid result')
+        return result
+      } catch (e) {
+        return this.aiErrorAnswer('问答结果解析失败，请重新提问')
+      }
+    },
+    aiErrorAnswer(message) {
+      return { answer: message, answerSource: 'ERROR', references: [], engineNote: this.engine.engineNote, errorMsg: message }
+    },
+    finishAiAsk(answer) {
+      this.answer = answer
+      this.askTimer = null
+      this.asking = false
+      this.getList()
+    },
+    stopAskPolling() {
+      this.askGeneration += 1
+      if (this.askTimer) clearTimeout(this.askTimer)
+      this.askTimer = null
+      this.asking = false
     }
   }
 }

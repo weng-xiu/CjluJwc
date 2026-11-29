@@ -1,7 +1,5 @@
 package com.yu.web.controller.system;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -27,8 +25,9 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.system.ai.AiAnswer;
+import com.yu.common.office.OfficeTask;
 import com.yu.system.domain.SysAiKnowledge;
+import com.yu.system.service.IAiChatTaskService;
 import com.yu.system.service.IAiLlmClient;
 import com.yu.system.service.ISysAiChatService;
 import com.yu.system.service.ISysAiKnowledgeService;
@@ -36,8 +35,8 @@ import com.yu.system.service.ISysAiKnowledgeService;
 /**
  * 教务政策 AI 知识库控制器契约测试（G5，Phase34 AI 试点治理面）。
  * 校验治理统计（分类分布 + 热门条目）、引擎状态（大模型是否接入/阈值/启用数）、后台自测问答
- * 与推荐问法四类聚合接口的响应装配契约；ask 固定以 scene=admin 留痕、suggest 缺省 limit=6，
- * 视图层不感知检索/降级抽取与大模型调用细节。
+ * 与推荐问法四类聚合接口的响应装配契约；ask 固定以 scene=admin 提交异步任务并返回 taskId，
+ * suggest 缺省 limit=6，视图层不感知检索/降级抽取与大模型调用细节。
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -48,6 +47,9 @@ class SysAiKnowledgeControllerMockMvcTest
 
     @Mock
     private ISysAiChatService sysAiChatService;
+
+    @Mock
+    private IAiChatTaskService aiChatTaskService;
 
     @Mock
     private IAiLlmClient aiLlmClient;
@@ -97,20 +99,23 @@ class SysAiKnowledgeControllerMockMvcTest
     }
 
     @Test
-    @DisplayName("POST /ask：自测问答固定以 scene=admin 留痕并回传回答")
+    @DisplayName("POST /ask：自测问答提交 admin 异步任务并返回 taskId")
     void askUsesAdminScene() throws Exception
     {
-        AiAnswer ans = new AiAnswer();
-        ans.setAnswer("按政策第三条，绩点 2.0 及以上可授予学位。");
-        when(sysAiChatService.ask(any(), eq(0), eq("admin"))).thenReturn(ans);
+        OfficeTask task = new OfficeTask();
+        task.setTaskId(32L);
+        task.setTaskType("ai-chat");
+        task.setTaskStatus(OfficeTask.STATUS_PENDING);
+        when(aiChatTaskService.submit("学位授予条件是什么", "admin")).thenReturn(task);
 
         mockMvc.perform(post("/system/aiKnowledge/ask")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"question\":\"学位授予条件是什么\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.answer").value("按政策第三条，绩点 2.0 及以上可授予学位。"));
+                .andExpect(jsonPath("$.data.taskId").value(32))
+                .andExpect(jsonPath("$.data.taskStatus").value("0"));
 
-        verify(sysAiChatService).ask(any(), eq(0), eq("admin"));
+        verify(aiChatTaskService).submit("学位授予条件是什么", "admin");
     }
 
     @Test

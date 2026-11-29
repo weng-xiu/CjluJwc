@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 教务政策智能问答（返回 AiAnswer：answer/answerSource/confidence/references/engineNote 等）
+// 教务政策智能问答（返回异步任务元数据，完成后从 resultJson 解析 AiAnswer）
 export function aiAsk(question) {
   return request({ url: '/portal/ai/ask', method: 'post', data: { question } })
 }

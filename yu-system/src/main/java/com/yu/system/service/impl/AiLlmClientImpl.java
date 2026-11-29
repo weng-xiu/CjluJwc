@@ -44,6 +44,11 @@ public class AiLlmClientImpl implements IAiLlmClient
     private static final String CFG_TEMPERATURE = "ai.llm.temperature";
     private static final String CFG_MAX_TOKENS = "ai.llm.maxTokens";
     private static final String CFG_TIMEOUT = "ai.llm.timeoutSeconds";
+    private static final String CFG_BREAKER_FAILURE_THRESHOLD = "ai.llm.breaker.failureThreshold";
+    private static final String CFG_BREAKER_OPEN_SECONDS = "ai.llm.breaker.openSeconds";
+    private static final String CFG_BREAKER_HALF_OPEN_MAX_CALLS = "ai.llm.breaker.halfOpenMaxCalls";
+
+    private final AiCircuitBreaker circuitBreaker = new AiCircuitBreaker();
 
     @Autowired
     private ISysConfigService configService;
@@ -80,7 +85,10 @@ public class AiLlmClientImpl implements IAiLlmClient
         String baseUrl = trim(configService.selectConfigByKey(CFG_BASE_URL));
         String apiKey = trim(configService.selectConfigByKey(CFG_API_KEY));
         String model = trim(configService.selectConfigByKey(CFG_MODEL));
-        int timeoutSeconds = intConfig(CFG_TIMEOUT, 20);
+        int timeoutSeconds = boundedIntConfig(CFG_TIMEOUT, 20, 1, 120);
+        int failureThreshold = boundedIntConfig(CFG_BREAKER_FAILURE_THRESHOLD, 3, 1, 20);
+        int openSeconds = boundedIntConfig(CFG_BREAKER_OPEN_SECONDS, 30, 1, 300);
+        int halfOpenMaxCalls = boundedIntConfig(CFG_BREAKER_HALF_OPEN_MAX_CALLS, 1, 1, 8);
         double temperature = doubleConfig(CFG_TEMPERATURE, 0.3d);
         int maxTokens = intConfig(CFG_MAX_TOKENS, 1024);
 
@@ -103,30 +111,43 @@ public class AiLlmClientImpl implements IAiLlmClient
                 .header("Authorization", "Bearer " + apiKey)
                 .POST(HttpRequest.BodyPublishers.ofString(payload.toJSONString()))
                 .build();
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        int code = response.statusCode();
-        if (code < 200 || code >= 300)
+
+        String circuitKey = url + "|" + model;
+        AiCircuitBreaker.Permit permit = circuitBreaker.beforeCall(
+                circuitKey, openSeconds * 1000L, halfOpenMaxCalls);
+        try
         {
-            throw new IllegalStateException("大模型服务返回状态码 " + code + "：" + abbreviate(response.body()));
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            int code = response.statusCode();
+            if (code < 200 || code >= 300)
+            {
+                throw new IllegalStateException("大模型服务返回状态码 " + code + "：" + abbreviate(response.body()));
+            }
+            JSONObject body = JSON.parseObject(response.body());
+            if (body == null)
+            {
+                throw new IllegalStateException("大模型服务响应不是合法 JSON");
+            }
+            JSONArray choices = body.getJSONArray("choices");
+            if (choices == null || choices.isEmpty())
+            {
+                throw new IllegalStateException("大模型响应缺少 choices：" + abbreviate(response.body()));
+            }
+            JSONObject message = choices.getJSONObject(0).getJSONObject("message");
+            String content = message == null ? null : message.getString("content");
+            if (StringUtils.isBlank(content))
+            {
+                throw new IllegalStateException("大模型返回空回答");
+            }
+            circuitBreaker.onSuccess(permit);
+            log.info("AI大模型调用成功，model={}, 用量={}", model, body.getJSONObject("usage"));
+            return content.trim();
         }
-        JSONObject body = JSON.parseObject(response.body());
-        if (body == null)
+        catch (Exception e)
         {
-            throw new IllegalStateException("大模型服务响应不是合法 JSON");
+            circuitBreaker.onFailure(permit, failureThreshold);
+            throw e;
         }
-        JSONArray choices = body.getJSONArray("choices");
-        if (choices == null || choices.isEmpty())
-        {
-            throw new IllegalStateException("大模型响应缺少 choices：" + abbreviate(response.body()));
-        }
-        JSONObject message = choices.getJSONObject(0).getJSONObject("message");
-        String content = message == null ? null : message.getString("content");
-        if (StringUtils.isBlank(content))
-        {
-            throw new IllegalStateException("大模型返回空回答");
-        }
-        log.info("AI大模型调用成功，model={}, 用量={}", model, body.getJSONObject("usage"));
-        return content.trim();
     }
 
     /** baseUrl 允许带或不带尾部斜杠，自动补全 chat/completions */
@@ -157,6 +178,11 @@ public class AiLlmClientImpl implements IAiLlmClient
             log.warn("AI 大模型配置非法 key={}, 使用默认值={}", key, defaultValue, e);
             return defaultValue;
         }
+    }
+
+    private int boundedIntConfig(String key, int defaultValue, int min, int max)
+    {
+        return Math.max(min, Math.min(max, intConfig(key, defaultValue)));
     }
 
     private double doubleConfig(String key, double defaultValue)

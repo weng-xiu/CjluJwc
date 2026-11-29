@@ -42,4 +42,9 @@ public class OfficeTaskHandlerRegistry
         }
         return handler;
     }
+
+    public String executor(String type)
+    {
+        return require(type).executor();
+    }
 }

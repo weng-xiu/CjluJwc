@@ -101,7 +101,7 @@ public class OfficeTaskServiceImpl implements OfficeTaskService
 
         try
         {
-            officeTaskRunner.executeAsync(task.getTaskId());
+            officeTaskRunner.executeAsync(task.getTaskId(), taskType);
         }
         catch (Exception e)
         {

@@ -92,8 +92,8 @@ public class ThreadPoolConfig
     /**
      * AI 池：调用模型接口，时间几乎全耗在阻塞网络 IO 上。
      *
-     * <p>并发度与模型侧配额对齐（4~8）：开再多线程也只是把 429 换成超时。当前 AI 调用同样在请求线程内，
-     * 此池是异步化的接入点。
+     * <p>并发度与模型侧配额对齐（4~8）：开再多线程也只是把 429 换成超时。
+     * AI 问答先落 sys_office_task，再由 OfficeTaskRunner 按 Handler 路由到本池。</p>
      */
     @Bean(name = "aiTaskExecutor")
     public ThreadPoolTaskExecutor aiTaskExecutor()

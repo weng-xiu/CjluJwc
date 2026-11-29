@@ -1,6 +1,5 @@
 package com.yu.portal.controller;
 
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -31,14 +30,15 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
+import com.yu.common.office.OfficeTask;
 import com.yu.portal.service.IPortalAiService;
-import com.yu.system.ai.AiAnswer;
+import com.yu.system.service.IAiChatTaskService;
 import com.yu.system.service.IAiLlmClient;
 import com.yu.system.service.ISysAiChatService;
 
 /**
  * 门户 AI 服务接口层测试（Q1 第四批：MockMvc standalone）。
- * 校验 Phase34 试点契约：ask 以 scene="portal"、topK=0 调用问答服务并透传问题；
+ * 校验 Phase34 试点契约：ask 以 scene="portal" 提交异步任务并返回 taskId；
  * suggest 缺省 limit 兜底 6、显式传入生效；engine 披露 llmEnabled/engineNote；
  * recommend/portrait 以 getUserId() 作为学生ID口径（无法越权查询他人）。
  * 问答检索、推荐打分、画像计算等业务逻辑由服务层覆盖。
@@ -49,6 +49,9 @@ class PortalAiControllerMockMvcTest {
 
     @Mock
     private ISysAiChatService sysAiChatService;
+
+    @Mock
+    private IAiChatTaskService aiChatTaskService;
 
     @Mock
     private IAiLlmClient aiLlmClient;
@@ -77,20 +80,23 @@ class PortalAiControllerMockMvcTest {
     }
 
     @Test
-    @DisplayName("ask：问题透传问答服务，scene=portal、topK=0，答案落 data")
+    @DisplayName("ask：提交 portal 异步任务并返回 taskId，不在请求线程回答")
     void ask_passesQuestionAndScene() throws Exception {
-        AiAnswer answer = new AiAnswer();
-        answer.setAnswer("按政策第三条");
-        when(sysAiChatService.ask(eq("选课时间"), eq(0), eq("portal"))).thenReturn(answer);
+        OfficeTask task = new OfficeTask();
+        task.setTaskId(31L);
+        task.setTaskType("ai-chat");
+        task.setTaskStatus(OfficeTask.STATUS_PENDING);
+        when(aiChatTaskService.submit("选课时间", "portal")).thenReturn(task);
 
         mockMvc.perform(post("/portal/ai/ask")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"question\":\"选课时间\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
-                .andExpect(jsonPath("$.data.answer").value("按政策第三条"));
+                .andExpect(jsonPath("$.data.taskId").value(31))
+                .andExpect(jsonPath("$.data.taskStatus").value("0"));
 
-        verify(sysAiChatService).ask("选课时间", 0, "portal");
+        verify(aiChatTaskService).submit("选课时间", "portal");
     }
 
     @Test

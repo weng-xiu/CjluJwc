@@ -67,7 +67,7 @@
 </template>
 
 <script>
-import { askAi, suggestAi, getAiEngine } from '@/api/portal/ai'
+import { askAi, suggestAi, getAiEngine, getOfficeTask } from '@/api/portal/ai'
 
 const SOURCE_TEXT = { LLM: '大模型生成', EXTRACT: '知识库原文抽取', NONE: '暂未收录', ERROR: '模型异常已降级' }
 const SOURCE_TAG = { LLM: 'success', EXTRACT: 'primary', NONE: 'info', ERROR: 'danger' }
@@ -81,12 +81,17 @@ export default {
       question: '',
       messages: [],
       suggests: [],
-      engineNote: ''
+      engineNote: '',
+      askTimer: null,
+      askGeneration: 0
     }
   },
   created() {
     this.loadEngine()
     this.loadSuggest()
+  },
+  beforeUnmount() {
+    this.stopAskPolling()
   },
   methods: {
     loadEngine() {
@@ -115,38 +120,104 @@ export default {
         return
       }
       if (this.asking) return
+      this.stopAskPolling()
+      const generation = this.askGeneration
       this.messages.push({ role: 'user', question: q, time: Date.now() })
       this.question = ''
       this.asking = true
       this.scrollBottom()
       askAi(q).then(r => {
-        const d = r.data || {}
-        this.messages.push({
-          role: 'ai',
-          question: d.question || q,
-          answer: d.answer || '未能生成回答，请稍后重试。',
-          answerSource: d.answerSource || 'NONE',
-          confidence: d.confidence,
-          references: d.references || [],
-          errorMsg: d.errorMsg,
-          time: Date.now()
-        })
-        if (d.engineNote) this.engineNote = d.engineNote
+        if (generation !== this.askGeneration) return
+        const task = r.data || {}
+        if (task.taskStatus === '3') {
+          this.pushAiError(q, '问答任务失败：' + (task.errorMsg || '请稍后重试'))
+          return
+        }
+        if (!task.taskId) {
+          this.pushAiError(q, '问答任务提交失败，请稍后重试')
+          return
+        }
+        this.pollAiTask(task.taskId, q, generation, 0, 0)
       }).catch(e => {
-        this.messages.push({
-          role: 'ai',
-          question: q,
-          answer: '问答服务暂时不可用：' + ((e && e.msg) || '请稍后重试'),
-          answerSource: 'ERROR',
-          references: [],
-          time: Date.now()
-        })
-      }).finally(() => {
-        this.asking = false
-        this.scrollBottom()
+        if (generation !== this.askGeneration) return
+        this.pushAiError(q, '问答服务暂时不可用：' + ((e && e.msg) || '请稍后重试'))
       })
     },
+    pollAiTask(taskId, q, generation, attempt, errors) {
+      if (generation !== this.askGeneration) return
+      getOfficeTask(taskId).then(r => {
+        if (generation !== this.askGeneration) return
+        const task = r.data || {}
+        if (task.taskStatus === '2') {
+          this.pushAiAnswer(q, this.parseAiResult(task))
+          return
+        }
+        if (task.taskStatus === '3') {
+          this.pushAiError(q, '问答任务失败：' + (task.errorMsg || '请稍后重试'))
+          return
+        }
+        if (attempt >= 120) {
+          this.pushAiError(q, '问答等待超时，请稍后重试')
+          return
+        }
+        this.askTimer = setTimeout(() => this.pollAiTask(taskId, q, generation, attempt + 1, 0), 2000)
+      }).catch(() => {
+        if (generation !== this.askGeneration) return
+        const nextErrors = errors + 1
+        if (nextErrors >= 3) {
+          this.pushAiError(q, '问答状态查询失败，请稍后重试')
+          return
+        }
+        this.askTimer = setTimeout(() => this.pollAiTask(taskId, q, generation, attempt + 1, nextErrors), 2000)
+      })
+    },
+    parseAiResult(task) {
+      try {
+        const result = JSON.parse(task.resultJson || '')
+        if (!result || typeof result !== 'object') throw new Error('invalid result')
+        return result
+      } catch (e) {
+        return { answer: '问答结果解析失败，请重新提问', answerSource: 'ERROR', references: [], errorMsg: '任务结果格式异常' }
+      }
+    },
+    pushAiAnswer(q, d) {
+      this.messages.push({
+        role: 'ai',
+        question: d.question || q,
+        answer: d.answer || '未能生成回答，请稍后重试。',
+        answerSource: d.answerSource || 'NONE',
+        confidence: d.confidence,
+        references: d.references || [],
+        errorMsg: d.errorMsg,
+        time: Date.now()
+      })
+      if (d.engineNote) this.engineNote = d.engineNote
+      this.finishAiAsk()
+    },
+    pushAiError(q, message) {
+      this.messages.push({
+        role: 'ai',
+        question: q,
+        answer: message,
+        answerSource: 'ERROR',
+        references: [],
+        time: Date.now()
+      })
+      this.finishAiAsk()
+    },
+    finishAiAsk() {
+      this.askTimer = null
+      this.asking = false
+      this.scrollBottom()
+    },
+    stopAskPolling() {
+      this.askGeneration += 1
+      if (this.askTimer) clearTimeout(this.askTimer)
+      this.askTimer = null
+    },
     clearTalk() {
+      this.stopAskPolling()
+      this.asking = false
       this.messages = []
       this.loadSuggest()
     },

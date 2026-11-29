@@ -77,6 +77,7 @@
 // 后端 PortalAiController.ask/suggest/engine 已就绪，两端无前端页。回答强制披露来源与依据（AiAnswer.answerSource/references），
 // 不把生成内容当权威结论。ask 权限 portal:ai:ask，suggest/engine 权限 portal:ai:chat。
 import { aiAsk, aiSuggest, aiEngine } from '@/api/portal/ai'
+import { getOfficeTask } from '@/api/common/officeTask'
 
 const SOURCE_MAP = {
   LLM: { label: '大模型生成', type: 'success' },
@@ -93,12 +94,17 @@ export default {
       loading: false,
       messages: [],
       suggests: [],
-      engine: {}
+      engine: {},
+      askTimer: null,
+      askGeneration: 0
     }
   },
   created() {
     this.loadEngine()
     this.loadSuggest()
+  },
+  beforeUnmount() {
+    this.stopAskPolling()
   },
   methods: {
     loadEngine() {
@@ -130,25 +136,90 @@ export default {
       if (this.loading) {
         return
       }
+      this.stopAskPolling()
+      const generation = this.askGeneration
       const idx = this.messages.push({ question: q, answer: null, loading: true }) - 1
       this.question = ''
       this.loading = true
       this.scrollToBottom()
       aiAsk(q)
         .then((res) => {
-          this.messages[idx].answer = res.data || {}
-          this.messages[idx].loading = false
+          if (generation !== this.askGeneration) return
+          const task = res.data || {}
+          if (task.taskStatus === '3') {
+            this.finishAiTask(idx, this.aiErrorAnswer('问答任务失败：' + (task.errorMsg || '请稍后重试')))
+            return
+          }
+          if (!task.taskId) {
+            this.finishAiTask(idx, this.aiErrorAnswer('问答任务提交失败，请稍后重试'))
+            return
+          }
+          this.pollAiTask(task.taskId, idx, generation, 0, 0)
         })
         .catch(() => {
-          this.messages[idx].answer = { answer: '抱歉，回答生成失败，请稍后重试。', answerSource: 'ERROR' }
-          this.messages[idx].loading = false
-        })
-        .finally(() => {
-          this.loading = false
-          this.scrollToBottom()
+          if (generation !== this.askGeneration) return
+          this.finishAiTask(idx, this.aiErrorAnswer('抱歉，回答生成失败，请稍后重试。'))
         })
     },
+    pollAiTask(taskId, idx, generation, attempt, errors) {
+      if (generation !== this.askGeneration) return
+      getOfficeTask(taskId)
+        .then((res) => {
+          if (generation !== this.askGeneration) return
+          const task = res.data || {}
+          if (task.taskStatus === '2') {
+            this.finishAiTask(idx, this.parseAiResult(task))
+            return
+          }
+          if (task.taskStatus === '3') {
+            this.finishAiTask(idx, this.aiErrorAnswer('问答任务失败：' + (task.errorMsg || '请稍后重试')))
+            return
+          }
+          if (attempt >= 120) {
+            this.finishAiTask(idx, this.aiErrorAnswer('问答等待超时，请稍后重试'))
+            return
+          }
+          this.askTimer = setTimeout(() => this.pollAiTask(taskId, idx, generation, attempt + 1, 0), 2000)
+        })
+        .catch(() => {
+          if (generation !== this.askGeneration) return
+          const nextErrors = errors + 1
+          if (nextErrors >= 3) {
+            this.finishAiTask(idx, this.aiErrorAnswer('问答状态查询失败，请稍后重试'))
+            return
+          }
+          this.askTimer = setTimeout(() => this.pollAiTask(taskId, idx, generation, attempt + 1, nextErrors), 2000)
+        })
+    },
+    parseAiResult(task) {
+      try {
+        const result = JSON.parse(task.resultJson || '')
+        if (!result || typeof result !== 'object') throw new Error('invalid result')
+        return result
+      } catch (e) {
+        return this.aiErrorAnswer('问答结果解析失败，请重新提问')
+      }
+    },
+    aiErrorAnswer(message) {
+      return { answer: message, answerSource: 'ERROR', references: [], errorMsg: message }
+    },
+    finishAiTask(idx, answer) {
+      const message = this.messages[idx]
+      if (!message) return
+      message.answer = answer
+      message.loading = false
+      this.askTimer = null
+      this.loading = false
+      this.scrollToBottom()
+    },
+    stopAskPolling() {
+      this.askGeneration += 1
+      if (this.askTimer) clearTimeout(this.askTimer)
+      this.askTimer = null
+    },
     clearAll() {
+      this.stopAskPolling()
+      this.loading = false
       this.messages = []
     },
     scrollToBottom() {

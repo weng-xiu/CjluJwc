@@ -27,6 +27,7 @@ class OfficeTaskHandlerRegistryTest
         assertTrue(registry.contains("grade-import"));
         assertFalse(registry.contains(null));
         assertSame(handler, registry.require("grade-import"));
+        assertEquals(OfficeTaskHandler.EXECUTOR_EXPORT, registry.executor("grade-import"));
     }
 
     @Test
@@ -39,6 +40,36 @@ class OfficeTaskHandlerRegistryTest
         assertThrows(IllegalStateException.class,
                 () -> registry.registerHandlers(List.of(handler("grade-import"))));
         assertThrows(IllegalArgumentException.class, () -> registry.require("missing"));
+    }
+
+    @Test
+    @DisplayName("处理器可覆盖执行池路由")
+    void register_readsExecutorOverride()
+    {
+        OfficeTaskHandlerRegistry registry = new OfficeTaskHandlerRegistry();
+        OfficeTaskHandler handler = new OfficeTaskHandler()
+        {
+            @Override
+            public String type()
+            {
+                return "ai-chat";
+            }
+
+            @Override
+            public String executor()
+            {
+                return EXECUTOR_AI;
+            }
+
+            @Override
+            public OfficeTaskResult execute(OfficeTaskContext context)
+            {
+                return OfficeTaskResult.message("{}", 0, 0);
+            }
+        };
+        registry.registerHandlers(List.of(handler));
+
+        assertEquals(OfficeTaskHandler.EXECUTOR_AI, registry.executor("ai-chat"));
     }
 
     private OfficeTaskHandler handler(String type)
