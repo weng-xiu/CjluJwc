@@ -14,6 +14,12 @@ ruoyi:
   # 验证码类型 math 数字计算 char 字符验证
   captchaType: math
 
+# 下载目录清理（S-3）：保留期与单批上限均可通过环境变量调整
+yu:
+  download-cleanup:
+    retention-days: ${DOWNLOAD_RETENTION_DAYS:7}
+    batch-size: ${DOWNLOAD_CLEANUP_BATCH_SIZE:500}
+
 # 开发环境配置
 server:
   # 服务器的HTTP端口，默认为8080

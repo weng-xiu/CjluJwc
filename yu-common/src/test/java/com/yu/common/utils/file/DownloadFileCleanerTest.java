@@ -1,0 +1,114 @@
+package com.yu.common.utils.file;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.time.Duration;
+import java.time.Instant;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import com.yu.common.utils.file.DownloadFileCleaner.CleanupResult;
+
+/** 下载目录清理的安全边界与批量语义测试。 */
+class DownloadFileCleanerTest
+{
+    private static final Instant NOW = Instant.parse("2026-11-29T00:00:00Z");
+    private static final Duration RETENTION = Duration.ofDays(7);
+
+    @TempDir
+    Path tempDir;
+
+    @Test
+    @DisplayName("只删除过期的第一层普通文件，近期文件和子目录内容保留")
+    void cleanup_deletesExpiredRegularFilesOnly() throws Exception
+    {
+        Path downloadDir = Files.createDirectory(tempDir.resolve("download"));
+        Path expired = Files.writeString(downloadDir.resolve("expired.xlsx"), "expired");
+        Path recent = Files.writeString(downloadDir.resolve("recent.xlsx"), "recent");
+        Path nestedDir = Files.createDirectory(downloadDir.resolve("nested"));
+        Path nestedFile = Files.writeString(nestedDir.resolve("expired.xlsx"), "nested");
+        setModified(expired, NOW.minus(Duration.ofDays(8)));
+        setModified(recent, NOW.minus(Duration.ofDays(6)));
+        setModified(nestedFile, NOW.minus(Duration.ofDays(8)));
+
+        CleanupResult result = DownloadFileCleaner.cleanup(downloadDir, RETENTION, 100, NOW);
+
+        assertEquals(1, result.deleted());
+        assertEquals(0, result.failed());
+        assertFalse(Files.exists(expired));
+        assertTrue(Files.exists(recent));
+        assertTrue(Files.exists(nestedDir));
+        assertTrue(Files.exists(nestedFile), "清理不递归子目录");
+    }
+
+    @Test
+    @DisplayName("单轮删除数量受 batchSize 限制")
+    void cleanup_respectsBatchLimit() throws Exception
+    {
+        Path downloadDir = Files.createDirectory(tempDir.resolve("download"));
+        for (int i = 0; i < 3; i++)
+        {
+            Path file = Files.writeString(downloadDir.resolve("expired-" + i + ".xlsx"), "expired");
+            setModified(file, NOW.minus(Duration.ofDays(8)));
+        }
+
+        CleanupResult result = DownloadFileCleaner.cleanup(downloadDir, RETENTION, 2, NOW);
+
+        assertEquals(2, result.deleted());
+        assertEquals(0, result.failed());
+        try (var files = Files.list(downloadDir))
+        {
+            assertEquals(1, files.count(), "本轮只允许删除两个文件");
+        }
+    }
+
+    @Test
+    @DisplayName("符号链接既不删除也不跟随，链接目标保持原样")
+    void cleanup_skipsSymbolicLinks() throws Exception
+    {
+        Path downloadDir = Files.createDirectory(tempDir.resolve("download"));
+        Path target = Files.writeString(tempDir.resolve("outside.xlsx"), "outside");
+        setModified(target, NOW.minus(Duration.ofDays(8)));
+        Path link = downloadDir.resolve("linked.xlsx");
+        try
+        {
+            Files.createSymbolicLink(link, target);
+        }
+        catch (IOException | UnsupportedOperationException e)
+        {
+            assumeTrue(false, "当前文件系统不支持创建符号链接：" + e.getMessage());
+            return;
+        }
+
+        CleanupResult result = DownloadFileCleaner.cleanup(downloadDir, RETENTION, 100, NOW);
+
+        assertEquals(0, result.deleted());
+        assertEquals(0, result.failed());
+        assertTrue(Files.exists(link, LinkOption.NOFOLLOW_LINKS), "符号链接本身也不删除");
+        assertTrue(Files.exists(target), "不得跟随链接删除目录外目标");
+    }
+
+    @Test
+    @DisplayName("保留期为零或负数时拒绝执行，避免误删全部导出件")
+    void cleanup_rejectsNonPositiveRetention()
+    {
+        assertThrows(IllegalArgumentException.class,
+                () -> DownloadFileCleaner.cleanup(tempDir, Duration.ZERO, 10, NOW));
+        assertThrows(IllegalArgumentException.class,
+                () -> DownloadFileCleaner.cleanup(tempDir, Duration.ofDays(-1), 10, NOW));
+    }
+
+    private static void setModified(Path file, Instant modified) throws IOException
+    {
+        Files.setLastModifiedTime(file, FileTime.from(modified));
+    }
+}

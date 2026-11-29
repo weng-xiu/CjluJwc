@@ -86,6 +86,9 @@ services:
       DOC_ENDPOINT_PERMIT_ALL: ${DOC_ENDPOINT_PERMIT_ALL:-false}
       SWAGGER_UI_ENABLED: ${SWAGGER_UI_ENABLED:-false}
       LOG_MAX_HISTORY: ${LOG_MAX_HISTORY:-30}
+      # S-3：下载目录过期文件清理（保留天数 / 单轮最多处理文件数）
+      DOWNLOAD_RETENTION_DAYS: ${DOWNLOAD_RETENTION_DAYS:-7}
+      DOWNLOAD_CLEANUP_BATCH_SIZE: ${DOWNLOAD_CLEANUP_BATCH_SIZE:-500}
       # V5.33：慢 SQL 采集（阈值/级别可注入）。慢 SQL 独立落 logs/slow-sql.log，
       # 以 WARN 级别与系统错误隔离；聚合与基线见 bin/slow-sql-report.js
       SLOW_SQL_MILLIS: ${SLOW_SQL_MILLIS:-1000}
