@@ -30,9 +30,14 @@ export function delGradeRecord(gradeId) {
   return request({ url: '/aem/gradeRecord/' + gradeId, method: 'delete' })
 }
 
-// 批量导入成绩
+// 批量导入成绩（同步兼容入口）
 export function importGrade(data) {
   return request({ url: '/aem/gradeRecord/importData', method: 'post', headers: { 'Content-Type': 'multipart/form-data' }, data: data })
+}
+
+// 异步导入成绩，返回 taskId
+export function importGradeAsync(data) {
+  return request({ url: '/aem/gradeRecord/importDataAsync', method: 'post', headers: { 'Content-Type': 'multipart/form-data' }, data: data })
 }
 
 // A5：查询成绩录入开放期状态

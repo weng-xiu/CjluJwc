@@ -65,6 +65,18 @@ public class AemGradeImportResult
         return sb.toString();
     }
 
+    /** 同步与异步导入共用的结果文案，避免两条链路口径漂移。 */
+    public String summaryMessage()
+    {
+        String message = "导入成功，共处理 " + processed + " 条成绩";
+        if (skipped > 0)
+        {
+            message += "；跳过 " + skipped + " 条已提交/已锁定成绩（Excel 第 "
+                    + skippedRowSummary(10) + " 行），如需修改请先驳回或解锁";
+        }
+        return message;
+    }
+
     public int getProcessed()
     {
         return processed;

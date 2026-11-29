@@ -1,5 +1,7 @@
 package com.yu.sam.controller;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
@@ -7,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -25,11 +28,16 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.yu.common.exception.ServiceException;
+import com.yu.common.office.OfficeTask;
+import com.yu.common.office.OfficeTaskService;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.service.ISamStudentService;
+import com.yu.sam.task.SamStudentImportTaskHandler;
 
 /**
  * 学生学籍接口层测试（Q1 第十四批：MockMvc standalone，首次覆盖 yu-sam 业务域控制器）。
@@ -43,6 +51,9 @@ class SamStudentControllerMockMvcTest {
 
     @Mock
     private ISamStudentService samStudentService;
+
+    @Mock
+    private OfficeTaskService officeTaskService;
 
     @InjectMocks
     private SamStudentController controller;
@@ -153,5 +164,43 @@ class SamStudentControllerMockMvcTest {
         ArgumentCaptor<SamStudent> captor = ArgumentCaptor.forClass(SamStudent.class);
         verify(samStudentService).selectSamStudentList(captor.capture());
         org.junit.jupiter.api.Assertions.assertEquals("赵", captor.getValue().getStudentName());
+    }
+
+    @Test
+    @DisplayName("异步导入：透传文件与更新开关，返回 taskId")
+    void importDataAsync_submitsOfficeTask() throws Exception {
+        byte[] content = {1, 2, 3};
+        MockMultipartFile file = new MockMultipartFile("file", "students.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", content);
+        OfficeTask task = new OfficeTask();
+        task.setTaskId(17L);
+        when(officeTaskService.submit(eq(SamStudentImportTaskHandler.TYPE),
+                eq(SamStudentImportTaskHandler.BIZ_KEY), eq("students.xlsx"), any(byte[].class),
+                any(SamStudentImportTaskHandler.Request.class))).thenReturn(task);
+
+        mockMvc.perform(multipart("/sam/student/importDataAsync").file(file).param("updateSupport", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data.taskId").value(17));
+
+        ArgumentCaptor<byte[]> bytes = ArgumentCaptor.forClass(byte[].class);
+        ArgumentCaptor<SamStudentImportTaskHandler.Request> request =
+                ArgumentCaptor.forClass(SamStudentImportTaskHandler.Request.class);
+        verify(officeTaskService).submit(eq(SamStudentImportTaskHandler.TYPE),
+                eq(SamStudentImportTaskHandler.BIZ_KEY), eq("students.xlsx"), bytes.capture(), request.capture());
+        assertArrayEquals(content, bytes.getValue());
+        org.junit.jupiter.api.Assertions.assertTrue(request.getValue().isUpdateSupport());
+    }
+
+    @Test
+    @DisplayName("异步导入：空文件在提交任务前拒绝")
+    void importDataAsync_rejectsEmptyFile() {
+        MockMultipartFile file = new MockMultipartFile("file", "students.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", new byte[0]);
+
+        ServiceException error = assertThrows(ServiceException.class,
+                () -> controller.importDataAsync(file, false));
+        org.junit.jupiter.api.Assertions.assertEquals("请选择要导入的学籍文件", error.getMessage());
+        verify(officeTaskService, never()).submit(any(), any(), any(), any(), any());
     }
 }

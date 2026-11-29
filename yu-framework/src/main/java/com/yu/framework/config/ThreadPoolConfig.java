@@ -78,10 +78,10 @@ public class ThreadPoolConfig
     }
 
     /**
-     * 导出池：Excel/报表生成并落盘。
+     * 导出池：通用 Office 异步任务执行池，首批接入成绩导入，后续报盘/报表 Handler 复用。
      *
-     * <p>当前导出仍在请求线程内同步执行，此池是异步化的接入点（创建 bean 不会预先起线程）。
-     * 队列取 32：单个导出任务秒级，32 个排队已足够吸收突发，再多说明该做任务表而不是加队列。
+     * <p>任务先落 sys_office_task 再进入有界队列；创建 bean 不会预先起线程。
+     * 队列取 32：单个任务秒级，32 个排队已足够吸收突发，再多说明该做背压而不是加队列。
      */
     @Bean(name = "exportTaskExecutor")
     public ThreadPoolTaskExecutor exportTaskExecutor()

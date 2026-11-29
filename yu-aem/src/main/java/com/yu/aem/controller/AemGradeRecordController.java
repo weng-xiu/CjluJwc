@@ -22,6 +22,10 @@ import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemGradeImportResult;
 import com.yu.aem.domain.AemGradeRecord;
 import com.yu.aem.service.IAemGradeRecordService;
+import com.yu.aem.task.AemGradeImportTaskHandler;
+import com.yu.common.exception.ServiceException;
+import com.yu.common.office.OfficeTask;
+import com.yu.common.office.OfficeTaskService;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -37,6 +41,9 @@ public class AemGradeRecordController extends BaseController
 {
     @Autowired
     private IAemGradeRecordService aemGradeRecordService;
+
+    @Autowired
+    private OfficeTaskService officeTaskService;
 
     @PreAuthorize("@ss.hasPermi('aem:gradeRecord:list')")
     @GetMapping("/list")
@@ -112,14 +119,31 @@ public class AemGradeRecordController extends BaseController
         ExcelUtil<AemGradeRecord> util = new ExcelUtil<AemGradeRecord>(AemGradeRecord.class);
         List<AemGradeRecord> list = util.importExcel(file.getInputStream());
         AemGradeImportResult result = aemGradeRecordService.importGrade(list, getUsername(), algorithmCode);
-        String message = "导入成功，共处理 " + result.getProcessed() + " 条成绩";
-        if (result.getSkipped() > 0)
+        return success(result.summaryMessage());
+    }
+
+    /**
+     * 异步导入成绩：立即返回 taskId，由通用任务端点查询进度与结果。
+     */
+    @PreAuthorize("@ss.hasPermi('aem:gradeRecord:import')")
+    @Log(title = "成绩记录", businessType = BusinessType.IMPORT)
+    @PostMapping("/importDataAsync")
+    public AjaxResult importDataAsync(MultipartFile file,
+                                      @RequestParam(required = false) String algorithmCode) throws Exception
+    {
+        if (file == null || file.isEmpty())
         {
-            // 跳过的是已定稿成绩：必须回显，否则用户会误以为已更新
-            message += "；跳过 " + result.getSkipped() + " 条已提交/已锁定成绩（Excel 第 "
-                    + result.skippedRowSummary(10) + " 行），如需修改请先驳回或解锁";
+            throw new ServiceException("请选择要导入的成绩文件");
         }
-        return success(message);
+        if (file.getSize() > 10L * 1024 * 1024)
+        {
+            throw new ServiceException("导入文件不能超过 10MB");
+        }
+        AemGradeImportTaskHandler.Request request = new AemGradeImportTaskHandler.Request();
+        request.setAlgorithmCode(algorithmCode);
+        OfficeTask task = officeTaskService.submit(AemGradeImportTaskHandler.TYPE,
+                AemGradeImportTaskHandler.BIZ_KEY, file.getOriginalFilename(), file.getBytes(), request);
+        return AjaxResult.success("成绩导入任务已提交", task);
     }
 
     /**

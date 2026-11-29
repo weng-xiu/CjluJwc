@@ -30,7 +30,7 @@
     </template>
 
     <template #footer>
-      <el-button v-if="running" type="warning" plain @click="$emit('cancel')">后台运行</el-button>
+      <el-button v-if="running" type="warning" plain @click="runInBackground">后台运行</el-button>
       <el-button v-else type="primary" @click="close">关闭</el-button>
     </template>
   </el-dialog>
@@ -70,7 +70,11 @@ export default {
     }
   },
   methods: {
-    close() { this.visible = false }
+    close() { this.visible = false },
+    runInBackground() {
+      this.$emit('cancel')
+      this.close()
+    }
   }
 }
 </script>

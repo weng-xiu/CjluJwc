@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yu.system.mapper.OfficeTaskMapper">
+
+    <resultMap id="OfficeTaskResult" type="com.yu.common.office.OfficeTask">
+        <result property="taskId"          column="task_id" />
+        <result property="taskType"        column="task_type" />
+        <result property="bizKey"          column="biz_key" />
+        <result property="ownerUserId"     column="owner_user_id" />
+        <result property="ownerUsername"   column="owner_username" />
+        <result property="principalJson"   column="principal_json" />
+        <result property="requestJson"     column="request_json" />
+        <result property="inputFileName"   column="input_file_name" />
+        <result property="inputData"       column="input_data" jdbcType="BLOB" />
+        <result property="taskStatus"      column="task_status" />
+        <result property="totalCount"      column="total_count" />
+        <result property="processedCount"  column="processed_count" />
+        <result property="resultJson"      column="result_json" />
+        <result property="resultData"      column="result_data" jdbcType="BLOB" />
+        <result property="resultFileName"  column="result_file_name" />
+        <result property="contentType"     column="content_type" />
+        <result property="errorMsg"        column="error_msg" />
+        <result property="createTime"      column="create_time" />
+        <result property="startTime"       column="start_time" />
+        <result property="endTime"         column="end_time" />
+        <result property="expireTime"      column="expire_time" />
+    </resultMap>
+
+    <!-- 元数据查询不读取身份快照、请求参数、输入文件和结果大字节列。 -->
+    <sql id="metaColumns">
+        t.task_id, t.task_type, t.biz_key, t.owner_user_id, t.owner_username,
+        t.task_status, t.total_count, t.processed_count, t.result_json,
+        t.result_file_name, t.content_type, t.error_msg,
+        t.create_time, t.start_time, t.end_time, t.expire_time
+    </sql>
+
+    <select id="findMetaById" resultMap="OfficeTaskResult">
+        select <include refid="metaColumns" />
+        from sys_office_task t
+        where t.task_id = #{taskId}
+    </select>
+
+    <select id="findById" resultMap="OfficeTaskResult">
+        select t.task_id, t.task_type, t.biz_key, t.owner_user_id, t.owner_username,
+               t.principal_json, t.request_json, t.input_file_name, t.input_data,
+               t.task_status, t.total_count, t.processed_count, t.result_json,
+               t.result_data, t.result_file_name, t.content_type, t.error_msg,
+               t.create_time, t.start_time, t.end_time, t.expire_time
+        from sys_office_task t
+        where t.task_id = #{taskId}
+    </select>
+
+    <select id="findRecentByOwner" resultMap="OfficeTaskResult">
+        select <include refid="metaColumns" />
+        from sys_office_task t
+        where t.owner_user_id = #{ownerUserId}
+        order by t.task_id desc
+        limit #{limit}
+    </select>
+
+    <!-- active_key 是生成列，仅承载唯一约束，任何 DML 都不得写它。 -->
+    <insert id="insert" parameterType="com.yu.common.office.OfficeTask"
+            useGeneratedKeys="true" keyProperty="taskId">
+        insert into sys_office_task
+        (task_type, biz_key, owner_user_id, owner_username, principal_json, request_json,
+         input_file_name, input_data, task_status, total_count, processed_count,
+         create_time, expire_time)
+        values
+        (#{taskType}, #{bizKey}, #{ownerUserId}, #{ownerUsername}, #{principalJson}, #{requestJson},
+         #{inputFileName}, #{inputData,jdbcType=BLOB}, #{taskStatus}, #{totalCount}, #{processedCount},
+         #{createTime}, #{expireTime})
+    </insert>
+
+    <!-- '0' 待执行 → '1' 执行中；两个执行者只有一个能拿到 1 行。 -->
+    <update id="markRunning">
+        update sys_office_task
+        set task_status = '1', start_time = #{startTime}
+        where task_id = #{taskId} and task_status = '0'
+    </update>
+
+    <!-- 进度快照只在执行中推进，由 Store 以独立事务写入。 -->
+    <update id="updateProgress">
+        update sys_office_task
+        set processed_count = #{processed}, total_count = #{total}
+        where task_id = #{taskId} and task_status = '1'
+    </update>
+
+    <!-- '1' 执行中 → '2' 成功；结果与摘要同事务落盘。 -->
+    <update id="complete">
+        update sys_office_task
+        set task_status = '2',
+            total_count = #{result.totalCount},
+            processed_count = #{result.processedCount},
+            result_json = #{result.resultJson},
+            result_data = #{result.resultData,jdbcType=BLOB},
+            result_file_name = #{result.resultFileName},
+            content_type = #{result.contentType},
+            error_msg = null,
+            end_time = #{endTime}
+        where task_id = #{taskId} and task_status = '1'
+    </update>
+
+    <!-- '0'/'1' → '3' 失败：线程池拒绝、业务异常与超时收敛共用。 -->
+    <update id="fail">
+        update sys_office_task
+        set task_status = '3', error_msg = #{errorMsg}, end_time = #{endTime}
+        where task_id = #{taskId} and task_status in ('0','1')
+    </update>
+
+    <select id="findPendingBefore" resultType="java.lang.Long">
+        select task_id
+        from sys_office_task
+        where task_status = '0' and create_time &lt; #{createBefore}
+        order by task_id
+        limit #{limit}
+    </select>
+
+    <update id="failStaleRunning">
+        update sys_office_task
+        set task_status = '3', error_msg = #{reason}, end_time = #{endTime}
+        where task_status = '1' and start_time &lt; #{startBefore}
+    </update>
+
+    <update id="failStalePending">
+        update sys_office_task
+        set task_status = '3', error_msg = #{reason}, end_time = #{endTime}
+        where task_status = '0' and create_time &lt; #{createBefore}
+    </update>
+
+    <!-- 只物理清理已终态且过期的任务，活动任务不因异常 expire_time 被删除。 -->
+    <delete id="deleteExpired">
+        delete from sys_office_task
+        where task_status in ('2','3') and expire_time &lt; #{expireBefore}
+        limit #{limit}
+    </delete>
+</mapper>

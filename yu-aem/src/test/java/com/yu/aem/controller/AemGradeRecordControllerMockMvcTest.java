@@ -1,17 +1,21 @@
 package com.yu.aem.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.AdditionalMatchers.aryEq;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -28,15 +32,21 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.yu.aem.domain.AemGradeRecord;
 import com.yu.aem.service.IAemGradeRecordService;
+import com.yu.aem.task.AemGradeImportTaskHandler;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
+import com.yu.common.exception.ServiceException;
+import com.yu.common.office.OfficeTask;
+import com.yu.common.office.OfficeTaskService;
 
 /**
  * 成绩记录接口层测试（Q1 第四批：MockMvc standalone）。
@@ -50,6 +60,9 @@ class AemGradeRecordControllerMockMvcTest {
 
     @Mock
     private IAemGradeRecordService aemGradeRecordService;
+
+    @Mock
+    private OfficeTaskService officeTaskService;
 
     @InjectMocks
     private AemGradeRecordController controller;
@@ -217,5 +230,54 @@ class AemGradeRecordControllerMockMvcTest {
         ArgumentCaptor<AemGradeRecord> captor = ArgumentCaptor.forClass(AemGradeRecord.class);
         verify(aemGradeRecordService).selectAemGradeRecordList(captor.capture());
         org.junit.jupiter.api.Assertions.assertEquals(Long.valueOf(10L), captor.getValue().getStudentId());
+    }
+
+    @Test
+    @DisplayName("importDataAsync：提交文件与算法编码，立即返回 taskId")
+    void importDataAsync_submitsPersistedTask() throws Exception
+    {
+        byte[] content = "excel-content".getBytes(StandardCharsets.UTF_8);
+        MockMultipartFile file = new MockMultipartFile("file", "grades.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", content);
+        OfficeTask task = new OfficeTask();
+        task.setTaskId(30L);
+        task.setTaskStatus(OfficeTask.STATUS_PENDING);
+        when(officeTaskService.submit(eq(AemGradeImportTaskHandler.TYPE),
+                eq(AemGradeImportTaskHandler.BIZ_KEY), eq("grades.xlsx"), aryEq(content),
+                any(AemGradeImportTaskHandler.Request.class))).thenReturn(task);
+
+        mockMvc.perform(multipart("/aem/gradeRecord/importDataAsync")
+                        .file(file)
+                        .param("algorithmCode", "GPA4"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.msg").value("成绩导入任务已提交"))
+                .andExpect(jsonPath("$.data.taskId").value(30));
+
+        ArgumentCaptor<AemGradeImportTaskHandler.Request> request =
+                ArgumentCaptor.forClass(AemGradeImportTaskHandler.Request.class);
+        verify(officeTaskService).submit(eq(AemGradeImportTaskHandler.TYPE),
+                eq(AemGradeImportTaskHandler.BIZ_KEY), eq("grades.xlsx"), aryEq(content), request.capture());
+        org.junit.jupiter.api.Assertions.assertEquals("GPA4", request.getValue().getAlgorithmCode());
+        verify(aemGradeRecordService, never()).importGrade(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("importDataAsync：空文件和超过 10MB 的文件直接拒绝")
+    void importDataAsync_rejectsInvalidFiles() throws Exception
+    {
+        MockMultipartFile empty = new MockMultipartFile("file", "grades.xlsx",
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", new byte[0]);
+        ServiceException emptyError = org.junit.jupiter.api.Assertions.assertThrows(ServiceException.class,
+                () -> controller.importDataAsync(empty, null));
+        org.junit.jupiter.api.Assertions.assertEquals("请选择要导入的成绩文件", emptyError.getMessage());
+
+        MultipartFile oversized = mock(MultipartFile.class);
+        when(oversized.isEmpty()).thenReturn(false);
+        when(oversized.getSize()).thenReturn(10L * 1024 * 1024 + 1);
+        ServiceException sizeError = org.junit.jupiter.api.Assertions.assertThrows(ServiceException.class,
+                () -> controller.importDataAsync(oversized, null));
+        org.junit.jupiter.api.Assertions.assertEquals("导入文件不能超过 10MB", sizeError.getMessage());
+        verify(officeTaskService, never()).submit(any(), any(), any(), any(), any());
     }
 }

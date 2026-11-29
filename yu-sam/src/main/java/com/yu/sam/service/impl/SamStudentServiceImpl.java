@@ -20,9 +20,11 @@ import com.yu.sam.mapper.SamStudentMapper;
 import com.yu.sam.mapper.SamStatusChangeMapper;
 import com.yu.sam.mapper.SamCertificateMapper;
 import com.yu.sam.domain.SamStudent;
+import com.yu.sam.domain.SamStudentImportResult;
 import com.yu.sam.domain.SamStatusChange;
 import com.yu.sam.domain.SamCertificate;
 import com.yu.sam.service.ISamStudentService;
+import com.yu.sam.service.SamStudentImportProgressListener;
 
 /**
  * 学生学籍Service业务层处理
@@ -176,80 +178,86 @@ public class SamStudentServiceImpl implements ISamStudentService
     @Override
     public String importStudent(List<SamStudent> studentList, String operName, boolean updateSupport)
     {
+        SamStudentImportResult result = importStudent(studentList, operName, updateSupport,
+                SamStudentImportProgressListener.NOOP);
+        if (result.getFailed() > 0 && result.successCount() == 0)
+        {
+            throw new ServiceException(result.summaryMessage());
+        }
+        return result.summaryMessage();
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public SamStudentImportResult importStudent(List<SamStudent> studentList, String operName,
+            boolean updateSupport, SamStudentImportProgressListener listener)
+    {
         if (studentList == null || studentList.isEmpty())
         {
             throw new ServiceException("导入学籍数据不能为空！");
         }
-        int successNum = 0;
-        int updateNum = 0;
-        int failureNum = 0;
-        StringBuilder successMsg = new StringBuilder();
-        StringBuilder failureMsg = new StringBuilder();
+        SamStudentImportResult result = new SamStudentImportResult();
+        int total = studentList.size();
+        int inserted = 0;
+        int updated = 0;
+        result.setTotal(total);
+        listener.onProgress(0, total);
         int row = 0;
         for (SamStudent student : studentList)
         {
             row++;
-            // 1. 必填字段校验
-            if (StringUtils.isBlank(student.getStudentNo()))
-            {
-                failureNum++;
-                failureMsg.append("<br/>第 ").append(row).append(" 行：学号不能为空");
-                continue;
-            }
-            if (StringUtils.isBlank(student.getStudentName()))
-            {
-                failureNum++;
-                failureMsg.append("<br/>第 ").append(row).append(" 行：姓名不能为空");
-                continue;
-            }
-            if (student.getMajorId() == null)
-            {
-                failureNum++;
-                failureMsg.append("<br/>第 ").append(row).append(" 行：专业ID不能为空");
-                continue;
-            }
-            if (student.getDeptId() == null)
-            {
-                failureNum++;
-                failureMsg.append("<br/>第 ").append(row).append(" 行：院系ID不能为空");
-                continue;
-            }
-            if (student.getClassId() == null)
-            {
-                failureNum++;
-                failureMsg.append("<br/>第 ").append(row).append(" 行：班级ID不能为空");
-                continue;
-            }
-            // 2. 外键存在性校验
-            if (samStudentMapper.countMajorExists(student.getMajorId()) == 0)
-            {
-                failureNum++;
-                failureMsg.append("<br/>第 ").append(row).append(" 行：专业ID ").append(student.getMajorId()).append(" 不存在");
-                continue;
-            }
-            if (samStudentMapper.countDeptExists(student.getDeptId()) == 0)
-            {
-                failureNum++;
-                failureMsg.append("<br/>第 ").append(row).append(" 行：院系ID ").append(student.getDeptId()).append(" 不存在");
-                continue;
-            }
-            if (samStudentMapper.countClassExists(student.getClassId()) == 0)
-            {
-                failureNum++;
-                failureMsg.append("<br/>第 ").append(row).append(" 行：班级ID ").append(student.getClassId()).append(" 不存在");
-                continue;
-            }
-            // 3. 学号唯一性校验 + 身份证冲突校验
-            SamStudent existing = samStudentMapper.selectSamStudentByStudentNo(student.getStudentNo());
-            if (StringUtils.isNotEmpty(student.getIdCard())
-                    && samStudentMapper.countIdCardConflict(student.getIdCard(), existing == null ? null : existing.getStudentId()) > 0)
-            {
-                failureNum++;
-                failureMsg.append("<br/>第 ").append(row).append(" 行：身份证号已存在于其他学籍记录");
-                continue;
-            }
             try
             {
+                // 1. 必填字段校验
+                if (StringUtils.isBlank(student.getStudentNo()))
+                {
+                    result.addFailure("第 " + row + " 行：学号不能为空");
+                    continue;
+                }
+                if (StringUtils.isBlank(student.getStudentName()))
+                {
+                    result.addFailure("第 " + row + " 行：姓名不能为空");
+                    continue;
+                }
+                if (student.getMajorId() == null)
+                {
+                    result.addFailure("第 " + row + " 行：专业ID不能为空");
+                    continue;
+                }
+                if (student.getDeptId() == null)
+                {
+                    result.addFailure("第 " + row + " 行：院系ID不能为空");
+                    continue;
+                }
+                if (student.getClassId() == null)
+                {
+                    result.addFailure("第 " + row + " 行：班级ID不能为空");
+                    continue;
+                }
+                // 2. 外键存在性校验
+                if (samStudentMapper.countMajorExists(student.getMajorId()) == 0)
+                {
+                    result.addFailure("第 " + row + " 行：专业ID " + student.getMajorId() + " 不存在");
+                    continue;
+                }
+                if (samStudentMapper.countDeptExists(student.getDeptId()) == 0)
+                {
+                    result.addFailure("第 " + row + " 行：院系ID " + student.getDeptId() + " 不存在");
+                    continue;
+                }
+                if (samStudentMapper.countClassExists(student.getClassId()) == 0)
+                {
+                    result.addFailure("第 " + row + " 行：班级ID " + student.getClassId() + " 不存在");
+                    continue;
+                }
+                // 3. 学号唯一性校验 + 身份证冲突校验
+                SamStudent existing = samStudentMapper.selectSamStudentByStudentNo(student.getStudentNo());
+                if (StringUtils.isNotEmpty(student.getIdCard())
+                        && samStudentMapper.countIdCardConflict(student.getIdCard(), existing == null ? null : existing.getStudentId()) > 0)
+                {
+                    result.addFailure("第 " + row + " 行：身份证号已存在于其他学籍记录");
+                    continue;
+                }
                 if (StringUtils.isEmpty(student.getStudentStatus()))
                 {
                     student.setStudentStatus("0");
@@ -263,13 +271,11 @@ public class SamStudentServiceImpl implements ISamStudentService
                     student.setCreateBy(operName);
                     student.setCreateTime(DateUtils.getNowDate());
                     samStudentMapper.insertSamStudent(student);
-                    successNum++;
-                    successMsg.append("<br/>").append(successNum).append("、学生 ").append(student.getStudentNo()).append(" 导入成功");
+                    inserted++;
                 }
                 else if ("3".equals(existing.getStudentStatus()))
                 {
-                    failureNum++;
-                    failureMsg.append("<br/>第 ").append(row).append(" 行：学号 ").append(student.getStudentNo()).append(" 已毕业，不允许覆盖");
+                    result.addFailure("第 " + row + " 行：学号 " + student.getStudentNo() + " 已毕业，不允许覆盖");
                 }
                 else if (updateSupport)
                 {
@@ -277,34 +283,25 @@ public class SamStudentServiceImpl implements ISamStudentService
                     student.setUpdateBy(operName);
                     student.setUpdateTime(DateUtils.getNowDate());
                     samStudentMapper.updateSamStudent(student);
-                    updateNum++;
-                    successMsg.append("<br/>").append(updateNum).append("、学生 ").append(student.getStudentNo()).append(" 更新成功");
+                    updated++;
                 }
                 else
                 {
-                    failureNum++;
-                    failureMsg.append("<br/>第 ").append(row).append(" 行：学号 ").append(student.getStudentNo()).append(" 已存在");
+                    result.addFailure("第 " + row + " 行：学号 " + student.getStudentNo() + " 已存在");
                 }
             }
             catch (Exception e)
             {
                 log.warn("学籍导入第 {} 行失败，学号={}", row, student.getStudentNo(), e);
-                failureNum++;
-                failureMsg.append("<br/>第 ").append(row).append(" 行：").append(e.getMessage());
+                result.addFailure("第 " + row + " 行：" + e.getMessage());
             }
-        }
-        if (failureNum > 0)
-        {
-            failureMsg.insert(0, "很抱歉，导入失败！共 " + failureNum + " 条数据格式不正确，错误如下：");
-            if (successNum > 0 || updateNum > 0)
+            finally
             {
-                // 存在成功行时不回滚，仅提示部分失败
-                return "导入完成：成功 " + successNum + " 条，更新 " + updateNum + " 条，失败 " + failureNum + " 条。" + failureMsg;
+                listener.onProgress(row, total);
             }
-            throw new ServiceException(failureMsg.toString());
         }
-        successMsg.insert(0, "恭喜您，数据已全部导入成功！共 " + successNum + " 条"
-                + (updateNum > 0 ? "，更新 " + updateNum + " 条" : "") + "，数据如下：");
-        return successMsg.toString();
+        result.setInserted(inserted);
+        result.setUpdated(updated);
+        return result;
     }
 }

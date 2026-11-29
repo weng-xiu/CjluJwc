@@ -13,6 +13,7 @@
       <el-col :span="1.5"><el-button type="danger" plain icon="Delete" size="small" :disabled="multiple" @click="handleDelete" v-hasPermi="['aem:gradeRecord:remove']">删除</el-button></el-col>
       <el-col :span="1.5"><el-button type="warning" plain icon="Download" size="small" @click="handleExport" v-hasPermi="['aem:gradeRecord:export']">导出</el-button></el-col>
       <el-col :span="1.5"><el-button type="info" plain icon="Upload" size="small" @click="handleImport" v-hasPermi="['aem:gradeRecord:import']">导入</el-button></el-col>
+      <el-col v-if="importTaskId" :span="1.5"><el-button type="info" plain icon="Refresh" size="small" @click="openGradeImportProgress">导入进度</el-button></el-col>
       <el-col :span="1.5"><el-button type="primary" plain icon="Promotion" size="small" :disabled="multiple" @click="handleSubmit" v-hasPermi="['aem:gradeRecord:submit']">提交</el-button></el-col>
       <el-col :span="1.5"><el-button type="success" plain icon="Lock" size="small" :disabled="multiple" @click="handleAudit(true)" v-hasPermi="['aem:gradeRecord:audit']">审核锁定</el-button></el-col>
       <el-col :span="1.5"><el-button type="warning" plain icon="RefreshLeft" size="small" :disabled="multiple" @click="handleAudit(false)" v-hasPermi="['aem:gradeRecord:audit']">驳回</el-button></el-col>
@@ -87,27 +88,35 @@
       ref="importDialog"
       title="成绩导入"
       tip="仅允许导入 xls/xlsx 文件，总成绩留空时将按平时30%+考试70%自动计算。"
-      :import-api="importGrade"
+      :import-api="importGradeAsync"
       template-url="aem/gradeRecord/importTemplate"
       template-name="gradeRecord_template"
       :extra-data="{}"
-      @success="getList"/>
+      @success="handleImportSubmitted"/>
 
-    <!-- U3 批量操作反馈：批量提交/审核/解锁进度与结果汇总 -->
+    <!-- U3 批量操作反馈：批量提交/审核/解锁与异步导入进度 -->
     <app-batch-progress
       v-model="batchProgressOpen"
       :title="batchProgressTitle"
       :running="batchRunning"
-      :indeterminate="batchRunning"
+      :indeterminate="batchRunning && !batchTotal"
       :total="batchTotal"
+      :done="batchDone"
       :success="batchSuccess"
       :failed="batchFailed"
-      tip-text="正在批量处理选中成绩，请勿关闭窗口…"
-      @closed="getList" />
+      :tip-text="batchProgressTip"
+      @cancel="handleImportBackground"
+      @closed="getList">
+      <template #detail>
+        <p v-if="batchResultMessage" style="margin:12px 0 0;color:var(--dt-text-secondary);font-size:13px;line-height:1.6;word-break:break-word;">{{ batchResultMessage }}</p>
+        <el-button v-if="importTaskId && !batchRunning" type="primary" size="small" style="margin-top:12px;" @click="resumeGradeImportTask">重试查询</el-button>
+      </template>
+    </app-batch-progress>
   </div>
 </template>
 <script>
-import { listGradeRecord, getGradeRecord, delGradeRecord, addGradeRecord, updateGradeRecord, importGrade, submitGrade, auditGrade, unlockGrade } from "@/api/aem/gradeRecord"
+import { listGradeRecord, getGradeRecord, delGradeRecord, addGradeRecord, updateGradeRecord, importGradeAsync, submitGrade, auditGrade, unlockGrade } from "@/api/aem/gradeRecord"
+import { getOfficeTask } from "@/api/common/officeTask"
 import { listGradeReview, addGradeReview, updateGradeReview, delGradeReview } from "@/api/aem/gradeReview"
 import MasterDetailPanel from "../components/MasterDetailPanel"
 import ImportExcelDialog from "../components/ImportExcelDialog"
@@ -121,7 +130,9 @@ export default {
     queryParams: { pageNum: 1, pageSize: 10, studentId: null, courseId: null, examType: null, isPass: null },
     form: {}, rules: {},
     // U3 批量操作进度反馈（提交/审核/解锁共用一个进度层）
-    batchProgressOpen: false, batchProgressTitle: "批量处理", batchRunning: false, batchTotal: 0, batchSuccess: 0, batchFailed: 0,
+    batchProgressOpen: false, batchProgressTitle: "批量处理", batchRunning: false, batchTotal: 0, batchDone: 0, batchSuccess: 0, batchFailed: 0,
+    batchProgressTip: "正在处理，请勿关闭窗口…", batchResultMessage: "",
+    importTaskId: null, importTimer: null, importPollFailures: 0,
     reviewColumns: [
       { prop: 'originalScore', label: '原成绩', width: 100, type: 'number', min: 0, max: 100, precision: 1, required: true },
       { prop: 'newScore', label: '新成绩', width: 100, type: 'number', min: 0, max: 100, precision: 1, required: true },
@@ -132,7 +143,12 @@ export default {
     ]
   }},
   created() { this.getList() },
+  beforeUnmount() { this.clearImportPolling() },
   methods: {
+    addGradeReview,
+    updateGradeReview,
+    delGradeReview,
+    importGradeAsync,
     getList() { this.loading = true; listGradeRecord(this.queryParams).then(response => { this.gradeRecordList = response.rows; this.total = response.total; this.loading = false }) },
     getRowKey(row) { return row.gradeId },
     handleExpandChange() { /* 子表自加载 */ },
@@ -183,14 +199,111 @@ export default {
         return unlockGrade(gradeIds)
       }).then(() => { this.finishBatchProgress() }).catch(() => { this.failBatchProgress() });
     },
+    /** 异步导入提交成功：打开进度层并轮询通用任务端点。 */
+    handleImportSubmitted(response) {
+      const task = response && response.data
+      if (!task || task.taskId == null) { this.getList(); return }
+      this.clearImportPolling()
+      this.importTaskId = task.taskId
+      this.importPollFailures = 0
+      this.startBatchProgress("成绩异步导入", 0)
+      this.pollGradeImportTask()
+    },
+    /** 后台运行后重新打开当前任务进度；查询暂停时自动恢复轮询。 */
+    openGradeImportProgress() {
+      if (this.importTaskId == null) return
+      if (this.batchRunning) {
+        this.batchProgressOpen = true
+        return
+      }
+      this.resumeGradeImportTask()
+    },
+    handleImportBackground() { this.batchProgressOpen = false },
+    /** 网络查询连续失败后保留 taskId，允许用户原地重试。 */
+    resumeGradeImportTask() {
+      if (this.importTaskId == null) return
+      this.stopImportPollingTimer()
+      this.importPollFailures = 0
+      this.batchRunning = true
+      this.batchFailed = 0
+      this.batchProgressOpen = true
+      this.batchResultMessage = ""
+      this.batchProgressTip = this.batchTotal > 0
+        ? `已处理 ${this.batchDone}/${this.batchTotal} 条成绩`
+        : '正在重新查询任务状态…'
+      this.pollGradeImportTask()
+    },
+    pollGradeImportTask() {
+      const taskId = this.importTaskId
+      if (taskId == null) return
+      getOfficeTask(taskId).then(response => {
+        if (this.importTaskId !== taskId) return
+        const task = response.data || {}
+        const terminal = task.terminal === true || task.taskStatus === '2' || task.taskStatus === '3'
+        this.batchTotal = Number(task.totalCount) || 0
+        this.batchDone = Number(task.processedCount) || 0
+        this.batchRunning = !terminal
+        this.batchProgressTip = this.batchTotal > 0
+          ? `已处理 ${this.batchDone}/${this.batchTotal} 条成绩`
+          : '正在解析并校验成绩文件…'
+        this.importPollFailures = 0
+        if (!terminal) {
+          this.importTimer = setTimeout(() => this.pollGradeImportTask(), 1000)
+          return
+        }
+        const payload = this.parseImportResult(task.resultJson)
+        this.batchResultMessage = payload.message || task.errorMsg || (task.taskStatus === '2' ? '成绩导入完成' : '成绩导入失败')
+        if (task.taskStatus === '2') {
+          this.batchSuccess = Number(payload.processed) || 0
+          this.batchFailed = 0
+          if ((Number(payload.skipped) || 0) > 0) { this.$modal.msgWarning(this.batchResultMessage) }
+          else { this.$modal.msgSuccess(this.batchResultMessage) }
+        } else {
+          this.batchSuccess = 0
+          this.batchFailed = Math.max(1, this.batchTotal)
+          this.$modal.msgError(task.errorMsg || '成绩导入失败，请查看任务详情')
+        }
+        this.clearImportPolling()
+        this.getList()
+      }).catch(() => {
+        if (this.importTaskId !== taskId) return
+        this.importPollFailures += 1
+        if (this.importPollFailures < 3) {
+          this.importTimer = setTimeout(() => this.pollGradeImportTask(), 2000)
+          return
+        }
+        this.stopImportPollingTimer()
+        this.batchRunning = false
+        this.batchSuccess = 0
+        this.batchFailed = 1
+        this.batchProgressOpen = true
+        this.batchProgressTip = '任务状态查询失败'
+        this.batchResultMessage = '暂时无法获取任务状态，后台任务可能仍在执行。请点击“重试查询”或稍后通过“导入进度”继续查看。'
+      })
+    },
+    parseImportResult(json) {
+      if (!json) return {}
+      try { return JSON.parse(json) } catch (e) { return {} }
+    },
+    stopImportPollingTimer() {
+      if (this.importTimer) clearTimeout(this.importTimer)
+      this.importTimer = null
+    },
+    clearImportPolling() {
+      this.stopImportPollingTimer()
+      this.importTaskId = null
+      this.importPollFailures = 0
+    },
     /** U3 批量反馈：开进度层（单请求同步接口用不定模式） */
     startBatchProgress(title, total) {
       this.batchProgressTitle = title
-      this.batchTotal = total; this.batchSuccess = 0; this.batchFailed = 0
+      this.batchTotal = total; this.batchDone = 0; this.batchSuccess = 0; this.batchFailed = 0
+      this.batchProgressTip = "正在处理，请勿关闭窗口…"
+      this.batchResultMessage = ""
       this.batchRunning = true; this.batchProgressOpen = true
     },
     /** U3 批量反馈：全部成功计入汇总（后端要么全成要么抛错，failed 恒为 0） */
-    finishBatchProgress() { this.batchSuccess = this.batchTotal; this.batchRunning = false },
+    finishBatchProgress() { this.batchDone = this.batchTotal; this.batchSuccess = this.batchTotal; this.batchRunning = false },
     /** U3 批量反馈：取消确认或接口失败时收起进度层，失败提示由全局拦截器 toast */
     failBatchProgress() { this.batchRunning = false; this.batchProgressOpen = false }
   }

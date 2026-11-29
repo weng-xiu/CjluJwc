@@ -24,3 +24,13 @@ export function updateStudent(data) {
 export function delStudent(studentId) {
   return request({ url: '/sam/student/' + studentId, method: 'delete' })
 }
+
+// 批量导入学生学籍（同步兼容入口）
+export function importStudent(data) {
+  return request({ url: '/sam/student/importData', method: 'post', headers: { 'Content-Type': 'multipart/form-data' }, data: data })
+}
+
+// 异步导入学生学籍，返回 taskId
+export function importStudentAsync(data) {
+  return request({ url: '/sam/student/importDataAsync', method: 'post', headers: { 'Content-Type': 'multipart/form-data' }, data: data })
+}

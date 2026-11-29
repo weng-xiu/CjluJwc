@@ -12,6 +12,7 @@
       <el-col :span="1.5"><el-button type="danger" plain icon="Delete" size="small" :disabled="multiple" @click="handleDelete" v-hasPermi="['sam:student:remove']">删除</el-button></el-col>
       <el-col :span="1.5"><el-button type="warning" plain icon="Download" size="small" @click="handleExport" v-hasPermi="['sam:student:export']">导出</el-button></el-col>
       <el-col :span="1.5"><el-button type="info" plain icon="Upload" size="small" @click="handleImport" v-hasPermi="['sam:student:import']">导入</el-button></el-col>
+      <el-col v-if="importTaskId" :span="1.5"><el-button type="info" plain icon="Refresh" size="small" @click="openStudentImportProgress">导入进度</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
     <app-skeleton :loading="loading && !studentList.length" :rows="6">
@@ -57,25 +58,47 @@
     <excel-import-dialog
       ref="importStudentRef"
       title="学籍导入"
-      action="/sam/student/importData"
+      action="/sam/student/importDataAsync"
       template-action="/sam/student/importTemplate"
       template-file-name="student_template"
       update-support-label="是否更新已存在的学籍（按学号匹配，已毕业学生不覆盖）"
-      @success="getList" />
+      @success="handleImportSubmitted" />
+    <app-batch-progress
+      v-model="batchProgressOpen"
+      title="学籍异步导入"
+      :running="batchRunning"
+      :indeterminate="batchRunning && !batchTotal"
+      :total="batchTotal"
+      :done="batchDone"
+      :success="batchSuccess"
+      :failed="batchFailed"
+      :tip-text="batchProgressTip"
+      @cancel="handleImportBackground"
+      @closed="getList">
+      <template #detail>
+        <p v-if="batchResultMessage" style="margin:12px 0 0;color:var(--dt-text-secondary);font-size:13px;line-height:1.6;word-break:break-word;">{{ batchResultMessage }}</p>
+        <el-button v-if="importTaskId && !batchRunning" type="primary" size="small" style="margin-top:12px;" @click="resumeStudentImportTask">重试查询</el-button>
+      </template>
+    </app-batch-progress>
   </div>
 </template>
 <script>
 import { listStudent, getStudent, delStudent, addStudent, updateStudent } from "@/api/sam/student"
 import ExcelImportDialog from "@/components/ExcelImportDialog"
+import { getOfficeTask } from "@/api/common/officeTask"
 import { req } from "@/utils/validate"
 export default {
   name: "Student", dicts: ['sys_normal_disable'],
   components: { ExcelImportDialog },
   data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, studentList: [], title: "", open: false,
     queryParams: { pageNum: 1, pageSize: 10, studentNo: null, studentName: null, studentStatus: null },
-    form: {}, rules: { studentNo: [req("学号")], studentName: [req("姓名")] } }
+    form: {}, rules: { studentNo: [req("学号")], studentName: [req("姓名")] },
+    batchProgressOpen: false, batchRunning: false, batchTotal: 0, batchDone: 0, batchSuccess: 0, batchFailed: 0,
+    batchProgressTip: "正在处理，请勿关闭窗口…", batchResultMessage: "",
+    importTaskId: null, importTimer: null, importPollFailures: 0 }
   },
   created() { this.getList() },
+  beforeUnmount() { this.clearStudentImportPolling() },
   methods: {
     getList() { this.loading = true; listStudent(this.queryParams).then(response => { this.studentList = response.rows; this.total = response.total; this.loading = false }) },
     cancel() { this.open = false; this.reset() },
@@ -89,7 +112,101 @@ export default {
     handleDelete(row) { const studentIds = row.studentId || this.ids; this.$modal.confirm('是否确认删除学籍编号为"' + studentIds + '"的数据项？').then(function() { return delStudent(studentIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
     handleExport() { this.download('sam/student/export', { ...this.queryParams }, `student_${new Date().getTime()}.xlsx`) },
     /** P7：打开导入对话框 */
-    handleImport() { this.$refs.importStudentRef.open() }
+    handleImport() { this.$refs.importStudentRef.open() },
+    /** 异步导入提交成功：打开进度层并轮询通用任务端点。 */
+    handleImportSubmitted(response) {
+      const task = response && response.data
+      if (!task || task.taskId == null) { this.getList(); return }
+      this.clearStudentImportPolling()
+      this.importTaskId = task.taskId
+      this.importPollFailures = 0
+      this.batchTotal = 0; this.batchDone = 0; this.batchSuccess = 0; this.batchFailed = 0
+      this.batchProgressTip = "正在解析并校验学籍文件…"
+      this.batchResultMessage = ""
+      this.batchRunning = true; this.batchProgressOpen = true
+      this.pollStudentImportTask()
+    },
+    openStudentImportProgress() {
+      if (this.importTaskId == null) return
+      if (this.batchRunning) { this.batchProgressOpen = true; return }
+      this.resumeStudentImportTask()
+    },
+    handleImportBackground() { this.batchProgressOpen = false },
+    /** 网络查询连续失败后保留 taskId，允许用户原地重试。 */
+    resumeStudentImportTask() {
+      if (this.importTaskId == null) return
+      this.stopStudentImportTimer()
+      this.importPollFailures = 0
+      this.batchRunning = true
+      this.batchFailed = 0
+      this.batchProgressOpen = true
+      this.batchResultMessage = ""
+      this.batchProgressTip = this.batchTotal > 0
+        ? `已处理 ${this.batchDone}/${this.batchTotal} 条学籍`
+        : '正在重新查询任务状态…'
+      this.pollStudentImportTask()
+    },
+    pollStudentImportTask() {
+      const taskId = this.importTaskId
+      if (taskId == null) return
+      getOfficeTask(taskId).then(response => {
+        if (this.importTaskId !== taskId) return
+        const task = response.data || {}
+        const terminal = task.terminal === true || task.taskStatus === '2' || task.taskStatus === '3'
+        this.batchTotal = Number(task.totalCount) || 0
+        this.batchDone = Number(task.processedCount) || 0
+        this.batchRunning = !terminal
+        this.batchProgressTip = this.batchTotal > 0
+          ? `已处理 ${this.batchDone}/${this.batchTotal} 条学籍`
+          : '正在解析并校验学籍文件…'
+        this.importPollFailures = 0
+        if (!terminal) {
+          this.importTimer = setTimeout(() => this.pollStudentImportTask(), 1000)
+          return
+        }
+        const payload = this.parseStudentImportResult(task.resultJson)
+        this.batchResultMessage = payload.message || task.errorMsg || (task.taskStatus === '2' ? '学籍导入完成' : '学籍导入失败')
+        if (task.taskStatus === '2') {
+          this.batchFailed = Number(payload.failed) || 0
+          this.batchSuccess = (Number(payload.inserted) || 0) + (Number(payload.updated) || 0)
+          if (this.batchFailed > 0) { this.$modal.msgWarning(this.batchResultMessage) }
+          else { this.$modal.msgSuccess(this.batchResultMessage) }
+        } else {
+          this.batchSuccess = 0
+          this.batchFailed = Math.max(1, this.batchTotal)
+          this.$modal.msgError(task.errorMsg || '学籍导入失败，请查看任务详情')
+        }
+        this.clearStudentImportPolling()
+        this.getList()
+      }).catch(() => {
+        if (this.importTaskId !== taskId) return
+        this.importPollFailures += 1
+        if (this.importPollFailures < 3) {
+          this.importTimer = setTimeout(() => this.pollStudentImportTask(), 2000)
+          return
+        }
+        this.stopStudentImportTimer()
+        this.batchRunning = false
+        this.batchSuccess = 0
+        this.batchFailed = 1
+        this.batchProgressOpen = true
+        this.batchProgressTip = '任务状态查询失败'
+        this.batchResultMessage = '暂时无法获取任务状态，后台任务可能仍在执行。请点击“重试查询”或稍后通过“导入进度”继续查看。'
+      })
+    },
+    parseStudentImportResult(json) {
+      if (!json) return {}
+      try { return JSON.parse(json) } catch (e) { return {} }
+    },
+    stopStudentImportTimer() {
+      if (this.importTimer) clearTimeout(this.importTimer)
+      this.importTimer = null
+    },
+    clearStudentImportPolling() {
+      this.stopStudentImportTimer()
+      this.importTaskId = null
+      this.importPollFailures = 0
+    }
   }
 }
 </script>

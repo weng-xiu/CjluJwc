@@ -6,9 +6,8 @@
  *  R1 主键必有：db/ci/01-schema.sql 里每张 CREATE TABLE 必须声明 PRIMARY KEY。
  *  R2 基线必同步：db/migration/*.sql 里 `ADD INDEX|KEY` 的每条索引，必须在
  *     db/ci/01-schema.sql 中以**完全相同的列序**存在。
- *  R3 热点必在位：REQUIRED_HOT_INDEXES 登记的索引（P-1 两批热点表的性能索引——
- *     V20261031.3 的选课/课表/成绩/用户四表 + V20261031.4 的开课/教师/调停课/用户角色四表，
- *     以及 V20261031.1 的 uk_enroll_active）必须在基线中存在且列序一致。
+ *  R3 热点必在位：REQUIRED_HOT_INDEXES 登记的索引（P-1 两批热点表的性能索引、
+ *     uk_enroll_active，以及 V20261129.1 异步 Office 任务表的内联索引）必须在基线中存在且列序一致。
  *  R4 不许重复：同一张表上两个索引列集合完全相同 → FAIL（纯写放大）。
  *     非唯一索引是另一索引的严格左前缀 → WARN（有冗余，但历史债不全在本批清）。
  *
@@ -78,7 +77,12 @@ const REQUIRED_HOT_INDEXES = [
   ['tpm_schedule_adjustment', 'idx_adjust_creator',
     ['create_by', 'del_flag', 'create_time'], false, 'V20261031_4'],
   // 用户角色：主键 (user_id, role_id) 服务不了「按角色查用户」；带 user_id 成覆盖索引
-  ['sys_user_role', 'idx_user_role_role', ['role_id', 'user_id'], false, 'V20261031_4']
+  ['sys_user_role', 'idx_user_role_role', ['role_id', 'user_id'], false, 'V20261031_4'],
+  // V20261129.1：异步 Office 任务表（索引内联在 CREATE TABLE，R2 无法识别，必须由 R3 见证）
+  ['sys_office_task', 'uk_office_task_active', ['active_key'], true, 'V20261129_1'],
+  ['sys_office_task', 'idx_office_task_owner', ['owner_user_id', 'create_time'], false, 'V20261129_1'],
+  ['sys_office_task', 'idx_office_task_status_create', ['task_status', 'create_time'], false, 'V20261129_1'],
+  ['sys_office_task', 'idx_office_task_expire', ['expire_time'], false, 'V20261129_1']
 ];
 
 const argv = process.argv.slice(2);

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.multipart.MultipartFile;
@@ -18,8 +19,12 @@ import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.AjaxResult;
 import com.yu.common.enums.BusinessType;
+import com.yu.common.exception.ServiceException;
+import com.yu.common.office.OfficeTask;
+import com.yu.common.office.OfficeTaskService;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.service.ISamStudentService;
+import com.yu.sam.task.SamStudentImportTaskHandler;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -35,6 +40,9 @@ public class SamStudentController extends BaseController
 {
     @Autowired
     private ISamStudentService samStudentService;
+
+    @Autowired
+    private OfficeTaskService officeTaskService;
 
     @PreAuthorize("@ss.hasPermi('sam:student:list')")
     @GetMapping("/list")
@@ -105,5 +113,27 @@ public class SamStudentController extends BaseController
         List<SamStudent> studentList = util.importExcel(file.getInputStream());
         String message = samStudentService.importStudent(studentList, getUsername(), updateSupport);
         return success(message);
+    }
+
+    /** 异步导入学籍：立即返回 taskId，由通用任务端点查询逐行进度与结果。 */
+    @PreAuthorize("@ss.hasPermi('sam:student:import')")
+    @Log(title = "学生学籍", businessType = BusinessType.IMPORT)
+    @PostMapping("/importDataAsync")
+    public AjaxResult importDataAsync(MultipartFile file,
+                                      @RequestParam(required = false) Boolean updateSupport) throws Exception
+    {
+        if (file == null || file.isEmpty())
+        {
+            throw new ServiceException("请选择要导入的学籍文件");
+        }
+        if (file.getSize() > 10L * 1024 * 1024)
+        {
+            throw new ServiceException("导入文件不能超过 10MB");
+        }
+        SamStudentImportTaskHandler.Request request = new SamStudentImportTaskHandler.Request();
+        request.setUpdateSupport(Boolean.TRUE.equals(updateSupport));
+        OfficeTask task = officeTaskService.submit(SamStudentImportTaskHandler.TYPE,
+                SamStudentImportTaskHandler.BIZ_KEY, file.getOriginalFilename(), file.getBytes(), request);
+        return AjaxResult.success("学籍导入任务已提交", task);
     }
 }
