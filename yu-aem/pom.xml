@@ -14,6 +14,8 @@
     <properties>
         <!-- JaCoCo 行覆盖率防回归棘轮（Q1 第十七批补测 aem 长尾12控制器接口层：评教问卷/问题/结果/统计、考试安排/监考/座位、成绩复核/统计/权重、督导记录、GPA算法配置，实测 ~16.3%，下限取 0.14；G5/V6.6 全量复跑实测 17.28%（388/2246），下限上调至 0.15） -->
         <jacoco.line.minimum>0.15</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 132/1054=12.52%，实测减 2 点取 0.10） -->
+        <jacoco.branch.minimum>0.10</jacoco.branch.minimum>
     </properties>
 
     <description>

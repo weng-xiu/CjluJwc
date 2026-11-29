@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
 import com.yu.web.domain.StatusReportBatch;
+import com.yu.web.domain.StatusReportExportResult;
 import com.yu.web.domain.StatusReportField;
 
 /**
@@ -58,4 +59,8 @@ public interface IStatusReportService
 
     /** 导出报盘文件，并回填批次导出状态 */
     public void exportExcel(HttpServletResponse response, String reportType, String reportYear, Long deptId, Long batchId, String operator);
+
+    /** 生成报盘文件字节，并回填批次导出状态；供异步任务与同步下载共用 */
+    public StatusReportExportResult exportExcelBytes(String reportType, String reportYear, Long deptId,
+            Long batchId, String operator);
 }

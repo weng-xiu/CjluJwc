@@ -15,6 +15,8 @@
         <!-- JaCoCo 行覆盖率防回归棘轮（G5/V6.7 首次建基线）：全量单测复跑实测 15.23%（219/1438，23 例），
              下限按「实测 − 2 点」取 0.13 -->
         <jacoco.line.minimum>0.13</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 72/468=15.38%，实测减 2 点取 0.13） -->
+        <jacoco.branch.minimum>0.13</jacoco.branch.minimum>
     </properties>
 
     <description>

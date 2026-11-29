@@ -19,6 +19,12 @@ public class CacheConstants
     public static final String LOGIN_TOKEN_INDEX_KEY = "login_tokens_index";
 
     /**
+     * JWT 吊销名单（S-4）：value 为 true，TTL 覆盖令牌绝对有效期。
+     * 新令牌使用 jti，旧令牌回退使用 login_user_key（会话 uuid）。
+     */
+    public static final String JWT_REVOKED_KEY = "jwt_revoked:";
+
+    /**
      * 验证码 redis key
      */
     public static final String CAPTCHA_CODE_KEY = "captcha_codes:";

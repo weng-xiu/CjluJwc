@@ -1,8 +1,11 @@
 package com.yu.web.controller.system;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -20,6 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -33,8 +37,11 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
+import com.yu.common.office.OfficeTask;
+import com.yu.common.office.OfficeTaskService;
 import com.yu.web.domain.StatusReportBatch;
 import com.yu.web.service.IStatusReportService;
+import com.yu.web.task.StatusReportExportTaskHandler;
 
 /**
  * 教育部状态数据上报控制器契约测试（G5）。
@@ -48,6 +55,9 @@ class StatusReportControllerMockMvcTest
 {
     @Mock
     private IStatusReportService statusReportService;
+
+    @Mock
+    private OfficeTaskService officeTaskService;
 
     @InjectMocks
     private StatusReportController controller;
@@ -126,6 +136,48 @@ class StatusReportControllerMockMvcTest
                 .andExpect(jsonPath("$.data").exists());
 
         verify(statusReportService).generateBatch(any(StatusReportBatch.class), eq("tester"));
+    }
+
+    @Test
+    @DisplayName("POST /exportAsync：提交通用报盘导出任务并返回 taskId")
+    void exportAsyncSubmitsOfficeTask() throws Exception
+    {
+        OfficeTask task = new OfficeTask();
+        task.setTaskId(9L);
+        when(officeTaskService.submit(eq(StatusReportExportTaskHandler.TYPE),
+                eq("direct:01:2026:10"), isNull(), isNull(),
+                any(StatusReportExportTaskHandler.Request.class))).thenReturn(task);
+
+        mockMvc.perform(post("/system/statusReport/exportAsync")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reportType\":\"01\",\"reportYear\":\"2026\",\"deptId\":10}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data.taskId").value(9));
+
+        ArgumentCaptor<StatusReportExportTaskHandler.Request> captor =
+                ArgumentCaptor.forClass(StatusReportExportTaskHandler.Request.class);
+        verify(officeTaskService).submit(eq(StatusReportExportTaskHandler.TYPE),
+                eq("direct:01:2026:10"), isNull(), isNull(), captor.capture());
+        assertEquals("01", captor.getValue().getReportType());
+        assertEquals("2026", captor.getValue().getReportYear());
+        assertEquals(10L, captor.getValue().getDeptId());
+    }
+
+    @Test
+    @DisplayName("POST /exportAsync：非法 ID 在提交任务前被拒绝")
+    void exportAsyncRejectsInvalidIds() throws Exception
+    {
+        mockMvc.perform(post("/system/statusReport/exportAsync")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reportType\":\"01\",\"deptId\":-1}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(post("/system/statusReport/exportAsync")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"batchId\":0}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(officeTaskService);
     }
 
     @Test

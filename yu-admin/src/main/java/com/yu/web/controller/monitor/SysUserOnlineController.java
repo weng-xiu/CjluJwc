@@ -20,6 +20,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.core.redis.RedisCache;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.StringUtils;
+import com.yu.framework.web.service.TokenService;
 import com.yu.system.domain.SysUserOnline;
 import com.yu.system.service.ISysUserOnlineService;
 
@@ -37,6 +38,9 @@ public class SysUserOnlineController extends BaseController
 
     @Autowired
     private RedisCache redisCache;
+
+    @Autowired
+    private TokenService tokenService;
 
     @PreAuthorize("@ss.hasPermi('monitor:online:list')")
     @GetMapping("/list")
@@ -77,7 +81,7 @@ public class SysUserOnlineController extends BaseController
     @DeleteMapping("/{tokenId}")
     public AjaxResult forceLogout(@PathVariable String tokenId)
     {
-        redisCache.deleteObject(CacheConstants.LOGIN_TOKEN_KEY + tokenId);
+        tokenService.delLoginUser(tokenId);
         return success();
     }
 }

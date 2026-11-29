@@ -2,6 +2,7 @@ package com.yu.web.controller.monitor;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -28,13 +29,14 @@ import com.yu.common.constant.CacheConstants;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.core.redis.RedisCache;
+import com.yu.framework.web.service.TokenService;
 import com.yu.system.domain.SysUserOnline;
 import com.yu.system.service.ISysUserOnlineService;
 
 /**
  * 在线用户监控接口层测试（Q1 第六批：MockMvc standalone）。
  * 校验遍历登录令牌缓存键装配在线用户列表（空缓存 / 单会话默认转换分支），
- * 以及强退用户删除对应 LOGIN_TOKEN_KEY 缓存键的契约；
+ * 以及强退用户统一委托 TokenService 删除会话并写入 jti 吊销名单的契约；
  * 在线用户对象组装与筛选策略由服务层覆盖。
  */
 @ExtendWith(MockitoExtension.class)
@@ -46,6 +48,9 @@ class SysUserOnlineControllerMockMvcTest {
 
     @Mock
     private RedisCache redisCache;
+
+    @Mock
+    private TokenService tokenService;
 
     @InjectMocks
     private SysUserOnlineController controller;
@@ -88,12 +93,13 @@ class SysUserOnlineControllerMockMvcTest {
     }
 
     @Test
-    @DisplayName("forceLogout：删除对应登录令牌缓存键")
+    @DisplayName("forceLogout：统一走 TokenService，不再绕过 jti 吊销名单")
     void forceLogout_deletesTokenKey() throws Exception {
         mockMvc.perform(delete("/monitor/online/xyz"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200));
 
-        verify(redisCache).deleteObject(CacheConstants.LOGIN_TOKEN_KEY + "xyz");
+        verify(tokenService).delLoginUser("xyz");
+        verify(redisCache, never()).deleteObject(anyString());
     }
 }

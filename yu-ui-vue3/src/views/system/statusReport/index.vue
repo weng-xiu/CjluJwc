@@ -42,9 +42,17 @@
               type="warning"
               icon="Download"
               size="small"
+              :disabled="exportRunning"
               @click="handleDirectExport"
               v-hasPermi="['system:statusReport:export']"
             >直接导出报盘</el-button>
+            <el-button
+              v-if="exportTaskId"
+              type="info"
+              icon="Refresh"
+              size="small"
+              @click="openExportProgress"
+            >导出进度</el-button>
           </el-form-item>
         </el-form>
 
@@ -154,6 +162,7 @@
                 link
                 type="primary"
                 icon="Download"
+                :disabled="exportRunning"
                 @click="handleExport(scope.row)"
                 v-hasPermi="['system:statusReport:export']"
               >导出</el-button>
@@ -232,6 +241,25 @@
         </el-table>
       </el-tab-pane>
     </el-tabs>
+
+    <app-batch-progress
+      v-model="exportProgressOpen"
+      title="报盘异步导出"
+      :running="exportRunning"
+      :indeterminate="exportRunning && !exportTotal"
+      :total="exportTotal"
+      :done="exportDone"
+      :success="exportSucceeded ? exportTotal : 0"
+      :failed="exportTaskId && !exportRunning && !exportSucceeded ? 1 : 0"
+      :tip-text="exportProgressTip"
+      @cancel="handleExportBackground"
+      @closed="handleExportProgressClosed">
+      <template #detail>
+        <p v-if="exportResultMessage" style="margin:12px 0 0;color:var(--dt-text-secondary);font-size:13px;line-height:1.6;word-break:break-word;">{{ exportResultMessage }}</p>
+        <el-button v-if="exportTaskId && !exportRunning && !exportSucceeded" type="primary" size="small" style="margin-top:12px;" @click="resumeExportTask">重试查询</el-button>
+        <el-button v-if="exportSucceeded" type="success" size="small" style="margin-top:12px;" @click="downloadExportFile">下载报盘</el-button>
+      </template>
+    </app-batch-progress>
   </div>
 </template>
 
@@ -241,7 +269,9 @@
 // size mini → small；@keyup.enter.native → @keyup.enter；
 // el-tabs tab-click 回调参数 element-plus 中取 tab.paneName（原 tab.name）。
 // 状态上报（教育部报盘）数据预览/批次/字段映射业务逻辑不变。
-import { listReportFields, getDeptOptions, previewReportData, listReportBatch, generateReport, submitReport, cancelReport, delReportBatch } from '@/api/system/statusReport'
+import { saveAs } from 'file-saver'
+import { listReportFields, getDeptOptions, previewReportData, listReportBatch, generateReport, exportReportAsync, submitReport, cancelReport, delReportBatch } from '@/api/system/statusReport'
+import { getOfficeTask, downloadOfficeTask } from '@/api/common/officeTask'
 
 export default {
   name: 'StatusReport',
@@ -284,7 +314,19 @@ export default {
         reportYear: undefined,
         batchStatus: undefined,
         reportName: undefined
-      }
+      },
+      // 报盘异步导出
+      exportTaskId: null,
+      exportTimer: null,
+      exportPollFailures: 0,
+      exportProgressOpen: false,
+      exportRunning: false,
+      exportSucceeded: false,
+      exportFileName: '',
+      exportTotal: 0,
+      exportDone: 0,
+      exportProgressTip: '正在生成报盘文件…',
+      exportResultMessage: ''
     }
   },
   computed: {
@@ -305,6 +347,9 @@ export default {
     this.loadFields()
     this.loadPreview()
     this.loadFieldTable()
+  },
+  beforeUnmount() {
+    this.stopExportPolling()
   },
   methods: {
     handleTabClick(tab) {
@@ -387,24 +432,137 @@ export default {
       const hit = this.deptOptions.filter(d => d.deptId === deptId)
       return hit.length ? hit[0].deptName : ''
     },
-    /** 未生成批次时按当前条件直接导出 */
+    /** 未生成批次时按当前条件直接异步导出 */
     handleDirectExport() {
       if (!this.previewQuery.reportType) {
         this.$modal.msgError('请先选择上报类型')
         return
       }
-      const type = this.currentTypeName
-      const year = this.previewQuery.reportYear || 'all'
-      this.download('system/statusReport/export', {
+      this.submitExport({
         reportType: this.previewQuery.reportType,
         reportYear: this.previewQuery.reportYear,
         deptId: this.previewQuery.deptId
-      }, type + '_' + year + '.xlsx')
+      })
     },
     handleExport(row) {
-      this.download('system/statusReport/export', {
-        batchId: row.batchId
-      }, (row.reportName || ('batch_' + row.batchId)) + '.xlsx')
+      this.submitExport({ batchId: row.batchId })
+    },
+    submitExport(request) {
+      if (this.exportRunning) return
+      this.stopExportPolling()
+      this.exportRunning = true
+      exportReportAsync(request).then(res => {
+        const task = res.data || {}
+        if (task.taskId == null) {
+          this.exportRunning = false
+          this.$modal.msgError('报盘导出任务提交失败')
+          return
+        }
+        this.exportTaskId = task.taskId
+        this.exportPollFailures = 0
+        this.exportSucceeded = false
+        this.exportFileName = ''
+        this.exportTotal = 0
+        this.exportDone = 0
+        this.exportProgressTip = '正在查询数据并生成报盘文件…'
+        this.exportResultMessage = ''
+        this.exportProgressOpen = true
+        this.pollExportTask()
+      }).catch(() => {
+        this.exportRunning = false
+      })
+    },
+    openExportProgress() {
+      if (this.exportTaskId == null) return
+      if (this.exportSucceeded) {
+        this.exportProgressOpen = true
+        return
+      }
+      if (this.exportRunning) {
+        this.exportProgressOpen = true
+        return
+      }
+      this.resumeExportTask()
+    },
+    handleExportBackground() {
+      this.exportProgressOpen = false
+    },
+    handleExportProgressClosed() {
+      if (this.activeTab === 'batch') this.loadBatch()
+    },
+    resumeExportTask() {
+      if (this.exportTaskId == null) return
+      this.stopExportPolling()
+      this.exportPollFailures = 0
+      this.exportRunning = true
+      this.exportSucceeded = false
+      this.exportProgressOpen = true
+      this.exportResultMessage = ''
+      this.exportProgressTip = '正在重新查询任务状态…'
+      this.pollExportTask()
+    },
+    pollExportTask() {
+      const taskId = this.exportTaskId
+      if (taskId == null) return
+      getOfficeTask(taskId).then(res => {
+        if (this.exportTaskId !== taskId) return
+        const task = res.data || {}
+        const terminal = task.terminal === true || task.taskStatus === '2' || task.taskStatus === '3'
+        this.exportTotal = Number(task.totalCount) || 0
+        this.exportDone = Number(task.processedCount) || 0
+        this.exportRunning = !terminal
+        this.exportProgressTip = this.exportTotal > 0
+          ? `已生成 ${this.exportDone}/${this.exportTotal} 行`
+          : '正在查询数据并生成报盘文件…'
+        this.exportPollFailures = 0
+        if (!terminal) {
+          this.exportTimer = setTimeout(() => this.pollExportTask(), 1000)
+          return
+        }
+        const payload = this.parseExportResult(task.resultJson)
+        this.exportFileName = task.resultFileName || '报盘.xlsx'
+        this.exportResultMessage = payload.message || task.errorMsg || (task.taskStatus === '2' ? '报盘导出完成' : '报盘导出失败')
+        if (task.taskStatus === '2') {
+          this.exportSucceeded = true
+          this.exportProgressTip = '报盘已生成，可下载文件'
+          this.downloadExportFile()
+          this.$modal.msgSuccess(this.exportResultMessage)
+        } else {
+          this.exportSucceeded = false
+          this.exportProgressTip = '报盘导出失败'
+          this.$modal.msgError(task.errorMsg || '报盘导出失败，请查看任务详情')
+        }
+        this.stopExportPolling()
+        if (this.activeTab === 'batch') this.loadBatch()
+      }).catch(() => {
+        if (this.exportTaskId !== taskId) return
+        this.exportPollFailures += 1
+        if (this.exportPollFailures < 3) {
+          this.exportTimer = setTimeout(() => this.pollExportTask(), 2000)
+          return
+        }
+        this.stopExportPolling()
+        this.exportRunning = false
+        this.exportSucceeded = false
+        this.exportProgressOpen = true
+        this.exportProgressTip = '任务状态查询失败'
+        this.exportResultMessage = '暂时无法获取任务状态，后台任务可能仍在执行。请点击“重试查询”继续查看。'
+      })
+    },
+    downloadExportFile() {
+      if (!this.exportTaskId || !this.exportSucceeded) return
+      downloadOfficeTask(this.exportTaskId).then(res => {
+        const blob = res.data instanceof Blob ? res.data : new Blob([res.data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' })
+        saveAs(blob, this.exportFileName || '报盘.xlsx')
+      }).catch(() => {})
+    },
+    parseExportResult(json) {
+      if (!json) return {}
+      try { return JSON.parse(json) } catch (e) { return {} }
+    },
+    stopExportPolling() {
+      if (this.exportTimer) clearTimeout(this.exportTimer)
+      this.exportTimer = null
     },
     loadBatch() {
       this.batchLoading = true

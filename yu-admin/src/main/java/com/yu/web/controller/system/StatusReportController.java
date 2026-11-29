@@ -4,6 +4,7 @@ import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,8 +21,11 @@ import com.yu.common.core.domain.AjaxResult;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.enums.LimitType;
+import com.yu.common.office.OfficeTask;
+import com.yu.common.office.OfficeTaskService;
 import com.yu.web.domain.StatusReportBatch;
 import com.yu.web.service.IStatusReportService;
+import com.yu.web.task.StatusReportExportTaskHandler;
 
 /**
  * 教育部状态数据上报Controller
@@ -38,6 +42,9 @@ public class StatusReportController extends BaseController
 {
     @Autowired
     private IStatusReportService statusReportService;
+
+    @Autowired
+    private OfficeTaskService officeTaskService;
 
     /** 字段映射说明（页面口径展示与预览列定义） */
     @PreAuthorize("@ss.hasPermi('system:statusReport:query')")
@@ -101,6 +108,18 @@ public class StatusReportController extends BaseController
             @RequestParam(required = false) Long deptId)
     {
         statusReportService.exportExcel(response, reportType, reportYear, deptId, batchId, getUsername());
+    }
+
+    /** 报盘异步导出：任务先落库，由通用 Office 线程池执行并持久化结果文件 */
+    @PreAuthorize("@ss.hasPermi('system:statusReport:export')")
+    @RateLimiter(time = 60, count = 20, limitType = LimitType.IP)
+    @Log(title = "状态数据上报", businessType = BusinessType.EXPORT)
+    @PostMapping("/exportAsync")
+    public AjaxResult exportAsync(@RequestBody @Validated StatusReportExportTaskHandler.Request request)
+    {
+        OfficeTask task = officeTaskService.submit(StatusReportExportTaskHandler.TYPE,
+                StatusReportExportTaskHandler.bizKey(request), null, null, request);
+        return AjaxResult.success("报盘导出任务已提交", task);
     }
 
     /** 标记批次已上报 */

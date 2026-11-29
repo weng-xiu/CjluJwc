@@ -1,5 +1,6 @@
 package com.yu.common.utils.poi;
 
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -589,6 +590,49 @@ public class ExcelUtil<T>
         response.setCharacterEncoding("utf-8");
         this.init(list, sheetName, title, Type.EXPORT);
         exportExcel(response);
+    }
+
+    /**
+     * 导出为内存字节，供异步任务持久化与跨实例下载。
+     *
+     * <p>与 {@link #exportExcel(HttpServletResponse)} 不同，这里不吞写盘异常；
+     * 生成失败必须让异步任务进入失败终态，不能留下空文件或伪装成功。</p>
+     *
+     * @param list 导出数据集合
+     * @param sheetName 工作表名称
+     * @return xlsx 字节
+     */
+    public byte[] exportExcelBytes(List<T> list, String sheetName)
+    {
+        return exportExcelBytes(list, sheetName, StringUtils.EMPTY);
+    }
+
+    /**
+     * 导出为内存字节，供异步任务持久化与跨实例下载。
+     *
+     * @param list 导出数据集合
+     * @param sheetName 工作表名称
+     * @param title 标题
+     * @return xlsx 字节
+     */
+    public byte[] exportExcelBytes(List<T> list, String sheetName, String title)
+    {
+        this.init(list, sheetName, title, Type.EXPORT);
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream())
+        {
+            writeSheet();
+            wb.write(out);
+            return out.toByteArray();
+        }
+        catch (IOException e)
+        {
+            log.error("导出Excel字节异常{}", e.getMessage());
+            throw new UtilException("导出Excel失败，请联系网站管理员！", e);
+        }
+        finally
+        {
+            IOUtils.closeQuietly(wb);
+        }
     }
 
     /**

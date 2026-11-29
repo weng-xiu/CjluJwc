@@ -177,6 +177,33 @@ class ExcelUtilTest
     }
 
     @Test
+    @DisplayName("exportExcelBytes：异步导出返回可回读的 xlsx 字节，两个重载行为一致")
+    void exportSingleSheetBytes() throws Exception
+    {
+        byte[] withTitle = new ExcelUtil<>(ExportVo.class)
+                .exportExcelBytes(List.of(sample()), "成绩表", "成绩汇总");
+        assertTrue(withTitle.length > 0, "内存导出必须写出非空字节流");
+        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(withTitle)))
+        {
+            Sheet sheet = workbook.getSheetAt(0);
+            assertEquals("成绩表", sheet.getSheetName());
+            assertEquals("成绩汇总", text(sheet, 0, 0));
+            assertEquals("张三", text(sheet, 3, 1));
+        }
+
+        byte[] withoutTitle = new ExcelUtil<>(ExportVo.class)
+                .exportExcelBytes(List.of(sample()), "成绩表");
+        assertTrue(withoutTitle.length > 0, "无标题重载也必须生成工作簿");
+        try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(withoutTitle)))
+        {
+            Sheet sheet = workbook.getSheetAt(0);
+            assertEquals("成绩表", sheet.getSheetName());
+            assertEquals("编号", text(sheet, 0, 0), "无标题重载从子表头开始");
+            assertEquals("张三", text(sheet, 2, 1));
+        }
+    }
+
+    @Test
     @DisplayName("exportExcel：下拉 ≤15 项走显式列表，>15 项落到隐藏 sheet 并由名称引用")
     void exportTemplateCombo() throws Exception
     {

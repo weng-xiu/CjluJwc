@@ -14,6 +14,8 @@
     <properties>
         <!-- JaCoCo 行覆盖率防回归棘轮（Q1 第十六批收口 dis 数据交换日志接口层，实测 ~28.9%，下限取 0.27；G5/V6.6 全量复跑实测 34.92%（352/1008），下限上调至 0.32）-->
         <jacoco.line.minimum>0.32</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 80/384=20.83%，实测减 2 点取 0.18） -->
+        <jacoco.branch.minimum>0.18</jacoco.branch.minimum>
     </properties>
 
     <description>

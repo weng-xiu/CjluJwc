@@ -25,6 +25,11 @@ export function generateReport(data) {
   return request({ url: '/system/statusReport/generate', method: 'post', data })
 }
 
+// 异步导出报盘
+export function exportReportAsync(data) {
+  return request({ url: '/system/statusReport/exportAsync', method: 'post', data })
+}
+
 // 标记批次已上报
 export function submitReport(batchId) {
   return request({ url: '/system/statusReport/submit/' + batchId, method: 'put' })

@@ -231,6 +231,19 @@ public class TokenService
                 Claims claims = parseToken(token);
                 // 解析对应的权限以及用户信息
                 String uuid = (String) claims.get(Constants.LOGIN_USER_KEY);
+                if (StringUtils.isEmpty(uuid))
+                {
+                    return null;
+                }
+                // S-4：退出/强退先删 Redis 会话，再写 jti 吊销名单，确保签名仍有效的令牌也不能重放。
+                // 升级前签发的旧令牌没有 jti，使用会话 uuid 回退判定。
+                String jti = claims.getId();
+                String revocationId = StringUtils.isNotEmpty(jti) ? jti : uuid;
+                if (Boolean.TRUE.equals(redisCache.hasKey(getRevokedKey(revocationId))))
+                {
+                    log.info("令牌已吊销，拒绝访问：jti={}", revocationId);
+                    return null;
+                }
                 String userKey = getTokenKey(uuid);
                 LoginUser user = redisCache.getCacheObject(userKey);
                 return user;
@@ -265,6 +278,9 @@ public class TokenService
             redisCache.deleteObject(userKey);
             // 同步从在线令牌索引集合中移除，避免遗留失效成员
             redisCache.setRemove(CacheConstants.LOGIN_TOKEN_INDEX_KEY, token);
+            // TTL 覆盖 JWT 最大绝对有效期；到期后令牌本身也会因 exp 失效，无需永久保留名单。
+            redisCache.setCacheObject(getRevokedKey(token), Boolean.TRUE,
+                    Math.max(1, maxLifetime), TimeUnit.MINUTES);
         }
     }
 
@@ -283,6 +299,7 @@ public class TokenService
 
         Map<String, Object> claims = new HashMap<>();
         claims.put(Constants.LOGIN_USER_KEY, token);
+        claims.put("jti", token);
         claims.put(Constants.JWT_USERNAME, loginUser.getUsername());
         // S-4：显式写入 exp。Redis TTL 仍是逐请求的滑动有效期，exp 只做绝对上限——
         // 即使 Redis 中的会话被续期，令牌也不可能无限期有效；续期不会越过该窗口。
@@ -436,6 +453,11 @@ public class TokenService
     private String getTokenKey(String uuid)
     {
         return CacheConstants.LOGIN_TOKEN_KEY + uuid;
+    }
+
+    private String getRevokedKey(String jti)
+    {
+        return CacheConstants.JWT_REVOKED_KEY + jti;
     }
 
     /**

@@ -4,14 +4,23 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.clearInvocations;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,6 +29,8 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
+import com.yu.common.constant.CacheConstants;
+import com.yu.common.constant.Constants;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.core.redis.RedisCache;
@@ -28,9 +39,10 @@ import io.jsonwebtoken.Claims;
 /**
  * TokenService 的 S-4 安全语义测试。
  *
- * <p>钉住两件事：① 签发令牌必须带 {@code exp} 声明，且窗口等于 {@code token.maxLifetime}
- * 而不是滑动有效期 {@code token.expireTime}（否则 30 分钟后的滑动续期会被 jjwt 直接判过期，
- * 用户被无谓登出）；② 非本地/测试 profile 缺 {@code TOKEN_SECRET} 时必须启动失败。
+ * <p>钉住三件事：① 签发令牌必须带 {@code jti} 与 {@code exp} 声明，且窗口等于
+ * {@code token.maxLifetime} 而不是滑动有效期 {@code token.expireTime}（否则 30 分钟后的滑动续期会被
+ * jjwt 直接判过期，用户被无谓登出）；② 退出/强退写入带 TTL 的吊销名单，已吊销令牌即使命中会话缓存
+ * 也不能重放；③ 非本地/测试 profile 缺 {@code TOKEN_SECRET} 时必须启动失败。
  */
 class TokenServiceTest
 {
@@ -43,7 +55,7 @@ class TokenServiceTest
     }
 
     @Test
-    @DisplayName("签发令牌写入 exp = 当前时间 + maxLifetime（且不是 expireTime）")
+    @DisplayName("签发令牌写入 jti 与 exp = 当前时间 + maxLifetime（且不是 expireTime）")
     void createToken_writesExpirationBoundToMaxLifetime() throws Exception
     {
         TokenService tokenService = newService(SECRET, "dev", 30, 720);
@@ -59,6 +71,8 @@ class TokenServiceTest
                 "exp 应落在 maxLifetime(720) 窗口内，实际剩余 " + remainingMinutes + " 分钟");
         assertEquals("zhangsan", claims.getSubject(), "用户名仍通过 sub 声明下发");
         assertNotNull(claims.get("login_user_key"), "会话 uuid 声明不得丢失");
+        assertEquals(loginUser.getToken(), claims.getId(), "新令牌 jti 必须与会话 uuid 一致，支持统一吊销");
+        assertEquals(claims.get("login_user_key"), claims.getId(), "login_user_key 与 jti 不得漂移");
     }
 
     @Test
@@ -77,6 +91,79 @@ class TokenServiceTest
         assertNull(tokenService.getLoginUser(request));
         // 过期判定必须发生在 Redis 查询之前：否则缓存命中的过期令牌仍会被放行
         verifyNoInteractions(redisCache);
+    }
+
+    @Test
+    @DisplayName("退出/强退写入 jti 吊销名单，TTL 覆盖 JWT 最大绝对有效期")
+    void delLoginUser_writesRevocationEntryWithMaxLifetimeTtl()
+    {
+        TokenService tokenService = newService(SECRET, "dev", 30, 720);
+        RedisCache redisCache = (RedisCache) ReflectionTestUtils.getField(tokenService, "redisCache");
+
+        tokenService.delLoginUser("session-id");
+
+        verify(redisCache).deleteObject(CacheConstants.LOGIN_TOKEN_KEY + "session-id");
+        verify(redisCache).setRemove(CacheConstants.LOGIN_TOKEN_INDEX_KEY, "session-id");
+        verify(redisCache).setCacheObject(CacheConstants.JWT_REVOKED_KEY + "session-id",
+                Boolean.TRUE, 720, TimeUnit.MINUTES);
+    }
+
+    @Test
+    @DisplayName("已吊销令牌即使仍命中 Redis 会话缓存也不得放行")
+    void getLoginUser_revokedToken_doesNotReadSessionCache()
+    {
+        TokenService tokenService = newService(SECRET, "dev", 30, 720);
+        LoginUser loginUser = newLoginUser("zhangsan");
+        String token = tokenService.createToken(loginUser);
+        RedisCache redisCache = (RedisCache) ReflectionTestUtils.getField(tokenService, "redisCache");
+        clearInvocations(redisCache);
+        when(redisCache.hasKey(CacheConstants.JWT_REVOKED_KEY + loginUser.getToken())).thenReturn(true);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer " + token);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+
+        assertNull(tokenService.getLoginUser(request));
+        verify(redisCache).hasKey(CacheConstants.JWT_REVOKED_KEY + loginUser.getToken());
+        verify(redisCache, never()).getCacheObject(anyString());
+    }
+
+    @Test
+    @DisplayName("升级前无 jti 的旧令牌按 login_user_key 回退吊销判定")
+    void getLoginUser_legacyTokenWithoutJti_usesSessionIdForRevocation()
+    {
+        TokenService tokenService = newService(SECRET, "dev", 30, 720);
+        Map<String, Object> claims = new HashMap<>();
+        claims.put(Constants.LOGIN_USER_KEY, "legacy-session");
+        String token = tokenService.createToken(claims,
+                new Date(System.currentTimeMillis() + 60_000L));
+        RedisCache redisCache = (RedisCache) ReflectionTestUtils.getField(tokenService, "redisCache");
+        when(redisCache.hasKey(CacheConstants.JWT_REVOKED_KEY + "legacy-session")).thenReturn(true);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer " + token);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+
+        assertNull(tokenService.getLoginUser(request));
+        verify(redisCache).hasKey(CacheConstants.JWT_REVOKED_KEY + "legacy-session");
+        verify(redisCache, never()).getCacheObject(anyString());
+    }
+
+    @Test
+    @DisplayName("未吊销令牌仍按 login_user_key 返回 Redis 会话")
+    void getLoginUser_unrevokedToken_returnsCachedUser()
+    {
+        TokenService tokenService = newService(SECRET, "dev", 30, 720);
+        LoginUser loginUser = newLoginUser("lisi");
+        String token = tokenService.createToken(loginUser);
+        RedisCache redisCache = (RedisCache) ReflectionTestUtils.getField(tokenService, "redisCache");
+        clearInvocations(redisCache);
+        when(redisCache.hasKey(CacheConstants.JWT_REVOKED_KEY + loginUser.getToken())).thenReturn(false);
+        when(redisCache.getCacheObject(CacheConstants.LOGIN_TOKEN_KEY + loginUser.getToken()))
+                .thenReturn(loginUser);
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.addHeader("Authorization", "Bearer " + token);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+
+        assertSame(loginUser, tokenService.getLoginUser(request));
     }
 
     @Test

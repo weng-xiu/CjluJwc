@@ -1,5 +1,6 @@
 package com.yu.web.service.impl;
 
+import java.io.IOException;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -7,12 +8,14 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.yu.common.exception.ServiceException;
+import com.yu.common.exception.UtilException;
 import com.yu.common.utils.DateUtils;
 import com.yu.common.utils.StringUtils;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.web.domain.StatusCourseVo;
 import com.yu.web.domain.StatusGradeVo;
 import com.yu.web.domain.StatusReportBatch;
+import com.yu.web.domain.StatusReportExportResult;
 import com.yu.web.domain.StatusReportField;
 import com.yu.web.domain.StatusStudentVo;
 import com.yu.web.domain.StatusTeacherVo;
@@ -186,9 +189,26 @@ public class StatusReportServiceImpl implements IStatusReportService
         return statusReportMapper.deleteBatchById(batch.getBatchId());
     }
 
-    @SuppressWarnings({ "unchecked", "rawtypes" })
     @Override
     public void exportExcel(HttpServletResponse response, String reportType, String reportYear, Long deptId,
+            Long batchId, String operator)
+    {
+        StatusReportExportResult result = exportExcelBytes(reportType, reportYear, deptId, batchId, operator);
+        response.setContentType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        response.setCharacterEncoding("utf-8");
+        try
+        {
+            response.getOutputStream().write(result.getData());
+        }
+        catch (IOException e)
+        {
+            throw new UtilException("导出Excel失败，请联系网站管理员！", e);
+        }
+    }
+
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    @Override
+    public StatusReportExportResult exportExcelBytes(String reportType, String reportYear, Long deptId,
             Long batchId, String operator)
     {
         StatusReportBatch batch = batchId == null ? null : requireBatch(batchId);
@@ -202,7 +222,8 @@ public class StatusReportServiceImpl implements IStatusReportService
         List<?> rows = selectReportData(type, year, scopeDeptId);
         Class<?> voClass = voClassOf(type);
         ExcelUtil util = new ExcelUtil(voClass);
-        util.exportExcel(response, (List) rows, reportTypeName(type) + "报盘-" + StringUtils.trimToEmpty(year));
+        String sheetName = reportTypeName(type) + "报盘-" + StringUtils.trimToEmpty(year);
+        byte[] data = util.exportExcelBytes((List) rows, sheetName);
         if (batch != null && !"2".equals(batch.getBatchStatus()))
         {
             StatusReportBatch update = new StatusReportBatch();
@@ -213,6 +234,7 @@ public class StatusReportServiceImpl implements IStatusReportService
             update.setUpdateTime(DateUtils.getNowDate());
             statusReportMapper.updateBatch(update);
         }
+        return new StatusReportExportResult(data, sheetName + ".xlsx", rows.size(), type, year, batchId);
     }
 
     /** 上报类型对应的报盘对象，决定导出列与表头 */
