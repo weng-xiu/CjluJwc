@@ -1,5 +1,6 @@
 package com.yu.system.service.impl;
 
+import java.util.Date;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -72,5 +73,11 @@ public class SysOperLogServiceImpl implements ISysOperLogService
     public void cleanOperLog()
     {
         operLogMapper.cleanOperLog();
+    }
+
+    @Override
+    public int deleteExpired(Date operBefore, int limit)
+    {
+        return operLogMapper.deleteExpired(operBefore, limit);
     }
 }

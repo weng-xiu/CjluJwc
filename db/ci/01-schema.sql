@@ -2616,7 +2616,8 @@ CREATE TABLE `tpm_lottery_task` (
   `active_round` bigint GENERATED ALWAYS AS ((case when ((`del_flag` = _utf8mb4'0') and (`task_status` in (_utf8mb4'0',_utf8mb4'1'))) then `round_id` else NULL end)) STORED COMMENT '活动任务轮次（仅用于唯一约束，业务不读写）',
   PRIMARY KEY (`task_id`),
   UNIQUE KEY `uk_lottery_task_active` (`active_round`),
-  KEY `idx_lottery_task_round` (`round_id`,`create_time`)
+  KEY `idx_lottery_task_round` (`round_id`,`create_time`),
+  KEY `idx_lottery_task_status_end` (`task_status`,`end_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='选课抽签任务表';
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `tpm_selection_rule`;

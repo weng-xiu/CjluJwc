@@ -1,6 +1,8 @@
 package com.yu.system.mapper;
 
+import java.util.Date;
 import java.util.List;
+import org.apache.ibatis.annotations.Param;
 import com.yu.system.domain.SysOperLog;
 
 /**
@@ -45,4 +47,7 @@ public interface SysOperLogMapper
      * 清空操作日志
      */
     public void cleanOperLog();
+
+    /** 按操作时间分批删除超过保留期的日志。 */
+    int deleteExpired(@Param("operBefore") Date operBefore, @Param("limit") int limit);
 }

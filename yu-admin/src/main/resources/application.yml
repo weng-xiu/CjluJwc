@@ -14,11 +14,19 @@ ruoyi:
   # 验证码类型 math 数字计算 char 字符验证
   captchaType: math
 
-# 下载目录清理（S-3）：保留期与单批上限均可通过环境变量调整
+# 数据保留清理：日志与任务按保留期分批删除，异步 Office 任务沿用 expire_time
 yu:
   download-cleanup:
     retention-days: ${DOWNLOAD_RETENTION_DAYS:7}
     batch-size: ${DOWNLOAD_CLEANUP_BATCH_SIZE:500}
+  oper-log-retention:
+    retention-days: ${OPER_LOG_RETENTION_DAYS:180}
+    batch-size: ${OPER_LOG_CLEANUP_BATCH_SIZE:500}
+  lottery-task-retention:
+    retention-days: ${LOTTERY_TASK_RETENTION_DAYS:180}
+    batch-size: ${LOTTERY_TASK_CLEANUP_BATCH_SIZE:500}
+  office-task:
+    retention-days: ${OFFICE_TASK_RETENTION_DAYS:7}
 
 # 开发环境配置
 server:

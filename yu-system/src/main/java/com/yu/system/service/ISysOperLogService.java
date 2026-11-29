@@ -1,5 +1,6 @@
 package com.yu.system.service;
 
+import java.util.Date;
 import java.util.List;
 import com.yu.system.domain.SysOperLog;
 
@@ -45,4 +46,7 @@ public interface ISysOperLogService
      * 清空操作日志
      */
     public void cleanOperLog();
+
+    /** 按操作时间分批删除超过保留期的日志。 */
+    int deleteExpired(Date operBefore, int limit);
 }

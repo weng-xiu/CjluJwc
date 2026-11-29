@@ -150,6 +150,21 @@ class TpmLotteryTaskMapperXmlTest
     }
 
     @Test
+    @DisplayName("deleteExpiredTasks：只删除有结束时间的成功/失败任务，并限制单批数量")
+    void deleteExpiredTasks_onlyDeletesTerminalRowsBeforeCutoff()
+    {
+        String sql = normalize(boundSqlOf("deleteExpiredTasks",
+                params("endBefore", new Date(), "limit", 500)).getSql());
+
+        assertTrue(sql.contains("delete from tpm_lottery_task"), sql);
+        assertTrue(sql.contains("where task_status in ('2','3')"), sql);
+        assertTrue(sql.contains("end_time is not null"), sql);
+        assertTrue(sql.contains("end_time < ?"), sql);
+        assertTrue(sql.contains("limit ?"), sql);
+        assertFalse(sql.contains("${"), "保留清理不得使用字符串拼接：" + sql);
+    }
+
+    @Test
     @DisplayName("查询：按任务号与轮次最近一条，均过滤逻辑删除")
     void selects_filterDeleted()
     {

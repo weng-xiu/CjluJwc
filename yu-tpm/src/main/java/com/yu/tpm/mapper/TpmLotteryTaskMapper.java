@@ -56,4 +56,7 @@ public interface TpmLotteryTaskMapper
 
     /** 逻辑删除 */
     int deleteTpmLotteryTaskByTaskId(Long taskId);
+
+    /** 按结束时间分批删除超过保留期的终态任务。 */
+    int deleteExpiredTasks(@Param("endBefore") Date endBefore, @Param("limit") int limit);
 }

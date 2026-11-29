@@ -18,6 +18,8 @@ services:
     # 仍允许显式环境变量上调（如更长的合规留存期），但不会回落到 base 的本地联调默认 30 天。
     environment:
       LOG_MAX_HISTORY: ${LOG_MAX_HISTORY:-1095}
+      # 数据库操作日志与文本日志采用同一生产留存口径；需缩短时必须显式声明。
+      OPER_LOG_RETENTION_DAYS: ${OPER_LOG_RETENTION_DAYS:-1095}
 
   frontend:
     image: ${IMAGE_REGISTRY:-ghcr.io}/${IMAGE_NAMESPACE:?IMAGE_NAMESPACE 必填，格式 <owner>/cjlu-jwc}/admin-ui:${IMAGE_TAG:-latest}

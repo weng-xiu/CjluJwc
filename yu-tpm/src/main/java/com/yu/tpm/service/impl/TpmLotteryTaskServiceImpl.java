@@ -164,6 +164,12 @@ public class TpmLotteryTaskServiceImpl implements ITpmLotteryTaskService
         tpmLotteryTaskMapper.updateProgress(taskId, processed, total, admitted, rejected);
     }
 
+    @Override
+    public int deleteExpiredTasks(Date endBefore, int limit)
+    {
+        return tpmLotteryTaskMapper.deleteExpiredTasks(endBefore, limit);
+    }
+
     private String currentUsername()
     {
         try

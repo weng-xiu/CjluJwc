@@ -1,5 +1,6 @@
 package com.yu.tpm.service;
 
+import java.util.Date;
 import java.util.List;
 
 import com.yu.tpm.domain.TpmLotteryTask;
@@ -51,4 +52,7 @@ public interface ITpmLotteryTaskService
      * 与外层共用连接会让外部查询看不到未提交的进度。
      */
     void updateProgress(Long taskId, int processed, int total, int admitted, int rejected);
+
+    /** 按结束时间分批删除超过保留期的终态任务。 */
+    int deleteExpiredTasks(Date endBefore, int limit);
 }

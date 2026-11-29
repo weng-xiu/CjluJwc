@@ -141,4 +141,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         update tpm_lottery_task set del_flag = '2' where task_id = #{taskId}
     </update>
 
+    <!-- 只清理已终态且结束时间超过保留期的任务；活动任务和缺失结束时间的异常行保留。 -->
+    <delete id="deleteExpiredTasks">
+        delete from tpm_lottery_task
+        where task_status in ('2','3')
+          and end_time is not null
+          and end_time &lt; #{endBefore}
+        limit #{limit}
+    </delete>
+
 </mapper>

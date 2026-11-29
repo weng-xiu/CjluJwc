@@ -84,4 +84,11 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         truncate table sys_oper_log
     </update>
 
+    <!-- 保留期清理：按操作时间分批物理删除，避免单次删除大结果集。 -->
+    <delete id="deleteExpired">
+        delete from sys_oper_log
+        where oper_time &lt; #{operBefore}
+        limit #{limit}
+    </delete>
+
 </mapper> 
