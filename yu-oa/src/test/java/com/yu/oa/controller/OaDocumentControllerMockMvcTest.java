@@ -1,5 +1,6 @@
 package com.yu.oa.controller;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -89,6 +90,42 @@ class OaDocumentControllerMockMvcTest {
                 .andExpect(jsonPath("$.code").value(200));
 
         verify(oaDocumentService).insertOaDocument(any(OaDocument.class));
+    }
+
+    @Test
+    @DisplayName("add：富文本在传入 Service 前完成白名单清洗")
+    void add_sanitizesRichText() throws Exception {
+        when(oaDocumentService.insertOaDocument(any(OaDocument.class))).thenReturn(1);
+
+        mockMvc.perform(post("/oa/document")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"content\":\"<p class=\\\"ql-align-center\\\">正文</p>"
+                                + "<script>alert(1)</script><img src=\\\"/upload/x.png\\\" onerror=\\\"alert(2)\\\">\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200));
+
+        ArgumentCaptor<OaDocument> captor = ArgumentCaptor.forClass(OaDocument.class);
+        verify(oaDocumentService).insertOaDocument(captor.capture());
+        assertEquals("<p class=\"ql-align-center\">正文</p><img src=\"/upload/x.png\">",
+                captor.getValue().getContent());
+    }
+
+    @Test
+    @DisplayName("edit：更新路径同样清洗富文本")
+    void edit_sanitizesRichText() throws Exception {
+        when(oaDocumentService.updateOaDocument(any(OaDocument.class))).thenReturn(1);
+
+        mockMvc.perform(put("/oa/document")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"documentId\":3,\"content\":\"<p onclick=\\\"alert(1)\\\">修改正文</p>"
+                                + "<a href=\\\"javascript:alert(2)\\\">链接</a>\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200));
+
+        ArgumentCaptor<OaDocument> captor = ArgumentCaptor.forClass(OaDocument.class);
+        verify(oaDocumentService).updateOaDocument(captor.capture());
+        assertEquals("<p>修改正文</p><a rel=\"noopener noreferrer\">链接</a>",
+                captor.getValue().getContent());
     }
 
     @Test

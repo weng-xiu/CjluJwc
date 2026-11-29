@@ -16,6 +16,7 @@ import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.AjaxResult;
 import com.yu.common.enums.BusinessType;
+import com.yu.common.utils.html.RichTextSanitizer;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.oa.domain.OaMeeting;
@@ -122,6 +123,7 @@ public class OaMeetingController extends BaseController
     @PostMapping("/minutes")
     public AjaxResult saveMinutes(@RequestBody OaMeetingMinutes minutes)
     {
+        minutes.setContent(RichTextSanitizer.sanitize(minutes.getContent()));
         return toAjax(oaMeetingService.saveMinutes(minutes));
     }
 

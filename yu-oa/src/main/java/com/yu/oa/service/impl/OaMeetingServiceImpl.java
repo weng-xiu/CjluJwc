@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.common.utils.DateUtils;
 import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.html.RichTextSanitizer;
 import com.yu.common.exception.ServiceException;
 import com.yu.oa.domain.OaMeeting;
 import com.yu.oa.domain.OaMeetingMinutes;
@@ -165,6 +166,7 @@ public class OaMeetingServiceImpl implements IOaMeetingService
     @Transactional(rollbackFor = Exception.class)
     public int saveMinutes(OaMeetingMinutes minutes)
     {
+        minutes.setContent(RichTextSanitizer.sanitize(minutes.getContent()));
         minutes.setUpdateTime(DateUtils.getNowDate());
         OaMeetingMinutes exist = oaMeetingMinutesMapper.selectOaMeetingMinutesByMeetingId(minutes.getMeetingId());
         if (exist != null)

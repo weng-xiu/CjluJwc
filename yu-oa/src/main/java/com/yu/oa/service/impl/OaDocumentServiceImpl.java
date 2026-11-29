@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.common.utils.DateUtils;
 import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.html.RichTextSanitizer;
 import com.yu.oa.domain.OaDocument;
 import com.yu.oa.domain.OaDocumentAttach;
 import com.yu.oa.domain.OaDocumentCopy;
@@ -77,6 +78,7 @@ public class OaDocumentServiceImpl implements IOaDocumentService
     @Transactional(rollbackFor = Exception.class)
     public int insertOaDocument(OaDocument oaDocument)
     {
+        oaDocument.setContent(RichTextSanitizer.sanitize(oaDocument.getContent()));
         oaDocument.setCreateTime(DateUtils.getNowDate());
         oaDocument.setDocumentStatus("0");
         oaDocument.setOriginatorId(SecurityUtils.getLoginUser().getUserId());
@@ -91,6 +93,7 @@ public class OaDocumentServiceImpl implements IOaDocumentService
     @Transactional(rollbackFor = Exception.class)
     public int updateOaDocument(OaDocument oaDocument)
     {
+        oaDocument.setContent(RichTextSanitizer.sanitize(oaDocument.getContent()));
         oaDocument.setUpdateTime(DateUtils.getNowDate());
         oaDocumentAttachMapper.deleteOaDocumentAttachByDocumentId(oaDocument.getDocumentId());
         oaDocumentCopyMapper.deleteOaDocumentCopyByDocumentId(oaDocument.getDocumentId());

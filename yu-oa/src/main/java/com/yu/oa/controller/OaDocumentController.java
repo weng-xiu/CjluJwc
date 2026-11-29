@@ -17,6 +17,7 @@ import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.AjaxResult;
 import com.yu.common.enums.BusinessType;
+import com.yu.common.utils.html.RichTextSanitizer;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.oa.domain.OaDocument;
@@ -78,6 +79,7 @@ public class OaDocumentController extends BaseController
     @PostMapping
     public AjaxResult add(@RequestBody OaDocument oaDocument)
     {
+        oaDocument.setContent(RichTextSanitizer.sanitize(oaDocument.getContent()));
         return toAjax(oaDocumentService.insertOaDocument(oaDocument));
     }
 
@@ -89,6 +91,7 @@ public class OaDocumentController extends BaseController
     @PutMapping
     public AjaxResult edit(@RequestBody OaDocument oaDocument)
     {
+        oaDocument.setContent(RichTextSanitizer.sanitize(oaDocument.getContent()));
         return toAjax(oaDocumentService.updateOaDocument(oaDocument));
     }
 

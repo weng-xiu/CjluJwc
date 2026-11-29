@@ -1,5 +1,6 @@
 package com.yu.oa.controller;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -16,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -109,16 +111,22 @@ class OaMeetingControllerMockMvcTest {
     }
 
     @Test
-    @DisplayName("minutes：保存会议纪要")
-    void minutes_success() throws Exception {
+    @DisplayName("minutes：保存会议纪要前完成富文本清洗")
+    void minutes_sanitizesRichText() throws Exception {
         when(oaMeetingService.saveMinutes(any(OaMeetingMinutes.class))).thenReturn(1);
 
         mockMvc.perform(post("/oa/meeting/minutes")
-                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"meetingId\":2,\"content\":\"<p class=\\\"ql-align-center\\\">纪要</p>"
+                                + "<script>alert(1)</script><img src=\\\"/upload/x.png\\\" onerror=\\\"alert(2)\\\">\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200));
 
-        verify(oaMeetingService).saveMinutes(any(OaMeetingMinutes.class));
+        ArgumentCaptor<OaMeetingMinutes> captor = ArgumentCaptor.forClass(OaMeetingMinutes.class);
+        verify(oaMeetingService).saveMinutes(captor.capture());
+        assertEquals(2L, captor.getValue().getMeetingId());
+        assertEquals("<p class=\"ql-align-center\">纪要</p><img src=\"/upload/x.png\">",
+                captor.getValue().getContent());
     }
 
     @Test

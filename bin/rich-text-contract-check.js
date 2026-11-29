@@ -13,6 +13,8 @@
  *  R4 FAIL：DOMPurify 未精确锁定为 3.5.0（Vue3 lock 同步校验）；
  *  R5 FAIL：四份 richText.js 实现发生漂移；
  *  R6 FAIL：RichTextView 接入数量低于当前业务基线（防止整段回退）。
+ *  R7 FAIL：OA 公文、公告、会议纪要的 Controller/Service 写入口未执行富文本清洗；
+ *  R8 FAIL：会议纪要前后端字段不是 content，或双栈页面仍使用 minutesContent。
  *
  * 用法：
  *  node bin/rich-text-contract-check.js --self-test
@@ -42,6 +44,43 @@ const ALLOWED_DIRECTIVES = new Map([
   ['yu-portal-ui/src/views/public/search.vue', new Set(['highlightTitle(item.title)', 'highlightSummary(item.summary)'])],
   ['yu-portal-ui-vue3/src/views/public/search.vue', new Set(['highlightTitle(item.title)', 'highlightSummary(item.summary)'])]
 ]);
+const BACKEND_SANITIZERS = [
+  {
+    file: 'yu-oa/src/main/java/com/yu/oa/controller/OaDocumentController.java',
+    methods: ['add', 'edit'],
+    statement: /\boaDocument\.setContent\(\s*RichTextSanitizer\.sanitize\(\s*oaDocument\.getContent\(\s*\)\s*\)\s*\)/
+  },
+  {
+    file: 'yu-oa/src/main/java/com/yu/oa/controller/OaNoticeController.java',
+    methods: ['add', 'edit'],
+    statement: /\boaNotice\.setNoticeContent\(\s*RichTextSanitizer\.sanitize\(\s*oaNotice\.getNoticeContent\(\s*\)\s*\)\s*\)/
+  },
+  {
+    file: 'yu-oa/src/main/java/com/yu/oa/controller/OaMeetingController.java',
+    methods: ['saveMinutes'],
+    statement: /\bminutes\.setContent\(\s*RichTextSanitizer\.sanitize\(\s*minutes\.getContent\(\s*\)\s*\)\s*\)/
+  },
+  {
+    file: 'yu-oa/src/main/java/com/yu/oa/service/impl/OaDocumentServiceImpl.java',
+    methods: ['insertOaDocument', 'updateOaDocument'],
+    statement: /\boaDocument\.setContent\(\s*RichTextSanitizer\.sanitize\(\s*oaDocument\.getContent\(\s*\)\s*\)\s*\)/
+  },
+  {
+    file: 'yu-oa/src/main/java/com/yu/oa/service/impl/OaNoticeServiceImpl.java',
+    methods: ['insertOaNotice', 'updateOaNotice'],
+    statement: /\boaNotice\.setNoticeContent\(\s*RichTextSanitizer\.sanitize\(\s*oaNotice\.getNoticeContent\(\s*\)\s*\)\s*\)/
+  },
+  {
+    file: 'yu-oa/src/main/java/com/yu/oa/service/impl/OaMeetingServiceImpl.java',
+    methods: ['saveMinutes'],
+    statement: /\bminutes\.setContent\(\s*RichTextSanitizer\.sanitize\(\s*minutes\.getContent\(\s*\)\s*\)\s*\)/
+  }
+];
+const MEETING_VIEWS = [
+  'yu-ui/src/views/oa/meeting/index.vue',
+  'yu-ui-vue3/src/views/oa/meeting/index.vue'
+];
+const MEETING_MINUTES_DOMAIN = 'yu-oa/src/main/java/com/yu/oa/domain/OaMeetingMinutes.java';
 
 function normalize(text) {
   return text.replace(/\r\n/g, '\n');
@@ -110,6 +149,111 @@ function read(filePath) {
   return normalize(fs.readFileSync(filePath, 'utf8'));
 }
 
+/** 去除 Java 注释但保留换行与字符串字面量，避免注释里的清洗调用骗过门禁。 */
+function stripJavaComments(source) {
+  let output = '';
+  let quote = null;
+  let escaped = false;
+  let lineComment = false;
+  let blockComment = false;
+
+  for (let index = 0; index < source.length; index++) {
+    const character = source[index];
+    const next = source[index + 1];
+    if (lineComment) {
+      output += character === '\n' ? '\n' : ' ';
+      if (character === '\n') lineComment = false;
+      continue;
+    }
+    if (blockComment) {
+      if (character === '*' && next === '/') {
+        output += '  ';
+        index++;
+        blockComment = false;
+      } else {
+        output += character === '\n' ? '\n' : ' ';
+      }
+      continue;
+    }
+    if (quote) {
+      output += character;
+      if (escaped) escaped = false;
+      else if (character === '\\') escaped = true;
+      else if (character === quote) quote = null;
+      continue;
+    }
+    if (character === '/' && next === '/') {
+      output += '  ';
+      index++;
+      lineComment = true;
+      continue;
+    }
+    if (character === '/' && next === '*') {
+      output += '  ';
+      index++;
+      blockComment = true;
+      continue;
+    }
+    if (character === '"' || character === "'") quote = character;
+    output += character;
+  }
+  return output;
+}
+
+/** 提取指定 Java 方法体；找不到方法或大括号不闭合时返回 null。 */
+function javaMethodBody(source, methodName) {
+  const signature = new RegExp('\\b' + methodName + '\\s*\\([^)]*\\)\\s*\\{');
+  const match = signature.exec(source);
+  if (!match) return null;
+
+  const bodyStart = match.index + match[0].length;
+  let depth = 1;
+  let quote = null;
+  let escaped = false;
+  for (let index = bodyStart; index < source.length; index++) {
+    const character = source[index];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (character === '\\') escaped = true;
+      else if (character === quote) quote = null;
+      continue;
+    }
+    if (character === '"' || character === "'") {
+      quote = character;
+    } else if (character === '{') {
+      depth++;
+    } else if (character === '}') {
+      depth--;
+      if (depth === 0) return source.slice(bodyStart, index);
+    }
+  }
+  return null;
+}
+
+function backendSanitizerIssue(source, methodName, statement) {
+  const body = javaMethodBody(stripJavaComments(source), methodName);
+  if (!body) return '方法缺失或方法体不完整';
+  return statement.test(body) ? null : '方法未在写入前调用 RichTextSanitizer.sanitize';
+}
+
+function meetingDomainValid(source) {
+  const domain = stripJavaComments(source);
+  return /\bprivate\s+String\s+content\s*;/.test(domain)
+    && /\bString\s+getContent\s*\(\s*\)/.test(domain)
+    && /\bvoid\s+setContent\s*\(\s*String\s+content\s*\)/.test(domain)
+    && !/\bminutesContent\b/.test(domain);
+}
+
+function meetingViewValid(source) {
+  const requiredBindings = [
+    /v-model\s*=\s*["']minutesForm\.content["']/,
+    /v-if\s*=\s*["']viewForm\.minutes\s*&&\s*viewForm\.minutes\.content["']/,
+    /:content\s*=\s*["']viewForm\.minutes\.content["']/,
+    /\bcontent\s*:\s*row\.minutes\s*\?\s*row\.minutes\.content\s*:\s*undefined/
+  ];
+  return !/\bminutesContent\b/.test(source) && requiredBindings.every(pattern => pattern.test(source));
+}
+
 function selfTest() {
   const cases = [
     ['yu-ui/src/components/RichTextView/index.vue', '<template><div v-html="sanitizedContent" /></template>', 0],
@@ -123,7 +267,41 @@ function selfTest() {
   cases.forEach(([file, source, expected], index) => {
     assert.strictEqual(findUnsafeDirectives(file, source).length, expected, `自测 T${index + 1}：${file}`);
   });
-  console.error(`rich-text 门禁自测：${cases.length} 个用例通过`);
+
+  const javaSource = 'public class Sample { public int add(String value) { if (value != null) { return "}".length(); } return 0; }'
+    + ' public int edit() { return "https://example.test".length(); } }';
+  assert.strictEqual(javaMethodBody(stripJavaComments(javaSource), 'add').trim(),
+    'if (value != null) { return "}".length(); } return 0;', 'Java 方法体提取应忽略字符串中的大括号');
+  assert.ok(javaMethodBody(stripJavaComments(javaSource), 'edit').includes('https://example.test'),
+    'Java 注释剥离应保留字符串中的 //');
+  assert.strictEqual(javaMethodBody(stripJavaComments('/* public int add() { return 1; } */'), 'add'), null,
+    '注释中的方法声明不应被识别');
+  assert.strictEqual(javaMethodBody('public int add() { return 1;', 'add'), null,
+    '大括号不闭合的方法应判定为缺失');
+
+  const documentStatement = BACKEND_SANITIZERS[0].statement;
+  assert.strictEqual(backendSanitizerIssue('public int add() { oaDocument.setContent('
+    + 'RichTextSanitizer.sanitize(oaDocument.getContent())); return 1; }', 'add', documentStatement), null,
+    'R7 正例：写入口必须执行清洗');
+  assert.ok(backendSanitizerIssue('public int add() { return 1; }', 'add', documentStatement),
+    'R7 反例：缺少清洗必须判失败');
+  assert.ok(backendSanitizerIssue('public int add() {'
+    + ' // oaDocument.setContent(RichTextSanitizer.sanitize(oaDocument.getContent()));'
+    + ' return 1; }', 'add', documentStatement),
+    'R7 反例：注释中的清洗调用不得通过');
+
+  const validDomain = 'private String content; public String getContent() { return content; }'
+    + ' public void setContent(String content) { this.content = content; }';
+  assert.ok(meetingDomainValid(validDomain), 'R8 正例：领域对象 content 字段与 getter/setter');
+  assert.ok(!meetingDomainValid('private String minutesContent;'), 'R8 反例：旧字段 minutesContent 必须判失败');
+  const validView = '<editor v-model="minutesForm.content" />'
+    + '<template v-if="viewForm.minutes && viewForm.minutes.content">'
+    + '<rich-text-view :content="viewForm.minutes.content" /></template>'
+    + '<script>content: row.minutes ? row.minutes.content : undefined</script>';
+  assert.ok(meetingViewValid(validView), 'R8 正例：双栈纪要编辑、回填与回显契约');
+  assert.ok(!meetingViewValid(validView.replace(/minutesForm\.content/g, 'minutesForm.minutesContent')),
+    'R8 反例：旧字段回退必须判失败');
+  console.error(`rich-text 门禁自测：${cases.length + 11} 个用例通过`);
 }
 
 const problems = [];
@@ -135,6 +313,8 @@ const asJson = process.argv.includes('--json');
 if (process.argv.includes('--self-test')) selfTest();
 
 let scanned = 0;
+let backendChecks = 0;
+let meetingContractChecks = 0;
 const utilitySources = [];
 PROJECTS.forEach(project => {
   const projectRoot = path.join(ROOT, project.name);
@@ -212,13 +392,49 @@ if (utilitySources.length === PROJECTS.length) {
   });
 }
 
+BACKEND_SANITIZERS.forEach(contract => {
+  const filePath = path.join(ROOT, contract.file);
+  if (!fs.existsSync(filePath)) {
+    report('R7', contract.file, 'OA 富文本写入链路文件缺失');
+    return;
+  }
+  const source = read(filePath);
+  contract.methods.forEach(methodName => {
+    backendChecks++;
+    const issue = backendSanitizerIssue(source, methodName, contract.statement);
+    if (issue) report('R7', contract.file, `${methodName} ${issue}`);
+  });
+});
+
+const domainPath = path.join(ROOT, MEETING_MINUTES_DOMAIN);
+if (!fs.existsSync(domainPath)) {
+  report('R8', MEETING_MINUTES_DOMAIN, '会议纪要领域对象缺失');
+} else {
+  meetingContractChecks++;
+  if (!meetingDomainValid(read(domainPath))) {
+    report('R8', MEETING_MINUTES_DOMAIN, '会议纪要字段契约必须为 content，且提供对应 getter/setter');
+  }
+}
+
+MEETING_VIEWS.forEach(relativePath => {
+  const filePath = path.join(ROOT, relativePath);
+  if (!fs.existsSync(filePath)) {
+    report('R8', relativePath, '会议纪要页面缺失');
+    return;
+  }
+  meetingContractChecks++;
+  if (!meetingViewValid(read(filePath))) {
+    report('R8', relativePath, '纪要编辑、回填与回显必须统一使用 content，不得使用 minutesContent');
+  }
+});
+
 if (asJson) {
-  console.log(JSON.stringify({ scanned, fails: problems.length, problems }, null, 2));
+  console.log(JSON.stringify({ scanned, backendChecks, meetingContractChecks, fails: problems.length, problems }, null, 2));
 } else {
   problems.forEach(problem => {
     console.log(`[FAIL] ${problem.rule} ${problem.file}\n      ${problem.message}`);
   });
-  console.log(`\nrich-text 契约检查：扫描 ${scanned} 个 .vue，FAIL ${problems.length} 条`);
-  if (problems.length) console.log('结论：存在未受控富文本输出或双栈契约漂移，需修复后合入');
+  console.log(`\nrich-text 契约检查：扫描 ${scanned} 个 .vue、${backendChecks} 个后端写入口、${meetingContractChecks} 个纪要契约，FAIL ${problems.length} 条`);
+  if (problems.length) console.log('结论：存在未受控富文本输出、写入旁路或双栈契约漂移，需修复后合入');
 }
 process.exitCode = problems.length ? 1 : 0;

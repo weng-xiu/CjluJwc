@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.common.utils.DateUtils;
 import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.html.RichTextSanitizer;
 import com.yu.oa.domain.OaNotice;
 import com.yu.oa.domain.OaNoticeDept;
 import com.yu.oa.domain.OaNoticeRead;
@@ -72,6 +73,7 @@ public class OaNoticeServiceImpl implements IOaNoticeService
     @Transactional(rollbackFor = Exception.class)
     public int insertOaNotice(OaNotice oaNotice)
     {
+        oaNotice.setNoticeContent(RichTextSanitizer.sanitize(oaNotice.getNoticeContent()));
         oaNotice.setCreateTime(DateUtils.getNowDate());
         oaNotice.setPublishStatus("0");
         oaNotice.setReadCount(0);
@@ -92,6 +94,7 @@ public class OaNoticeServiceImpl implements IOaNoticeService
     @Transactional(rollbackFor = Exception.class)
     public int updateOaNotice(OaNotice oaNotice)
     {
+        oaNotice.setNoticeContent(RichTextSanitizer.sanitize(oaNotice.getNoticeContent()));
         oaNotice.setUpdateTime(DateUtils.getNowDate());
         oaNoticeDeptMapper.deleteOaNoticeDeptByNoticeId(oaNotice.getNoticeId());
         insertOaNoticeDept(oaNotice);

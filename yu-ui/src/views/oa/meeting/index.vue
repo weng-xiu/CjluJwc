@@ -141,7 +141,7 @@
           <el-input v-model="minutesForm.meetingId" disabled />
         </el-form-item>
         <el-form-item label="纪要内容">
-          <editor v-model="minutesForm.minutesContent" :min-height="192" />
+          <editor v-model="minutesForm.content" :min-height="192" />
         </el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer">
@@ -177,9 +177,9 @@
           <span style="white-space: pre-wrap;">{{ viewForm.content || '无' }}</span>
         </el-descriptions-item>
       </el-descriptions>
-      <template v-if="viewForm.minutes && viewForm.minutes.minutesContent">
+      <template v-if="viewForm.minutes && viewForm.minutes.content">
         <div class="content-title">会议纪要</div>
-        <rich-text-view class="content-body" :content="viewForm.minutes.minutesContent" />
+        <rich-text-view class="content-body" :content="viewForm.minutes.content" />
       </template>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" icon="el-icon-edit" @click="viewOpen = false; handleUpdate(viewForm)" v-hasPermi="['oa:meeting:edit']">编 辑</el-button>
@@ -381,7 +381,7 @@ export default {
     handleMinutes(row) {
       this.minutesForm = {
         meetingId: row.meetingId,
-        minutesContent: row.minutes ? row.minutes.minutesContent : undefined
+        content: row.minutes ? row.minutes.content : undefined
       }
       this.minutesOpen = true
       this.captureSlotSnapshot('minutes')

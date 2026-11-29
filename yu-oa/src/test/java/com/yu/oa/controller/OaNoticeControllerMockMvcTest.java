@@ -1,11 +1,13 @@
 package com.yu.oa.controller;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -15,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -82,6 +85,42 @@ class OaNoticeControllerMockMvcTest {
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200));
+    }
+
+    @Test
+    @DisplayName("add：公告富文本在传入 Service 前完成白名单清洗")
+    void add_sanitizesRichText() throws Exception {
+        when(oaNoticeService.insertOaNotice(any(OaNotice.class))).thenReturn(1);
+
+        mockMvc.perform(post("/oa/notice")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"noticeContent\":\"<p class=\\\"ql-align-center\\\">公告</p>"
+                                + "<script>alert(1)</script><img src=\\\"/upload/x.png\\\" onerror=\\\"alert(2)\\\">\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200));
+
+        ArgumentCaptor<OaNotice> captor = ArgumentCaptor.forClass(OaNotice.class);
+        verify(oaNoticeService).insertOaNotice(captor.capture());
+        assertEquals("<p class=\"ql-align-center\">公告</p><img src=\"/upload/x.png\">",
+                captor.getValue().getNoticeContent());
+    }
+
+    @Test
+    @DisplayName("edit：公告更新路径同样清洗富文本")
+    void edit_sanitizesRichText() throws Exception {
+        when(oaNoticeService.updateOaNotice(any(OaNotice.class))).thenReturn(1);
+
+        mockMvc.perform(put("/oa/notice")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"noticeId\":4,\"noticeContent\":\"<p onclick=\\\"alert(1)\\\">修改公告</p>"
+                                + "<a href=\\\"javascript:alert(2)\\\">链接</a>\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200));
+
+        ArgumentCaptor<OaNotice> captor = ArgumentCaptor.forClass(OaNotice.class);
+        verify(oaNoticeService).updateOaNotice(captor.capture());
+        assertEquals("<p>修改公告</p><a rel=\"noopener noreferrer\">链接</a>",
+                captor.getValue().getNoticeContent());
     }
 
     @Test
