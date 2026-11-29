@@ -105,6 +105,7 @@ public class SysAiKnowledgeServiceImpl implements ISysAiKnowledgeService
         }
         catch (NumberFormatException e)
         {
+            // empty-catch-ok: 知识库参数配置非法时按公开默认阈值运行
             return 0.12d;
         }
     }
@@ -197,6 +198,7 @@ public class SysAiKnowledgeServiceImpl implements ISysAiKnowledgeService
         }
         catch (NumberFormatException e)
         {
+            // empty-catch-ok: 知识库参数配置非法时按调用方默认值运行
             return defaultValue;
         }
     }

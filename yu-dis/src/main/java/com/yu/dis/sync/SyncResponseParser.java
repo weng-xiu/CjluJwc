@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
+import com.alibaba.fastjson2.JSONException;
 import com.alibaba.fastjson2.JSONObject;
 import com.yu.dis.domain.DisFieldMapping;
 
@@ -34,11 +35,12 @@ public class SyncResponseParser
      * @param responseBody 外部接口原始响应（JSON 字符串）
      * @param mappings     字段映射配置（同一接口的全部启用映射）
      * @return 目标表 -> 行数据（列名 -> 值）的有序映射；无数据时返回空 Map
+     * @throws IllegalArgumentException 响应体不是合法 JSON
      */
     public Map<String, List<Map<String, Object>>> parse(String responseBody, List<DisFieldMapping> mappings)
     {
         Map<String, List<Map<String, Object>>> result = new LinkedHashMap<>();
-        if (responseBody == null || responseBody.trim().isEmpty() || mappings == null || mappings.isEmpty())
+        if (responseBody == null || responseBody.trim().isEmpty())
         {
             return result;
         }
@@ -47,9 +49,12 @@ public class SyncResponseParser
         {
             root = JSON.parse(responseBody);
         }
-        catch (Exception e)
+        catch (JSONException e)
         {
-            // 非 JSON 响应，视为无可解析数据
+            throw new IllegalArgumentException("同步响应不是合法 JSON", e);
+        }
+        if (mappings == null || mappings.isEmpty())
+        {
             return result;
         }
         JSONArray records = locateRecordArray(root);

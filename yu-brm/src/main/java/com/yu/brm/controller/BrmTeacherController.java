@@ -81,6 +81,7 @@ public class BrmTeacherController extends BaseController
     }
 
     /** P7：下载教师导入模板 */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response)
     {

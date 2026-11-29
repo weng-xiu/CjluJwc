@@ -1,9 +1,8 @@
 package com.yu.tpm.service.impl;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
+import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.DateUtils;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.mapper.SamStudentMapper;
@@ -195,21 +194,23 @@ public class TpmSelectionRuleServiceImpl implements ITpmSelectionRuleService
         {
             return new ArrayList<>();
         }
-        return Arrays.stream(value.split(","))
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .map(s ->
-                {
-                    try
-                    {
-                        return Long.parseLong(s);
-                    }
-                    catch (NumberFormatException e)
-                    {
-                        return null;
-                    }
-                })
-                .filter(java.util.Objects::nonNull)
-                .collect(Collectors.toList());
+        List<Long> ids = new ArrayList<>();
+        for (String part : value.split(","))
+        {
+            String id = part.trim();
+            if (id.isEmpty())
+            {
+                continue;
+            }
+            try
+            {
+                ids.add(Long.parseLong(id));
+            }
+            catch (NumberFormatException e)
+            {
+                throw new ServiceException("选课规则限制值包含非法ID：" + id);
+            }
+        }
+        return ids;
     }
 }

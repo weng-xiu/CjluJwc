@@ -279,6 +279,14 @@ public class SamGraduationProcedureServiceImpl implements ISamGraduationProcedur
     {
         if (v == null) return null;
         if (v instanceof Number) return ((Number) v).longValue();
-        try { return Long.parseLong(String.valueOf(v)); } catch (NumberFormatException e) { return null; }
+        try
+        {
+            return Long.parseLong(String.valueOf(v));
+        }
+        catch (NumberFormatException e)
+        {
+            log.warn("离校自动办结出现非法ID，value={}", v, e);
+            return null;
+        }
     }
 }

@@ -38,6 +38,7 @@ public class CronUtils
         }
         catch (ParseException pe)
         {
+            // empty-catch-ok: 公开契约要求返回解析错误消息而非抛出异常
             return pe.getMessage();
         }
     }

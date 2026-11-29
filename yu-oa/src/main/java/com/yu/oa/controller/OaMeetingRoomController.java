@@ -63,6 +63,7 @@ public class OaMeetingRoomController extends BaseController
             }
             catch (Exception e)
             {
+                // empty-catch-ok: 非法日期按公开接口契约返回明确错误
                 return error("日期格式不正确，应为 yyyy-MM-dd");
             }
         }

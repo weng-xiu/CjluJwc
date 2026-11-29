@@ -204,7 +204,15 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
         {
             Date now = DateUtils.getNowDate();
             String operator;
-            try { operator = SecurityUtils.getUsername(); } catch (Exception e) { operator = "system"; }
+            try
+            {
+                operator = SecurityUtils.getUsername();
+            }
+            catch (Exception e)
+            {
+                // empty-catch-ok: 批量生成允许系统任务无登录上下文时回退 system
+                operator = "system";
+            }
             for (TpmCourseOffering o : toInsert)
             {
                 o.setCreateBy(operator);

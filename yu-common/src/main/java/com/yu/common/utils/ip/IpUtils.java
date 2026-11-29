@@ -207,6 +207,7 @@ public class IpUtils
         }
         catch (NumberFormatException e)
         {
+            // empty-catch-ok: 非法数字 IP 分段按不可解析拒绝，避免误当成合法地址
             return null;
         }
         return bytes;

@@ -453,6 +453,7 @@ public class SysAiChatServiceImpl implements ISysAiChatService
         }
         catch (NumberFormatException e)
         {
+            // empty-catch-ok: AI 参数配置非法时按方法默认值运行
             return defaultValue;
         }
     }

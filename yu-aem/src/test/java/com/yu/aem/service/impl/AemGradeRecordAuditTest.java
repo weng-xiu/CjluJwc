@@ -1,6 +1,7 @@
 package com.yu.aem.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -20,6 +21,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import com.yu.aem.domain.AemGradeRecord;
 import com.yu.aem.mapper.AemGradeRecordMapper;
@@ -27,6 +29,7 @@ import com.yu.aem.mapper.AemGradeReviewMapper;
 import com.yu.aem.mapper.AemGpaAlgorithmConfigMapper;
 import com.yu.aem.service.IAemGradeWeightService;
 import com.yu.aem.strategy.GpaStrategyFactory;
+import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.bean.FieldChange;
 import com.yu.system.service.IDataChangeAuditService;
 
@@ -128,5 +131,56 @@ class AemGradeRecordAuditTest {
 
         service.updateAemGradeRecord(upd);
         verify(dataChangeAuditService, never()).recordDiff(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("录入窗口开启但时间配置非法：失败关闭且不写成绩")
+    void entryWindow_invalidConfigFailsClosed() {
+        ReflectionTestUtils.setField(service, "entryEnabled", true);
+        ReflectionTestUtils.setField(service, "entryStart", "not-a-date");
+        ReflectionTestUtils.setField(service, "entryEnd", "2099-12-31 23:59:59");
+
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> service.insertAemGradeRecord(new AemGradeRecord()));
+        assertTrue(ex.getMessage().contains("配置非法"));
+        verify(aemGradeRecordMapper, never()).insertAemGradeRecord(any());
+    }
+
+    @Test
+    @DisplayName("录入窗口开启但缺少起止时间：失败关闭")
+    void entryWindow_missingConfigFailsClosed() {
+        ReflectionTestUtils.setField(service, "entryEnabled", true);
+        ReflectionTestUtils.setField(service, "entryStart", "");
+        ReflectionTestUtils.setField(service, "entryEnd", "");
+
+        assertThrows(ServiceException.class, () -> service.getEntryWindowStatus());
+        assertThrows(ServiceException.class,
+                () -> service.insertAemGradeRecord(new AemGradeRecord()));
+        verify(aemGradeRecordMapper, never()).insertAemGradeRecord(any());
+    }
+
+    @Test
+    @DisplayName("录入窗口开始晚于结束：失败关闭")
+    void entryWindow_reversedRangeFailsClosed() {
+        ReflectionTestUtils.setField(service, "entryEnabled", true);
+        ReflectionTestUtils.setField(service, "entryStart", "2099-01-01 00:00:00");
+        ReflectionTestUtils.setField(service, "entryEnd", "2000-01-01 00:00:00");
+
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> service.insertAemGradeRecord(new AemGradeRecord()));
+        assertTrue(ex.getMessage().contains("不能晚于"));
+        verify(aemGradeRecordMapper, never()).insertAemGradeRecord(any());
+    }
+
+    @Test
+    @DisplayName("录入窗口未开启：忽略非法历史配置，保持开放")
+    void entryWindow_disabledIgnoresInvalidConfig() {
+        ReflectionTestUtils.setField(service, "entryEnabled", false);
+        ReflectionTestUtils.setField(service, "entryStart", "invalid");
+        ReflectionTestUtils.setField(service, "entryEnd", "invalid");
+        when(aemGradeRecordMapper.insertAemGradeRecord(any(AemGradeRecord.class))).thenReturn(1);
+
+        assertEquals(true, service.getEntryWindowStatus().get("open"));
+        assertEquals(1, service.insertAemGradeRecord(new AemGradeRecord()));
     }
 }

@@ -78,10 +78,10 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
     private String entryEnd;
 
     /** 录入窗口时间格式 */
-    private static final String ENTRY_PAT = "yyyy-MM-dd HH:mm:ss";
+    private static final String ENTRY_PAT = "uuuu-MM-dd HH:mm:ss";
 
     /**
-     * A5：录入开放期校验。未开启时直接放行；开启且当前时间不在 [start,end] 内则拒绝。
+     * A5：录入开放期校验。未开启时直接放行；开启后必须配置合法的起止时间，且当前时间须在 [start,end] 内。
      */
     private void checkEntryWindow()
     {
@@ -92,11 +92,15 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
         java.util.Date now = DateUtils.getNowDate();
         java.util.Date start = parseEntryTime(entryStart);
         java.util.Date end = parseEntryTime(entryEnd);
-        if (start != null && now.before(start))
+        if (start.after(end))
+        {
+            throw new ServiceException("成绩录入开放时间不能晚于截止时间");
+        }
+        if (now.before(start))
         {
             throw new ServiceException("成绩录入未开放，开放时间：" + entryStart);
         }
-        if (end != null && now.after(end))
+        if (now.after(end))
         {
             throw new ServiceException("成绩录入已截止（" + entryEnd + "），如需修改请走成绩复核流程");
         }
@@ -106,15 +110,18 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
     {
         if (s == null || s.trim().isEmpty())
         {
-            return null;
+            throw new ServiceException("成绩录入时间配置不能为空");
         }
         try
         {
-            return new java.text.SimpleDateFormat(ENTRY_PAT).parse(s.trim());
+            java.time.LocalDateTime dateTime = java.time.LocalDateTime.parse(s.trim(),
+                    java.time.format.DateTimeFormatter.ofPattern(ENTRY_PAT)
+                            .withResolverStyle(java.time.format.ResolverStyle.STRICT));
+            return java.util.Date.from(dateTime.atZone(java.time.ZoneId.systemDefault()).toInstant());
         }
-        catch (java.text.ParseException e)
+        catch (java.time.format.DateTimeParseException e)
         {
-            return null;
+            throw new ServiceException("成绩录入时间配置非法，应为 yyyy-MM-dd HH:mm:ss：" + s);
         }
     }
 
@@ -122,15 +129,22 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
     public java.util.Map<String, Object> getEntryWindowStatus()
     {
         java.util.Map<String, Object> map = new java.util.LinkedHashMap<>();
+        map.put("enabled", entryEnabled);
+        map.put("start", entryStart);
+        map.put("end", entryEnd);
+        if (!entryEnabled)
+        {
+            map.put("open", true);
+            return map;
+        }
         java.util.Date now = DateUtils.getNowDate();
         java.util.Date start = parseEntryTime(entryStart);
         java.util.Date end = parseEntryTime(entryEnd);
-        boolean open = !entryEnabled
-                || ((start == null || !now.before(start)) && (end == null || !now.after(end)));
-        map.put("enabled", entryEnabled);
-        map.put("open", open);
-        map.put("start", entryStart);
-        map.put("end", entryEnd);
+        if (start.after(end))
+        {
+            throw new ServiceException("成绩录入开放时间不能晚于截止时间");
+        }
+        map.put("open", !now.before(start) && !now.after(end));
         return map;
     }
 

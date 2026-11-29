@@ -124,6 +124,7 @@ public class DateUtils extends org.apache.commons.lang3.time.DateUtils
         }
         catch (ParseException e)
         {
+            // empty-catch-ok: 日期解析工具以 null 表达无法识别，由调用方决定是否默认
             return null;
         }
     }

@@ -2,9 +2,10 @@ package com.yu.web.controller.system;
 
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.config.RuoYiConfig;
 import com.yu.common.core.domain.AjaxResult;
@@ -31,7 +32,8 @@ public class SysIndexController
     /**
      * 访问首页，提示语
      */
-    @RequestMapping("/")
+    @PreAuthorize("permitAll()")
+    @GetMapping("/")
     public String index()
     {
         return StringUtils.format("欢迎使用{}后台管理框架，当前版本：v{}，请通过前端地址访问。", ruoyiConfig.getName(), ruoyiConfig.getVersion());
@@ -40,6 +42,7 @@ public class SysIndexController
     /**
      * 解锁屏幕
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/unlockscreen")
     public AjaxResult unlockScreen(@RequestBody Map<String, String> body)
     {

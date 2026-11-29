@@ -251,6 +251,13 @@ public class DisSyncTaskServiceImpl implements IDisSyncTaskService
                     log.warn("同步任务[{}]第{}次调用失败，状态码：{}", task.getTaskName(), attempt, statusCode);
                 }
             }
+            catch (InterruptedException e)
+            {
+                Thread.currentThread().interrupt();
+                lastError = "同步任务已中断";
+                log.warn("同步任务[{}]HTTP调用被中断", task.getTaskName(), e);
+                break;
+            }
             catch (Exception e)
             {
                 lastError = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
@@ -258,7 +265,12 @@ public class DisSyncTaskServiceImpl implements IDisSyncTaskService
             }
             if (!callSuccess && attempt <= maxRetry)
             {
-                try { Thread.sleep(1000L * attempt); } catch (InterruptedException ie) { break; }
+                if (!waitBeforeRetry(1000L * attempt))
+                {
+                    lastError = "同步任务已中断";
+                    log.warn("同步任务[{}]重试等待被中断", task.getTaskName());
+                    break;
+                }
             }
         }
         long elapsed = System.currentTimeMillis() - startTime;
@@ -348,6 +360,21 @@ public class DisSyncTaskServiceImpl implements IDisSyncTaskService
         result.put("message", buildMessage(callSuccess, attempt, elapsed, persistedRows, persistError, lastError));
         log.info("同步任务[{}]执行完成：调用成功={}，落库={}行，耗时={}ms", task.getTaskName(), callSuccess, persistedRows, elapsed);
         return result;
+    }
+
+    static boolean waitBeforeRetry(long millis)
+    {
+        try
+        {
+            Thread.sleep(millis);
+            return true;
+        }
+        catch (InterruptedException e)
+        {
+            Thread.currentThread().interrupt();
+            // empty-catch-ok: 调用方据 false 终止重试，并保留线程中断状态
+            return false;
+        }
     }
 
     /** OAuth2 令牌缓存：systemId -> (accessToken, 过期时间戳ms)，提前 30s 视为过期 */
@@ -578,7 +605,15 @@ public class DisSyncTaskServiceImpl implements IDisSyncTaskService
             exchangeLog.setExecuteTime(new java.util.Date());
             exchangeLog.setCostTime(elapsed);
             String op;
-            try { op = SecurityUtils.getUsername(); } catch (Exception e) { op = "system"; }
+            try
+            {
+                op = SecurityUtils.getUsername();
+            }
+            catch (Exception e)
+            {
+                // empty-catch-ok: 定时同步无登录上下文时按审计约定回退 system
+                op = "system";
+            }
             exchangeLog.setOperator(op);
             exchangeLog.setSyncBatchNo(batchNo);
             exchangeLog.setRetryFlag(isRepush ? "1" : "0");

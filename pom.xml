@@ -36,6 +36,8 @@
         <springdoc.version>3.0.2</springdoc.version>
         <!-- JaCoCo 行覆盖率下限：默认 0（不对无测试模块施红），受控模块在各自 pom 的 <properties> 中抬高为防回归棘轮 -->
         <jacoco.line.minimum>0.00</jacoco.line.minimum>
+        <!-- JaCoCo 分支覆盖率下限：默认 0，受控模块按干净实测基线逐级抬高 -->
+        <jacoco.branch.minimum>0.00</jacoco.branch.minimum>
         <!-- 跳过 JaCoCo 时仍能解析 Surefire 的延迟属性；启用探针时由 prepare-agent 覆盖 -->
         <argLine></argLine>
     </properties>
@@ -339,6 +341,11 @@
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
                                             <minimum>${jacoco.line.minimum}</minimum>
+                                        </limit>
+                                        <limit>
+                                            <counter>BRANCH</counter>
+                                            <value>COVEREDRATIO</value>
+                                            <minimum>${jacoco.branch.minimum}</minimum>
                                         </limit>
                                     </limits>
                                 </rule>

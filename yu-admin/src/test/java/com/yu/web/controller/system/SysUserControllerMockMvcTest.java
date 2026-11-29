@@ -291,6 +291,17 @@ class SysUserControllerMockMvcTest {
     }
 
     @Test
+    @DisplayName("resetPwd：缺失密码返回400，且多传审计字段不进入服务层")
+    void resetPwd_rejectsMissingPassword() throws Exception {
+        mockMvc.perform(put("/system/user/resetPwd")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"userId\":5,\"updateBy\":\"forged\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(userService, never()).resetPwd(any(SysUser.class));
+    }
+
+    @Test
     @DisplayName("changeStatus：状态变更回填 updateBy 并调用 updateUserStatus")
     void changeStatus_callsUpdateUserStatus() throws Exception {
         when(userService.updateUserStatus(any(SysUser.class))).thenReturn(1);
@@ -308,17 +319,30 @@ class SysUserControllerMockMvcTest {
     }
 
     @Test
+    @DisplayName("changeStatus：删除态和非法状态码均返回400，不进入服务层")
+    void changeStatus_rejectsNonWritableStates() throws Exception {
+        for (String status : new String[] {"2", "active", ""})
+        {
+            mockMvc.perform(put("/system/user/changeStatus")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"userId\":5,\"status\":\"" + status + "\"}"))
+                    .andExpect(status().isBadRequest());
+        }
+        verify(userService, never()).updateUserStatus(any(SysUser.class));
+    }
+
+    @Test
     @DisplayName("changeLifecycle：生命周期以 userId+accountStatus 透传服务层")
     void changeLifecycle_passesAccountStatus() throws Exception {
-        when(userService.changeLifecycleStatus(eq(5L), eq("2"))).thenReturn(1);
+        when(userService.changeLifecycleStatus(eq(5L), eq("active"))).thenReturn(1);
 
         mockMvc.perform(put("/system/user/lifecycle")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userId\":5,\"accountStatus\":\"2\"}"))
+                        .content("{\"userId\":5,\"accountStatus\":\"active\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200));
 
-        verify(userService).changeLifecycleStatus(eq(5L), eq("2"));
+        verify(userService).changeLifecycleStatus(eq(5L), eq("active"));
     }
 
     @Test

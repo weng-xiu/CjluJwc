@@ -9,12 +9,13 @@
  *           → 异常被静默降级。WARN 只披露不判失败：这类里确有"可选操作"的正当场景
  *           （如解析配置失败回落默认值），逐条人工定夺，不搞一刀切。
  *  R3 WARN：catch 里用 `e.printStackTrace()` 而不是日志框架 → 生产环境失去结构化
- *           采集（RuoYi 遗留风格）。
+ *           采集（RuoYi 遗留风格），无论是否同时记录日志均单独披露。
  *
  * 豁免机制：确实需要静默的地方，必须在 catch 体内写
  *   // empty-catch-ok: <至少 4 个字的理由>
  * 例如「流关闭失败不影响已提交的解析结果」。理由文本会原样进报告，评审时能看见
- * 为什么可以不记日志——这比"改成随便打一句 log"更诚实。
+ * 为什么可以不记日志——这比"改成随便打一句 log"更诚实。空 catch 与非空静默降级
+ * 均可豁免，但 printStackTrace 必须改为结构化日志，不能用豁免掩盖。
  *
  * 为什么要这道门禁：Q-1 的 34 处空 catch 靠人工 review 拦不住，且新代码会持续长回来。
  * 判据本身先用 fixture 自证（bin/_v534_empty_catch_selftest.js），避免"扫出 0 处"
@@ -144,16 +145,21 @@ function checkFile(file) {
     const bodyMasked = masked.slice(b + 1, close);
     const bodyRaw = src.slice(b + 1, close);
     const empty = bodyMasked.trim() === '';
+    const hasWaiver = WAIVER.test(bodyRaw);
     if (empty) {
-      if (WAIVER.test(bodyRaw)) { waived++; continue; }
+      if (hasWaiver) { waived++; continue; }
       fails.push({ file: rel, line });
+      continue;
+    }
+    if (/\bprintStackTrace\s*\(/.test(bodyMasked)) {
+      warns.push({ file: rel, line, kind: 'printStackTrace' });
       continue;
     }
     if (logsOrThrows(bodyMasked)) {
       okLogged++;
-      if (/\bprintStackTrace\s*\(/.test(bodyMasked)) warns.push({ file: rel, line, kind: 'printStackTrace' });
       continue;
     }
+    if (hasWaiver) { waived++; continue; }
     warns.push({ file: rel, line, kind: 'swallow' });
   }
 }

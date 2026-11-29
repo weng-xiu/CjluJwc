@@ -129,6 +129,7 @@ public class Convert
         }
         catch (Exception e)
         {
+            // empty-catch-ok: 转换工具公开契约要求非法输入返回调用方默认值
             return defaultValue;
         }
     }
@@ -180,6 +181,7 @@ public class Convert
         }
         catch (Exception e)
         {
+            // empty-catch-ok: 转换工具公开契约要求非法输入返回调用方默认值
             return defaultValue;
         }
     }
@@ -227,6 +229,7 @@ public class Convert
         }
         catch (Exception e)
         {
+            // empty-catch-ok: 转换工具公开契约要求非法输入返回调用方默认值
             return defaultValue;
         }
     }
@@ -278,6 +281,7 @@ public class Convert
         }
         catch (Exception e)
         {
+            // empty-catch-ok: 转换工具公开契约要求非法输入返回调用方默认值
             return defaultValue;
         }
     }
@@ -425,6 +429,7 @@ public class Convert
         }
         catch (Exception e)
         {
+            // empty-catch-ok: 转换工具公开契约要求非法输入返回调用方默认值
             return defaultValue;
         }
     }
@@ -477,6 +482,7 @@ public class Convert
         }
         catch (Exception e)
         {
+            // empty-catch-ok: 转换工具公开契约要求非法输入返回调用方默认值
             return defaultValue;
         }
     }
@@ -528,6 +534,7 @@ public class Convert
         }
         catch (Exception e)
         {
+            // empty-catch-ok: 转换工具公开契约要求非法输入返回调用方默认值
             return defaultValue;
         }
     }
@@ -633,6 +640,7 @@ public class Convert
         }
         catch (Exception e)
         {
+            // empty-catch-ok: 转换工具公开契约要求非法输入返回调用方默认值
             return defaultValue;
         }
     }
@@ -684,6 +692,7 @@ public class Convert
         }
         catch (Exception e)
         {
+            // empty-catch-ok: 转换工具公开契约要求非法输入返回调用方默认值
             return defaultValue;
         }
     }
@@ -743,6 +752,7 @@ public class Convert
         }
         catch (Exception e)
         {
+            // empty-catch-ok: 转换工具公开契约要求非法输入返回调用方默认值
             return defaultValue;
         }
     }

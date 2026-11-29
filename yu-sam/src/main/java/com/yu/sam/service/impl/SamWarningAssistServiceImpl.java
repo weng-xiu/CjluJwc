@@ -339,12 +339,20 @@ public class SamWarningAssistServiceImpl implements ISamWarningAssistService
     private int parseInt(String v, int def)
     {
         try { return StringUtils.isEmpty(v) ? def : Integer.parseInt(v); }
-        catch (NumberFormatException e) { return def; }
+        catch (NumberFormatException e)
+        {
+            log.warn("学业预警帮扶整数配置非法，value={}，使用默认值={}", v, def, e);
+            return def;
+        }
     }
 
     private Long parseLong(String v)
     {
         try { return StringUtils.isEmpty(v) ? null : Long.parseLong(v); }
-        catch (NumberFormatException e) { return null; }
+        catch (NumberFormatException e)
+        {
+            log.warn("学业预警帮扶长整数配置非法，value={}", v, e);
+            return null;
+        }
     }
 }

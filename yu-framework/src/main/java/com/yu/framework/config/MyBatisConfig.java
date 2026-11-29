@@ -68,7 +68,7 @@ public class MyBatisConfig
                             }
                             catch (ClassNotFoundException e)
                             {
-                                e.printStackTrace();
+                                log.error("MyBatis 别名类加载失败 class={}", metadataReader.getClassMetadata().getClassName(), e);
                             }
                         }
                     }
@@ -90,7 +90,7 @@ public class MyBatisConfig
         }
         catch (IOException e)
         {
-            e.printStackTrace();
+            throw new IllegalStateException("mybatis typeAliasesPackage 路径扫描失败", e);
         }
         return typeAliasesPackage;
     }

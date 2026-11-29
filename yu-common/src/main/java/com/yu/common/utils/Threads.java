@@ -28,7 +28,8 @@ public class Threads
         }
         catch (InterruptedException e)
         {
-            return;
+            Thread.currentThread().interrupt();
+            logger.debug("线程等待被中断", e);
         }
     }
 
@@ -59,6 +60,7 @@ public class Threads
             {
                 pool.shutdownNow();
                 Thread.currentThread().interrupt();
+                logger.warn("线程池终止等待被中断，已强制关闭", ie);
             }
         }
     }
@@ -80,15 +82,19 @@ public class Threads
             }
             catch (CancellationException ce)
             {
+                // empty-catch-ok: 取消异常赋值给 t，交由方法末尾统一记录
                 t = ce;
             }
             catch (ExecutionException ee)
             {
+                // empty-catch-ok: 执行异常解包后赋值给 t，交由方法末尾统一记录
                 t = ee.getCause();
             }
             catch (InterruptedException ie)
             {
                 Thread.currentThread().interrupt();
+                // empty-catch-ok: 中断异常赋值给 t，交由方法末尾统一记录
+                t = ie;
             }
         }
         if (t != null)

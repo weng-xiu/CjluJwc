@@ -34,6 +34,21 @@ public enum StudentStatus
     }
 
     /**
+     * 按持久化状态码解析，未知或历史非法码返回 null。
+     */
+    public static StudentStatus fromCode(String code)
+    {
+        for (StudentStatus status : values())
+        {
+            if (status.code.equals(code))
+            {
+                return status;
+            }
+        }
+        return null;
+    }
+
+    /**
      * 校验状态流转是否合法
      */
     public boolean canTransitionTo(StudentStatus target)

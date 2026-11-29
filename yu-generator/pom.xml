@@ -20,6 +20,8 @@
              仍为零覆盖的大块：GenController（69 行，@Controller 层等 MockMvc 批次）、
              GenConfig（12 行，@Value setter，只给 Spring 容器用）——不靠棘轮倒逼硬测。 -->
         <jacoco.line.minimum>0.76</jacoco.line.minimum>
+        <!-- 补更新、同步、多表 ZIP 与自定义路径生成测试后，分支实测 81.41%（254/312），按实测减 2 个百分点设棘轮。 -->
+        <jacoco.branch.minimum>0.79</jacoco.branch.minimum>
     </properties>
 
     <description>

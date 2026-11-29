@@ -1,6 +1,7 @@
 package com.yu.sam.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -151,6 +152,20 @@ class SamStatusChangeControllerMockMvcTest {
                 .andExpect(jsonPath("$.code").value(200));
 
         verify(samStatusChangeService).rejectChange(eq(6L), eq("T-2"), eq("材料不全"));
+    }
+
+    @Test
+    @DisplayName("approve/reject：缺失taskId返回400，不进入流程服务")
+    void approvalRejectsMissingTaskId() throws Exception {
+        for (String action : new String[] {"approve", "reject"})
+        {
+            mockMvc.perform(post("/sam/statusChange/" + action + "/6")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"comment\":\"意见\"}"))
+                    .andExpect(status().isBadRequest());
+        }
+        verify(samStatusChangeService, never()).approveChange(anyLong(), any(), any());
+        verify(samStatusChangeService, never()).rejectChange(anyLong(), any(), any());
     }
 
     @Test

@@ -6,6 +6,8 @@ import java.util.concurrent.TimeUnit;
 import jakarta.annotation.Resource;
 import javax.imageio.ImageIO;
 import jakarta.servlet.http.HttpServletResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.util.FastByteArrayOutputStream;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,6 +31,8 @@ import com.yu.system.service.ISysConfigService;
 @RestController
 public class CaptchaController
 {
+    private static final Logger log = LoggerFactory.getLogger(CaptchaController.class);
+
     @Resource(name = "captchaProducer")
     private Producer captchaProducer;
 
@@ -87,6 +91,7 @@ public class CaptchaController
         }
         catch (IOException e)
         {
+            log.error("验证码图片写出失败，uuid={}", uuid, e);
             return AjaxResult.error(e.getMessage());
         }
 

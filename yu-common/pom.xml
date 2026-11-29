@@ -24,6 +24,8 @@
              ServletUtils 37/44、UserAgentUtils 109/110，按「实测 − 2 点」上调到 0.49。
              仍未覆盖的大块只剩 HttpUtils（106 行，真实发 HTTP 请求，需另立批次用本地桩服务）。 -->
         <jacoco.line.minimum>0.49</jacoco.line.minimum>
+        <!-- 补 HttpUtils 本地回环契约测试后，分支实测 58.48%（1269/2170），按实测减 2 个百分点设棘轮。 -->
+        <jacoco.branch.minimum>0.56</jacoco.branch.minimum>
     </properties>
 
     <description>

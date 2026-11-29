@@ -62,6 +62,7 @@ public class SysPasswordService
         }
         catch (Exception e)
         {
+            // empty-catch-ok: 单测或异步线程没有 Web 上下文时以 unknown 继续密码验证
             return "unknown";
         }
     }

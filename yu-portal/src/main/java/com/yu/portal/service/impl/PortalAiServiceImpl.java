@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -36,6 +38,8 @@ import com.yu.tpm.service.ITpmSelectionRoundService;
 @Service
 public class PortalAiServiceImpl implements IPortalAiService
 {
+    private static final Logger log = LoggerFactory.getLogger(PortalAiServiceImpl.class);
+
     /** 推荐返回条数参数 */
     private static final String CFG_TOP_N = "ai.recommend.topN";
 
@@ -820,6 +824,7 @@ public class PortalAiServiceImpl implements IPortalAiService
         }
         catch (NumberFormatException e)
         {
+            log.warn("门户 AI 分析出现非法数值，key={}，value={}", key, v, e);
             return null;
         }
     }
@@ -881,6 +886,7 @@ public class PortalAiServiceImpl implements IPortalAiService
         }
         catch (NumberFormatException e)
         {
+            log.warn("门户 AI 浮点配置非法，key={}，使用默认值={}", key, defaultValue, e);
             return defaultValue;
         }
     }
@@ -897,6 +903,7 @@ public class PortalAiServiceImpl implements IPortalAiService
         }
         catch (NumberFormatException e)
         {
+            log.warn("门户 AI 整数配置非法，value={}，使用默认值={}", v, defaultValue, e);
             return defaultValue;
         }
     }

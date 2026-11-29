@@ -1896,6 +1896,7 @@ public class ExcelUtil<T>
         }
         catch (Exception e)
         {
+            log.warn("读取 Excel 单元格失败 row={}, column={}", row.getRowNum(), column, e);
             return val;
         }
         return val;
@@ -2051,6 +2052,7 @@ public class ExcelUtil<T>
         }
         catch (Exception e)
         {
+            log.warn("读取 Excel 子列表失败 object={}", obj == null ? null : obj.getClass().getName(), e);
             return 0;
         }
         return max;

@@ -261,6 +261,7 @@ public class SysNotifyServiceImpl implements ISysNotifyService
         }
         catch (NumberFormatException e)
         {
+            // empty-catch-ok: 通知参数配置非法时按调用方默认值运行
             return def;
         }
     }

@@ -95,6 +95,7 @@ public class CommonController
     /**
      * 通用上传请求（单个）
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/upload")
     public AjaxResult uploadFile(MultipartFile file) throws Exception
     {
@@ -114,6 +115,7 @@ public class CommonController
         }
         catch (Exception e)
         {
+            log.error("上传文件失败，fileName={}", file == null ? null : file.getOriginalFilename(), e);
             return AjaxResult.error(e.getMessage());
         }
     }
@@ -121,6 +123,7 @@ public class CommonController
     /**
      * 通用上传请求（多个）
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/uploads")
     public AjaxResult uploadFiles(List<MultipartFile> files) throws Exception
     {
@@ -151,6 +154,7 @@ public class CommonController
         }
         catch (Exception e)
         {
+            log.error("批量上传文件失败，文件数={}", files == null ? 0 : files.size(), e);
             return AjaxResult.error(e.getMessage());
         }
     }

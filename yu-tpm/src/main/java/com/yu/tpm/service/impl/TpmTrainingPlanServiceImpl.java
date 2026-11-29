@@ -12,6 +12,8 @@ import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.DateUtils;
 import com.yu.common.utils.SecurityUtils;
 import com.yu.common.utils.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -36,6 +38,8 @@ import com.yu.tpm.service.ITpmPlanSnapshotService;
 @Service
 public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService 
 {
+    private static final Logger log = LoggerFactory.getLogger(TpmTrainingPlanServiceImpl.class);
+
     @Autowired
     private TpmTrainingPlanMapper tpmTrainingPlanMapper;
 
@@ -199,9 +203,8 @@ public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService
             }
             catch (Exception e)
             {
-                // 发布事实已落库，快照为可追溯附加物；异常吞掉并保留堆栈，避免回滚发布
-                org.slf4j.LoggerFactory.getLogger(TpmTrainingPlanServiceImpl.class)
-                        .error("F2 方案版本快照生成失败 planId={}", planId, e);
+                // 发布事实已落库，快照为可追溯附加物；记录错误但避免回滚发布
+                log.error("F2 方案版本快照生成失败 planId={}", planId, e);
             }
         }
         return rows;
@@ -231,7 +234,15 @@ public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService
             throw new ServiceException("待复制的培养方案不存在或已删除");
         }
         String operator;
-        try { operator = SecurityUtils.getUsername(); } catch (Exception e) { operator = "system"; }
+        try
+        {
+            operator = SecurityUtils.getUsername();
+        }
+        catch (Exception e)
+        {
+            // empty-catch-ok: 系统任务无登录上下文时按审计约定回退 system
+            operator = "system";
+        }
 
         // 1. 复制主表：重置为草稿、版本号递增
         TpmTrainingPlan copy = new TpmTrainingPlan();
@@ -509,6 +520,7 @@ public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService
             }
             catch (Exception e)
             {
+                log.warn("培养方案导入第 {} 行失败，方案={}", rowNo, planName, e);
                 failureNum++;
                 failureMsg.append("<br/>第 ").append(rowNo).append(" 行：").append(e.getMessage());
             }

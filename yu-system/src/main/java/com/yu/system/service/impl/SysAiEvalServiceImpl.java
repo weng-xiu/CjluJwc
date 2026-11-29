@@ -261,6 +261,7 @@ public class SysAiEvalServiceImpl implements ISysAiEvalService
         }
         catch (NumberFormatException e)
         {
+            // empty-catch-ok: 评测参数配置非法时按方法默认值运行
             return defaultValue;
         }
     }

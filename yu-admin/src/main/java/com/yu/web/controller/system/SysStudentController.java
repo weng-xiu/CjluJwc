@@ -20,6 +20,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.system.domain.SysStudent;
+import com.yu.system.domain.dto.StudentStatusChangeRequest;
 import com.yu.system.service.ISysStudentService;
 
 /**
@@ -112,8 +113,8 @@ public class SysStudentController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:student:status')")
     @Log(title = "学生管理", businessType = BusinessType.UPDATE)
     @PutMapping("/status")
-    public AjaxResult changeStatus(@RequestBody SysStudent student)
+    public AjaxResult changeStatus(@Validated @RequestBody StudentStatusChangeRequest request)
     {
-        return toAjax(studentService.changeStudentStatus(student.getStudentId(), student.getStudentStatus(), student.getRemark()));
+        return toAjax(studentService.changeStudentStatus(request.getStudentId(), request.getStudentStatus(), request.getRemark()));
     }
 }

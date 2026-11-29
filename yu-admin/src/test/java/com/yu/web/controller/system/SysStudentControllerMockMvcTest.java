@@ -1,6 +1,7 @@
 package com.yu.web.controller.system;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -145,15 +146,27 @@ class SysStudentControllerMockMvcTest
     @DisplayName("PUT /status：学籍状态三要素透传服务层")
     void changeStatusPassesThrough() throws Exception
     {
-        when(studentService.changeStudentStatus(1L, "2", "休学")).thenReturn(1);
+        when(studentService.changeStudentStatus(1L, "suspended", "休学")).thenReturn(1);
 
         mockMvc.perform(put("/system/student/status")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"studentId\":1,\"studentStatus\":\"2\",\"remark\":\"休学\"}"))
+                        .content("{\"studentId\":1,\"studentStatus\":\"suspended\",\"remark\":\"休学\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200));
 
-        verify(studentService).changeStudentStatus(1L, "2", "休学");
+        verify(studentService).changeStudentStatus(1L, "suspended", "休学");
+    }
+
+    @Test
+    @DisplayName("PUT /status：数字旧状态码不在枚举白名单，返回400")
+    void changeStatusRejectsLegacyNumericCode() throws Exception
+    {
+        mockMvc.perform(put("/system/student/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"studentId\":1,\"studentStatus\":\"2\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(studentService, never()).changeStudentStatus(anyLong(), any(), any());
     }
 
     @Test

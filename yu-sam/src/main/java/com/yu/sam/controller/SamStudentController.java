@@ -87,6 +87,7 @@ public class SamStudentController extends BaseController
     }
 
     /** P7：下载学籍导入模板 */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response)
     {

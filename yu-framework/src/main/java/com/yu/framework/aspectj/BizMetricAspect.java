@@ -86,6 +86,7 @@ public class BizMetricAspect
         }
         catch (NumberFormatException e)
         {
+            // empty-catch-ok: 非数字业务状态按未知处理，指标侧记为失败
             return null;
         }
     }

@@ -106,7 +106,15 @@ public class TpmPlanSnapshotServiceImpl implements ITpmPlanSnapshotService
         snapshot.setPublishDate(plan.getPublishDate() != null ? plan.getPublishDate() : DateUtils.getNowDate());
         snapshot.setSnapshotTime(DateUtils.getNowDate());
         String operator;
-        try { operator = SecurityUtils.getUsername(); } catch (Exception e) { operator = "system"; }
+        try
+        {
+            operator = SecurityUtils.getUsername();
+        }
+        catch (Exception e)
+        {
+            // empty-catch-ok: 发布快照允许系统任务无登录上下文时回退 system
+            operator = "system";
+        }
         snapshot.setCreateBy(operator);
         snapshot.setCreateTime(DateUtils.getNowDate());
 

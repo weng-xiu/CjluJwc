@@ -134,6 +134,7 @@ public final class ConstraintDslParser
         }
         catch (NumberFormatException e)
         {
+            // empty-catch-ok: 解析错误已加入校验列表并由公开契约返回或抛出
             errors.add(key + " 需要整数: " + val);
             return 0;
         }

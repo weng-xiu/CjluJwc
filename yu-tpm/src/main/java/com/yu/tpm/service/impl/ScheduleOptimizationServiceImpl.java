@@ -1032,7 +1032,15 @@ public class ScheduleOptimizationServiceImpl implements IScheduleOptimizationSer
 
     private String safeUsername()
     {
-        try { return SecurityUtils.getUsername(); } catch (Exception e) { return "system"; }
+        try
+        {
+            return SecurityUtils.getUsername();
+        }
+        catch (Exception e)
+        {
+            // empty-catch-ok: 系统任务无登录上下文时按审计约定回退 system
+            return "system";
+        }
     }
 
     /**

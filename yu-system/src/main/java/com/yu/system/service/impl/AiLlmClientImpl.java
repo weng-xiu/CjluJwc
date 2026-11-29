@@ -154,6 +154,7 @@ public class AiLlmClientImpl implements IAiLlmClient
         }
         catch (NumberFormatException e)
         {
+            log.warn("AI 大模型配置非法 key={}, 使用默认值={}", key, defaultValue, e);
             return defaultValue;
         }
     }
@@ -167,6 +168,7 @@ public class AiLlmClientImpl implements IAiLlmClient
         }
         catch (NumberFormatException e)
         {
+            log.warn("AI 大模型配置非法 key={}, 使用默认值={}", key, defaultValue, e);
             return defaultValue;
         }
     }

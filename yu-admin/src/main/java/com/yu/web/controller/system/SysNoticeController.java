@@ -109,6 +109,7 @@ public class SysNoticeController extends BaseController
     /**
      * 标记公告已读
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/markRead")
     @ResponseBody
     public AjaxResult markRead(Long noticeId)
@@ -121,6 +122,7 @@ public class SysNoticeController extends BaseController
     /**
      * 批量标记已读
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/markReadAll")
     @ResponseBody
     public AjaxResult markReadAll(String ids)

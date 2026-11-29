@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.AjaxResult;
@@ -21,6 +22,7 @@ import com.yu.common.utils.DateUtils;
 import com.yu.common.utils.SecurityUtils;
 import com.yu.sam.domain.SamStatusChange;
 import com.yu.sam.domain.SamStudent;
+import com.yu.sam.domain.dto.StudentStatusApplyRequest;
 import com.yu.sam.service.ISamStatusChangeService;
 import com.yu.sam.service.ISamStudentService;
 
@@ -71,18 +73,18 @@ public class PortalStudentStatusController extends BaseController
     @PreAuthorize("@ss.hasPermi('portal:status:change') and @ss.hasAnyRoles('admin,student')")
     @Log(title = "学籍异动申请", businessType = BusinessType.INSERT)
     @PostMapping("/change")
-    public AjaxResult change(@RequestBody SamStatusChange samStatusChange)
+    public AjaxResult change(@Validated @RequestBody StudentStatusApplyRequest request)
     {
-        return doApply(samStatusChange);
+        return doApply(request);
     }
 
     /** 学生端：学籍异动申请（前端别名） */
     @PreAuthorize("@ss.hasPermi('portal:status:change') and @ss.hasAnyRoles('admin,student')")
     @Log(title = "学籍异动申请", businessType = BusinessType.INSERT)
     @PostMapping("/apply")
-    public AjaxResult apply(@RequestBody SamStatusChange samStatusChange)
+    public AjaxResult apply(@Validated @RequestBody StudentStatusApplyRequest request)
     {
-        return doApply(samStatusChange);
+        return doApply(request);
     }
 
     /** 学生端：学籍异动记录查询（强制本人，不走数据权限过滤） */
@@ -123,32 +125,30 @@ public class PortalStudentStatusController extends BaseController
     }
 
     /** 申请登记 + 提交流程（S5 已接入 Flowable，门户提交即入流程） */
-    private AjaxResult doApply(SamStatusChange samStatusChange)
+    private AjaxResult doApply(StudentStatusApplyRequest request)
     {
         SamStudent mine = resolveMyStudent();
         if (mine == null)
         {
             throw new ServiceException("未找到您的学籍信息，请联系教务处");
         }
-        String changeType = samStatusChange.getChangeType();
+        String changeType = request.getChangeType();
         if (changeType == null || !PORTAL_CHANGE_TYPES.contains(changeType))
         {
             throw new ServiceException("门户端仅支持休学/复学/退学申请，其他异动请联系教务办办理");
         }
-        if (samStatusChange.getReason() == null || samStatusChange.getReason().trim().isEmpty())
+        if (request.getReason() == null || request.getReason().trim().isEmpty())
         {
             throw new ServiceException("申请原因不能为空");
         }
-        samStatusChange.setChangeId(null);
+        SamStatusChange samStatusChange = new SamStatusChange();
+        samStatusChange.setChangeType(changeType);
+        samStatusChange.setReason(request.getReason());
+        samStatusChange.setChangeDate(request.getChangeDate() != null ? request.getChangeDate() : DateUtils.getNowDate());
         samStatusChange.setStudentId(mine.getStudentId());
         samStatusChange.setOriginalStatus(mine.getStudentStatus());
-        samStatusChange.setNewStatus(null);
         samStatusChange.setApplicant(getLoginUser().getUser().getNickName());
         samStatusChange.setCreateBy(getUsername());
-        if (samStatusChange.getChangeDate() == null)
-        {
-            samStatusChange.setChangeDate(DateUtils.getNowDate());
-        }
         samStatusChangeService.insertSamStatusChange(samStatusChange);
         // 启动院系->教务处多级审批流程并向首级审批人推送待办（校验失败抛异常，申请保留为待审）
         samStatusChangeService.submitForApproval(samStatusChange.getChangeId());

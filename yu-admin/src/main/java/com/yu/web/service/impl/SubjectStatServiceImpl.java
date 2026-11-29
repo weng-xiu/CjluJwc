@@ -5,6 +5,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.yu.web.domain.SubjectReportVo;
@@ -24,6 +26,8 @@ import com.yu.web.service.ISubjectStatService;
 @Service
 public class SubjectStatServiceImpl implements ISubjectStatService
 {
+    private static final Logger log = LoggerFactory.getLogger(SubjectStatServiceImpl.class);
+
     @Autowired
     private SubjectStatMapper subjectStatMapper;
 
@@ -111,6 +115,7 @@ public class SubjectStatServiceImpl implements ISubjectStatService
         }
         catch (NumberFormatException e)
         {
+            log.warn("主题统计出现非法数字，value={}", o, e);
             return 0L;
         }
     }

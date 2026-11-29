@@ -103,8 +103,16 @@ function mask(src) {
 
 /** 从 idx 往前找最近一条语句边界，返回注解块起点（返回边界字符下标） */
 function prefixStart(masked, idx) {
+  let parenDepth = 0;
   for (let i = idx - 1; i >= 0; i--) {
     const c = masked[i];
+    // 注解实参里的数组/方法调用可能含花括号，不能误判为方法边界。
+    if (c === ')') { parenDepth++; continue; }
+    if (c === '(') {
+      if (parenDepth > 0) { parenDepth--; continue; }
+      return i;
+    }
+    if (parenDepth > 0) continue;
     if (c === ';' || c === '}' || c === '{') return i;
   }
   return -1;
@@ -212,11 +220,9 @@ const known = new Set(baseline.unannotatedWrite || []);
 if (updateBaseline) {
   const next = {
     version: 1,
-    note: 'S-11 授权基线：已人工确认的「登录即可调」写接口。新增接口必须先加 @PreAuthorize，'
-      + '确认属于设计如此的才可加到这里。当前存量分三类：①自服务类（个人资料/头像/改密/MFA/消息已读/登录注册解锁屏）'
-      + '——只能操作当前登录人自己的数据；②模板下载类（importTemplate）——返回静态表头，不含数据；'
-      + '③代码内自校类（PortalAdjustmentController 的 approve/reject/pendingList）'
-      + '——不经 @PreAuthorize，而是在方法里调 checkApprover() 校 tpm.adjust.approver 配置。',
+    note: 'S-11 授权基线：仅保留经人工确认且缺少显式授权注解的公开入口。'
+      + '自助接口必须绑定当前登录用户，模板下载必须显式要求登录，新增写接口优先补 @PreAuthorize；'
+      + '确实需要匿名访问的入口使用 @Anonymous，并由 SecurityConfig 动态加入 permitAll。',
     unannotatedWrite: unannotatedWrites
   };
   fs.writeFileSync(BASELINE, JSON.stringify(next, null, 2) + '\n', 'utf8');

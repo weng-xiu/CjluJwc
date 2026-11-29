@@ -6,6 +6,8 @@ import com.yu.common.annotation.DataScope;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.DateUtils;
 import com.yu.common.utils.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +27,8 @@ import com.yu.brm.service.IBrmTeacherService;
 @Service
 public class BrmTeacherServiceImpl implements IBrmTeacherService 
 {
+    private static final Logger log = LoggerFactory.getLogger(BrmTeacherServiceImpl.class);
+
     @Autowired
     private BrmTeacherMapper brmTeacherMapper;
 
@@ -231,6 +235,7 @@ public class BrmTeacherServiceImpl implements IBrmTeacherService
             }
             catch (Exception e)
             {
+                log.warn("教师导入第 {} 行失败，工号={}", row, teacher.getTeacherCode(), e);
                 failureNum++;
                 failureMsg.append("<br/>第 ").append(row).append(" 行：").append(e.getMessage());
             }

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-01",
+  "updatedAt": "2026-11-29",
   "note": "S-6 入参校验存量基线。unvalidated=未带 @Valid/@Validated 的请求体；entityBound=直接绑定领域实体的请求体（mass assignment 面）。新增接口若落入其中任一，先补 DTO/校验或显式说明理由再进基线。",
   "unvalidated": [
     "yu-tpm/src/main/java/com/yu/tpm/controller/BrmBorrowFlowController.java#BrmBorrowFlowController.deptApprove",
@@ -17,8 +17,6 @@
     "yu-sam/src/main/java/com/yu/sam/controller/SamDegreeReviewController.java#SamDegreeReviewController.batchReview",
     "yu-sam/src/main/java/com/yu/sam/controller/SamGraduationReviewController.java#SamGraduationReviewController.batchReview",
     "yu-sam/src/main/java/com/yu/sam/controller/SamRegistrationController.java#SamRegistrationController.edit",
-    "yu-sam/src/main/java/com/yu/sam/controller/SamStatusChangeController.java#SamStatusChangeController.approve",
-    "yu-sam/src/main/java/com/yu/sam/controller/SamStatusChangeController.java#SamStatusChangeController.reject",
     "yu-sam/src/main/java/com/yu/sam/controller/SamWarningAssistController.java#SamWarningAssistController.follow",
     "yu-oa/src/main/java/com/yu/oa/controller/OaDocumentController.java#OaDocumentController.add",
     "yu-oa/src/main/java/com/yu/oa/controller/OaDocumentController.java#OaDocumentController.edit",
@@ -59,8 +57,6 @@
     "yu-portal/src/main/java/com/yu/portal/controller/PortalSelectionController.java#PortalSelectionController.validate",
     "yu-portal/src/main/java/com/yu/portal/controller/PortalSelectionController.java#PortalSelectionController.enrollWithValidation",
     "yu-portal/src/main/java/com/yu/portal/controller/PortalSelectionController.java#PortalSelectionController.enroll",
-    "yu-portal/src/main/java/com/yu/portal/controller/PortalStudentStatusController.java#PortalStudentStatusController.change",
-    "yu-portal/src/main/java/com/yu/portal/controller/PortalStudentStatusController.java#PortalStudentStatusController.apply",
     "yu-portal/src/main/java/com/yu/portal/controller/PortalThesisController.java#PortalThesisController.choose",
     "yu-portal/src/main/java/com/yu/portal/controller/PortalThesisController.java#PortalThesisController.submit",
     "yu-portal/src/main/java/com/yu/portal/controller/PortalThesisController.java#PortalThesisController.audit",
@@ -86,10 +82,6 @@
     "yu-admin/src/main/java/com/yu/web/controller/system/SysRoleController.java#SysRoleController.dataScope",
     "yu-admin/src/main/java/com/yu/web/controller/system/SysRoleController.java#SysRoleController.changeStatus",
     "yu-admin/src/main/java/com/yu/web/controller/system/SysRoleController.java#SysRoleController.cancelAuthUser",
-    "yu-admin/src/main/java/com/yu/web/controller/system/SysStudentController.java#SysStudentController.changeStatus",
-    "yu-admin/src/main/java/com/yu/web/controller/system/SysUserController.java#SysUserController.resetPwd",
-    "yu-admin/src/main/java/com/yu/web/controller/system/SysUserController.java#SysUserController.changeStatus",
-    "yu-admin/src/main/java/com/yu/web/controller/system/SysUserController.java#SysUserController.changeLifecycle",
     "yu-admin/src/main/java/com/yu/web/controller/tool/TestController.java#TestController.update"
   ],
   "entityBound": [
@@ -250,8 +242,6 @@
     "yu-portal/src/main/java/com/yu/portal/controller/PortalSelectionController.java#PortalSelectionController.validate",
     "yu-portal/src/main/java/com/yu/portal/controller/PortalSelectionController.java#PortalSelectionController.enrollWithValidation",
     "yu-portal/src/main/java/com/yu/portal/controller/PortalSelectionController.java#PortalSelectionController.enroll",
-    "yu-portal/src/main/java/com/yu/portal/controller/PortalStudentStatusController.java#PortalStudentStatusController.change",
-    "yu-portal/src/main/java/com/yu/portal/controller/PortalStudentStatusController.java#PortalStudentStatusController.apply",
     "yu-quartz/src/main/java/com/yu/quartz/controller/SysJobController.java#SysJobController.add",
     "yu-quartz/src/main/java/com/yu/quartz/controller/SysJobController.java#SysJobController.edit",
     "yu-quartz/src/main/java/com/yu/quartz/controller/SysJobController.java#SysJobController.changeStatus",
@@ -291,11 +281,7 @@
     "yu-admin/src/main/java/com/yu/web/controller/system/SysRoleController.java#SysRoleController.cancelAuthUser",
     "yu-admin/src/main/java/com/yu/web/controller/system/SysStudentController.java#SysStudentController.add",
     "yu-admin/src/main/java/com/yu/web/controller/system/SysStudentController.java#SysStudentController.edit",
-    "yu-admin/src/main/java/com/yu/web/controller/system/SysStudentController.java#SysStudentController.changeStatus",
     "yu-admin/src/main/java/com/yu/web/controller/system/SysUserController.java#SysUserController.add",
-    "yu-admin/src/main/java/com/yu/web/controller/system/SysUserController.java#SysUserController.edit",
-    "yu-admin/src/main/java/com/yu/web/controller/system/SysUserController.java#SysUserController.resetPwd",
-    "yu-admin/src/main/java/com/yu/web/controller/system/SysUserController.java#SysUserController.changeStatus",
-    "yu-admin/src/main/java/com/yu/web/controller/system/SysUserController.java#SysUserController.changeLifecycle"
+    "yu-admin/src/main/java/com/yu/web/controller/system/SysUserController.java#SysUserController.edit"
   ]
 }

@@ -5,6 +5,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +28,8 @@ import com.yu.aem.service.IAemGradePredictionService;
 @Service
 public class AemGradePredictionServiceImpl implements IAemGradePredictionService
 {
+    private static final Logger log = LoggerFactory.getLogger(AemGradePredictionServiceImpl.class);
+
     @Autowired
     private AemGradePredictionMapper predictionMapper;
 
@@ -223,7 +227,15 @@ public class AemGradePredictionServiceImpl implements IAemGradePredictionService
     {
         if (v == null) { return 0; }
         if (v instanceof Number) { return ((Number) v).doubleValue(); }
-        try { return Double.parseDouble(v.toString()); } catch (Exception e) { return 0; }
+        try
+        {
+            return Double.parseDouble(v.toString());
+        }
+        catch (NumberFormatException e)
+        {
+            log.warn("学业预测出现非法数值，value={}", v, e);
+            return 0;
+        }
     }
 
     private double clamp(double v, double min, double max)

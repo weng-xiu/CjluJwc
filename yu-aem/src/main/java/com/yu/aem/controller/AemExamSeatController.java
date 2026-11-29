@@ -99,6 +99,7 @@ public class AemExamSeatController extends BaseController
         return success("导入成功，共 " + rows + " 条座位记录");
     }
 
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response)
     {

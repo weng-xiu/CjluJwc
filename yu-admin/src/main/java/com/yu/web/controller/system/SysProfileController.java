@@ -60,6 +60,7 @@ public class SysProfileController extends BaseController
     /**
      * 修改用户
      */
+    @PreAuthorize("isAuthenticated()")
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping
     public AjaxResult updateProfile(@RequestBody SysUser user)
@@ -90,6 +91,7 @@ public class SysProfileController extends BaseController
     /**
      * 重置密码
      */
+    @PreAuthorize("isAuthenticated()")
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping("/updatePwd")
     public AjaxResult updatePwd(@RequestBody Map<String, String> params)
@@ -123,6 +125,7 @@ public class SysProfileController extends BaseController
     /**
      * 头像上传
      */
+    @PreAuthorize("isAuthenticated()")
     @Log(title = "用户头像", businessType = BusinessType.UPDATE)
     @PostMapping("/avatar")
     public AjaxResult avatar(@RequestParam("avatarfile") MultipartFile file) throws Exception

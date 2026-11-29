@@ -8,6 +8,8 @@ import java.util.Map;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.DateUtils;
 import com.yu.common.utils.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,6 +26,8 @@ import com.yu.sam.service.ISamRegistrationService;
 @Service
 public class SamRegistrationServiceImpl implements ISamRegistrationService
 {
+    private static final Logger log = LoggerFactory.getLogger(SamRegistrationServiceImpl.class);
+
     @Autowired
     private SamRegistrationMapper samRegistrationMapper;
 
@@ -171,6 +175,7 @@ public class SamRegistrationServiceImpl implements ISamRegistrationService
         }
         catch (NumberFormatException e)
         {
+            log.warn("学期注册统计出现非法数字，value={}", v, e);
             return 0L;
         }
     }

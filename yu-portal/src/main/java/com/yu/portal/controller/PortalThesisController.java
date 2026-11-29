@@ -225,6 +225,7 @@ public class PortalThesisController extends BaseController
         }
         catch (ServiceException e)
         {
+            // empty-catch-ok: 学籍归属校验失败时按权限契约返回 false
             return false;
         }
     }

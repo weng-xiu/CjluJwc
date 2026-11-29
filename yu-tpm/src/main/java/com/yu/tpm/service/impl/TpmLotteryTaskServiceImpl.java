@@ -172,7 +172,7 @@ public class TpmLotteryTaskServiceImpl implements ITpmLotteryTaskService
         }
         catch (Exception e)
         {
-            // 由定时任务/系统调用触发时没有登录上下文，不让“取用户名失败”挡住业务
+            // empty-catch-ok: 定时任务无登录上下文时按审计约定回退 system
             return "system";
         }
     }

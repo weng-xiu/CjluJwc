@@ -89,6 +89,7 @@ public class DataChangeAuditServiceImpl implements IDataChangeAuditService
         }
         catch (Exception e)
         {
+            // empty-catch-ok: 定时任务或异步线程无登录上下文时按 system 留痕
             return SYSTEM_OPERATOR;
         }
     }

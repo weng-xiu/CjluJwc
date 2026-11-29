@@ -1,7 +1,6 @@
 package com.yu.sam.controller;
 
 import java.util.List;
-import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamStatusChange;
+import com.yu.sam.domain.dto.StatusChangeApprovalRequest;
 import com.yu.sam.service.ISamStatusChangeService;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -75,11 +75,10 @@ public class SamStatusChangeController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:statusChange:approve')")
     @Log(title = "学籍异动-审批通过", businessType = BusinessType.UPDATE)
     @PostMapping("/approve/{changeId}")
-    public AjaxResult approve(@PathVariable("changeId") Long changeId, @RequestBody Map<String, String> params)
+    public AjaxResult approve(@PathVariable("changeId") Long changeId,
+            @Validated @RequestBody StatusChangeApprovalRequest request)
     {
-        String taskId = params.get("taskId");
-        String comment = params.get("comment");
-        return toAjax(samStatusChangeService.approveChange(changeId, taskId, comment));
+        return toAjax(samStatusChangeService.approveChange(changeId, request.getTaskId(), request.getComment()));
     }
 
     /**
@@ -88,10 +87,9 @@ public class SamStatusChangeController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:statusChange:approve')")
     @Log(title = "学籍异动-驳回", businessType = BusinessType.UPDATE)
     @PostMapping("/reject/{changeId}")
-    public AjaxResult reject(@PathVariable("changeId") Long changeId, @RequestBody Map<String, String> params)
+    public AjaxResult reject(@PathVariable("changeId") Long changeId,
+            @Validated @RequestBody StatusChangeApprovalRequest request)
     {
-        String taskId = params.get("taskId");
-        String comment = params.get("comment");
-        return toAjax(samStatusChangeService.rejectChange(changeId, taskId, comment));
+        return toAjax(samStatusChangeService.rejectChange(changeId, request.getTaskId(), request.getComment()));
     }
 }

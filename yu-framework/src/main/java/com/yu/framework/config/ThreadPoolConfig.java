@@ -199,8 +199,9 @@ public class ThreadPoolConfig
         {
             return executor.getThreadPoolExecutor().getQueue().size();
         }
-        catch (Exception e)
+        catch (IllegalStateException e)
         {
+            // empty-catch-ok: Spring 初始化完成前没有底层线程池，指标按未就绪返回 -1
             return -1D;
         }
     }
@@ -211,8 +212,9 @@ public class ThreadPoolConfig
         {
             return executor.getThreadPoolExecutor().getActiveCount();
         }
-        catch (Exception e)
+        catch (IllegalStateException e)
         {
+            // empty-catch-ok: Spring 初始化完成前没有底层线程池，指标按未就绪返回 -1
             return -1D;
         }
     }

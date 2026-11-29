@@ -18,6 +18,8 @@
              仍为零覆盖的大块：SysPrintServiceImpl（445 行）、SysAiChatServiceImpl（210 行）、
              SysMenuServiceImpl（193 行）、SysAiEvalServiceImpl / SysNotifyServiceImpl（各 109 行）。 -->
         <jacoco.line.minimum>0.15</jacoco.line.minimum>
+        <!-- 补岗位、字典数据、公告已读与字段审计测试后，分支实测 22.60%（275/1217），按实测减 2 个百分点设棘轮。 -->
+        <jacoco.branch.minimum>0.20</jacoco.branch.minimum>
     </properties>
 
     <description>

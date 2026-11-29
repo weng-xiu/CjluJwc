@@ -294,6 +294,11 @@ public class AemExamPlanServiceImpl implements IAemExamPlanService
         {
             return conflicts;
         }
+        // 先统一校验时间配置，非法时间不能因日期不同而被跳过
+        for (AemExamPlan p : plans)
+        {
+            validateExamTime(p);
+        }
         // 预取每个考试的占用集合，避免两两比较时重复查库
         Map<Long, Set<Long>> roomMap = new HashMap<>();
         Map<Long, Set<Long>> stuMap = new HashMap<>();
@@ -361,30 +366,49 @@ public class AemExamPlanServiceImpl implements IAemExamPlanService
                 && c1.get(java.util.Calendar.DAY_OF_YEAR) == c2.get(java.util.Calendar.DAY_OF_YEAR);
     }
 
+    private void validateExamTime(AemExamPlan plan)
+    {
+        int start = toMinutes(plan.getStartTime());
+        int end = toMinutes(plan.getEndTime());
+        if (start >= end)
+        {
+            throw new ServiceException("考试[" + plan.getExamName() + "]开始时间必须早于结束时间");
+        }
+    }
+
     /** 判断两个 HH:mm 时间段是否重叠。 */
     private boolean timeOverlap(String s1, String e1, String s2, String e2)
     {
         int a1 = toMinutes(s1), a2 = toMinutes(e1);
         int b1 = toMinutes(s2), b2 = toMinutes(e2);
-        if (a1 < 0 || a2 < 0 || b1 < 0 || b2 < 0) return false;
         return a1 < b2 && b1 < a2;
     }
 
     private int toMinutes(String hhmm)
     {
-        if (hhmm == null) return -1;
+        if (hhmm == null || hhmm.trim().isEmpty())
+        {
+            throw new ServiceException("考试时间不能为空");
+        }
         String t = hhmm.trim();
-        if (t.isEmpty()) return -1;
-        String[] parts = t.split(":");
+        String[] parts = t.split(":", -1);
+        if (parts.length != 2 || !t.matches("\\d{2}:\\d{2}"))
+        {
+            throw new ServiceException("考试时间格式非法，应为 HH:mm：" + hhmm);
+        }
         try
         {
             int h = Integer.parseInt(parts[0]);
-            int m = parts.length > 1 ? Integer.parseInt(parts[1]) : 0;
+            int m = Integer.parseInt(parts[1]);
+            if (h < 0 || h > 23 || m < 0 || m > 59)
+            {
+                throw new ServiceException("考试时间超出有效范围：" + hhmm);
+            }
             return h * 60 + m;
         }
         catch (NumberFormatException e)
         {
-            return -1;
+            throw new ServiceException("考试时间格式非法，应为 HH:mm：" + hhmm);
         }
     }
 }

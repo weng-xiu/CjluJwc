@@ -162,6 +162,7 @@ public class DistributedLock
             catch (InterruptedException e)
             {
                 Thread.currentThread().interrupt();
+                // empty-catch-ok: 已恢复中断标志并放弃本次锁获取，由调用方处理取消
                 return false;
             }
         }

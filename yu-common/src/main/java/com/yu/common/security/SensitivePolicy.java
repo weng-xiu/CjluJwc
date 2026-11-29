@@ -1,6 +1,8 @@
 package com.yu.common.security;
 
 import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import com.yu.common.core.domain.entity.SysRole;
@@ -25,6 +27,8 @@ import com.yu.common.core.domain.model.LoginUser;
  */
 public final class SensitivePolicy
 {
+    private static final Logger log = LoggerFactory.getLogger(SensitivePolicy.class);
+
     /**
      * 拥有明文可见特权的角色标识集中登记处。默认仅管理员，后续新增豁免只需在此登记，
      * 无需改动序列化链路，保证脱敏口径单一来源。
@@ -92,6 +96,7 @@ public final class SensitivePolicy
         }
         catch (Exception e)
         {
+            log.warn("读取当前登录用户失败，按未认证上下文执行脱敏", e);
             return null;
         }
     }

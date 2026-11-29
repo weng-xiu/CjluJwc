@@ -898,6 +898,7 @@ public class SysPrintServiceImpl implements ISysPrintService
         }
         catch (NumberFormatException e)
         {
+            // empty-catch-ok: 打印模板中的空值或非法数字按 0 展示
             return 0;
         }
     }

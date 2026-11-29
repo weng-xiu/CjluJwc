@@ -11,6 +11,8 @@ import com.yu.common.utils.StringUtils;
 import com.yu.common.utils.bean.FieldChange;
 import com.yu.common.utils.bean.FieldDiffUtils;
 import com.yu.system.service.IDataChangeAuditService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,6 +33,8 @@ import com.yu.sam.service.ISamStudentService;
 @Service
 public class SamStudentServiceImpl implements ISamStudentService 
 {
+    private static final Logger log = LoggerFactory.getLogger(SamStudentServiceImpl.class);
+
     @Autowired
     private SamStudentMapper samStudentMapper;
 
@@ -284,6 +288,7 @@ public class SamStudentServiceImpl implements ISamStudentService
             }
             catch (Exception e)
             {
+                log.warn("学籍导入第 {} 行失败，学号={}", row, student.getStudentNo(), e);
                 failureNum++;
                 failureMsg.append("<br/>第 ").append(row).append(" 行：").append(e.getMessage());
             }

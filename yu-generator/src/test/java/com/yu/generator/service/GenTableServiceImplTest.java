@@ -8,12 +8,16 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -28,11 +32,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.yu.common.constant.Constants;
 import com.yu.common.constant.GenConstants;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.exception.UtilException;
@@ -377,6 +383,132 @@ class GenTableServiceImplTest
         SqlUtil.assertCreateTableStatement("create table t (id int)");
     }
 
+    @Test
+    @DisplayName("updateGenTable：主表更新成功才逐列更新，失败时不动列")
+    void updateGenTable_onlyUpdatesColumnsAfterTableSuccess()
+    {
+        GenTable table = table(GenConstants.TPL_CRUD);
+        table.getParams().put(GenConstants.PARENT_MENU_ID, 2000L);
+        when(genTableMapper.updateGenTable(table)).thenReturn(1, 0);
+
+        genTableService.updateGenTable(table);
+        genTableService.updateGenTable(table);
+
+        assertEquals("{\"parentMenuId\":2000}", table.getOptions());
+        verify(genTableColumnMapper, times(table.getColumns().size())).updateGenTableColumn(any(GenTableColumn.class));
+    }
+
+    @Test
+    @DisplayName("deleteGenTableByIds：主表与列记录使用同一批 ID 删除")
+    void deleteGenTableByIds_deletesTableAndColumns()
+    {
+        Long[] ids = { 1L, 2L };
+        genTableService.deleteGenTableByIds(ids);
+        verify(genTableMapper).deleteGenTableByIds(ids);
+        verify(genTableColumnMapper).deleteGenTableColumnByIds(ids);
+    }
+
+    @Test
+    @DisplayName("importGenTable：主表插入为零时不查询数据库列")
+    void importGenTable_zeroRowsSkipsColumns()
+    {
+        GenTable table = new GenTable();
+        table.setTableName("sys_student");
+        table.setTableComment("学生信息表");
+        when(genTableMapper.insertGenTable(table)).thenReturn(0);
+
+        genTableService.importGenTable(List.of(table), "element-plus", "admin");
+
+        verify(genTableColumnMapper, never()).selectDbTableColumnsByName(anyString());
+        verify(genTableColumnMapper, never()).insertGenTableColumn(any());
+    }
+
+    @Test
+    @DisplayName("synchDb：新增数据库列、保留既有配置并删除本地多余列")
+    void synchDb_insertsPreservesAndDeletesColumns()
+    {
+        GenTable table = table(GenConstants.TPL_CRUD);
+        GenTableColumn previousStatus = table.getColumns().get(3);
+        previousStatus.setDictType("custom_status");
+        previousStatus.setQueryType("EQ");
+        previousStatus.setIsRequired(GenConstants.REQUIRE);
+        previousStatus.setHtmlType(GenConstants.HTML_SELECT);
+        GenTableColumn obsolete = column("obsolete", "varchar(20)");
+        table.getColumns().add(obsolete);
+
+        GenTableColumn dbPk = column("student_id", "bigint(20)");
+        GenTableColumn dbName = column("student_name", "varchar(64)");
+        GenTableColumn dbScore = column("score", "decimal(10,2)");
+        GenTableColumn dbStatus = column("status", "char(1)");
+        dbStatus.setIsList(GenConstants.REQUIRE);
+        GenTableColumn dbNew = column("new_field", "varchar(20)");
+        when(genTableMapper.selectGenTableByName("sys_student")).thenReturn(table);
+        when(genTableColumnMapper.selectDbTableColumnsByName("sys_student"))
+                .thenReturn(List.of(dbPk, dbName, dbScore, dbStatus, dbNew));
+
+        genTableService.synchDb("sys_student");
+
+        verify(genTableColumnMapper).updateGenTableColumn(dbStatus);
+        verify(genTableColumnMapper).insertGenTableColumn(dbNew);
+        verify(genTableColumnMapper).deleteGenTableColumns(List.of(obsolete));
+        assertEquals("custom_status", dbStatus.getDictType());
+        assertEquals("EQ", dbStatus.getQueryType());
+        assertEquals(GenConstants.REQUIRE, dbStatus.getIsRequired());
+        assertEquals(GenConstants.HTML_SELECT, dbStatus.getHtmlType());
+    }
+
+    @Test
+    @DisplayName("downloadCode：多表生成合并 index-bak.ts 的导出语句")
+    void downloadCode_multipleTablesMergeIndexBak() throws Exception
+    {
+        GenTable student = table(GenConstants.TPL_CRUD);
+        student.setTplWebType("element-plus-typescript");
+        GenTable teacher = table(GenConstants.TPL_CRUD);
+        teacher.setTplWebType("element-plus-typescript");
+        teacher.setTableName("sys_teacher");
+        teacher.setClassName("Teacher");
+        teacher.setBusinessName("teacher");
+        when(genTableMapper.selectGenTableByName("sys_student")).thenReturn(student);
+        when(genTableMapper.selectGenTableByName("sys_teacher")).thenReturn(teacher);
+
+        byte[] zipBytes = genTableService.downloadCode(new String[] { "sys_student", "sys_teacher" });
+        String indexBak = readZipEntry(zipBytes, "vue/types/api/index-bak.ts");
+
+        assertTrue(indexBak.contains("./system/student"));
+        assertTrue(indexBak.contains("./system/teacher"));
+    }
+
+    @Test
+    @DisplayName("generatorCode：自定义路径真实落盘且跳过 SQL/API/Vue 模板")
+    void generatorCode_writesCustomPathAndSkipsNonJavaTemplates(@TempDir Path tempDir)
+    {
+        GenTable table = table(GenConstants.TPL_CRUD);
+        table.setTplWebType("element-plus-typescript");
+        table.setGenPath(tempDir.toString());
+        when(genTableMapper.selectGenTableByName("sys_student")).thenReturn(table);
+
+        genTableService.generatorCode("sys_student");
+
+        assertTrue(Files.exists(tempDir.resolve("main/java/com/yu/system/domain/Student.java")));
+        assertFalse(Files.exists(tempDir.resolve("studentMenu.sql")));
+        assertFalse(Files.exists(tempDir.resolve("vue/types/api/index-bak.ts")));
+    }
+
+    @Test
+    @DisplayName("setSubTable：无子表名不查库，有子表名时载入关联表")
+    void setSubTable_bothBranches()
+    {
+        GenTable table = table(GenConstants.TPL_CRUD);
+        genTableService.setSubTable(table);
+        verifyNoInteractions(genTableMapper);
+
+        GenTable sub = table(GenConstants.TPL_CRUD);
+        table.setSubTableName("sys_teacher");
+        when(genTableMapper.selectGenTableByName("sys_teacher")).thenReturn(sub);
+        genTableService.setSubTable(table);
+        assertSame(sub, table.getSubTable());
+    }
+
     /**
      * 单表 fixture：与 VelocityUtilsTest 同形，但这里要能走完整渲染链路
      */
@@ -439,6 +571,22 @@ class GenTableServiceImplTest
             }
         }
         return entries;
+    }
+
+    private static String readZipEntry(byte[] zipBytes, String entryName) throws Exception
+    {
+        try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(zipBytes)))
+        {
+            ZipEntry entry;
+            while ((entry = zip.getNextEntry()) != null)
+            {
+                if (entryName.equals(entry.getName()))
+                {
+                    return new String(zip.readAllBytes(), Constants.UTF8);
+                }
+            }
+        }
+        throw new AssertionError("ZIP 中缺少条目：" + entryName);
     }
 
     private static String head(String content)

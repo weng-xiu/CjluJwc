@@ -1,6 +1,7 @@
 package com.yu.tpm.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
@@ -21,6 +22,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import com.yu.common.exception.ServiceException;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.mapper.SamStudentMapper;
 import com.yu.tpm.domain.TpmSelectionRule;
@@ -199,6 +201,19 @@ class TpmSelectionRuleServiceImplTest {
         List<String> v = service.validate(1L, 101L, 20L);
         assertEquals(1, v.size());
         assertTrue(v.get(0).contains("未完成先修课程"));
+    }
+
+    @Test
+    @DisplayName("先修课程ID非法：明确失败，不静默过滤后放开规则")
+    void validate_prerequisiteInvalidId_failsClosed() {
+        when(tpmSelectionRuleMapper.selectTpmSelectionRuleList(any()))
+                .thenReturn(Arrays.asList(rule("5", "100,abc")));
+        when(samStudentMapper.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
+
+        ServiceException ex = assertThrows(ServiceException.class,
+                () -> service.validate(1L, 101L, 20L));
+        assertTrue(ex.getMessage().contains("非法ID"));
+        verify(tpmSelectionEnrollmentMapper, never()).countCompletedCourses(anyLong(), anyList());
     }
 
     // ==================== 多规则聚合 ====================

@@ -2,6 +2,7 @@ package com.yu.dis.sync;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
@@ -113,16 +114,19 @@ class SyncResponseParserTest
     }
 
     @Test
-    @DisplayName("无匹配记录或空响应返回空结果")
+    @DisplayName("无匹配记录或空响应返回空结果；非法JSON明确失败")
     void emptyOrNoMatch()
     {
         assertTrue(parser.parse("", new ArrayList<>()).isEmpty());
         assertTrue(parser.parse(null, new ArrayList<>()).isEmpty());
-        assertTrue(parser.parse("<html>not json</html>", new ArrayList<>()).isEmpty());
-
-        String json = "{\"data\":[]}";
+        assertThrows(IllegalArgumentException.class,
+                () -> parser.parse("<html>not json</html>", new ArrayList<>()));
         List<DisFieldMapping> mappings = new ArrayList<>();
         mappings.add(mapping("t", "x", "y"));
+        assertThrows(IllegalArgumentException.class,
+                () -> parser.parse("<html>not json</html>", mappings));
+
+        String json = "{\"data\":[]}";
         assertTrue(parser.parse(json, mappings).isEmpty());
     }
 

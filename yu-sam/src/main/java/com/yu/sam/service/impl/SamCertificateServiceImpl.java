@@ -8,6 +8,8 @@ import java.util.Map;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.DateUtils;
 import com.yu.common.utils.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -26,6 +28,8 @@ import com.yu.sam.service.ISamCertificateService;
 @Service
 public class SamCertificateServiceImpl implements ISamCertificateService
 {
+    private static final Logger log = LoggerFactory.getLogger(SamCertificateServiceImpl.class);
+
     @Autowired
     private SamCertificateMapper samCertificateMapper;
 
@@ -187,6 +191,14 @@ public class SamCertificateServiceImpl implements ISamCertificateService
     {
         if (v == null) return null;
         if (v instanceof Number) return ((Number) v).longValue();
-        try { return Long.parseLong(String.valueOf(v)); } catch (NumberFormatException e) { return null; }
+        try
+        {
+            return Long.parseLong(String.valueOf(v));
+        }
+        catch (NumberFormatException e)
+        {
+            log.warn("证书批量生成出现非法ID，value={}", v, e);
+            return null;
+        }
     }
 }

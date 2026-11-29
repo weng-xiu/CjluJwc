@@ -251,6 +251,7 @@ public class ReflectUtils
             }
             catch (NoSuchFieldException e)
             {
+                // empty-catch-ok: 父类逐级查找，当前类不存在字段时继续向上查找
                 continue;
             }
         }
@@ -282,6 +283,7 @@ public class ReflectUtils
             }
             catch (NoSuchMethodException e)
             {
+                // empty-catch-ok: 父类逐级查找，当前类不存在方法时继续向上查找
                 continue;
             }
         }

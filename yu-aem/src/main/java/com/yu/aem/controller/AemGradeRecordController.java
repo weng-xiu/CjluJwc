@@ -125,6 +125,7 @@ public class AemGradeRecordController extends BaseController
     /**
      * 下载成绩导入模板
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response)
     {

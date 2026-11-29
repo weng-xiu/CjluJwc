@@ -39,6 +39,7 @@ import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
 import com.yu.sam.domain.SamStatusChange;
 import com.yu.sam.domain.SamStudent;
+import com.yu.sam.domain.dto.StudentStatusApplyRequest;
 import com.yu.sam.service.ISamStatusChangeService;
 import com.yu.sam.service.ISamStudentService;
 
@@ -144,7 +145,8 @@ class PortalStudentStatusControllerMockMvcTest {
 
         mockMvc.perform(post("/portal/studentStatus/change")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"changeId\":999,\"changeType\":\"0\",\"reason\":\"身体原因\"}"))
+                        .content("{\"changeId\":999,\"studentId\":999,\"changeType\":\"0\",\"reason\":\"身体原因\","
+                                + "\"approveStatus\":\"1\",\"procInstId\":\"forged\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200));
 
@@ -155,15 +157,28 @@ class PortalStudentStatusControllerMockMvcTest {
         Assertions.assertEquals(Long.valueOf(7L), inserted.getStudentId());
         Assertions.assertEquals("1", inserted.getOriginalStatus());
         Assertions.assertNull(inserted.getNewStatus());
+        Assertions.assertNull(inserted.getApproveStatus());
+        Assertions.assertNull(inserted.getProcInstId());
         Assertions.assertEquals("tester", inserted.getCreateBy());
         verify(samStatusChangeService).submitForApproval(any());
+    }
+
+    @Test
+    @DisplayName("change：异动类型不在白名单时返回400，不进入服务层")
+    void change_httpRejectsInvalidType() throws Exception {
+        mockMvc.perform(post("/portal/studentStatus/change")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"changeType\":\"2\",\"reason\":\"转专业\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(samStatusChangeService, never()).insertSamStatusChange(any());
     }
 
     @Test
     @DisplayName("change（直调）：异动类型非门户白名单被拒绝，不落库")
     void change_rejectsNonPortalType() {
         when(samStudentService.selectSamStudentByUserId(1L)).thenReturn(student(7L));
-        SamStatusChange c = new SamStatusChange();
+        StudentStatusApplyRequest c = new StudentStatusApplyRequest();
         c.setChangeType("2"); // 白名单外
         c.setReason("转专业");
 
@@ -176,7 +191,7 @@ class PortalStudentStatusControllerMockMvcTest {
     @DisplayName("change（直调）：申请原因为空被拒绝")
     void change_rejectsBlankReason() {
         when(samStudentService.selectSamStudentByUserId(1L)).thenReturn(student(7L));
-        SamStatusChange c = new SamStatusChange();
+        StudentStatusApplyRequest c = new StudentStatusApplyRequest();
         c.setChangeType("0");
         c.setReason("   ");
 
@@ -189,7 +204,7 @@ class PortalStudentStatusControllerMockMvcTest {
     void change_rejectsNoStudentProfile() {
         when(samStudentService.selectSamStudentByUserId(1L)).thenReturn(null);
         when(samStudentService.selectSamStudentByStudentId(1L)).thenReturn(null);
-        SamStatusChange c = new SamStatusChange();
+        StudentStatusApplyRequest c = new StudentStatusApplyRequest();
         c.setChangeType("0");
         c.setReason("身体原因");
 

@@ -21,6 +21,9 @@ import com.yu.common.constant.UserConstants;
 import com.yu.common.core.domain.entity.SysRole;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.redis.RedisCache;
+import com.yu.common.enums.StudentStatus;
+import com.yu.common.enums.TeacherAccountStatus;
+import com.yu.common.enums.UserStatus;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.SecurityUtils;
 import com.yu.common.utils.StringUtils;
@@ -460,6 +463,13 @@ public class SysUserServiceImpl implements ISysUserService
     @Override
     public int updateUserStatus(SysUser user)
     {
+        boolean validStatus = Arrays.stream(UserStatus.values())
+                .anyMatch(status -> status.getCode().equals(user.getStatus())
+                        && status != UserStatus.DELETED);
+        if (!validStatus)
+        {
+            throw new ServiceException("账号状态仅支持正常或停用");
+        }
         int rows = userMapper.updateUserStatus(user.getUserId(), user.getStatus());
         if (rows > 0)
         {
@@ -802,11 +812,40 @@ public class SysUserServiceImpl implements ISysUserService
     @Override
     public int changeLifecycleStatus(Long userId, String newStatus)
     {
+        SysUser existing = selectUserById(userId);
+        if (existing == null)
+        {
+            throw new ServiceException("用户不存在");
+        }
+        Set<String> allowedStatuses;
+        String category = existing.getUserCategory();
+        if ("student".equals(category))
+        {
+            allowedStatuses = Arrays.stream(StudentStatus.values()).map(StudentStatus::getCode)
+                    .collect(Collectors.toSet());
+        }
+        else if ("teacher".equals(category))
+        {
+            allowedStatuses = Arrays.stream(TeacherAccountStatus.values()).map(TeacherAccountStatus::getCode)
+                    .collect(Collectors.toSet());
+        }
+        else if ("admin".equals(category) || "secretary".equals(category))
+        {
+            allowedStatuses = Set.of(TeacherAccountStatus.ACTIVE.getCode(), TeacherAccountStatus.RESIGNED.getCode());
+        }
+        else
+        {
+            throw new ServiceException("不支持的用户类别：" + category);
+        }
+        if (!allowedStatuses.contains(newStatus))
+        {
+            throw new ServiceException("当前用户类别不允许变更为状态：" + newStatus);
+        }
         SysUser user = new SysUser();
         user.setUserId(userId);
         user.setAccountStatus(newStatus);
         // 清除缓存
-        clearUserCache(userId, selectUserById(userId).getUserName());
+        clearUserCache(userId, existing.getUserName());
         log.info("[用户管理] 变更生命周期状态 - userId={}, newStatus={}", userId, newStatus);
         return userMapper.updateUser(user);
     }

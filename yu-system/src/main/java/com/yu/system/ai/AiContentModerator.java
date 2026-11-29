@@ -3,6 +3,8 @@ package com.yu.system.ai;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -27,6 +29,8 @@ import com.yu.system.service.ISysConfigService;
 @Component
 public class AiContentModerator
 {
+    private static final Logger log = LoggerFactory.getLogger(AiContentModerator.class);
+
     /** 审核总开关（默认开启） */
     private static final String CFG_ENABLED = "ai.moderation.enabled";
 
@@ -169,6 +173,7 @@ public class AiContentModerator
         }
         catch (NumberFormatException e)
         {
+            log.warn("AI 内容审核配置非法 key={}, 使用默认值={}", key, defaultValue, e);
             return defaultValue;
         }
     }

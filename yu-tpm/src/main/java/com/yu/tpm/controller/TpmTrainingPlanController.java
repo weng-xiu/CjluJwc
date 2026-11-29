@@ -182,6 +182,7 @@ public class TpmTrainingPlanController extends BaseController
     /**
      * P7：培养方案导入模板
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response)
     {

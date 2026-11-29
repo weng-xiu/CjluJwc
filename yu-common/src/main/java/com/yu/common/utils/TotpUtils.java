@@ -236,14 +236,6 @@ public class TotpUtils
 
     private static String urlEncode(String value)
     {
-        try
-        {
-            return java.net.URLEncoder.encode(value, StandardCharsets.UTF_8.name())
-                    .replace("+", "%20");
-        }
-        catch (Exception e)
-        {
-            return value;
-        }
+        return java.net.URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
     }
 }

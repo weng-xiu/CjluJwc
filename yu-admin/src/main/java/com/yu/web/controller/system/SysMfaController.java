@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.imageio.ImageIO;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -38,6 +40,8 @@ import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 @RequestMapping("/mfa")
 public class SysMfaController
 {
+    private static final Logger log = LoggerFactory.getLogger(SysMfaController.class);
+
     /** otpauth URI 中的发行方标识 */
     private static final String ISSUER = "CJLU-JWC";
 
@@ -65,6 +69,7 @@ public class SysMfaController
     /**
      * 发起绑定：生成密钥并返回 otpauth URI，供前端渲染二维码。
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/bind")
     public AjaxResult bind()
     {
@@ -80,6 +85,7 @@ public class SysMfaController
     /**
      * 确认绑定：校验一次性口令，通过后启用 MFA。
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/confirm")
     public AjaxResult confirm(@RequestBody Map<String, String> body)
     {
@@ -96,6 +102,7 @@ public class SysMfaController
     /**
      * 解绑：校验当前口令后移除 MFA 绑定。
      */
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/unbind")
     public AjaxResult unbind(@RequestBody Map<String, String> body)
     {
@@ -133,6 +140,7 @@ public class SysMfaController
         }
         catch (Exception e)
         {
+            log.error("MFA 二维码生成失败，userId={}", userId, e);
             return AjaxResult.error("二维码生成失败");
         }
     }

@@ -3,6 +3,8 @@ package com.yu.framework.cache;
 import java.util.Arrays;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -29,6 +31,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class SelectionAdmission
 {
+    private static final Logger log = LoggerFactory.getLogger(SelectionAdmission.class);
+
     /** 令牌桶键前缀 */
     private static final String BUCKET_KEY = "sel:admit:bucket:";
     /** 排队号发号计数键前缀 */
@@ -111,6 +115,7 @@ public class SelectionAdmission
         catch (Exception e)
         {
             // Redis 故障降级：不阻断选课，避免削峰组件成为单点（超卖仍由下游原子扣减+锁防护）
+            log.warn("选课入口削峰不可用，降级放行 roundId={}", roundId, e);
             return new Admission(true, 0L);
         }
     }

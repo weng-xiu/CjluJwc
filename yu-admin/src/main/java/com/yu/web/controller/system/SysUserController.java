@@ -33,6 +33,9 @@ import com.yu.system.service.ISysDeptService;
 import com.yu.system.service.ISysPostService;
 import com.yu.system.service.ISysRoleService;
 import com.yu.system.service.ISysUserService;
+import com.yu.system.domain.dto.UserLifecycleChangeRequest;
+import com.yu.system.domain.dto.UserPasswordResetRequest;
+import com.yu.system.domain.dto.UserStatusChangeRequest;
 
 /**
  * 用户信息
@@ -92,6 +95,7 @@ public class SysUserController extends BaseController
         return success(message);
     }
 
+    @PreAuthorize("isAuthenticated()")
     @PostMapping("/importTemplate")
     public void importTemplate(HttpServletResponse response)
     {
@@ -209,13 +213,15 @@ public class SysUserController extends BaseController
      * 重置密码
      */
     @PreAuthorize("@ss.hasPermi('system:user:resetPwd')")
-    @Log(title = "用户管理", businessType = BusinessType.UPDATE)
+    @Log(title = "用户管理", businessType = BusinessType.UPDATE, excludeParamNames = {"password"})
     @PutMapping("/resetPwd")
-    public AjaxResult resetPwd(@RequestBody SysUser user)
+    public AjaxResult resetPwd(@Validated @RequestBody UserPasswordResetRequest request)
     {
+        SysUser user = new SysUser();
+        user.setUserId(request.getUserId());
         userService.checkUserAllowed(user);
         userService.checkUserDataScope(user.getUserId());
-        user.setPassword(SecurityUtils.encryptPassword(user.getPassword()));
+        user.setPassword(SecurityUtils.encryptPassword(request.getPassword()));
         user.setUpdateBy(getUsername());
         return toAjax(userService.resetPwd(user));
     }
@@ -226,8 +232,11 @@ public class SysUserController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:user:edit')")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
-    public AjaxResult changeStatus(@RequestBody SysUser user)
+    public AjaxResult changeStatus(@Validated @RequestBody UserStatusChangeRequest request)
     {
+        SysUser user = new SysUser();
+        user.setUserId(request.getUserId());
+        user.setStatus(request.getStatus());
         userService.checkUserAllowed(user);
         userService.checkUserDataScope(user.getUserId());
         user.setUpdateBy(getUsername());
@@ -240,11 +249,13 @@ public class SysUserController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:user:edit')")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping("/lifecycle")
-    public AjaxResult changeLifecycle(@RequestBody SysUser user)
+    public AjaxResult changeLifecycle(@Validated @RequestBody UserLifecycleChangeRequest request)
     {
+        SysUser user = new SysUser();
+        user.setUserId(request.getUserId());
         userService.checkUserAllowed(user);
         userService.checkUserDataScope(user.getUserId());
-        return toAjax(userService.changeLifecycleStatus(user.getUserId(), user.getAccountStatus()));
+        return toAjax(userService.changeLifecycleStatus(user.getUserId(), request.getAccountStatus()));
     }
 
     /**

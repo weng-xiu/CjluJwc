@@ -199,9 +199,17 @@ public class SysStudentServiceImpl implements ISysStudentService
         {
             throw new ServiceException("学生不存在");
         }
-        // 校验状态流转合法性
-        StudentStatus currentStatus = StudentStatus.valueOf(student.getStudentStatus());
-        StudentStatus targetStatus = StudentStatus.valueOf(newStatus);
+        // 校验状态流转合法性，状态码与 sys_student 持久化口径保持一致
+        StudentStatus currentStatus = StudentStatus.fromCode(student.getStudentStatus());
+        if (currentStatus == null)
+        {
+            throw new ServiceException("学生当前学籍状态无效，请联系教务处");
+        }
+        StudentStatus targetStatus = StudentStatus.fromCode(newStatus);
+        if (targetStatus == null)
+        {
+            throw new ServiceException("学籍状态不在允许的白名单内");
+        }
         if (!currentStatus.canTransitionTo(targetStatus))
         {
             throw new ServiceException(String.format("学籍状态不允许从[%s]变更为[%s]", currentStatus.getInfo(), targetStatus.getInfo()));
@@ -209,7 +217,7 @@ public class SysStudentServiceImpl implements ISysStudentService
         // 更新学生状态
         SysStudent updateStudent = new SysStudent();
         updateStudent.setStudentId(studentId);
-        updateStudent.setStudentStatus(newStatus);
+        updateStudent.setStudentStatus(targetStatus.getCode());
         updateStudent.setRemark(remark);
         int rows = studentMapper.updateStudent(updateStudent);
         if (rows > 0)
