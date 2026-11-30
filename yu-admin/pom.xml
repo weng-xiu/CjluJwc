@@ -13,10 +13,11 @@
 
     <properties>
         <!-- JaCoCo 行覆盖率防回归棘轮（仅统计 yu-admin 自有 com.yu.web 代码，Q1⑫批后实测 ~33.8%，下限保守取 0.30）；
-             G5/V6.6 全量单测复跑实测 50.00%（667/1334），下限上调至 0.48（留 2 个百分点） -->
-        <jacoco.line.minimum>0.48</jacoco.line.minimum>
-        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 202/406=49.75%，实测减 2 点取 0.47） -->
-        <jacoco.branch.minimum>0.47</jacoco.branch.minimum>
+             G5/V6.6 全量单测复跑实测 50.00%（667/1334），下限上调至 0.48（留 2 个百分点）；
+             V6.20 补 MFA 控制器 2 例后干净全量复跑实测 69.66%（1428/2050），下限上调至 0.67 -->
+        <jacoco.line.minimum>0.67</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮：V6.20 干净全量基线 212/408=51.96%，实测减 2 点取 0.49 -->
+        <jacoco.branch.minimum>0.49</jacoco.branch.minimum>
         <!-- G4 集成测试隔离：默认套件排除 integration 标签（未起本地栈不会红）；
              显式执行：mvn -o -pl yu-admin test -Dexcluded.groups= -Dgroups=integration -->
         <excluded.groups>integration</excluded.groups>

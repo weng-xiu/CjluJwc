@@ -205,4 +205,37 @@ class SysMfaControllerMockMvcTest
                 .andExpect(jsonPath("$.code").value(500))
                 .andExpect(jsonPath("$.msg").value("请先发起绑定"));
     }
+
+    @Test
+    @DisplayName("qrcode：待确认绑定返回 PNG base64 二维码")
+    void qrcodePendingReturnsImage() throws Exception
+    {
+        SysUserMfa mfa = new SysUserMfa();
+        mfa.setUserId(7L);
+        mfa.setStatus(SysUserMfa.STATUS_PENDING);
+        mfa.setSecret("JBSWY3DPEHPK3PXP");
+        when(mfaService.getByUserId(eq(7L))).thenReturn(mfa);
+
+        mockMvc.perform(get("/mfa/qrcode"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.img").isString());
+    }
+
+    @Test
+    @DisplayName("qrcode：已启用 MFA 不暴露绑定种子二维码")
+    void qrcodeEnabledDoesNotExposeSeed() throws Exception
+    {
+        SysUserMfa mfa = new SysUserMfa();
+        mfa.setUserId(7L);
+        mfa.setStatus(SysUserMfa.STATUS_ENABLED);
+        mfa.setSecret("JBSWY3DPEHPK3PXP");
+        when(mfaService.getByUserId(eq(7L))).thenReturn(mfa);
+
+        mockMvc.perform(get("/mfa/qrcode"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(500))
+                .andExpect(jsonPath("$.msg").value("仅待确认的绑定可获取二维码"))
+                .andExpect(jsonPath("$.img").doesNotExist());
+    }
 }

@@ -113,6 +113,12 @@ public class SysAiKnowledgeServiceImpl implements ISysAiKnowledgeService
     @Override
     public int insertSysAiKnowledge(SysAiKnowledge sysAiKnowledge)
     {
+        // 与 applyCorpusDesensitize 的 null 短路保持同一契约：实体缺失按无操作处理，
+        // 避免私有方法防了 null、公共方法却在 getCreateTime 处 NPE 的半成品防御。
+        if (sysAiKnowledge == null)
+        {
+            return 0;
+        }
         applyCorpusDesensitize(sysAiKnowledge);
         if (sysAiKnowledge.getCreateTime() == null)
         {
@@ -124,6 +130,10 @@ public class SysAiKnowledgeServiceImpl implements ISysAiKnowledgeService
     @Override
     public int updateSysAiKnowledge(SysAiKnowledge sysAiKnowledge)
     {
+        if (sysAiKnowledge == null)
+        {
+            return 0;
+        }
         applyCorpusDesensitize(sysAiKnowledge);
         sysAiKnowledge.setUpdateTime(DateUtils.getNowDate());
         return sysAiKnowledgeMapper.updateSysAiKnowledge(sysAiKnowledge);

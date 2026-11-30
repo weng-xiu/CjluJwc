@@ -131,6 +131,10 @@ public class SysMfaController
         {
             return AjaxResult.error("请先发起绑定");
         }
+        if (!SysUserMfa.STATUS_PENDING.equals(mfa.getStatus()))
+        {
+            return AjaxResult.error("仅待确认的绑定可获取二维码");
+        }
         String uri = TotpUtils.buildOtpauthUri(ISSUER, SecurityUtils.getUsername(), mfa.getSecret());
         try
         {

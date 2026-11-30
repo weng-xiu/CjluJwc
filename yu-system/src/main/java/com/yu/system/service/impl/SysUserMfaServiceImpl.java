@@ -3,6 +3,7 @@ package com.yu.system.service.impl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.DateUtils;
 import com.yu.common.utils.TotpUtils;
 import com.yu.system.domain.SysUserMfa;
@@ -44,6 +45,11 @@ public class SysUserMfaServiceImpl implements ISysUserMfaService
     @Override
     public String startBind(Long userId)
     {
+        SysUserMfa existing = sysUserMfaMapper.selectByUserId(userId);
+        if (existing != null && SysUserMfa.STATUS_ENABLED.equals(existing.getStatus()))
+        {
+            throw new ServiceException("MFA 已启用，请先解绑后再重新绑定");
+        }
         String secret = TotpUtils.generateSecret();
         SysUserMfa mfa = new SysUserMfa();
         mfa.setUserId(userId);

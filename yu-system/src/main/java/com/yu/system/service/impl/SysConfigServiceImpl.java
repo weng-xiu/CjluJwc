@@ -159,6 +159,10 @@ public class SysConfigServiceImpl implements ISysConfigService
     public int updateConfig(SysConfig config)
     {
         SysConfig temp = configMapper.selectConfigById(config.getConfigId());
+        if (temp == null)
+        {
+            throw new ServiceException("参数配置不存在或已被删除");
+        }
         if (!StringUtils.equals(temp.getConfigKey(), config.getConfigKey()))
         {
             redisCache.deleteObject(getCacheKey(temp.getConfigKey()));
@@ -169,11 +173,8 @@ public class SysConfigServiceImpl implements ISysConfigService
         {
             redisCache.setCacheObject(getCacheKey(config.getConfigKey()), config.getConfigValue(), CacheConstants.SYS_CONFIG_CACHE_EXPIRATION, TimeUnit.MINUTES);
             // A4/K1 配置项级审计：以「库中旧值 vs 提交新值」比对产出字段级流水（参数非个人 PII，明文留存供核查）
-            if (temp != null)
-            {
-                List<FieldChange> changes = FieldDiffUtils.diff(temp, config, CONFIG_TRACKED_FIELDS, Collections.emptySet());
-                dataChangeAuditService.recordDiff(CONFIG_ENTITY_TYPE, "参数配置", String.valueOf(config.getConfigId()), changes);
-            }
+            List<FieldChange> changes = FieldDiffUtils.diff(temp, config, CONFIG_TRACKED_FIELDS, Collections.emptySet());
+            dataChangeAuditService.recordDiff(CONFIG_ENTITY_TYPE, "参数配置", String.valueOf(config.getConfigId()), changes);
         }
         return row;
     }
