@@ -1,7 +1,6 @@
 package com.yu.system.service.impl;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -95,9 +94,16 @@ public class SysRoleServiceImpl implements ISysRoleService
         Set<String> permsSet = new HashSet<>();
         for (SysRole perm : perms)
         {
-            if (StringUtils.isNotNull(perm))
+            if (StringUtils.isNotNull(perm) && StringUtils.isNotBlank(perm.getRoleKey()))
             {
-                permsSet.addAll(Arrays.asList(perm.getRoleKey().trim().split(",")));
+                for (String permission : perm.getRoleKey().split(","))
+                {
+                    String value = permission.trim();
+                    if (!value.isEmpty())
+                    {
+                        permsSet.add(value);
+                    }
+                }
             }
         }
         return permsSet;
@@ -295,8 +301,16 @@ public class SysRoleServiceImpl implements ISysRoleService
         int rows = 1;
         // 新增用户与角色管理
         List<SysRoleMenu> list = new ArrayList<SysRoleMenu>();
+        if (role.getMenuIds() == null)
+        {
+            return rows;
+        }
         for (Long menuId : role.getMenuIds())
         {
+            if (menuId == null)
+            {
+                continue;
+            }
             SysRoleMenu rm = new SysRoleMenu();
             rm.setRoleId(role.getRoleId());
             rm.setMenuId(menuId);
@@ -319,8 +333,16 @@ public class SysRoleServiceImpl implements ISysRoleService
         int rows = 1;
         // 新增角色与部门（数据权限）管理
         List<SysRoleDept> list = new ArrayList<SysRoleDept>();
+        if (role.getDeptIds() == null)
+        {
+            return rows;
+        }
         for (Long deptId : role.getDeptIds())
         {
+            if (deptId == null)
+            {
+                continue;
+            }
             SysRoleDept rd = new SysRoleDept();
             rd.setRoleId(role.getRoleId());
             rd.setDeptId(deptId);
@@ -360,6 +382,10 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Transactional(rollbackFor = Exception.class)
     public int deleteRoleByIds(Long[] roleIds)
     {
+        if (roleIds == null || roleIds.length == 0)
+        {
+            return 0;
+        }
         for (Long roleId : roleIds)
         {
             checkRoleAllowed(new SysRole(roleId));
@@ -399,6 +425,10 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Override
     public int deleteAuthUsers(Long roleId, Long[] userIds)
     {
+        if (userIds == null || userIds.length == 0)
+        {
+            return 0;
+        }
         return userRoleMapper.deleteUserRoleInfos(roleId, userIds);
     }
 
@@ -412,15 +442,23 @@ public class SysRoleServiceImpl implements ISysRoleService
     @Override
     public int insertAuthUsers(Long roleId, Long[] userIds)
     {
+        if (userIds == null || userIds.length == 0)
+        {
+            return 0;
+        }
         // 新增用户与角色管理
         List<SysUserRole> list = new ArrayList<SysUserRole>();
         for (Long userId : userIds)
         {
+            if (userId == null)
+            {
+                continue;
+            }
             SysUserRole ur = new SysUserRole();
             ur.setUserId(userId);
             ur.setRoleId(roleId);
             list.add(ur);
         }
-        return userRoleMapper.batchUserRole(list);
+        return list.isEmpty() ? 0 : userRoleMapper.batchUserRole(list);
     }
 }

@@ -16,12 +16,13 @@
              V6.9 补 AiTextAnalyzer 与 SysDeptServiceImpl 后实测 17.50%，下限上调到 0.15。
              V6.18 补 SysMenuServiceImpl / SysAiChatServiceImpl / SysPrintServiceImpl 共 49 例后，
              全量单测复跑实测 57.00%（2145/3763，206 例），按「实测 − 2 点」上调到 0.55。
-             三个目标类行覆盖率分别为 98.99%（197/199）、97.62%（205/210）、97.30%（433/445）；
-             仍为零覆盖的大块：SysAiEvalServiceImpl / SysNotifyServiceImpl（各 109 行）、
-             SysRoleServiceImpl（94 行）、AccountSyncServiceImpl（79 行）。 -->
-        <jacoco.line.minimum>0.55</jacoco.line.minimum>
-        <!-- V6.18 同批全量复跑分支实测 56.99%（787/1381），按实测减 2 个百分点设棘轮。 -->
-        <jacoco.branch.minimum>0.55</jacoco.branch.minimum>
+             V6.19 补 SysAiEvalServiceImpl / SysNotifyServiceImpl / SysRoleServiceImpl /
+             AccountSyncServiceImpl 共 46 例后，全量单测复跑实测 70.64%（2680/3794，252 例），
+             按「实测 − 2 点」上调到 0.68。四个目标类行覆盖率分别为 99.10%（110/111）、
+             96.43%（108/112）、100.00%（113/113）、100.00%（86/86）。 -->
+        <jacoco.line.minimum>0.68</jacoco.line.minimum>
+        <!-- V6.19 同批全量复跑分支实测 68.54%（974/1421），按实测减 2 个百分点设棘轮。 -->
+        <jacoco.branch.minimum>0.66</jacoco.branch.minimum>
     </properties>
 
     <description>

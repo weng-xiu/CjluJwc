@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.yu.common.utils.DateUtils;
 import com.yu.common.utils.StringUtils;
@@ -60,6 +61,9 @@ public class SysAiEvalServiceImpl implements ISysAiEvalService
 
     @Autowired
     private ISysConfigService configService;
+
+    @Autowired
+    private TransactionTemplate transactionTemplate;
 
     @Override
     public List<SysAiEvalCase> selectEvalCaseList(SysAiEvalCase evalCase)
@@ -168,13 +172,15 @@ public class SysAiEvalServiceImpl implements ISysAiEvalService
         run.setRemark(total == 0 ? "无启用评测用例，发布门禁默认拦截" : "通过率 " + passRate + "% / 阈值 " + threshold + "%");
         run.setCreateBy(operator);
         run.setCreateTime(DateUtils.getNowDate());
-        evalRunMapper.insertEvalRun(run);
-
-        for (SysAiEvalResult r : results)
-        {
-            r.setRunId(run.getRunId());
-            evalRunMapper.insertEvalResult(r);
-        }
+        transactionTemplate.execute(status -> {
+            evalRunMapper.insertEvalRun(run);
+            for (SysAiEvalResult r : results)
+            {
+                r.setRunId(run.getRunId());
+                evalRunMapper.insertEvalResult(r);
+            }
+            return null;
+        });
         return run;
     }
 

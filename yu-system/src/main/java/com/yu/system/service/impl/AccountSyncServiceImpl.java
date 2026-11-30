@@ -8,7 +8,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
+import org.springframework.transaction.support.TransactionTemplate;
 import com.yu.brm.domain.BrmClass;
 import com.yu.brm.domain.BrmTeacher;
 import com.yu.brm.mapper.BrmClassMapper;
@@ -64,6 +67,15 @@ public class AccountSyncServiceImpl implements IAccountSyncService
     @Autowired
     private ISysConfigService configService;
 
+    private final TransactionTemplate teacherTransactionTemplate;
+
+    public AccountSyncServiceImpl(PlatformTransactionManager transactionManager)
+    {
+        DefaultTransactionDefinition definition = new DefaultTransactionDefinition();
+        definition.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        this.teacherTransactionTemplate = new TransactionTemplate(transactionManager, definition);
+    }
+
     /**
      * 从BRM同步教师账号
      *
@@ -71,7 +83,6 @@ public class AccountSyncServiceImpl implements IAccountSyncService
      * @return 结果统计 {created: x, skipped: x, failed: x}
      */
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public Map<String, Integer> syncTeacherAccounts(Long deptId)
     {
         int created = 0;
@@ -94,65 +105,15 @@ public class AccountSyncServiceImpl implements IAccountSyncService
         {
             try
             {
-                // 检查是否已存在 sys_teacher_link（按 teacher_id），跳过已同步的
-                SysTeacherLink existingLink = teacherLinkMapper.selectTeacherLinkByTeacherId(teacher.getTeacherId());
-                if (StringUtils.isNotNull(existingLink))
+                boolean synced = teacherTransactionTemplate.execute(status -> syncTeacher(teacher, encryptedPassword));
+                if (synced)
                 {
-                    skipped++;
-                    continue;
-                }
-
-                // 检查 sys_user 中是否已有同 userName = teacherCode 的账号
-                SysUser existingUser = userMapper.selectUserByUserName(teacher.getTeacherCode());
-                Long userId;
-
-                if (StringUtils.isNull(existingUser))
-                {
-                    // 创建 sys_user
-                    SysUser newUser = new SysUser();
-                    newUser.setUserName(teacher.getTeacherCode());
-                    newUser.setNickName(teacher.getTeacherName());
-                    newUser.setUserCategory("teacher");
-                    newUser.setAccountStatus("active");
-                    newUser.setPassword(encryptedPassword);
-                    newUser.setDeptId(teacher.getDeptId());
-                    newUser.setStatus("0"); // 正常状态
-                    newUser.setSex(teacher.getGender());
-                    newUser.setPhonenumber(teacher.getPhone());
-                    newUser.setEmail(teacher.getEmail());
-                    userMapper.insertUser(newUser);
-                    userId = newUser.getUserId();
-                    log.info("[账号同步] 创建教师账号 - userName={}, teacherName={}", teacher.getTeacherCode(), teacher.getTeacherName());
+                    created++;
                 }
                 else
                 {
-                    userId = existingUser.getUserId();
-                    log.info("[账号同步] 教师账号已存在 - userName={}", teacher.getTeacherCode());
+                    skipped++;
                 }
-
-                // 创建 sys_teacher_link 关联
-                SysTeacherLink link = new SysTeacherLink();
-                link.setUserId(userId);
-                link.setTeacherId(teacher.getTeacherId());
-                link.setTeacherCode(teacher.getTeacherCode());
-                teacherLinkMapper.insertTeacherLink(link);
-
-                // 更新 sys_user 的 identityId 和 userCategory
-                SysUser updateUser = new SysUser();
-                updateUser.setUserId(userId);
-                updateUser.setUserCategory("teacher");
-                updateUser.setIdentityId(teacher.getTeacherId());
-                userMapper.updateUser(updateUser);
-
-                // 分配 teacher 角色（插入 sys_user_role）
-                List<SysUserRole> roleList = new ArrayList<>();
-                SysUserRole ur = new SysUserRole();
-                ur.setUserId(userId);
-                ur.setRoleId(TEACHER_ROLE_ID);
-                roleList.add(ur);
-                userRoleMapper.batchUserRole(roleList);
-
-                created++;
             }
             catch (Exception e)
             {
@@ -167,6 +128,72 @@ public class AccountSyncServiceImpl implements IAccountSyncService
         result.put("failed", failed);
         log.info("[账号同步] 教师账号同步完成 - created={}, skipped={}, failed={}", created, skipped, failed);
         return result;
+    }
+
+    /**
+     * 在单个教师独立事务内完成账号、关联与角色写入。
+     *
+     * @return true 表示完成同步；false 表示已有教师关联而跳过
+     */
+    private boolean syncTeacher(BrmTeacher teacher, String encryptedPassword)
+    {
+        // 检查是否已存在 sys_teacher_link（按 teacher_id），跳过已同步的
+        SysTeacherLink existingLink = teacherLinkMapper.selectTeacherLinkByTeacherId(teacher.getTeacherId());
+        if (StringUtils.isNotNull(existingLink))
+        {
+            return false;
+        }
+
+        // 检查 sys_user 中是否已有同 userName = teacherCode 的账号
+        SysUser existingUser = userMapper.selectUserByUserName(teacher.getTeacherCode());
+        Long userId;
+
+        if (StringUtils.isNull(existingUser))
+        {
+            // 创建 sys_user
+            SysUser newUser = new SysUser();
+            newUser.setUserName(teacher.getTeacherCode());
+            newUser.setNickName(teacher.getTeacherName());
+            newUser.setUserCategory("teacher");
+            newUser.setAccountStatus("active");
+            newUser.setPassword(encryptedPassword);
+            newUser.setDeptId(teacher.getDeptId());
+            newUser.setStatus("0"); // 正常状态
+            newUser.setSex(teacher.getGender());
+            newUser.setPhonenumber(teacher.getPhone());
+            newUser.setEmail(teacher.getEmail());
+            userMapper.insertUser(newUser);
+            userId = newUser.getUserId();
+            log.info("[账号同步] 创建教师账号 - userName={}, teacherName={}", teacher.getTeacherCode(), teacher.getTeacherName());
+        }
+        else
+        {
+            userId = existingUser.getUserId();
+            log.info("[账号同步] 教师账号已存在 - userName={}", teacher.getTeacherCode());
+        }
+
+        // 创建 sys_teacher_link 关联
+        SysTeacherLink link = new SysTeacherLink();
+        link.setUserId(userId);
+        link.setTeacherId(teacher.getTeacherId());
+        link.setTeacherCode(teacher.getTeacherCode());
+        teacherLinkMapper.insertTeacherLink(link);
+
+        // 更新 sys_user 的 identityId 和 userCategory
+        SysUser updateUser = new SysUser();
+        updateUser.setUserId(userId);
+        updateUser.setUserCategory("teacher");
+        updateUser.setIdentityId(teacher.getTeacherId());
+        userMapper.updateUser(updateUser);
+
+        // 分配 teacher 角色（插入 sys_user_role）
+        List<SysUserRole> roleList = new ArrayList<>();
+        SysUserRole ur = new SysUserRole();
+        ur.setUserId(userId);
+        ur.setRoleId(TEACHER_ROLE_ID);
+        roleList.add(ur);
+        userRoleMapper.batchUserRole(roleList);
+        return true;
     }
 
     /**

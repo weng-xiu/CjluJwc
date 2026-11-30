@@ -73,28 +73,33 @@ public class SysNotifyServiceImpl implements ISysNotifyService
         {
             return;
         }
-        SysUser user = null;
-        try
-        {
-            user = sysUserMapper.selectUserById(receiverUserId);
-        }
-        catch (Exception e)
-        {
-            log.error("通知服务查询接收人失败 receiverId={}", receiverUserId, e);
-        }
-
         // 1) 站内信：恒送达
         sendSite(receiverUserId, msgType, title, content, businessType, businessId);
 
+        boolean mailEnabled = mail && isEnable("sys.notify.mail.enabled");
+        boolean smsEnabled = sms && isEnable("sys.notify.sms.enabled");
+        SysUser user = null;
+        if (mailEnabled || smsEnabled)
+        {
+            try
+            {
+                user = sysUserMapper.selectUserById(receiverUserId);
+            }
+            catch (Exception e)
+            {
+                log.error("通知服务查询接收人失败 receiverId={}", receiverUserId, e);
+            }
+        }
+
         // 2) 邮件渠道
-        if (mail && isEnable("sys.notify.mail.enabled"))
+        if (mailEnabled)
         {
             String email = user == null ? null : user.getEmail();
             sendMail(receiverUserId, email, title, content, businessType, businessId);
         }
 
         // 3) 短信渠道
-        if (sms && isEnable("sys.notify.sms.enabled"))
+        if (smsEnabled)
         {
             String phone = user == null ? null : user.getPhonenumber();
             sendSms(receiverUserId, phone, title, content, businessType, businessId);
