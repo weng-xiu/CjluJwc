@@ -13,13 +13,15 @@
 
     <properties>
         <!-- JaCoCo 行覆盖率防回归棘轮。V6.7 首次建基线 0.08（实测 10.05%，344/3423，54 例）；
-             V6.9 补 AiTextAnalyzer（静态纯函数，142/144 行）与 SysDeptServiceImpl（祖先链重算与院系同步，
-             85/95 行）共 38 例后，全量单测复跑实测 17.50%（598/3418，92 例），按「实测 − 2 点」上调到 0.15。
-             仍为零覆盖的大块：SysPrintServiceImpl（445 行）、SysAiChatServiceImpl（210 行）、
-             SysMenuServiceImpl（193 行）、SysAiEvalServiceImpl / SysNotifyServiceImpl（各 109 行）。 -->
-        <jacoco.line.minimum>0.15</jacoco.line.minimum>
-        <!-- 补岗位、字典数据、公告已读与字段审计测试后，分支实测 22.60%（275/1217），按实测减 2 个百分点设棘轮。 -->
-        <jacoco.branch.minimum>0.20</jacoco.branch.minimum>
+             V6.9 补 AiTextAnalyzer 与 SysDeptServiceImpl 后实测 17.50%，下限上调到 0.15。
+             V6.18 补 SysMenuServiceImpl / SysAiChatServiceImpl / SysPrintServiceImpl 共 49 例后，
+             全量单测复跑实测 57.00%（2145/3763，206 例），按「实测 − 2 点」上调到 0.55。
+             三个目标类行覆盖率分别为 98.99%（197/199）、97.62%（205/210）、97.30%（433/445）；
+             仍为零覆盖的大块：SysAiEvalServiceImpl / SysNotifyServiceImpl（各 109 行）、
+             SysRoleServiceImpl（94 行）、AccountSyncServiceImpl（79 行）。 -->
+        <jacoco.line.minimum>0.55</jacoco.line.minimum>
+        <!-- V6.18 同批全量复跑分支实测 56.99%（787/1381），按实测减 2 个百分点设棘轮。 -->
+        <jacoco.branch.minimum>0.55</jacoco.branch.minimum>
     </properties>
 
     <description>

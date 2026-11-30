@@ -1,7 +1,6 @@
 package com.yu.system.service.impl;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
@@ -103,7 +102,14 @@ public class SysMenuServiceImpl implements ISysMenuService
         {
             if (StringUtils.isNotEmpty(perm))
             {
-                permsSet.addAll(Arrays.asList(perm.trim().split(",")));
+                for (String item : perm.split(","))
+                {
+                    String normalized = item.trim();
+                    if (StringUtils.isNotEmpty(normalized))
+                    {
+                        permsSet.add(normalized);
+                    }
+                }
             }
         }
         return permsSet;
@@ -124,7 +130,14 @@ public class SysMenuServiceImpl implements ISysMenuService
         {
             if (StringUtils.isNotEmpty(perm))
             {
-                permsSet.addAll(Arrays.asList(perm.trim().split(",")));
+                for (String item : perm.split(","))
+                {
+                    String normalized = item.trim();
+                    if (StringUtils.isNotEmpty(normalized))
+                    {
+                        permsSet.add(normalized);
+                    }
+                }
             }
         }
         return permsSet;
@@ -553,7 +566,7 @@ public class SysMenuServiceImpl implements ISysMenuService
     public boolean isMenuFrame(SysMenu menu)
     {
         return menu.getParentId().intValue() == MENU_ROOT_ID && UserConstants.TYPE_MENU.equals(menu.getMenuType())
-                && menu.getIsFrame().equals(UserConstants.NO_FRAME);
+                && menu.getIsFrame().equals(UserConstants.NO_FRAME) && !isInnerLink(menu);
     }
 
     /**
