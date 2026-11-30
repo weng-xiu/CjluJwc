@@ -19,10 +19,13 @@
              V6.19 补 SysAiEvalServiceImpl / SysNotifyServiceImpl / SysRoleServiceImpl /
              AccountSyncServiceImpl 共 46 例后，全量单测复跑实测 70.64%（2680/3794，252 例），
              按「实测 − 2 点」上调到 0.68。四个目标类行覆盖率分别为 99.10%（110/111）、
-             96.43%（108/112）、100.00%（113/113）、100.00%（86/86）。 -->
-        <jacoco.line.minimum>0.68</jacoco.line.minimum>
-        <!-- V6.19 同批全量复跑分支实测 68.54%（974/1421），按实测减 2 个百分点设棘轮。 -->
-        <jacoco.branch.minimum>0.66</jacoco.branch.minimum>
+             96.43%（108/112）、100.00%（113/113）、100.00%（86/86）。
+             V6.20 补 SysConfigServiceImpl / SysDictTypeServiceImpl / SysLogininforServiceImpl /
+             SysOperLogServiceImpl / SysUserMfaServiceImpl 共 43 例后，干净全量复跑实测
+             75.49%（2867/3798）、73.26%（1044/1425），按「实测 − 2 点」上调到 0.73/0.71。 -->
+        <jacoco.line.minimum>0.73</jacoco.line.minimum>
+        <!-- V6.20 同批干净全量复跑分支实测 73.26%（1044/1425），按实测减 2 个百分点设棘轮。 -->
+        <jacoco.branch.minimum>0.71</jacoco.branch.minimum>
     </properties>
 
     <description>
