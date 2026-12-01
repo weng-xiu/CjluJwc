@@ -186,7 +186,7 @@ class SysAiKnowledgeServiceImplTest
     @DisplayName("入库新增：MASK 模式命中后用掩码文本覆盖正文再落库")
     void insert_maskModeRewritesContent()
     {
-        SysAiKnowledge k = doc(null, "通知", "联系电话 13812345678", "k");
+        SysAiKnowledge k = doc(null, "通知", "联系电话 13800005678", "k");
         when(corpusDesensitizer.isEnabled()).thenReturn(true);
         when(corpusDesensitizer.scan(anyString())).thenReturn(Collections.singletonMap(AiCorpusDesensitizer.CAT_PHONE, 1));
         when(corpusDesensitizer.mode()).thenReturn(AiCorpusDesensitizer.MODE_MASK);

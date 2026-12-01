@@ -27,10 +27,17 @@
               SysUserOnlineServiceImpl 共 42 例，并修复知识库入库 null 实体 NPE 的半成品防御后，
               干净全量复跑实测 LINE 79.64%（3028/3802，337 例）、BRANCH 77.75%（1111/1429），
               按「实测 − 2 点」上调到 0.77/0.75。三个目标类行覆盖率分别为 95.00%（57/60）、
-              100.00%（51/51）、100.00%（23/23）。 -->
-        <jacoco.line.minimum>0.77</jacoco.line.minimum>
-        <!-- V6.21 同批干净全量复跑分支实测 77.75%（1111/1429），按实测减 2 个百分点设棘轮。 -->
-        <jacoco.branch.minimum>0.75</jacoco.branch.minimum>
+              100.00%（51/51）、100.00%（23/23）。
+              V6.22 主攻最大短板 SysUserServiceImpl，新增 SysUserServiceImplTest 32 例（纯 Mockito：
+              缓存读穿/回填、唯一性判定、角色岗位分组、状态/头像/密码写操作、教师身份联动、级联删除）
+              与 SysUserImportAndScopeTest 12 例（MockedStatic 隔离 SecurityUtils/SpringUtils：
+              数据权限、批量删除、Excel 导入），共 44 例，未改生产代码。干净全量复跑实测
+              LINE 84.56%（3215/3802，381 例）、BRANCH 83.76%（1197/1429），
+              按「实测 − 2 点」上调到 0.82/0.81。目标类行覆盖率由 24.90% 升至 99.59%（240/241，
+              仅剩未知用户类别兜底 1 行），分支 87.10%（108/124）。 -->
+        <jacoco.line.minimum>0.82</jacoco.line.minimum>
+        <!-- V6.22 同批干净全量复跑分支实测 83.76%（1197/1429），按实测减 2 个百分点设棘轮。 -->
+        <jacoco.branch.minimum>0.81</jacoco.branch.minimum>
     </properties>
 
     <description>
