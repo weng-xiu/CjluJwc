@@ -12,10 +12,11 @@
     <artifactId>yu-brm</artifactId>
 
     <properties>
-        <!-- JaCoCo 行覆盖率防回归棘轮（Q1 第十六批收口 brm 长尾12控制器接口层：学年/楼栋/校区/教室借用/教室类型/设备/设备维护/专业/资源统计/学期/教师任职/教师资格，实测 ~25.4%，下限取 0.23；G5/V6.6 全量复跑实测 25.42%（335/1318），**本轮不上调**：余量仅 2.4 个百分点且本模块仅 1318 行，新增一个类就可能掉 0.1 点以上，等余量 ≥ 3 点再提）-->
-        <jacoco.line.minimum>0.23</jacoco.line.minimum>
-        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 15/304=4.93%，实测减 2 点取 0.03） -->
-        <jacoco.branch.minimum>0.03</jacoco.branch.minimum>
+        <!-- JaCoCo 行覆盖率防回归棘轮（Q1 第十六批收口 brm 长尾12控制器接口层：学年/楼栋/校区/教室借用/教室类型/设备/设备维护/专业/资源统计/学期/教师任职/教师资格，实测 ~25.4%，下限取 0.23；G5/V6.6 全量复跑实测 25.42%（335/1318），**本轮不上调**：余量仅 2.4 个百分点且本模块仅 1318 行，新增一个类就可能掉 0.1 点以上，等余量 ≥ 3 点再提。
+             V6.23 补四个零覆盖服务 BrmSemester/AcademicYear/Major/BuildingServiceImpl 共 28 例纯 Mockito 契约测试（唯一校验、删除占用守卫、时间戳补齐），未改生产代码；干净全量复跑（132 例）实测 LINE 32.45%（429/1322）、BRANCH 19.08%（58/304），按「实测 − 2 点」上调到 0.30/0.17。四个目标类行覆盖率 96.97%（32/33，余 1 行为空 list 防御分支）/100%/100%/100%）-->
+        <jacoco.line.minimum>0.30</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（Q1 基线 15/304=4.93% 取 0.03；V6.23 干净全量复跑实测 19.08%，按实测减 2 个百分点上调到 0.17） -->
+        <jacoco.branch.minimum>0.17</jacoco.branch.minimum>
     </properties>
 
     <description>
