@@ -14,10 +14,11 @@
     <properties>
         <!-- JaCoCo 行覆盖率防回归棘轮（Q1 第十六批收口 brm 长尾12控制器接口层：学年/楼栋/校区/教室借用/教室类型/设备/设备维护/专业/资源统计/学期/教师任职/教师资格，实测 ~25.4%，下限取 0.23；G5/V6.6 全量复跑实测 25.42%（335/1318），**本轮不上调**：余量仅 2.4 个百分点且本模块仅 1318 行，新增一个类就可能掉 0.1 点以上，等余量 ≥ 3 点再提。
              V6.23 补四个零覆盖服务 BrmSemester/AcademicYear/Major/BuildingServiceImpl 共 28 例纯 Mockito 契约测试（唯一校验、删除占用守卫、时间戳补齐），未改生产代码；干净全量复跑（132 例）实测 LINE 32.45%（429/1322）、BRANCH 19.08%（58/304），按「实测 − 2 点」上调到 0.30/0.17。四个目标类行覆盖率 96.97%（32/33，余 1 行为空 list 防御分支）/100%/100%/100%。
-             V6.24 收口两个最大零覆盖服务 BrmTeacher/BrmDepartmentServiceImpl 共 39 例纯 Mockito（任职/资格子表级联、按 userId 删除空值守卫、P7 导入逐行校验、院系名唯一与 ancestors 祖级链级联、专业占用删除守卫、sys_dept 同步/upsert），未改生产代码；干净全量复跑（171 例）实测 LINE 49.62%（656/1322）、BRANCH 44.08%（134/304），按「实测 − 2 点」上调到 0.47/0.42。两个目标类行覆盖率均 100%（111/111、109/109））-->
-        <jacoco.line.minimum>0.47</jacoco.line.minimum>
-        <!-- JaCoCo BRANCH 防回归棘轮（Q1 基线 15/304=4.93% 取 0.03；V6.23→0.17；V6.24 干净全量复跑实测 44.08%，按实测减 2 个百分点上调到 0.42） -->
-        <jacoco.branch.minimum>0.42</jacoco.branch.minimum>
+             V6.24 收口两个最大零覆盖服务 BrmTeacher/BrmDepartmentServiceImpl 共 39 例纯 Mockito（任职/资格子表级联、按 userId 删除空值守卫、P7 导入逐行校验、院系名唯一与 ancestors 祖级链级联、专业占用删除守卫、sys_dept 同步/upsert），未改生产代码；干净全量复跑（171 例）实测 LINE 49.62%（656/1322）、BRANCH 44.08%（134/304），按「实测 − 2 点」上调到 0.47/0.42。两个目标类行覆盖率均 100%（111/111、109/109）。
+             V6.25 再收口四个零覆盖服务 BrmClassroom/ClassroomType/ClassroomBorrow/ResourceStatServiceImpl 共 43 例纯 Mockito（容量正整数校验、P7 教室导入逐行校验、类型名列表判重与教室占用守卫、借用默认审核态与排课/借用双冲突聚合含星期转换、资源利用率聚合用 ReflectionTestUtils 注入 @Value），未改生产代码；干净全量复跑（214 例）实测 LINE 67.02%（886/1322）、BRANCH 80.26%（244/304），按「实测 − 2 点」上调到 0.65/0.78。四个目标类行覆盖率均 100%（80/80、33/33、48/48、67/67））-->
+        <jacoco.line.minimum>0.65</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（Q1 基线 15/304=4.93% 取 0.03；V6.23→0.17；V6.24→0.42；V6.25 干净全量复跑实测 80.26%，按实测减 2 个百分点上调到 0.78） -->
+        <jacoco.branch.minimum>0.78</jacoco.branch.minimum>
     </properties>
 
     <description>
