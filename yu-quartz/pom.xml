@@ -13,10 +13,14 @@
 
     <properties>
         <!-- JaCoCo 行覆盖率防回归棘轮（G5/V6.7 首次建基线）：全量单测复跑实测 15.52%（81/522，6 例）；
-             本模块仅 522 行，新增一个未覆盖的类就能把比例拉掉 15 点以上，故比「实测 − 2 点」再多留 1 点，取 0.12 -->
-        <jacoco.line.minimum>0.12</jacoco.line.minimum>
-        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 27/155=17.42%，实测减 2 点取 0.15） -->
-        <jacoco.branch.minimum>0.15</jacoco.branch.minimum>
+             本模块仅 522 行，新增一个未覆盖的类就能把比例拉掉 15 点以上，故比「实测 − 2 点」再多留 1 点，取 0.12。
+             V6.27 新增 CronUtilsTest 7 例 + SysJobServiceImplTest 19 例共 26 例纯 Mockito（cron 解析契约 + 调度任务状态机，
+             Mock Scheduler/Mapper，ScheduleUtils 走真实 Quartz 构建不触 SpringUtils 容器查找），未改生产代码；
+             干净全量复跑（33 例）实测 LINE 40.22%（218/542）、BRANCH 35.76%（59/165），按「实测 − 2 点」上调到 0.38/0.33。
+             两个目标类 CronUtils 行覆盖 100%、SysJobServiceImpl 行覆盖 100%（BRANCH 95.5%） -->
+        <jacoco.line.minimum>0.38</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（V6.7 基线 27/155=17.42% 取 0.15；V6.27 干净全量复跑实测 35.76%，按实测减 2 个百分点上调到 0.33） -->
+        <jacoco.branch.minimum>0.33</jacoco.branch.minimum>
     </properties>
 
     <description>
