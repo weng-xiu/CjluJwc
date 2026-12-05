@@ -21,9 +21,13 @@
              V6.28 再收口 JobFailureAlertService（6 例，标题 50/异常 1000 截断、空异常分支、自身写库异常兜底）
              与 SysJobLogServiceImpl（3 例薄 CRUD）共 9 例纯 Mockito，未改生产代码；干净全量复跑（43 例）实测
              LINE 48.52%（263/542）、BRANCH 39.39%（65/165），按「实测 − 2 点」上调到 0.46/0.37。
-             两个目标类行覆盖均 100%（JobFailureAlertService BRANCH 100%） -->
-        <jacoco.line.minimum>0.46</jacoco.line.minimum>
-        <!-- JaCoCo BRANCH 防回归棘轮（V6.7 基线 27/155=17.42% 取 0.15；V6.27→0.33；V6.28 干净全量复跑实测 39.39%，按实测减 2 个百分点上调到 0.37） -->
+             两个目标类行覆盖均 100%（JobFailureAlertService BRANCH 100%）。
+             V6.29 再收口三个零覆盖任务 Bean RyTask/ResourceAlertTask/AcademicWarningTask 共 7 例纯 Mockito
+             （stdout 捕获 + 委托契约，AcademicWarningEngine 为非 final 可 Mock），未改生产代码；干净全量复跑
+             （50 例）实测 LINE 52.03%（282/542）、BRANCH 39.39%（65/165，新代码无分支故 BRANCH 不变），
+             LINE 按「实测 − 2 点」上调到 0.50，BRANCH 维持 0.37。三个目标类行覆盖均 100%，零覆盖类降到 6 个） -->
+        <jacoco.line.minimum>0.50</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（V6.7 基线 27/155=17.42% 取 0.15；V6.27→0.33；V6.28→0.37；V6.29 新任务 Bean 无分支、实测仍 39.39%，维持 0.37） -->
         <jacoco.branch.minimum>0.37</jacoco.branch.minimum>
     </properties>
 
