@@ -12,10 +12,10 @@
     <artifactId>yu-oa</artifactId>
 
     <properties>
-        <!-- JaCoCo 行覆盖率防回归棘轮（当前实测 ~8.0%，下限保守取 0.07；G5/V6.6 全量复跑实测 15.38%（316/2055），下限上调至 0.13，留 2 个百分点） -->
-        <jacoco.line.minimum>0.13</jacoco.line.minimum>
-        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 46/608=7.57%，实测减 2 点取 0.05） -->
-        <jacoco.branch.minimum>0.05</jacoco.branch.minimum>
+        <!-- JaCoCo 行覆盖率防回归棘轮（当前实测 ~8.0%，下限保守取 0.07；G5/V6.6 全量复跑实测 15.38%（316/2055），下限上调至 0.13，留 2 个百分点；G5/V6.31 收口 OaCountersignServiceImpl（330 行）40 例纯 Mockito 后干净全量实测 36.80%（760/2065），下限上调至 0.34，留约 2 个百分点） -->
+        <jacoco.line.minimum>0.34</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 46/608=7.57%，实测减 2 点取 0.05；G5/V6.31 会签服务补测后实测 32.57%（198/608），下限上调至 0.30，留约 2 个百分点） -->
+        <jacoco.branch.minimum>0.30</jacoco.branch.minimum>
     </properties>
 
     <description>
