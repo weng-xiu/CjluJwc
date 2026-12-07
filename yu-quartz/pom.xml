@@ -25,10 +25,16 @@
              V6.29 再收口三个零覆盖任务 Bean RyTask/ResourceAlertTask/AcademicWarningTask 共 7 例纯 Mockito
              （stdout 捕获 + 委托契约，AcademicWarningEngine 为非 final 可 Mock），未改生产代码；干净全量复跑
              （50 例）实测 LINE 52.03%（282/542）、BRANCH 39.39%（65/165，新代码无分支故 BRANCH 不变），
-             LINE 按「实测 − 2 点」上调到 0.50，BRANCH 维持 0.37。三个目标类行覆盖均 100%，零覆盖类降到 6 个） -->
-        <jacoco.line.minimum>0.50</jacoco.line.minimum>
-        <!-- JaCoCo BRANCH 防回归棘轮（V6.7 基线 27/155=17.42% 取 0.15；V6.27→0.33；V6.28→0.37；V6.29 新任务 Bean 无分支、实测仍 39.39%，维持 0.37） -->
-        <jacoco.branch.minimum>0.37</jacoco.branch.minimum>
+             LINE 按「实测 − 2 点」上调到 0.50，BRANCH 维持 0.37。三个目标类行覆盖均 100%，零覆盖类降到 6 个。
+             V6.30 再以 standalone MockMvc 收口 SysJobController（16 例：六道安全守卫 + 白名单守卫 + 登录态 happy path
+             + 状态机/立即执行/删除）与 SysJobLogController（4 例）共 20 例；为此按 yu-brm 同款新增 test 作用域
+             spring-boot-starter-webmvc（运行期仍由 yu-admin 聚合，不污染生产类路径）；未改生产代码，干净全量复跑
+             （70 例）实测 LINE 63.28%（343/542）、BRANCH 53.94%（89/165），按「实测 − 2 点」上调到 0.61/0.51。
+             两 Controller 剩余未覆盖仅 export 的真实 POI 输出（按惯例不模拟），零覆盖类降到 4 个且全为含 SpringUtils
+             静态依赖的调度执行类（JobInvokeUtil/AbstractQuartzJob/QuartzJobExecution/QuartzDisallowConcurrentExecution）） -->
+        <jacoco.line.minimum>0.61</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（V6.7 基线 27/155=17.42% 取 0.15；V6.27→0.33；V6.28→0.37；V6.29 持平；V6.30 干净全量复跑实测 53.94%，按实测减 2 个百分点上调到 0.51） -->
+        <jacoco.branch.minimum>0.51</jacoco.branch.minimum>
     </properties>
 
     <description>
@@ -71,6 +77,13 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- MockMvc standalone 需 DispatcherServlet：webmvc 仅测试期使用（运行期由 yu-admin 聚合提供）-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
             <scope>test</scope>
         </dependency>
 
