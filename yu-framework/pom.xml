@@ -13,10 +13,11 @@
 
     <properties>
         <!-- JaCoCo 行覆盖率防回归棘轮（G5/V6.7 首次建基线）：全量单测复跑实测 15.23%（219/1438，23 例），
-             下限按「实测 − 2 点」取 0.13 -->
-        <jacoco.line.minimum>0.13</jacoco.line.minimum>
-        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 72/468=15.38%，实测减 2 点取 0.13） -->
-        <jacoco.branch.minimum>0.13</jacoco.branch.minimum>
+             下限按「实测 − 2 点」取 0.13；G5/V6.34 补测验证码文本、FastJson2 序列化器、
+             选课削峰/选课缓存、三处上下文持有者与登录密码校验后，干净全量实测 26.19%（380/1451），下限上调至 0.24 -->
+        <jacoco.line.minimum>0.24</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 72/468=15.38%，实测减 2 点取 0.13；G5/V6.34 补测后实测 24.57%（115/468），下限上调至 0.22） -->
+        <jacoco.branch.minimum>0.22</jacoco.branch.minimum>
     </properties>
 
     <description>

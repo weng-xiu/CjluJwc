@@ -39,10 +39,11 @@
       <el-table-column label="发布日期" align="center" prop="publishDate" width="110"><template slot-scope="scope"><span>{{ parseTime(scope.row.publishDate, '{y}-{m}-{d}') }}</span></template></el-table-column>
       <el-table-column label="版本号" align="center" prop="version" width="80" />
       <el-table-column label="状态" align="center" prop="status" width="80"><template slot-scope="scope"><dict-tag :options="dict.type.sys_normal_disable" :value="scope.row.status"/></template></el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="260">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="320">
         <template slot-scope="scope">
           <el-button v-if="scope.row.publishStatus !== '1'" size="mini" type="text" icon="el-icon-edit" @click="handleUpdate(scope.row)" v-hasPermi="['tpm:plan:edit']">修改</el-button>
           <el-button v-if="scope.row.publishStatus !== '1'" size="mini" type="text" icon="el-icon-upload2" @click="handlePublish(scope.row)" v-hasPermi="['tpm:plan:edit']">发布</el-button>
+          <el-button v-if="scope.row.publishStatus === '1'" size="mini" type="text" icon="el-icon-document-copy" @click="handleViewSnapshots(scope.row)" v-hasPermi="['tpm:plan:query']">版本快照</el-button>
           <el-button v-if="scope.row.publishStatus === '1'" size="mini" type="text" icon="el-icon-turn-off" @click="handleDeprecate(scope.row)" v-hasPermi="['tpm:plan:edit']">废止</el-button>
           <el-button size="mini" type="text" icon="el-icon-copy-document" @click="handleCopy(scope.row)" v-hasPermi="['tpm:plan:add']">复制版本</el-button>
           <el-button v-if="scope.row.publishStatus !== '1'" size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)" v-hasPermi="['tpm:plan:remove']">删除</el-button>
@@ -201,10 +202,52 @@
       template-file-name="plan_template"
       update-support-label="是否覆盖已存在方案（按 专业+年份+学历层次 匹配，仅未发布方案可覆盖）"
       @success="getList" />
+
+    <!-- F2：方案版本快照（发布时刻定格的不可变历史版本，供按版追溯） -->
+    <el-dialog :title="'版本快照 - ' + snapshotPlanName" :visible.sync="snapshotOpen" width="960px" append-to-body>
+      <app-skeleton :loading="snapshotLoading && !snapshotList.length" :rows="4">
+        <el-alert :closable="false" type="info" class="mb8"
+          title="每次「发布」生成一条不可变快照：内容指纹锁定实质字段，学分结构/课程清单为发布时刻定格，可作毕业按版审核的应修依据。"/>
+        <el-table :data="snapshotList" size="small" row-key="snapshotId">
+          <el-table-column type="expand">
+            <template slot-scope="props">
+              <div class="snapshot-detail">
+                <div class="snapshot-subtitle">学分结构（要求学分）</div>
+                <el-table :data="parseSnapshotJson(props.row.creditStructureJson)" size="small" border empty-text="无">
+                  <el-table-column label="学分类型" prop="creditType" width="140"/>
+                  <el-table-column label="类型名称" prop="creditTypeName" min-width="140"/>
+                  <el-table-column label="要求学分" prop="requiredCredit" width="100" align="center"/>
+                  <el-table-column label="最低学分" prop="minCredit" width="100" align="center"/>
+                </el-table>
+                <div class="snapshot-subtitle">课程清单</div>
+                <el-table :data="parseSnapshotJson(props.row.courseListJson)" size="small" border empty-text="无">
+                  <el-table-column label="课程编码" prop="courseCode" width="130"/>
+                  <el-table-column label="课程名称" prop="courseName" min-width="150"/>
+                  <el-table-column label="学分" prop="credit" width="80" align="center"/>
+                  <el-table-column label="课程类型" prop="courseType" width="120"/>
+                  <el-table-column label="修读学期" prop="semesterOrder" width="90" align="center"/>
+                </el-table>
+              </div>
+            </template>
+          </el-table-column>
+          <el-table-column label="快照ID" prop="snapshotId" width="80" align="center"/>
+          <el-table-column label="版本号" prop="version" width="80" align="center"/>
+          <el-table-column label="要求总学分" prop="totalCredit" width="100" align="center"/>
+          <el-table-column label="发布日期" width="120" align="center"><template slot-scope="scope"><span>{{ parseTime(scope.row.publishDate, '{y}-{m}-{d}') }}</span></template></el-table-column>
+          <el-table-column label="快照生成时间" prop="snapshotTime" width="160" align="center"/>
+          <el-table-column label="内容指纹" prop="contentHash" min-width="160" :show-overflow-tooltip="true">
+            <template slot-scope="scope"><span class="snapshot-hash">{{ (scope.row.contentHash || '').slice(0, 16) }}…</span></template>
+          </el-table-column>
+          <el-table-column label="快照人" prop="createBy" width="100" align="center"/>
+        </el-table>
+        <app-empty v-if="!snapshotLoading && !snapshotList.length" description="该方案暂无版本快照（发布时将自动生成）" />
+      </app-skeleton>
+      <div slot="footer" class="dialog-footer"><el-button @click="snapshotOpen = false">关 闭</el-button></div>
+    </el-dialog>
   </div>
 </template>
 <script>
-import { listPlan, getPlan, delPlan, savePlanWithChildren, publishPlan, deprecatePlan, copyPlan } from "@/api/tpm/plan"
+import { listPlan, getPlan, delPlan, savePlanWithChildren, publishPlan, deprecatePlan, copyPlan, listPlanSnapshots } from "@/api/tpm/plan"
 import { listCourseLib, delCourseLib } from "@/api/tpm/courseLib"
 import { listCreditStruct, delCreditStruct } from "@/api/tpm/creditStruct"
 import { listMajor } from "@/api/brm/major"
@@ -228,6 +271,10 @@ export default {
       activeTab: 'course',
       courseList: [],
       creditList: [],
+      snapshotOpen: false,
+      snapshotLoading: false,
+      snapshotList: [],
+      snapshotPlanName: '',
       apiMajor: listMajor, deptOptions: [],
       educationLevelOptions: [
         { value: '本科', label: '本科' },
@@ -321,6 +368,27 @@ export default {
     handleExport() { this.download('tpm/plan/export', { ...this.queryParams }, `plan_${new Date().getTime()}.xlsx`) },
     /** P7：打开导入对话框 */
     handleImport() { this.$refs.importPlanRef.open() },
+    /** F2：查看方案的历史版本快照（发布时定格，含学分结构与课程清单 JSON） */
+    handleViewSnapshots(row) {
+      this.snapshotPlanName = row.planName
+      this.snapshotList = []
+      this.snapshotOpen = true
+      this.snapshotLoading = true
+      listPlanSnapshots(row.planId).then(response => {
+        this.snapshotList = response.data || []
+        this.snapshotLoading = false
+      }).catch(() => { this.snapshotLoading = false })
+    },
+    /** F2：解析快照定格的 JSON（学分结构/课程清单），非法或空时返回空数组 */
+    parseSnapshotJson(str) {
+      if (!str) return []
+      try {
+        const arr = JSON.parse(str)
+        return Array.isArray(arr) ? arr : []
+      } catch (e) {
+        return []
+      }
+    },
     handleAddCourse() {
       this.courseList.push({ planId: this.form.planId, status: '0', theoryHours: 0, practiceHours: 0, totalHours: 0 })
     },
@@ -380,5 +448,17 @@ export default {
 .sub-table .el-input__inner,
 .sub-table .el-textarea__inner {
   padding: 0 6px;
+}
+.snapshot-detail {
+  padding: 4px 12px 12px;
+}
+.snapshot-subtitle {
+  margin: 10px 0 6px;
+  font-weight: 600;
+  color: var(--dt-text-primary, #303133);
+}
+.snapshot-hash {
+  font-family: Consolas, Monaco, monospace;
+  color: var(--dt-text-secondary);
 }
 </style>

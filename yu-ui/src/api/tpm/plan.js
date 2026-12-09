@@ -44,3 +44,8 @@ export function savePlanWithChildren(data) {
 export function copyPlan(planId) {
   return request({ url: '/tpm/plan/copy/' + planId, method: 'post' })
 }
+
+// F2：查询某培养方案的全部历史版本快照（最新版本在前）
+export function listPlanSnapshots(planId) {
+  return request({ url: '/tpm/plan/snapshots/' + planId, method: 'get' })
+}
