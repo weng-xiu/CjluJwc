@@ -30,9 +30,7 @@
       </el-form-item>
     </el-form>
 
-    <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon style="margin-bottom:12px;">
-      <el-button size="mini" type="text" icon="el-icon-refresh" @click="handleCompute">重试</el-button>
-    </el-alert>
+    <app-error-state v-if="error" :message="error" @retry="handleCompute" />
     <template v-else>
       <!-- 汇总 KPI -->
       <el-row :gutter="16" class="kpi-row" v-loading="loading">
@@ -115,6 +113,7 @@
           持续改进台账
           <el-button style="float:right;margin-top:1px" size="mini" type="primary" plain icon="el-icon-plus" v-hasPermi="['sam:obeImprovement:add']" @click="handleAddImp(null)">登记改进</el-button>
         </div>
+        <app-skeleton :loading="impLoading && !impList.length" :rows="4">
         <el-table v-loading="impLoading" :data="impList" size="small" border>
           <el-table-column label="毕业要求" min-width="160" show-overflow-tooltip>
             <template slot-scope="scope">{{ scope.row.grCode ? scope.row.grCode + ' ' : '' }}{{ scope.row.grName || '—' }}</template>
@@ -138,13 +137,15 @@
               <el-button type="text" size="mini" icon="el-icon-delete" v-hasPermi="['sam:obeImprovement:remove']" @click="handleDeleteImp(scope.row)">删除</el-button>
             </template>
           </el-table-column>
-          <template slot="empty"><div class="table-empty">暂无改进记录，可对未达标毕业要求登记改进措施</div></template>
         </el-table>
+        <app-empty v-if="!impLoading && !impList.length" description="暂无改进记录，可对未达标毕业要求登记改进措施" />
+        </app-skeleton>
       </el-card>
 
       <!-- 明细：毕业要求 → 指标点 → 支撑课程 三级下钻 -->
       <el-card shadow="never" class="detail-card">
         <div slot="header" class="chart-header">达成度明细（点击行下钻指标点与支撑课程）</div>
+        <app-skeleton :loading="loading && !requirements.length" :rows="6">
         <el-table v-loading="loading && !requirements.length" :data="requirements" row-key="grId">
           <el-table-column type="expand">
             <template slot-scope="props">
@@ -190,8 +191,9 @@
           <el-table-column label="指标点数" width="100">
             <template slot-scope="scope">{{ (scope.row.indicators || []).length }}</template>
           </el-table-column>
-          <template slot="empty"><div class="table-empty">请选择培养方案并点击"计算达成度"</div></template>
         </el-table>
+        <app-empty v-if="!loading && !requirements.length" description="请选择培养方案并点击「计算达成度」" />
+        </app-skeleton>
       </el-card>
 
       <!-- F3 台账登记/修改弹窗 -->
@@ -433,6 +435,5 @@ export default {
 .chart-header { font-weight: 600; }
 .chart-box { height: 340px; }
 .chart-empty { height: 340px; display: flex; align-items: center; justify-content: center; color: var(--dt-text-secondary); font-size: 13px; }
-.table-empty { color: var(--dt-text-secondary); font-size: 13px; padding: 20px 0; }
 .text-danger { color: var(--el-color-danger); font-weight: 600; }
 </style>

@@ -2,7 +2,7 @@
   <div class="app-container">
     <!-- F1 OBE 毕业要求（Vue2 主栈）：后端 SamObeController /sam/obe/requirement。
          自 yu-ui-vue3 同名页回植移植：#default→slot-scope、v-model 弹窗→:visible.sync、
-         link 按钮→type=text、el-radio :value→:label；V5.11 起 Vue2 主栈已有 app-skeleton/app-empty，本页仍保持原生 v-loading（后续按需升级为骨架+空态）。
+         link 按钮→type=text、el-radio :value→:label；E4/V6.37 已由原生 v-loading 升级为 app-skeleton（首屏骨架）+ app-empty（空态），与 Vue3 同构。
          培养方案为远程搜索 el-select（N7 禁全量拉取），编辑回显用详情返回的 planName 合成选项不显裸 ID。 -->
     <el-alert title="用途说明" type="info" :closable="false" style="margin-bottom:10px;">
       <div>毕业要求是 OBE 反向设计的顶层锚点：先按培养方案确定若干条毕业要求，再向下拆分指标点、由课程支撑，最终核算达成度。</div>
@@ -39,6 +39,7 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
+    <app-skeleton :loading="loading && !requirementList.length" :rows="6">
     <el-table v-loading="loading" :data="requirementList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="编号" align="center" prop="grCode" width="120" show-overflow-tooltip />
@@ -57,8 +58,9 @@
           <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)" v-hasPermi="['sam:obeRequirement:remove']">删除</el-button>
         </template>
       </el-table-column>
-      <template slot="empty"><div class="table-empty">暂无毕业要求，可调整查询条件或新增</div></template>
     </el-table>
+    <app-empty v-if="!loading && !requirementList.length" description="暂无毕业要求，可调整查询条件或新增" />
+    </app-skeleton>
     <pagination v-show="total>0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList"/>
 
     <el-dialog :close-on-click-modal="false" :title="title" :visible.sync="open" :before-close="guardedBeforeClose" width="640px" append-to-body>
@@ -167,5 +169,4 @@ export default {
 
 <style scoped>
 .form-tip { color: var(--dt-text-secondary); font-size: 12px; line-height: 1.5; }
-.table-empty { color: var(--dt-text-secondary); font-size: 13px; padding: 20px 0; }
 </style>

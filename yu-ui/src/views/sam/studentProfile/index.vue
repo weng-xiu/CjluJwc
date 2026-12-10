@@ -14,11 +14,9 @@
       </el-form-item>
     </el-form>
 
-    <el-alert v-if="error" :title="error" type="error" :closable="false" show-icon style="margin-bottom:12px;">
-      <el-button size="mini" type="text" icon="el-icon-refresh" @click="loadProfile">重试</el-button>
-    </el-alert>
+    <app-error-state v-if="error" :message="error" @retry="loadProfile" />
 
-    <div v-else-if="loading" v-loading="true" class="profile-skeleton"></div>
+    <app-skeleton v-else-if="loading" :loading="true" :rows="8" />
 
     <template v-else-if="profile">
       <el-alert v-if="profile.available === false" :title="profile.note || '未找到该学生信息'" type="warning" :closable="false" show-icon style="margin-bottom:12px;" />
@@ -71,14 +69,14 @@
                 <el-table-column label="要求" prop="requiredCredit" width="80" />
                 <el-table-column label="已获" prop="earnedCredit" width="80" />
                 <el-table-column label="达成率" width="140"><template slot-scope="s"><el-progress v-if="s.row.rate != null" :percentage="s.row.rate" :status="s.row.rate >= 100 ? 'success' : 'warning'" /></template></el-table-column>
-                <template slot="empty"><div class="blk-empty">暂无学分结构数据</div></template>
               </el-table>
+              <app-empty v-if="!profile.creditStructure || !profile.creditStructure.length" description="暂无学分结构数据" />
             </el-card>
           </el-col>
           <el-col :xs="24" :md="12">
             <el-card shadow="never" class="blk"><div slot="header" class="blk-header">OBE 毕业要求达成度</div>
               <div v-if="profile.obeAttainment && profile.obeAttainment.length" ref="obeRadar" class="radar-box"></div>
-              <div v-else class="blk-empty">暂无 OBE 达成度数据</div>
+              <app-empty v-else description="暂无 OBE 达成度数据" />
             </el-card>
           </el-col>
         </el-row>
@@ -92,7 +90,7 @@
                 <el-table-column label="级别" prop="warningLevel" width="70" />
                 <el-table-column label="已解除" width="80"><template slot-scope="s"><el-tag :type="s.row.isResolved === '1' ? 'success' : 'danger'">{{ s.row.isResolved === '1' ? '是' : '否' }}</el-tag></template></el-table-column>
               </el-table>
-              <div v-else class="blk-empty">无学业预警</div>
+              <app-empty v-if="!profile.warnings || !profile.warnings.length" description="无学业预警" />
             </el-card>
           </el-col>
           <el-col :xs="24" :md="8">
@@ -102,7 +100,7 @@
                 <el-table-column label="结论" prop="reviewStatus" width="90" />
                 <el-table-column label="日期" prop="reviewDate" min-width="110" />
               </el-table>
-              <div v-else class="blk-empty">暂无审核记录</div>
+              <app-empty v-if="!profile.reviews || !profile.reviews.length" description="暂无审核记录" />
             </el-card>
           </el-col>
           <el-col :xs="24" :md="8">
@@ -113,7 +111,7 @@
                 <el-descriptions-item label="总评分">{{ profile.thesis.totalScore != null ? profile.thesis.totalScore : '—' }}</el-descriptions-item>
                 <el-descriptions-item label="等级">{{ profile.thesis.gradeLevel || '—' }}</el-descriptions-item>
               </el-descriptions>
-              <div v-else class="blk-empty">暂无毕业论文档案</div>
+              <app-empty v-else description="暂无毕业论文档案" />
             </el-card>
           </el-col>
         </el-row>
@@ -126,8 +124,8 @@
             <el-table-column label="总评分" prop="totalScore" width="90" />
             <el-table-column label="绩点" prop="gradePoint" width="80" />
             <el-table-column label="是否通过" width="100"><template slot-scope="s"><el-tag :type="s.row.isPass === '1' ? 'success' : 'danger'">{{ s.row.isPass === '1' ? '通过' : '未通过' }}</el-tag></template></el-table-column>
-            <template slot="empty"><div class="blk-empty">暂无成绩记录</div></template>
           </el-table>
+          <app-empty v-if="!profile.recentGrades || !profile.recentGrades.length" description="暂无成绩记录" />
         </el-card>
 
         <!-- F4 干预闭环台账：预警→帮扶→效果回收。记录只存学期口径与定性结论，GPA/及格率由后端按学期现算 -->
@@ -161,13 +159,13 @@
                 <el-button size="mini" type="text" icon="el-icon-delete" v-hasPermi="['sam:intervention:remove']" @click="handleDeleteIntervention(s.row)">删除</el-button>
               </template>
             </el-table-column>
-            <template slot="empty"><div class="blk-empty">暂无干预记录，可点击「新增干预」登记帮扶措施</div></template>
           </el-table>
+          <app-empty v-if="!interventionLoading && !interventions.length" description="暂无干预记录，可点击「新增干预」登记帮扶措施" />
         </el-card>
       </template>
     </template>
 
-    <div v-else class="page-empty">请搜索并选择学生以生成全息数字档案</div>
+    <app-empty v-else description="请搜索并选择学生以生成全息数字档案" />
 
     <!-- 干预登记对话框：基线/效果学期决定了现算口径，登记前可先「效果预览」 -->
     <el-dialog :close-on-click-modal="false" :title="interventionForm.interventionId ? '编辑干预记录' : '新增干预记录'" :visible.sync="interventionOpen" width="680px" append-to-body>
@@ -375,15 +373,12 @@ export default {
 .delta-up { color: var(--el-color-success); }
 .delta-down { color: var(--el-color-danger); }
 .delta-flat { color: var(--dt-text-secondary); }
-.profile-skeleton { min-height: 300px; }
 .mini-stat .ms { text-align: center; padding: 10px 0; border-radius: 6px; background: var(--dt-fill-light); margin-bottom: 8px; }
 .mini-stat .ms b { display: block; font-size: 20px; color: var(--dt-text-primary); }
 .mini-stat .ms span { font-size: 12px; color: var(--dt-text-secondary); }
 .mini-stat .ms.warn b { color: var(--el-color-danger); }
 .plan-line { margin-top: 8px; font-size: 13px; color: var(--dt-text-regular); }
 .radar-box { height: 300px; }
-.blk-empty { color: var(--dt-text-secondary); font-size: 13px; padding: 16px 0; text-align: center; }
-.page-empty { color: var(--dt-text-secondary); font-size: 14px; padding: 60px 0; text-align: center; }
 .el-row { margin-bottom: 0; }
 .el-col { margin-bottom: 12px; }
 </style>
