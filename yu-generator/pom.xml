@@ -19,11 +19,19 @@
              按「实测 − 2 点」取 0.91；GenController 达到 69/69 行、8/8 分支、15/15 方法。
              previewCode/downloadCode 走真 Velocity 渲染（不 mock 模板引擎），
              因此这组数字代表「模板 + 上下文变量」确实被跑过而不是被绕过。
-             仍为零覆盖的大块：GenTableColumnServiceImpl（5 行）；
-             GenConfig（12 行，@Value setter，只给 Spring 容器用）——不靠棘轮倒逼硬测。 -->
-        <jacoco.line.minimum>0.91</jacoco.line.minimum>
-        <!-- V6.18 同批全量复跑分支实测 85.26%（266/312），按实测减 2 个百分点设棘轮。 -->
-        <jacoco.branch.minimum>0.83</jacoco.branch.minimum>
+             V6.43 再补 8 个测试类共 26 例（GenTableColumnTest / GenTableTest / GenConfigPropertiesTest /
+             GenUtilsEdgeCaseTest / VelocityUtilsEdgeCaseTest / VelocityInitializerTest /
+             GenTableColumnServiceImplTest / GenTableServiceImplBranchTest），覆盖字段布尔口径与
+             readConverterExp 字典文案、数字类型回落、配置 setter 写入静态字段、树表 options 缺键、
+             单表下载重载、自定义路径写盘失败转译、同步表结构的保留规则短路与 ZIP 写失败兜底；
+             未改生产代码，干净全量复跑（90 例）实测 LINE 99.60%（747/750），按「实测 − 2 点」取 0.97。
+             剩余 3 行是 GenUtils/VelocityUtils/VelocityInitializer 的隐式构造器（纯静态工具类，运行期从不实例化）。 -->
+        <jacoco.line.minimum>0.97</jacoco.line.minimum>
+        <!-- V6.18 同批全量复跑分支实测 85.26%（266/312），按实测减 2 个百分点设棘轮 0.83；
+             V6.43 干净全量复跑实测 97.76%（305/312），上调到 0.95。
+             剩余 7 个分支集中在 GenTableServiceImpl.synchDb 的「保留必填/控件」复合条件：
+             initColumnField 恒把 isInsert 置 1，isEdit 那一路在真实调用链上不可达。 -->
+        <jacoco.branch.minimum>0.95</jacoco.branch.minimum>
     </properties>
 
     <description>

@@ -14,10 +14,20 @@
     <properties>
         <!-- JaCoCo 行覆盖率防回归棘轮（仅统计 yu-admin 自有 com.yu.web 代码，Q1⑫批后实测 ~33.8%，下限保守取 0.30）；
              G5/V6.6 全量单测复跑实测 50.00%（667/1334），下限上调至 0.48（留 2 个百分点）；
-             V6.20 补 MFA 控制器 2 例后干净全量复跑实测 69.66%（1428/2050），下限上调至 0.67 -->
-        <jacoco.line.minimum>0.67</jacoco.line.minimum>
-        <!-- JaCoCo BRANCH 防回归棘轮：V6.20 干净全量基线 212/408=51.96%，实测减 2 点取 0.49 -->
-        <jacoco.branch.minimum>0.49</jacoco.branch.minimum>
+             V6.20 补 MFA 控制器 2 例后干净全量复跑实测 69.66%（1428/2050），下限上调至 0.67。
+             V6.44 现状：本模块基线已跌破 0.67（干净复跑实测 56.44%，806/1428）——新增的 P2/P3 看板与
+             教育部上报代码没有配套测试，`mvn test` 的 jacoco:check 直接红。本轮补 7 个测试类共 40 例
+             （SubjectStatServiceImplTest / DashboardStatServiceImplTest / StatusReportServiceImplExtraTest /
+             SwaggerConfigTest / TestControllerTest / SysAiEvalControllerTest / CommonControllerFileTest），
+             覆盖主题分析聚合口径、驾驶舱脏编码回落、上报四类分发与预览脱敏/批次状态机/导出异常、
+             接口文档认证方案、演示用户接口、评测发布门禁三态、通用上传下载落盘与越权删除；
+             未改生产代码，干净全量复跑（303 例）实测 LINE 80.04%（1143/1428），按「实测 − 2 点」取 0.78。
+             仍为零覆盖的大块是 6 个上报 VO（StatusReportField/StatusGradeVo/StatusCourseVo/StatusStudentVo/
+             StatusTeacherVo/StatusReportBatch 共 131 行，纯 @Excel 字段 + getter/setter），不靠棘轮硬测。 -->
+        <jacoco.line.minimum>0.78</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮：V6.20 干净全量基线 212/408=51.96%，实测减 2 点取 0.49；
+             V6.44 干净全量复跑实测 79.66%（325/408），按「实测 − 2 点」上调到 0.77 -->
+        <jacoco.branch.minimum>0.77</jacoco.branch.minimum>
         <!-- G4 集成测试隔离：默认套件排除 integration 标签（未起本地栈不会红）；
              显式执行：mvn -o -pl yu-admin test -Dexcluded.groups= -Dgroups=integration -->
         <excluded.groups>integration</excluded.groups>

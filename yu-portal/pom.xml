@@ -12,10 +12,13 @@
     <artifactId>yu-portal</artifactId>
 
     <properties>
-        <!-- JaCoCo 行覆盖率防回归棘轮（当前实测 ~7.3%，下限保守取 0.06；G5/V6.6 全量复跑实测 63.35%（899/1419），下限上调至 0.61，留 2 个百分点） -->
-        <jacoco.line.minimum>0.61</jacoco.line.minimum>
-        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 281/608=46.22%，实测减 2 点取 0.44） -->
-        <jacoco.branch.minimum>0.44</jacoco.branch.minimum>
+        <!-- JaCoCo 行覆盖率防回归棘轮（当前实测 ~7.3%，下限保守取 0.06；G5/V6.6 全量复跑实测 63.35%（899/1419），下限上调至 0.61，留 2 个百分点。
+             V6.42 新增 PortalAiServiceImplCoverageTest（13 例：选课推荐五类信号/冲突/TOP-N/配置降级/候选上限与学业画像六维两端）
+             与 PortalContentServiceImplTest（8 例：文章审核状态机 + 栏目/通知/轮播 CRUD 委托），未改生产代码；
+             干净全量复跑（206 例）实测 LINE 90.65%（1289/1422），按「实测 − 2 点」上调到 0.88） -->
+        <jacoco.line.minimum>0.88</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 281/608=46.22%，实测减 2 点取 0.44；V6.42 干净全量复跑实测 82.40%（501/608），上调到 0.80） -->
+        <jacoco.branch.minimum>0.80</jacoco.branch.minimum>
     </properties>
 
     <description>
