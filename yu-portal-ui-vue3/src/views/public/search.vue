@@ -68,6 +68,7 @@
 
 <script>
 import { searchArticles } from '@/api/public'
+import { highlightKeyword } from '@/utils/highlight'
 
 export default {
   name: 'PublicSearch',
@@ -139,19 +140,10 @@ export default {
       return dateStr.substring(0, 10)
     },
     highlightTitle(title) {
-      if (!title || !this.keyword.trim()) return title
-      const kw = this.keyword.trim()
-      const reg = new RegExp('(' + this.escapeReg(kw) + ')', 'gi')
-      return title.replace(reg, '<em class="search-highlight">$1</em>')
+      return highlightKeyword(title, this.keyword)
     },
     highlightSummary(summary) {
-      if (!summary || !this.keyword.trim()) return summary
-      const kw = this.keyword.trim()
-      const reg = new RegExp('(' + this.escapeReg(kw) + ')', 'gi')
-      return summary.replace(reg, '<em class="search-highlight">$1</em>')
-    },
-    escapeReg(str) {
-      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      return highlightKeyword(summary, this.keyword)
     }
   }
 }

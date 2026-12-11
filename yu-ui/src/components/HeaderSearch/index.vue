@@ -78,6 +78,7 @@
 import Fuse from 'fuse.js/dist/fuse.min.js'
 import path from 'path'
 import { isHttp } from '@/utils/validate'
+import { highlightKeyword } from '@/utils/highlight'
 
 export default {
   name: 'HeaderSearch',
@@ -230,14 +231,7 @@ export default {
       }
     },
     highlightText(text) {
-      if (!text) return ''
-      if (!this.search) return text
-      const keyword = this.escapeRegExp(this.search)
-      const reg = new RegExp(`(${keyword})`, 'gi')
-      return text.replace(reg, '<span class="highlight">$1</span>')
-    },
-    escapeRegExp(str) {
-      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      return highlightKeyword(text, this.search, 'span', 'highlight')
     }
   }
 }

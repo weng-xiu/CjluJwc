@@ -57,7 +57,7 @@ class TestControllerTest
         user.setUserId(99);
         user.setUsername("tester");
         user.setPassword("pwd");
-        user.setMobile("13900000000");
+        user.setMobile("13900139000");
         assertEquals(200, controller.save(user).getCode());
 
         assertEquals("tester", controller.getUser(99).getData().getUsername());

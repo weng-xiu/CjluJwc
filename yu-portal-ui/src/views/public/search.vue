@@ -88,6 +88,7 @@
 <script>
 import { searchArticles } from '@/api/public'
 import { imgUrl } from '@/utils/image'
+import { highlightKeyword } from '@/utils/highlight'
 
 export default {
   name: 'PublicSearch',
@@ -170,17 +171,10 @@ export default {
       e.target.style.display = 'none'
     },
     highlightTitle(title) {
-      if (!title || !this.lastKeyword) return title
-      const reg = new RegExp('(' + this.escapeReg(this.lastKeyword) + ')', 'gi')
-      return title.replace(reg, '<em class="search-highlight">$1</em>')
+      return highlightKeyword(title, this.lastKeyword)
     },
     highlightSummary(summary) {
-      if (!summary || !this.lastKeyword) return summary
-      const reg = new RegExp('(' + this.escapeReg(this.lastKeyword) + ')', 'gi')
-      return summary.replace(reg, '<em class="search-highlight">$1</em>')
-    },
-    escapeReg(str) {
-      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      return highlightKeyword(summary, this.lastKeyword)
     }
   }
 }

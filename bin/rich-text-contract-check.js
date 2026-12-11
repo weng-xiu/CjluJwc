@@ -14,7 +14,9 @@
  *  R5 FAIL：四份 richText.js 实现发生漂移；
  *  R6 FAIL：RichTextView 接入数量低于当前业务基线（防止整段回退）。
  *  R7 FAIL：OA 公文、公告、会议纪要的 Controller/Service 写入口未执行富文本清洗；
- *  R8 FAIL：会议纪要前后端字段不是 content，或双栈页面仍使用 minutesContent。
+ *  R8 FAIL：会议纪要前后端字段不是 content，或双栈页面仍使用 minutesContent；
+ *  R9 FAIL：高亮等豁免 v-html 的方法未先做 HTML 转义（escapeHtml/highlightKeyword）；
+ *  R10 FAIL：四栈 utils/highlight.js 缺失或实现发生漂移。
  *
  * 用法：
  *  node bin/rich-text-contract-check.js --self-test
@@ -43,6 +45,12 @@ const ALLOWED_DIRECTIVES = new Map([
   ['yu-ui/src/components/HeaderSearch/index.vue', new Set(["highlightText(item.title.join(' / '))", 'highlightText(item.path)'])],
   ['yu-portal-ui/src/views/public/search.vue', new Set(['highlightTitle(item.title)', 'highlightSummary(item.summary)'])],
   ['yu-portal-ui-vue3/src/views/public/search.vue', new Set(['highlightTitle(item.title)', 'highlightSummary(item.summary)'])]
+]);
+const SAFE_OUTPUT_CALL = /(?:escapeHtml|highlightKeyword|sanitizeRichText)\s*\(/
+// 代码高亮走 highlight.js：highlight() 返回的 HTML 已做实体转义，单独登记理由。
+const OUTPUT_SANITIZER_OVERRIDES = new Map([
+  ['yu-ui/src/views/tool/gen/index.vue', /hljs\.highlight\s*\(/],
+  ['yu-ui-vue3/src/views/tool/gen/index.vue', /hljs\.highlight\s*\(/]
 ]);
 const BACKEND_SANITIZERS = [
   {
@@ -200,8 +208,8 @@ function stripJavaComments(source) {
   return output;
 }
 
-/** 提取指定 Java 方法体；找不到方法或大括号不闭合时返回 null。 */
-function javaMethodBody(source, methodName) {
+/** 提取指定方法体；找不到方法或大括号不闭合时返回 null。Java 方法与 JS 对象方法通用。 */
+function methodBody(source, methodName) {
   const signature = new RegExp('\\b' + methodName + '\\s*\\([^)]*\\)\\s*\\{');
   const match = signature.exec(source);
   if (!match) return null;
@@ -231,9 +239,20 @@ function javaMethodBody(source, methodName) {
 }
 
 function backendSanitizerIssue(source, methodName, statement) {
-  const body = javaMethodBody(stripJavaComments(source), methodName);
+  const body = methodBody(stripJavaComments(source), methodName);
   if (!body) return '方法缺失或方法体不完整';
   return statement.test(body) ? null : '方法未在写入前调用 RichTextSanitizer.sanitize';
+}
+
+/** R9：豁免 v-html 的高亮方法必须在方法体内先做 HTML 转义。 */
+function outputSanitizerIssue(relativePath, source, expression) {
+  const signature = expression.match(/^([A-Za-z_$][\w$]*)\s*\(/)
+  if (!signature) return '高亮表达式无法解析出方法名'
+  const methodName = signature[1]
+  const body = methodBody(source, methodName)
+  if (!body) return `未找到方法 ${methodName}`
+  const expectation = OUTPUT_SANITIZER_OVERRIDES.get(relativePath) || SAFE_OUTPUT_CALL
+  return expectation.test(body) ? null : `${methodName} 未经过 escapeHtml/highlightKeyword 转义`
 }
 
 function meetingDomainValid(source) {
@@ -270,13 +289,13 @@ function selfTest() {
 
   const javaSource = 'public class Sample { public int add(String value) { if (value != null) { return "}".length(); } return 0; }'
     + ' public int edit() { return "https://example.test".length(); } }';
-  assert.strictEqual(javaMethodBody(stripJavaComments(javaSource), 'add').trim(),
+  assert.strictEqual(methodBody(stripJavaComments(javaSource), 'add').trim(),
     'if (value != null) { return "}".length(); } return 0;', 'Java 方法体提取应忽略字符串中的大括号');
-  assert.ok(javaMethodBody(stripJavaComments(javaSource), 'edit').includes('https://example.test'),
+  assert.ok(methodBody(stripJavaComments(javaSource), 'edit').includes('https://example.test'),
     'Java 注释剥离应保留字符串中的 //');
-  assert.strictEqual(javaMethodBody(stripJavaComments('/* public int add() { return 1; } */'), 'add'), null,
+  assert.strictEqual(methodBody(stripJavaComments('/* public int add() { return 1; } */'), 'add'), null,
     '注释中的方法声明不应被识别');
-  assert.strictEqual(javaMethodBody('public int add() { return 1;', 'add'), null,
+  assert.strictEqual(methodBody('public int add() { return 1;', 'add'), null,
     '大括号不闭合的方法应判定为缺失');
 
   const documentStatement = BACKEND_SANITIZERS[0].statement;
@@ -301,7 +320,22 @@ function selfTest() {
   assert.ok(meetingViewValid(validView), 'R8 正例：双栈纪要编辑、回填与回显契约');
   assert.ok(!meetingViewValid(validView.replace(/minutesForm\.content/g, 'minutesForm.minutesContent')),
     'R8 反例：旧字段回退必须判失败');
-  console.error(`rich-text 门禁自测：${cases.length + 11} 个用例通过`);
+
+  const safeHighlight = 'export default { methods: { highlightTitle(title) {'
+    + ' return highlightKeyword(title, this.lastKeyword) } } }';
+  assert.strictEqual(outputSanitizerIssue('yu-portal-ui/src/views/public/search.vue', safeHighlight,
+    'highlightTitle(item.title)'), null, 'R9 正例：高亮方法先走 highlightKeyword 转义');
+  assert.ok(outputSanitizerIssue('yu-portal-ui/src/views/public/search.vue',
+    'export default { methods: { highlightTitle(title) { return title.replace(/x/, "y") } } }',
+    'highlightTitle(item.title)'), 'R9 反例：直接拼 HTML 必须判失败');
+  assert.ok(outputSanitizerIssue('yu-portal-ui/src/views/public/search.vue', safeHighlight,
+    'highlightMissing(item.title)'), 'R9 反例：表达式指向不存在的方法必须判失败');
+  assert.strictEqual(outputSanitizerIssue('yu-ui/src/views/tool/gen/index.vue',
+    'export default { methods: { highlightedCode(code, key) {'
+    + ' return hljs.highlight("java", code || "", true).value || "&nbsp;" } } }',
+    'highlightedCode(value, key)'), null, 'R9 正例：hljs.highlight 输出已转义');
+
+  console.error(`rich-text 门禁自测：${cases.length + 15} 个用例通过`);
 }
 
 const problems = [];
@@ -316,6 +350,8 @@ let scanned = 0;
 let backendChecks = 0;
 let meetingContractChecks = 0;
 const utilitySources = [];
+const highlightSources = [];
+const vueSources = new Map();
 PROJECTS.forEach(project => {
   const projectRoot = path.join(ROOT, project.name);
   const sourceRoot = path.join(projectRoot, 'src');
@@ -326,6 +362,7 @@ PROJECTS.forEach(project => {
   files.forEach(filePath => {
     const relativePath = path.relative(ROOT, filePath).replace(/\\/g, '/');
     const source = read(filePath);
+    vueSources.set(relativePath, source);
     const range = templateRange(source);
     const template = range ? maskComments(source.slice(range.start, range.end)) : '';
     usageCount += (template.match(/<rich-text-view\b/g) || []).length;
@@ -381,6 +418,13 @@ PROJECTS.forEach(project => {
   }
 
   utilitySources.push({ project: project.name, source: read(utilityPath) });
+
+  const highlightPath = path.join(sourceRoot, 'utils', 'highlight.js');
+  if (!fs.existsSync(highlightPath)) {
+    report('R10', path.relative(ROOT, highlightPath).replace(/\\/g, '/'), '四栈高亮工具缺失');
+  } else {
+    highlightSources.push({ project: project.name, source: read(highlightPath) });
+  }
 });
 
 if (utilitySources.length === PROJECTS.length) {
@@ -391,6 +435,29 @@ if (utilitySources.length === PROJECTS.length) {
     }
   });
 }
+
+if (highlightSources.length > 0) {
+  const baseline = highlightSources[0].source;
+  highlightSources.slice(1).forEach(item => {
+    if (item.source !== baseline) {
+      report('R10', `${item.project}/src/utils/highlight.js`, '与 yu-ui 的高亮实现不一致');
+    }
+  });
+}
+
+ALLOWED_DIRECTIVES.forEach((expressions, relativePath) => {
+  // RichTextView 的 sanitizedContent 由 R2 直接校验组件实现，无需再走方法体检查。
+  if (/\/components\/RichTextView\/index\.vue$/.test(relativePath)) return;
+  const source = vueSources.get(relativePath);
+  if (!source) {
+    report('R9', relativePath, '豁免清单指向的 .vue 不存在');
+    return;
+  }
+  expressions.forEach(expression => {
+    const issue = outputSanitizerIssue(relativePath, source, expression);
+    if (issue) report('R9', relativePath, `v-html="${expression}" ${issue}`);
+  });
+});
 
 BACKEND_SANITIZERS.forEach(contract => {
   const filePath = path.join(ROOT, contract.file);

@@ -144,13 +144,15 @@ export function param2Obj(url) {
 }
 
 /**
+ * 富文本转纯文本。用 DOMParser 解析（无浏览上下文，不会加载图片或执行脚本），
+ * 避免 createElement + innerHTML 在部分浏览器仍触发 img onerror 的旁路。
  * @param {string} val
  * @returns {string}
  */
 export function html2Text(val) {
-  const div = document.createElement('div')
-  div.innerHTML = val
-  return div.textContent || div.innerText
+  if (val === null || val === undefined) return ''
+  const body = new DOMParser().parseFromString(String(val), 'text/html').body
+  return body.textContent || ''
 }
 
 /**

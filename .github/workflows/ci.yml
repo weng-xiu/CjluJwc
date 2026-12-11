@@ -167,6 +167,13 @@ jobs:
         working-directory: ${{ matrix.project }}
         run: npm run lint
 
+      # S-2：yu-ui 单测覆盖富文本清洗与高亮转义（jest.config.js 的覆盖率棘轮随测试同步生效）。
+      # yu-portal-ui 目前无单测工具链，避免为跑而跑地补空测试，仍由 lint + build 兜底。
+      - name: Unit tests (yu-ui)
+        if: matrix.project == 'yu-ui'
+        working-directory: ${{ matrix.project }}
+        run: npm run test:unit
+
       # 与 Vue3 两端一致：Prettier 仅作建议项，待一次性全量 format 后再转正为阻塞步骤
       - name: Format check (Prettier, advisory)
         continue-on-error: true
