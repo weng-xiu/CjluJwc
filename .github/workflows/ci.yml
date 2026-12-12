@@ -79,14 +79,14 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: surefire-reports
-          path: build-temp/*/surefire-reports/
+          path: '*/target/surefire-reports/'
 
       - name: Upload JaCoCo coverage reports (baseline tracking)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: jacoco-coverage
-          path: build-temp/*/site/jacoco/
+          path: '*/target/site/jacoco/'
 
   frontend-build:
     # V4.0 §7.3：两端 Vue3 工程同走 npm ci → lint → build 门禁（matrix 避免复制粘贴漂移）
@@ -355,7 +355,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: integration-surefire-reports
-          path: build-temp/yu-admin/surefire-reports/
+          path: yu-admin/target/surefire-reports/
 
   build-images:
     # Q2 部署阶段：三门禁全绿后构建后端/管理端/门户三镜像；main 推送时打 sha + latest 双标签并推 GHCR，

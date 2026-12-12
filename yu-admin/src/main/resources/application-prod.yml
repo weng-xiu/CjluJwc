@@ -45,6 +45,10 @@ referer:
 # 通过独立管理端口 MANAGEMENT_SERVER_PORT（与业务鉴权链隔离）+ MANAGEMENT_EXPOSURE_INCLUDE 显式放开，
 # 并将管理端口限定在容器内网/本机回环，不对公网暴露。
 management:
+  # E-6：生产默认把 actuator 拆到独立管理端口，避免与业务鉴权链/公网入口同端口；
+  # 需与业务同端口时显式设置 MANAGEMENT_SERVER_PORT=8080。
+  server:
+    port: ${MANAGEMENT_SERVER_PORT:8081}
   endpoints:
     web:
       exposure:
@@ -52,3 +56,9 @@ management:
   endpoint:
     health:
       show-details: never
+
+# S-7 余面：生产禁止代码生成器在线执行 DDL，建表统一走 db/migration；
+# 如需临时放开，必须显式注入 GEN_CREATE_TABLE_ENABLED=true 并知会 DBA。
+yu:
+  generator:
+    create-table-enabled: ${GEN_CREATE_TABLE_ENABLED:false}

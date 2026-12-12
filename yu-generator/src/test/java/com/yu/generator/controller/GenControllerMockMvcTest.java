@@ -35,6 +35,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import com.github.pagehelper.PageHelper;
 import com.yu.common.utils.SecurityUtils;
@@ -181,6 +182,28 @@ class GenControllerMockMvcTest
                     .andExpect(jsonPath("$.code").value(200));
             verify(genTableService).selectDbTableListByNames(new String[] { "created_ok" });
             verify(genTableService).importGenTable(imported, "element-plus", "tester");
+        }
+    }
+
+    @Test
+    @DisplayName("创建表：环境禁用时直接拒绝，不解析 SQL 也不触达数据库")
+    void createTable_rejectedWhenDisabled() throws Exception
+    {
+        boolean original = GenConfig.isCreateTableEnabled();
+        try
+        {
+            ReflectionTestUtils.setField(GenConfig.class, "createTableEnabled", false);
+            mockMvc.perform(post("/tool/gen/createTable")
+                            .param("sql", "CREATE TABLE demo (id bigint)")
+                            .param("tplWebType", "element-ui"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.code").value(500))
+                    .andExpect(jsonPath("$.msg").value("当前环境已禁用建表功能"));
+            verifyNoInteractions(genTableService);
+        }
+        finally
+        {
+            ReflectionTestUtils.setField(GenConfig.class, "createTableEnabled", original);
         }
     }
 

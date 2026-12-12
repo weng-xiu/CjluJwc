@@ -6,7 +6,7 @@ Set-Location 'd:\project\CjluJwc\CjluJwc'
 if ($LASTEXITCODE -eq 0) {
     # 用打包好的 fat jar 启动：spring-boot:run 在 devtools 重启类加载器下会把同一 Mapper XML
     # 从源码目录与构建目录各加载一次，触发 Mapped Statements collection already contains key
-    & "$env:JAVA_HOME\bin\java.exe" -jar 'd:\project\CjluJwc\CjluJwc\build-temp\yu-admin\yu-admin.jar' *>&1 | Out-File -Encoding utf8 'd:\project\CjluJwc\CjluJwc\bin\backend_run_p34.log'
+    & "$env:JAVA_HOME\bin\java.exe" -jar 'd:\project\CjluJwc\CjluJwc\yu-admin\target\yu-admin.jar' *>&1 | Out-File -Encoding utf8 'd:\project\CjluJwc\CjluJwc\bin\backend_run_p34.log'
 } else {
     "BUILD FAILED exit=$LASTEXITCODE" | Out-File -Append -Encoding utf8 'd:\project\CjluJwc\CjluJwc\bin\backend_run_p34.log'
 }

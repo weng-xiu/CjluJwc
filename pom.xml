@@ -280,7 +280,8 @@
     <packaging>pom</packaging>
 
     <build>
-        <directory>${project.basedir}/../build-temp/${project.artifactId}</directory>
+        <!-- E-2：构建产物回归各模块标准 target/，不再重定向到工作区外的 ../build-temp，
+             避免构建产物与工作树混叠；CI/Dockerfile/README 的路径同步更新 -->
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

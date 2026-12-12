@@ -144,6 +144,8 @@ node_modules/.vite/
 !/testdata/reset/reset-portal-approval.sql
 /BOOT-INF/
 /META-INF/
+# E-3：Spring Boot 可执行 jar 误展开到仓库根的 loader 类（运行时产物，禁止入库）
+/org/
 # 允许 doc/manual 目录下的所有 .md 文件
 !*/doc/manual/*.md
 !*/doc/manual/manual-img/*.png

@@ -27,6 +27,9 @@ yu:
     batch-size: ${LOTTERY_TASK_CLEANUP_BATCH_SIZE:500}
   office-task:
     retention-days: ${OFFICE_TASK_RETENTION_DAYS:7}
+  generator:
+    # S-7 余面：是否允许代码生成器在线执行 DDL；生产在 application-prod.yml 覆盖为 false
+    create-table-enabled: ${GEN_CREATE_TABLE_ENABLED:true}
 
 # 开发环境配置
 server:

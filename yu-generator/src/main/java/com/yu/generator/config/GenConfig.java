@@ -30,6 +30,9 @@ public class GenConfig
     /** 是否允许生成文件覆盖到本地（自定义路径） */
     public static boolean allowOverwrite;
 
+    /** 是否允许在线执行 DDL 建表；生产默认关闭，发布建表统一走 db/migration */
+    public static boolean createTableEnabled = true;
+
     public static String getAuthor()
     {
         return author;
@@ -83,5 +86,16 @@ public class GenConfig
     public void setAllowOverwrite(boolean allowOverwrite)
     {
         GenConfig.allowOverwrite = allowOverwrite;
+    }
+
+    public static boolean isCreateTableEnabled()
+    {
+        return createTableEnabled;
+    }
+
+    @Value("${yu.generator.create-table-enabled:true}")
+    public void setCreateTableEnabled(boolean createTableEnabled)
+    {
+        GenConfig.createTableEnabled = createTableEnabled;
     }
 }

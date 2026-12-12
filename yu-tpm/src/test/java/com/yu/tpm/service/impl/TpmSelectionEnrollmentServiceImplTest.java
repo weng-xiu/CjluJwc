@@ -1,16 +1,16 @@
 package com.yu.tpm.service.impl;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -18,20 +18,26 @@ import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InOrder;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import com.yu.brm.domain.BrmTeacher;
+import com.yu.brm.mapper.BrmTeacherMapper;
 import com.yu.common.core.domain.AjaxResult;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.monitor.BizMetrics;
@@ -42,728 +48,714 @@ import com.yu.tpm.domain.TpmSchedule;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.TpmSelectionRound;
 import com.yu.tpm.domain.dto.ConflictWarning;
+import com.yu.tpm.domain.dto.CourseSuggestion;
 import com.yu.tpm.mapper.TpmCourseLibraryMapper;
 import com.yu.tpm.mapper.TpmCourseOfferingMapper;
 import com.yu.tpm.mapper.TpmScheduleMapper;
 import com.yu.tpm.mapper.TpmSelectionEnrollmentMapper;
 import com.yu.tpm.mapper.TpmSelectionRoundMapper;
-import com.yu.brm.mapper.BrmTeacherMapper;
 import com.yu.tpm.service.ITpmSelectionRuleService;
+import com.yu.tpm.service.LotteryProgressListener;
 
 /**
- * 选课核心算法单元测试（Q1 回归防护）。
+ * 选课名单服务单元测试（G5 覆盖率爬坡 · V6.62）。
  *
- * <p>覆盖 T6 公平抽签（确定性随机种子、超/未满容量分支、候补排名）、候补递补（按空余名额递补 + DB 占名额）、
- * 选课/退课/改选的名额增减（T-3：DB 条件更新 occupySeat / releaseSeat）、
- * 选课冲突检测（时间冲突判定）、重复选课拦截与唯一键冲突转译（P-2）。</p>
+ * <p>纯 Mockito 隔离开课/排课/课程库/轮次/名单 Mapper 与规则、缓存、埋点服务，
+ * 覆盖冲突检测、替代课程建议、原子选课、抽签、候补递补、退课与改选状态机。</p>
  */
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class TpmSelectionEnrollmentServiceImplTest {
 
-    @Mock private TpmSelectionEnrollmentMapper enrollmentMapper;
-    @Mock private TpmScheduleMapper scheduleMapper;
-    @Mock private TpmCourseOfferingMapper offeringMapper;
-    @Mock private TpmCourseLibraryMapper libraryMapper;
-    @Mock private TpmSelectionRoundMapper roundMapper;
-    @Mock private BrmTeacherMapper brmTeacherMapper;
-    @Mock private SelectionCacheManager cacheManager;
-    @Mock private ITpmSelectionRuleService ruleService;
-    @Mock private BizMetrics bizMetrics;
+    private static final Long STUDENT_ID = 401L;
+    private static final Long ROUND_ID = 501L;
+    private static final Long TARGET_OFFERING = 601L;
+
+    @Mock
+    private TpmSelectionEnrollmentMapper tpmSelectionEnrollmentMapper;
+
+    @Mock
+    private TpmScheduleMapper tpmScheduleMapper;
+
+    @Mock
+    private TpmCourseOfferingMapper tpmCourseOfferingMapper;
+
+    @Mock
+    private TpmCourseLibraryMapper tpmCourseLibraryMapper;
+
+    @Mock
+    private TpmSelectionRoundMapper tpmSelectionRoundMapper;
+
+    @Mock
+    private BrmTeacherMapper brmTeacherMapper;
+
+    @Mock
+    private SelectionCacheManager selectionCacheManager;
+
+    @Mock
+    private ITpmSelectionRuleService tpmSelectionRuleService;
+
+    @Mock
+    private BizMetrics bizMetrics;
 
     @InjectMocks
     private TpmSelectionEnrollmentServiceImpl service;
 
-    private TpmSelectionEnrollment enroll(Long id, Long studentId, Long offeringId) {
-        TpmSelectionEnrollment e = new TpmSelectionEnrollment();
-        e.setEnrollId(id);
-        e.setStudentId(studentId);
-        e.setCourseOfferingId(offeringId);
-        e.setRoundId(1L);
-        e.setResultStatus("1");
-        e.setLotteryResult("0");
-        return e;
+    @BeforeEach
+    void setUp() {
+        ReflectionTestUtils.setField(service, "defaultMaxCredits", 30.0);
+        when(tpmSelectionRuleService.validate(any(), any(), any())).thenReturn(Collections.emptyList());
+        when(tpmSelectionEnrollmentMapper.insertTpmSelectionEnrollment(any())).thenReturn(1);
+        when(tpmSelectionEnrollmentMapper.updateTpmSelectionEnrollment(any())).thenReturn(1);
+        when(tpmSelectionEnrollmentMapper.deleteTpmSelectionEnrollmentByEnrollId(any())).thenReturn(1);
+        when(tpmSelectionEnrollmentMapper.deleteTpmSelectionEnrollmentByEnrollIds(any())).thenReturn(2);
+        when(tpmSelectionEnrollmentMapper.batchUpdateLotteryResult(any(), any())).thenReturn(1);
+        when(tpmSelectionEnrollmentMapper.selectByStudentAndRound(any(), any()))
+                .thenReturn(Collections.emptyList());
+        when(tpmCourseOfferingMapper.recountEnrolled(any())).thenReturn(0);
+        when(tpmCourseOfferingMapper.releaseSeat(any())).thenReturn(1);
+        when(tpmScheduleMapper.selectTpmScheduleList(any())).thenReturn(Collections.emptyList());
+        when(tpmScheduleMapper.selectByOfferingIds(any())).thenReturn(Collections.emptyList());
     }
 
-    private TpmSchedule sched(int day, int sp, int ep, int sw, int ew) {
-        TpmSchedule s = new TpmSchedule();
-        s.setWeekDay(day); s.setStartPeriod(sp); s.setEndPeriod(ep);
-        s.setStartWeek(sw); s.setEndWeek(ew);
-        return s;
+    private TpmSelectionEnrollment enrollment(Long enrollId, Long offeringId, String resultStatus) {
+        TpmSelectionEnrollment enrollment = new TpmSelectionEnrollment();
+        enrollment.setEnrollId(enrollId);
+        enrollment.setStudentId(STUDENT_ID);
+        enrollment.setRoundId(ROUND_ID);
+        enrollment.setCourseOfferingId(offeringId);
+        enrollment.setResultStatus(resultStatus);
+        return enrollment;
     }
 
-    // ==================== runLottery ====================
+    private TpmCourseOffering offering(Long offeringId, Integer max, Integer enrolled, Long courseId) {
+        TpmCourseOffering offering = new TpmCourseOffering();
+        offering.setOfferingId(offeringId);
+        offering.setMaxStudents(max);
+        offering.setEnrolledCount(enrolled);
+        offering.setCourseId(courseId);
+        offering.setSemesterId(9L);
+        offering.setOfferingStatus("1");
+        return offering;
+    }
 
-    @Test
-    @DisplayName("抽签：未超容量全部中签，无落选")
-    void runLottery_underCapacity_allAdmitted() {
+    private TpmCourseLibrary course(Long courseId, String name, Double credit) {
+        TpmCourseLibrary course = new TpmCourseLibrary();
+        course.setCourseId(courseId);
+        course.setCourseName(name);
+        course.setCredit(credit);
+        return course;
+    }
+
+    private TpmSchedule schedule(Long offeringId, int weekDay, int startPeriod, int endPeriod,
+                                 Integer startWeek, Integer endWeek) {
+        TpmSchedule schedule = new TpmSchedule();
+        schedule.setOfferingId(offeringId);
+        schedule.setWeekDay(weekDay);
+        schedule.setStartPeriod(startPeriod);
+        schedule.setEndPeriod(endPeriod);
+        schedule.setStartWeek(startWeek);
+        schedule.setEndWeek(endWeek);
+        return schedule;
+    }
+
+    private TpmSelectionRound round(String status) {
         TpmSelectionRound round = new TpmSelectionRound();
-        round.setRoundId(1L); round.setRoundStatus("1");
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(round);
-        when(enrollmentMapper.selectTpmSelectionEnrollmentList(any()))
-                .thenReturn(new ArrayList<>(Arrays.asList(enroll(1L, 101L, 20L), enroll(2L, 102L, 20L))));
-        TpmCourseOffering off = new TpmCourseOffering(); off.setMaxStudents(3);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off);
-
-        Map<String, Object> r = service.runLottery(1L, 999L);
-
-        assertEquals(2, r.get("successCount"));
-        assertEquals(0, r.get("failCount"));
-        assertEquals(0, r.get("lotteryCourses"), "未超容量不计入抽签课程数");
-    }
-
-    @Test
-    @DisplayName("抽签：超容量按容量截取，落选者候补排名连续")
-    void runLottery_overCapacity_waitlistRanked() {
-        TpmSelectionRound round = new TpmSelectionRound();
-        round.setRoundId(1L); round.setRoundStatus("1");
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(round);
-        List<TpmSelectionEnrollment> list = new ArrayList<>(Arrays.asList(
-                enroll(1L, 101L, 20L), enroll(2L, 102L, 20L), enroll(3L, 103L, 20L),
-                enroll(4L, 104L, 20L), enroll(5L, 105L, 20L)));
-        when(enrollmentMapper.selectTpmSelectionEnrollmentList(any())).thenReturn(list);
-        TpmCourseOffering off = new TpmCourseOffering(); off.setMaxStudents(2);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off);
-
-        Map<String, Object> r = service.runLottery(1L, 777L);
-
-        assertEquals(2, r.get("successCount"));
-        assertEquals(3, r.get("failCount"));
-        List<Integer> ranks = list.stream().filter(e -> "2".equals(e.getLotteryResult()))
-                .map(TpmSelectionEnrollment::getWaitlistRank).sorted().collect(Collectors.toList());
-        assertEquals(Arrays.asList(1, 2, 3), ranks, "落选候补排名应为连续的 1,2,3");
-        assertEquals(1, r.get("lotteryCourses"));
-    }
-
-    @Test
-    @DisplayName("抽签：相同随机种子结果可复现（审计要求）")
-    void runLottery_sameSeed_reproducible() {
-        // T-4 后轮次状态机会在首次抽签后置为已结束，复现验证需每轮拿到“进行中”的新轮次快照
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(openRound(), openRound());
-        TpmCourseOffering off = new TpmCourseOffering(); off.setMaxStudents(2);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off);
-
-        // 第一次
-        when(enrollmentMapper.selectTpmSelectionEnrollmentList(any())).thenReturn(new ArrayList<>(Arrays.asList(
-                enroll(1L, 101L, 20L), enroll(2L, 102L, 20L), enroll(3L, 103L, 20L),
-                enroll(4L, 104L, 20L), enroll(5L, 105L, 20L))));
-        service.runLottery(1L, 4242L);
-        List<Long> winners1 = lastUpdatedWinners();
-
-        // 第二次（同种子、同名单）
-        when(enrollmentMapper.selectTpmSelectionEnrollmentList(any())).thenReturn(new ArrayList<>(Arrays.asList(
-                enroll(1L, 101L, 20L), enroll(2L, 102L, 20L), enroll(3L, 103L, 20L),
-                enroll(4L, 104L, 20L), enroll(5L, 105L, 20L))));
-        service.runLottery(1L, 4242L);
-        List<Long> winners2 = lastUpdatedWinners();
-
-        assertEquals(winners1, winners2, "同种子同名单的中签集合必须一致");
-    }
-
-    /** 构造一个“进行中”的新轮次对象（模拟每次从 DB 读到的独立快照，避免首次抽签的状态回写干扰下一轮） */
-    private TpmSelectionRound openRound() {
-        TpmSelectionRound round = new TpmSelectionRound();
-        round.setRoundId(1L);
-        round.setRoundStatus("1");
+        round.setRoundId(ROUND_ID);
+        round.setRoundStatus(status);
         return round;
     }
 
     @Test
-    @DisplayName("抽签幂等：轮次已结束（抽签已完成）时拒绝重抽，不产生任何更新")
-    void runLottery_closedRound_rejected() {
-        TpmSelectionRound round = new TpmSelectionRound();
-        round.setRoundId(1L);
-        round.setRoundStatus("2"); // 已结束（首次抽签后置位）
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(round);
+    @DisplayName("查询与增删改直通 Mapper，并在变更后按开课重算名额")
+    void crudAndRecount() {
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L))
+                .thenReturn(enrollment(1L, TARGET_OFFERING, "1"));
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentList(any()))
+                .thenReturn(Collections.singletonList(enrollment(1L, TARGET_OFFERING, "1")));
 
-        Map<String, Object> r = service.runLottery(1L, 4242L);
+        assertNotNull(service.selectTpmSelectionEnrollmentByEnrollId(1L));
+        assertEquals(1, service.selectTpmSelectionEnrollmentList(new TpmSelectionEnrollment()).size());
 
-        assertTrue(String.valueOf(r.get("message")).contains("不允许抽签"), "已结束轮次必须被状态机挡住：" + r.get("message"));
-        assertEquals(null, r.get("successCount"), "拒绝重抽时不应返回统计结果");
-        verify(enrollmentMapper, times(0)).selectTpmSelectionEnrollmentList(any());
-        verify(enrollmentMapper, times(0)).updateTpmSelectionEnrollment(any());
-        verify(enrollmentMapper, times(0)).batchUpdateLotteryResult(any(), any());
+        TpmSelectionEnrollment insert = enrollment(null, TARGET_OFFERING, "1");
+        assertEquals(1, service.insertTpmSelectionEnrollment(insert));
+        assertNotNull(insert.getCreateTime());
+
+        TpmSelectionEnrollment before = enrollment(2L, 602L, "1");
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(2L)).thenReturn(before);
+        TpmSelectionEnrollment update = enrollment(2L, TARGET_OFFERING, "1");
+        assertEquals(1, service.updateTpmSelectionEnrollment(update));
+        assertNotNull(update.getUpdateTime());
+
+        TpmSelectionEnrollment noId = enrollment(null, TARGET_OFFERING, "1");
+        assertEquals(1, service.updateTpmSelectionEnrollment(noId));
+
+        assertEquals(1, service.deleteTpmSelectionEnrollmentByEnrollId(2L));
+        assertEquals(2, service.deleteTpmSelectionEnrollmentByEnrollIds(null));
+
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(3L))
+                .thenReturn(enrollment(3L, 603L, "1"));
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(4L)).thenReturn(null);
+        assertEquals(2, service.deleteTpmSelectionEnrollmentByEnrollIds(new Long[] { 3L, 4L }));
+
+        ArgumentCaptor<List<Long>> captor = ArgumentCaptor.forClass(List.class);
+        verify(tpmCourseOfferingMapper, times(6)).recountEnrolled(captor.capture());
+        assertEquals(Arrays.asList(602L), captor.getAllValues().get(2));
+        assertEquals(Arrays.asList(603L), captor.getAllValues().get(5));
     }
 
     @Test
-    @DisplayName("抽签幂等：查询只纳入未抽签（lottery_result=0）记录，已产生结果不参与重洗")
-    void runLottery_queriesOnlyUndrawnRecords() {
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(openRound());
-        when(enrollmentMapper.selectTpmSelectionEnrollmentList(any()))
-                .thenReturn(new ArrayList<>(Arrays.asList(enroll(1L, 101L, 20L))));
-        TpmCourseOffering off = new TpmCourseOffering(); off.setMaxStudents(3);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off);
+    @DisplayName("冲突检测：重复选课优先返回，且不再叠加其他警告")
+    void conflictDuplicate() {
+        when(tpmSelectionEnrollmentMapper.selectByStudentAndRound(STUDENT_ID, ROUND_ID))
+                .thenReturn(Collections.singletonList(enrollment(1L, TARGET_OFFERING, "1")));
 
-        service.runLottery(1L, 4242L);
+        List<ConflictWarning> warnings = service.checkSelectionConflicts(STUDENT_ID, TARGET_OFFERING, ROUND_ID);
 
-        org.mockito.ArgumentCaptor<TpmSelectionEnrollment> cap =
-                org.mockito.ArgumentCaptor.forClass(TpmSelectionEnrollment.class);
-        verify(enrollmentMapper).selectTpmSelectionEnrollmentList(cap.capture());
-        assertEquals("0", cap.getValue().getLotteryResult(), "抽签查询必须限定未抽签记录，否则会覆盖旧中签结果");
-    }
-
-    /** 从最近一次 runLottery 的批量 update 调用中捕获中签（lotteryResult=1）学生ID */
-    private List<Long> lastUpdatedWinners() {
-        org.mockito.ArgumentCaptor<List> cap = org.mockito.ArgumentCaptor.forClass(List.class);
-        verify(enrollmentMapper, atLeastOnce()).batchUpdateLotteryResult(cap.capture(), any());
-        List<TpmSelectionEnrollment> all = new ArrayList<>();
-        for (Object o : cap.getAllValues()) {
-            @SuppressWarnings("unchecked")
-            List<TpmSelectionEnrollment> part = (List<TpmSelectionEnrollment>) o;
-            all.addAll(part);
-        }
-        // 取本批次（最后一次 runLottery 会 batch 更新 5 条）
-        List<TpmSelectionEnrollment> batch = all.subList(Math.max(0, all.size() - 5), all.size());
-        return batch.stream().filter(e -> "1".equals(e.getLotteryResult()))
-                .map(TpmSelectionEnrollment::getStudentId).sorted().collect(Collectors.toList());
+        assertEquals(1, warnings.size());
+        assertEquals("DUPLICATE_COURSE", warnings.get(0).getConflictType());
     }
 
     @Test
-    @DisplayName("P-3：抽签落库按 500 行分块，不再逐行 update")
-    void runLottery_batchesInChunks() {
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(openRound());
-        List<TpmSelectionEnrollment> list = new ArrayList<>();
-        for (long i = 1; i <= 1200; i++) {
-            list.add(enroll(i, 1000L + i, 20L));
-        }
-        when(enrollmentMapper.selectTpmSelectionEnrollmentList(any())).thenReturn(list);
-        TpmCourseOffering off = new TpmCourseOffering(); off.setMaxStudents(1200); // 未超容量
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off);
+    @DisplayName("冲突检测：时间冲突带出课程名，并追加规则校验结果")
+    void conflictTimeAndRule() {
+        when(tpmSelectionEnrollmentMapper.selectByStudentAndRound(STUDENT_ID, ROUND_ID))
+                .thenReturn(Collections.singletonList(enrollment(1L, 602L, "1")));
+        when(tpmScheduleMapper.selectTpmScheduleList(any()))
+                .thenReturn(Collections.singletonList(schedule(TARGET_OFFERING, 1, 1, 2, 1, 16)));
+        when(tpmScheduleMapper.selectByOfferingIds(any()))
+                .thenReturn(Collections.singletonList(schedule(602L, 1, 1, 2, 1, 16)));
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(602L))
+                .thenReturn(offering(602L, 10, 1, 700L));
+        when(tpmCourseLibraryMapper.selectTpmCourseLibraryByCourseId(700L))
+                .thenReturn(course(700L, "数据结构", 3.0));
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING))
+                .thenReturn(offering(TARGET_OFFERING, 10, 1, 701L));
+        when(tpmCourseLibraryMapper.selectTpmCourseLibraryByCourseId(701L))
+                .thenReturn(course(701L, "算法设计", 4.0));
+        when(tpmSelectionRuleService.validate(ROUND_ID, STUDENT_ID, TARGET_OFFERING))
+                .thenReturn(Collections.singletonList("专业不符"));
 
-        service.runLottery(1L, 4242L);
+        List<ConflictWarning> warnings = service.checkSelectionConflicts(STUDENT_ID, TARGET_OFFERING, ROUND_ID);
 
-        org.mockito.ArgumentCaptor<List> cap = org.mockito.ArgumentCaptor.forClass(List.class);
-        verify(enrollmentMapper, times(3)).batchUpdateLotteryResult(cap.capture(), any());
-        List<Integer> sizes = cap.getAllValues().stream().map(List::size).collect(Collectors.toList());
-        assertEquals(Arrays.asList(500, 500, 200), sizes, "1200 行必须切成 500+500+200 三条语句");
-        verify(enrollmentMapper, times(0)).updateTpmSelectionEnrollment(any());
+        assertTrue(warnings.stream().anyMatch(w -> "TIME_CONFLICT".equals(w.getConflictType())
+                && w.getMessage().contains("数据结构")));
+        assertTrue(warnings.stream().anyMatch(w -> "RULE_VIOLATION".equals(w.getConflictType())
+                && w.getMessage().contains("专业不符")));
+        assertTrue(warnings.stream().noneMatch(w -> "CREDIT_OVERFLOW".equals(w.getConflictType())));
     }
 
     @Test
-    @DisplayName("T-5：抽签进度按分块回调（首帧 total 已就位，末帧 processed=total）")
-    void runLottery_progressCallbackReportsChunks() {
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(openRound());
-        List<TpmSelectionEnrollment> list = new ArrayList<>();
-        for (long i = 1; i <= 1200; i++) {
-            list.add(enroll(i, 2000L + i, 20L));
-        }
-        when(enrollmentMapper.selectTpmSelectionEnrollmentList(any())).thenReturn(list);
-        TpmCourseOffering off = new TpmCourseOffering(); off.setMaxStudents(1200); // 未超容量
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off);
+    @DisplayName("冲突检测：学分超限与课程已满分别告警，开课缺失时不告警")
+    void conflictCreditAndFull() {
+        when(tpmSelectionEnrollmentMapper.selectByStudentAndRound(STUDENT_ID, ROUND_ID))
+                .thenReturn(Collections.singletonList(enrollment(1L, 602L, "1")));
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(602L))
+                .thenReturn(offering(602L, 10, 1, 700L));
+        when(tpmCourseLibraryMapper.selectTpmCourseLibraryByCourseId(700L))
+                .thenReturn(course(700L, "高数", 28.0));
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING))
+                .thenReturn(offering(TARGET_OFFERING, 5, 5, 701L));
+        when(tpmCourseLibraryMapper.selectTpmCourseLibraryByCourseId(701L))
+                .thenReturn(course(701L, "物理", 4.0));
 
-        List<int[]> frames = new ArrayList<>();
-        service.runLottery(1L, 4242L, (processed, total, admitted, rejected) ->
-                frames.add(new int[] { processed, total, admitted, rejected }));
+        List<ConflictWarning> warnings = service.checkSelectionConflicts(STUDENT_ID, TARGET_OFFERING, ROUND_ID);
+        assertTrue(warnings.stream().anyMatch(w -> "CREDIT_OVERFLOW".equals(w.getConflictType())));
+        assertTrue(warnings.stream().anyMatch(w -> "COURSE_FULL".equals(w.getConflictType())));
 
-        assertEquals(4, frames.size(), "1 次首帧 + 3 次分块回调");
-        assertArrayEquals(new int[] { 0, 1200, 1200, 0 }, frames.get(0), "首帧就要给出 total，否则前端只能显示 0/0");
-        assertArrayEquals(new int[] { 500, 1200, 1200, 0 }, frames.get(1));
-        assertArrayEquals(new int[] { 1000, 1200, 1200, 0 }, frames.get(2));
-        assertArrayEquals(new int[] { 1200, 1200, 1200, 0 }, frames.get(3), "末帧必须恰好等于总数");
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING)).thenReturn(null);
+        when(tpmSelectionEnrollmentMapper.selectByStudentAndRound(STUDENT_ID, ROUND_ID)).thenReturn(null);
+        assertTrue(service.checkSelectionConflicts(STUDENT_ID, TARGET_OFFERING, ROUND_ID).isEmpty());
     }
 
     @Test
-    @DisplayName("T-5：软失败结果带 success=false（异步执行方据此落失败态）")
-    void runLottery_softFailureFlagged() {
-        when(roundMapper.selectTpmSelectionRoundByRoundId(9L)).thenReturn(null);
-        assertEquals(Boolean.FALSE, service.runLottery(9L, 1L).get("success"), "轮次不存在属软失败");
+    @DisplayName("冲突检测：开课与课程缺失时姓名留空仍报告时间冲突")
+    void conflictWithoutCourseName() {
+        when(tpmSelectionEnrollmentMapper.selectByStudentAndRound(STUDENT_ID, ROUND_ID))
+                .thenReturn(Collections.singletonList(enrollment(1L, 602L, "1")));
+        when(tpmScheduleMapper.selectTpmScheduleList(any()))
+                .thenReturn(Collections.singletonList(schedule(TARGET_OFFERING, 2, 3, 4, 1, 16)));
+        when(tpmScheduleMapper.selectByOfferingIds(any()))
+                .thenReturn(Collections.singletonList(schedule(602L, 2, 3, 4, 1, 16)));
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(602L)).thenReturn(null);
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING)).thenReturn(null);
 
-        TpmSelectionRound closed = new TpmSelectionRound();
-        closed.setRoundId(2L); closed.setRoundStatus("2");
-        when(roundMapper.selectTpmSelectionRoundByRoundId(2L)).thenReturn(closed);
-        assertEquals(Boolean.FALSE, service.runLottery(2L, 1L).get("success"), "已结束轮次属软失败");
+        List<ConflictWarning> warnings = service.checkSelectionConflicts(STUDENT_ID, TARGET_OFFERING, ROUND_ID);
+
+        assertTrue(warnings.stream().anyMatch(w -> "TIME_CONFLICT".equals(w.getConflictType())
+                && "".equals(w.getConflictCourseName())));
     }
 
     @Test
-    @DisplayName("T-5：无待抽签记录算任务成功（0/0），不是失败")
-    void runLottery_emptyIsSuccess() {
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(openRound());
-        when(enrollmentMapper.selectTpmSelectionEnrollmentList(any())).thenReturn(new ArrayList<>());
+    @DisplayName("替代课程：目标缺失或没有同课程开课时返回空")
+    void alternativeEmpty() {
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING)).thenReturn(null);
+        assertTrue(service.getAlternativeCourses(STUDENT_ID, TARGET_OFFERING, ROUND_ID).isEmpty());
 
-        Map<String, Object> r = service.runLottery(1L, 1L);
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING))
+                .thenReturn(offering(TARGET_OFFERING, 10, 1, 700L));
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingList(any())).thenReturn(null);
+        assertTrue(service.getAlternativeCourses(STUDENT_ID, TARGET_OFFERING, ROUND_ID).isEmpty());
 
-        assertEquals(Boolean.TRUE, r.get("success"));
-        assertEquals(0, r.get("successCount"));
-        assertEquals(0, r.get("lotteryCourses"));
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingList(any())).thenReturn(Collections.emptyList());
+        assertTrue(service.getAlternativeCourses(STUDENT_ID, TARGET_OFFERING, ROUND_ID).isEmpty());
     }
 
     @Test
-    @DisplayName("P-3：批量落库携带三列完整语义（中签清排名、落选带候补排名）")
-    void runLottery_batchCarriesAllColumns() {
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(openRound());
-        List<TpmSelectionEnrollment> list = new ArrayList<>(Arrays.asList(
-                enroll(1L, 101L, 20L), enroll(2L, 102L, 20L), enroll(3L, 103L, 20L),
-                enroll(4L, 104L, 20L), enroll(5L, 105L, 20L)));
-        when(enrollmentMapper.selectTpmSelectionEnrollmentList(any())).thenReturn(list);
-        TpmCourseOffering off = new TpmCourseOffering(); off.setMaxStudents(2);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off);
+    @DisplayName("替代课程：过滤自身、已满与时间冲突，保留可选项并补齐教师与时间描述")
+    void alternativeFiltering() {
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING))
+                .thenReturn(offering(TARGET_OFFERING, 10, 1, 700L));
+        TpmCourseOffering self = offering(TARGET_OFFERING, 10, 1, 700L);
+        TpmCourseOffering full = offering(602L, 10, 10, 700L);
+        TpmCourseOffering conflict = offering(603L, 10, 1, 700L);
+        TpmCourseOffering ok = offering(604L, 10, 1, 700L);
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingList(any()))
+                .thenReturn(Arrays.asList(self, full, conflict, ok));
+        when(tpmCourseLibraryMapper.selectTpmCourseLibraryByCourseId(700L))
+                .thenReturn(course(700L, "数据结构", 3.0));
 
-        service.runLottery(1L, 777L);
+        when(tpmSelectionEnrollmentMapper.selectByStudentAndRound(STUDENT_ID, ROUND_ID))
+                .thenReturn(Collections.singletonList(enrollment(1L, 701L, "1")));
+        when(tpmScheduleMapper.selectByOfferingIds(any()))
+                .thenReturn(Collections.singletonList(schedule(701L, 1, 1, 2, 1, 16)));
+        when(tpmScheduleMapper.selectTpmScheduleList(any()))
+                .thenReturn(Collections.singletonList(schedule(603L, 1, 1, 2, 1, 16)))
+                .thenReturn(Collections.singletonList(schedule(604L, 2, 3, 4, 1, 16)));
+        ok.setTeacherId(5L);
+        BrmTeacher teacher = new BrmTeacher();
+        teacher.setTeacherName("李老师");
+        when(brmTeacherMapper.selectBrmTeacherByTeacherId(5L)).thenReturn(teacher);
 
-        org.mockito.ArgumentCaptor<List> cap = org.mockito.ArgumentCaptor.forClass(List.class);
-        verify(enrollmentMapper).batchUpdateLotteryResult(cap.capture(), any());
-        @SuppressWarnings("unchecked")
-        List<TpmSelectionEnrollment> sent = (List<TpmSelectionEnrollment>) cap.getValue();
-        assertEquals(5, sent.size(), "一次抽签的 5 条记录必须都在同一批里（未超 500）");
-        for (TpmSelectionEnrollment e : sent) {
-            assertTrue(e.getLotteryResult() != null && e.getResultStatus() != null, "三列不得漏传：" + e.getEnrollId());
-            if ("1".equals(e.getLotteryResult())) {
-                assertEquals(null, e.getWaitlistRank(), "中签者必须清空候补排名");
-            } else {
-                assertTrue(e.getWaitlistRank() != null, "落选者必须有候补排名");
-            }
-        }
+        List<CourseSuggestion> suggestions = service.getAlternativeCourses(STUDENT_ID, TARGET_OFFERING, ROUND_ID);
+
+        assertEquals(1, suggestions.size());
+        CourseSuggestion suggestion = suggestions.get(0);
+        assertEquals(604L, suggestion.getCourseOfferingId());
+        assertEquals("数据结构", suggestion.getCourseName());
+        assertEquals(3.0, suggestion.getCredit());
+        assertEquals("李老师", suggestion.getTeacherName());
+        assertTrue(suggestion.getScheduleDesc().contains("周二"));
     }
 
     @Test
-    @DisplayName("P-3：无待落库记录时不得调用批量接口（空列表会拼出非法 SQL）")
-    void runLottery_noPendingRecord_skipsBatch() {
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(openRound());
-        when(enrollmentMapper.selectTpmSelectionEnrollmentList(any()))
-                .thenReturn(new ArrayList<>(Arrays.asList(enroll(1L, 101L, 20L))));
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(null); // 开课被删/无容量
+    @DisplayName("替代课程：课程与教师缺失时留空，排课为空时提示暂无排课")
+    void alternativeWithoutCourseAndTeacher() {
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING))
+                .thenReturn(offering(TARGET_OFFERING, 10, 1, 700L));
+        TpmCourseOffering ok = offering(604L, 10, null, 700L);
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingList(any()))
+                .thenReturn(Collections.singletonList(ok));
+        when(tpmCourseLibraryMapper.selectTpmCourseLibraryByCourseId(700L)).thenReturn(null);
 
-        service.runLottery(1L, 4242L);
+        List<CourseSuggestion> suggestions = service.getAlternativeCourses(STUDENT_ID, TARGET_OFFERING, ROUND_ID);
 
-        verify(enrollmentMapper, times(0)).batchUpdateLotteryResult(any(), any());
-        verify(enrollmentMapper, times(0)).updateTpmSelectionEnrollment(any());
+        assertEquals(1, suggestions.size());
+        assertEquals("", suggestions.get(0).getCourseName());
+        assertNull(suggestions.get(0).getCredit());
+        assertNull(suggestions.get(0).getTeacherName());
+        assertEquals("暂无排课信息", suggestions.get(0).getScheduleDesc());
     }
 
     @Test
-    @DisplayName("抽签：轮次不存在直接返回")
-    void runLottery_roundNotFound() {
-        when(roundMapper.selectTpmSelectionRoundByRoundId(9L)).thenReturn(null);
-        Map<String, Object> r = service.runLottery(9L, 1L);
-        assertEquals("轮次不存在", r.get("message"));
-    }
+    @DisplayName("选课：轮次缺失或非进行中时拒绝并给出状态描述")
+    void enrollRoundValidation() {
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(null);
+        assertTrue(service.enrollWithValidation(STUDENT_ID, TARGET_OFFERING, ROUND_ID).get("msg").toString()
+                .contains("轮次不存在"));
 
-    // ==================== promoteWaitlist ====================
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round("0"));
+        assertTrue(service.enrollWithValidation(STUDENT_ID, TARGET_OFFERING, ROUND_ID).get("msg").toString()
+                .contains("未开始"));
 
-    @Test
-    @DisplayName("候选递补：按空余名额递补，每递补一名先占 DB 名额")
-    void promoteWaitlist_fillsFreeSeats() {
-        TpmCourseOffering off = new TpmCourseOffering(); off.setMaxStudents(5);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off);
-        when(enrollmentMapper.countAdmittedByOffering(20L)).thenReturn(3); // 空 2
-        when(enrollmentMapper.selectWaitlistByOffering(20L)).thenReturn(new ArrayList<>(Arrays.asList(
-                enroll(11L, 201L, 20L), enroll(12L, 202L, 20L), enroll(13L, 203L, 20L))));
-        when(offeringMapper.occupySeat(20L)).thenReturn(1); // 名额充裕
-        when(enrollmentMapper.promoteFromWaitlist(anyLong(), any())).thenReturn(1); // 条件迁移命中
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round("2"));
+        assertTrue(service.enrollWithValidation(STUDENT_ID, TARGET_OFFERING, ROUND_ID).get("msg").toString()
+                .contains("已结束"));
 
-        Map<String, Object> r = service.promoteWaitlist(20L);
-
-        assertEquals(2, r.get("promoted"), "仅有 2 个空位，递补前 2 名候补");
-        verify(enrollmentMapper, times(2)).promoteFromWaitlist(anyLong(), any());
-        verify(offeringMapper, times(2)).occupySeat(20L);
-    }
-    
-    @Test
-    @DisplayName("候选递补：名额被并发抢走时立即停止，不超额递补")
-    void promoteWaitlist_seatTakenConcurrently_stops() {
-        TpmCourseOffering off = new TpmCourseOffering(); off.setMaxStudents(5);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off);
-        when(enrollmentMapper.countAdmittedByOffering(20L)).thenReturn(3); // 内存视图空 2
-        List<TpmSelectionEnrollment> waitlist = new ArrayList<>(Arrays.asList(
-                enroll(11L, 201L, 20L), enroll(12L, 202L, 20L), enroll(13L, 203L, 20L)));
-        when(enrollmentMapper.selectWaitlistByOffering(20L)).thenReturn(waitlist);
-        when(offeringMapper.occupySeat(20L)).thenReturn(1, 0); // 第二个名额已被别人占走
-        when(enrollmentMapper.promoteFromWaitlist(anyLong(), any())).thenReturn(1);
-
-        Map<String, Object> r = service.promoteWaitlist(20L);
-
-        assertEquals(1, r.get("promoted"), "名额抢不到就停，不能把候补拔到容量外");
-        verify(enrollmentMapper, times(1)).promoteFromWaitlist(anyLong(), any());
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round("9"));
+        assertTrue(service.enrollWithValidation(STUDENT_ID, TARGET_OFFERING, ROUND_ID).get("msg").toString()
+                .contains("未知"));
     }
 
     @Test
-    @DisplayName("候补递补并发：候补行已被另一路递补时归还名额并停止")
-    void promoteWaitlist_lostRace_returnsSeat() {
-        TpmCourseOffering off = new TpmCourseOffering(); off.setMaxStudents(5);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off);
-        when(enrollmentMapper.countAdmittedByOffering(20L)).thenReturn(4); // 空 1
-        when(enrollmentMapper.selectWaitlistByOffering(20L)).thenReturn(new ArrayList<>(Arrays.asList(
-                enroll(11L, 201L, 20L))));
-        when(offeringMapper.occupySeat(20L)).thenReturn(1);
-        // 递补条件迁移失败：该行已被另一路退课触发的递补升为中签
-        when(enrollmentMapper.promoteFromWaitlist(anyLong(), any())).thenReturn(0);
+    @DisplayName("选课：达到门数上限或存在冲突时拒绝")
+    void enrollLimitAndConflict() {
+        TpmSelectionRound round = round("1");
+        round.setMaxCoursesPerStudent(1);
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round);
+        when(tpmSelectionEnrollmentMapper.selectByStudentAndRound(STUDENT_ID, ROUND_ID))
+                .thenReturn(Collections.singletonList(enrollment(1L, 701L, "1")));
+        assertTrue(service.enrollWithValidation(STUDENT_ID, TARGET_OFFERING, ROUND_ID).get("msg").toString()
+                .contains("门数上限"));
 
-        Map<String, Object> r = service.promoteWaitlist(20L);
-
-        assertEquals(0, r.get("promoted"), "没改到记录就不能算递补成功");
-        verify(offeringMapper).releaseSeat(20L); // 刚占的名额必须归还
-        verify(cacheManager, times(0)).clearStudentCache(anyLong(), anyLong());
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round("1"));
+        when(tpmSelectionEnrollmentMapper.selectByStudentAndRound(STUDENT_ID, ROUND_ID))
+                .thenReturn(Collections.singletonList(enrollment(1L, TARGET_OFFERING, "1")));
+        assertTrue(service.enrollWithValidation(STUDENT_ID, TARGET_OFFERING, ROUND_ID).get("msg").toString()
+                .contains("选课失败"));
     }
 
     @Test
-    @DisplayName("候补递补：无空余容量时不递补")
-    void promoteWaitlist_noFreeSeat() {
-        TpmCourseOffering off = new TpmCourseOffering(); off.setMaxStudents(3);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off);
-        when(enrollmentMapper.countAdmittedByOffering(20L)).thenReturn(3);
+    @DisplayName("选课：名额占用失败区分课程异常与已满，并记录超卖埋点")
+    void enrollOccupyFailure() {
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round("1"));
+        when(tpmCourseOfferingMapper.occupySeat(TARGET_OFFERING)).thenReturn(0);
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING)).thenReturn(null);
+        assertTrue(service.enrollWithValidation(STUDENT_ID, TARGET_OFFERING, ROUND_ID).get("msg").toString()
+                .contains("课程信息异常"));
 
-        Map<String, Object> r = service.promoteWaitlist(20L);
-
-        assertEquals(0, r.get("promoted"));
-        verify(enrollmentMapper, times(0)).promoteFromWaitlist(anyLong(), any());
-    }
-
-    // ==================== checkSelectionConflicts ====================
-
-    @Test
-    @DisplayName("冲突检测：与已选课程时间重叠报 TIME_CONFLICT 且不重复报")
-    void checkConflicts_timeConflictReportedOnce() {
-        ReflectionTestUtils.setField(service, "defaultMaxCredits", 30.0);
-        // 待选开课20：周一1-2
-        when(scheduleMapper.selectTpmScheduleList(any())).thenReturn(new ArrayList<>(Arrays.asList(sched(1, 1, 2, 1, 16))));
-        // 学生已选开课10
-        when(enrollmentMapper.selectByStudentAndRound(101L, 1L)).thenReturn(new ArrayList<>(Arrays.asList(enroll(1L, 101L, 10L))));
-        // 开课10排课：周一2-3（与1-2在第2节交叉）。必须带 offeringId 供 groupingBy 分组
-        TpmSchedule enrolledSched = sched(1, 2, 3, 1, 16);
-        enrolledSched.setOfferingId(10L);
-        when(scheduleMapper.selectByOfferingIds(any())).thenReturn(new ArrayList<>(Arrays.asList(enrolledSched)));
-        TpmCourseOffering off10 = new TpmCourseOffering(); off10.setCourseId(100L); off10.setMaxStudents(50);
-        TpmCourseOffering off20 = new TpmCourseOffering();
-        off20.setCourseId(200L); off20.setMaxStudents(50); off20.setEnrolledCount(0);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(10L)).thenReturn(off10);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off20);
-        TpmCourseLibrary c100 = new TpmCourseLibrary(); c100.setCourseName("高等数学"); c100.setCredit(3.0);
-        TpmCourseLibrary c200 = new TpmCourseLibrary(); c200.setCredit(2.0);
-        when(libraryMapper.selectTpmCourseLibraryByCourseId(100L)).thenReturn(c100);
-        when(libraryMapper.selectTpmCourseLibraryByCourseId(200L)).thenReturn(c200);
-        when(ruleService.validate(1L, 101L, 20L)).thenReturn(new ArrayList<>());
-
-        List<ConflictWarning> w = service.checkSelectionConflicts(101L, 20L, 1L);
-
-        assertEquals(1, w.size(), "学分未超(5<30)、容量未满，应仅 1 条时间冲突");
-        assertEquals("TIME_CONFLICT", w.get(0).getConflictType());
-        assertTrue(w.get(0).getMessage().contains("高等数学"));
-    }
-
-    @Test
-    @DisplayName("冲突检测：容量已满报 COURSE_FULL（读 enrolled_count 真相列）")
-    void checkConflicts_courseFull() {
-        ReflectionTestUtils.setField(service, "defaultMaxCredits", 30.0);
-        when(scheduleMapper.selectTpmScheduleList(any())).thenReturn(new ArrayList<>());
-        when(enrollmentMapper.selectByStudentAndRound(101L, 1L)).thenReturn(new ArrayList<>());
-        TpmCourseOffering off20 = new TpmCourseOffering();
-        off20.setCourseId(200L); off20.setMaxStudents(2); off20.setEnrolledCount(2);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off20);
-        when(ruleService.validate(1L, 101L, 20L)).thenReturn(new ArrayList<>());
-
-        List<ConflictWarning> w = service.checkSelectionConflicts(101L, 20L, 1L);
-
-        assertTrue(w.stream().anyMatch(x -> "COURSE_FULL".equals(x.getConflictType())));
-    }
-
-    @Test
-    @DisplayName("冲突检测：落选/候补（result_status=2）不占名额，不能按报名行数判满")
-    void checkConflicts_waitlistedNotCountedAsFull() {
-        ReflectionTestUtils.setField(service, "defaultMaxCredits", 30.0);
-        when(scheduleMapper.selectTpmScheduleList(any())).thenReturn(new ArrayList<>());
-        when(enrollmentMapper.selectByStudentAndRound(101L, 1L)).thenReturn(new ArrayList<>());
-        // 真相列：在册 30 / 上限 60，还剩名额
-        TpmCourseOffering off20 = new TpmCourseOffering();
-        off20.setCourseId(200L); off20.setMaxStudents(60); off20.setEnrolledCount(30);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off20);
-        // 报名行里另有 170 条落选/候补：旧口径（result_status != '3'）会数成 200 人而误判已满
-        lenient().when(enrollmentMapper.selectCountByOffering(20L)).thenReturn(200);
-        when(ruleService.validate(1L, 101L, 20L)).thenReturn(new ArrayList<>());
-
-        List<ConflictWarning> w = service.checkSelectionConflicts(101L, 20L, 1L);
-
-        assertTrue(w.stream().noneMatch(x -> "COURSE_FULL".equals(x.getConflictType())),
-                "在册 30 < 上限 60，落选行不得把容量算满");
-        verify(enrollmentMapper, never()).selectCountByOffering(anyLong());
-    }
-
-    @Test
-    @DisplayName("冲突检测：选课规则违规转成 RULE_VIOLATION 警告")
-    void checkConflicts_ruleViolation() {
-        ReflectionTestUtils.setField(service, "defaultMaxCredits", 30.0);
-        when(scheduleMapper.selectTpmScheduleList(any())).thenReturn(new ArrayList<>());
-        when(enrollmentMapper.selectByStudentAndRound(101L, 1L)).thenReturn(new ArrayList<>());
-        TpmCourseOffering off20 = new TpmCourseOffering();
-        off20.setCourseId(200L); off20.setMaxStudents(50); off20.setEnrolledCount(0);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off20);
-        when(ruleService.validate(1L, 101L, 20L)).thenReturn(Arrays.asList("未满足先修课程要求"));
-
-        List<ConflictWarning> w = service.checkSelectionConflicts(101L, 20L, 1L);
-
-        assertTrue(w.stream().anyMatch(x -> "RULE_VIOLATION".equals(x.getConflictType())
-                && x.getMessage().contains("先修")));
-    }
-
-    @Test
-    @DisplayName("P-2：冲突预检对重复选课返回 DUPLICATE_COURSE，而不是自撞的时间冲突")
-    void checkConflicts_duplicateCourse() {
-        ReflectionTestUtils.setField(service, "defaultMaxCredits", 30.0);
-        // 同一门课的排课当然与自己重叠：不先判重就会报成「第3-4节 与 第3-4节 冲突」
-        when(scheduleMapper.selectTpmScheduleList(any())).thenReturn(new ArrayList<>(Arrays.asList(sched(3, 3, 4, 1, 16))));
-        when(enrollmentMapper.selectByStudentAndRound(101L, 1L))
-                .thenReturn(new ArrayList<>(Arrays.asList(enroll(1L, 101L, 20L))));
-
-        List<ConflictWarning> w = service.checkSelectionConflicts(101L, 20L, 1L);
-
-        assertEquals(1, w.size(), "重复选课只报一条，不再叠加时间/学分误报");
-        assertEquals("DUPLICATE_COURSE", w.get(0).getConflictType());
-        assertTrue(w.get(0).getMessage().contains("已选过该课程"));
-    }
-
-    // ==================== dropCourse ====================
-
-    @Test
-    @DisplayName("退课：中签者退课置状态3、释放 DB 名额并触发候补递补")
-    void dropCourse_admittedTriggersPromote() {
-        TpmSelectionEnrollment e = enroll(1L, 101L, 20L);
-        e.setLotteryResult("1"); // 中签
-        when(enrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L)).thenReturn(e);
-        TpmSelectionRound round = new TpmSelectionRound(); round.setRoundStatus("2"); // 已结束
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(round);
-        // 递补内部：容量已满（中签5=上限5）则查询后判定无空位，用于验证退课确实触发递补查询
-        TpmCourseOffering off20 = new TpmCourseOffering(); off20.setMaxStudents(5);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off20);
-        when(enrollmentMapper.countAdmittedByOffering(20L)).thenReturn(5);
-        // T-3 并发收口：状态迁移改为条件更新，只有 affected=1 才允许释放名额
-        when(enrollmentMapper.dropIfEnrolled(eq(1L), any())).thenReturn(1);
-
-        AjaxResult r = service.dropCourse(1L);
-
-        assertEquals(200, r.get(AjaxResult.CODE_TAG));
-        verify(enrollmentMapper).dropIfEnrolled(eq(1L), any());
-        verify(enrollmentMapper, times(0)).updateTpmSelectionEnrollment(any());
-        verify(offeringMapper).releaseSeat(20L);
-        verify(cacheManager).clearStudentCache(101L, 1L);
-        // 中签者退课应触发候补递补查询
-        verify(enrollmentMapper).countAdmittedByOffering(eq(20L));
-    }
-
-    @Test
-    @DisplayName("退课：非选中状态拒绝")
-    void dropCourse_invalidStatus() {
-        TpmSelectionEnrollment e = enroll(1L, 101L, 20L);
-        e.setResultStatus("2"); // 未选中
-        when(enrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L)).thenReturn(e);
-
-        AjaxResult r = service.dropCourse(1L);
-
-        assertEquals(500, r.get(AjaxResult.CODE_TAG));
-        verify(enrollmentMapper, times(0)).dropIfEnrolled(anyLong(), any());
-        verify(offeringMapper, times(0)).releaseSeat(anyLong());
-    }
-
-    @Test
-    @DisplayName("退课并发：条件迁移被抢时（affected=0）不得重复释放名额")
-    void dropCourse_lostRace_doesNotReleaseSeat() {
-        TpmSelectionEnrollment e = enroll(1L, 101L, 20L);
-        when(enrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L)).thenReturn(e);
-        TpmSelectionRound round = new TpmSelectionRound(); round.setRoundStatus("1");
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(round);
-        // 另一路已把记录退掉：条件迁移返回 0
-        when(enrollmentMapper.dropIfEnrolled(eq(1L), any())).thenReturn(0);
-
-        AjaxResult r = service.dropCourse(1L);
-
-        assertEquals(500, r.get(AjaxResult.CODE_TAG));
-        verify(offeringMapper, times(0)).releaseSeat(anyLong());
-        verify(cacheManager, times(0)).clearStudentCache(anyLong(), anyLong());
-    }
-
-    // ==================== enrollWithValidation（T-3 名额） ====================
-
-    /** 选课链路公共桩：轮次进行中、无已选课程、无排课、待选课程容量未满 */
-    private void stubCleanEnrollPath(Long offeringId, int maxStudents) {
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(openRound());
-        when(enrollmentMapper.selectByStudentAndRound(101L, 1L)).thenReturn(new ArrayList<>());
-        when(scheduleMapper.selectTpmScheduleList(any())).thenReturn(new ArrayList<>());
-        TpmCourseOffering off = new TpmCourseOffering();
-        off.setMaxStudents(maxStudents);
-        off.setEnrolledCount(0);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(offeringId)).thenReturn(off);
-        when(ruleService.validate(1L, 101L, offeringId)).thenReturn(new ArrayList<>());
-    }
-
-    @Test
-    @DisplayName("T-3：选课先占 DB 名额再落记录，两步同属一个事务")
-    void enroll_occupiesSeatBeforeInsert() {
-        stubCleanEnrollPath(20L, 50);
-        // 用共享调用序列记录两步的先后：InOrder 会“跳过早先的不匹配调用”，拦不住“先 insert 再占名额”
-        List<String> calls = new ArrayList<>();
-        doAnswer(inv -> { calls.add("occupy"); return 1; }).when(offeringMapper).occupySeat(20L);
-        doAnswer(inv -> { calls.add("insert"); return 1; })
-                .when(enrollmentMapper).insertTpmSelectionEnrollment(any());
-
-        AjaxResult r = service.enrollWithValidation(101L, 20L, 1L, null);
-
-        assertEquals(200, r.get(AjaxResult.CODE_TAG));
-        assertEquals(Arrays.asList("occupy", "insert"), calls,
-                "必须先占到名额再落报名记录，顺序反了会留下无名额的报名行");
-        verify(cacheManager).clearStudentCache(101L, 1L);
-    }
-
-    @Test
-    @DisplayName("T-3：名额占不到且课程存在时判定已满，写超卖埋点且不落记录")
-    void enroll_full_rejected() {
-        stubCleanEnrollPath(20L, 50);
-        when(offeringMapper.occupySeat(20L)).thenReturn(0);
-
-        AjaxResult r = service.enrollWithValidation(101L, 20L, 1L, null);
-
-        assertEquals(500, r.get(AjaxResult.CODE_TAG));
-        assertTrue(String.valueOf(r.get(AjaxResult.MSG_TAG)).contains("课程已满"));
-        verify(bizMetrics).recordOversell();
-        verify(enrollmentMapper, times(0)).insertTpmSelectionEnrollment(any());
-    }
-
-    @Test
-    @DisplayName("T-3：开课不存在/容量未配置时返回课程信息异常，不计超卖")
-    void enroll_offeringMissing_notOversell() {
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(openRound());
-        when(enrollmentMapper.selectByStudentAndRound(101L, 1L)).thenReturn(new ArrayList<>());
-        when(scheduleMapper.selectTpmScheduleList(any())).thenReturn(new ArrayList<>());
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(null);
-        when(ruleService.validate(1L, 101L, 20L)).thenReturn(new ArrayList<>());
-        when(offeringMapper.occupySeat(20L)).thenReturn(0);
-
-        AjaxResult r = service.enrollWithValidation(101L, 20L, 1L, null);
-
-        assertEquals(500, r.get(AjaxResult.CODE_TAG));
-        assertTrue(String.valueOf(r.get(AjaxResult.MSG_TAG)).contains("课程信息异常"));
-        verify(bizMetrics, times(0)).recordOversell();
-    }
-
-    @Test
-    @DisplayName("P-2：重复选同一门课在占名额前就被拦下，不消耗名额")
-    void enroll_duplicateCourse_rejectedBeforeOccupy() {
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(openRound());
-        when(enrollmentMapper.selectByStudentAndRound(101L, 1L))
-                .thenReturn(new ArrayList<>(Arrays.asList(enroll(1L, 101L, 20L))));
-        when(scheduleMapper.selectTpmScheduleList(any())).thenReturn(new ArrayList<>(Arrays.asList(sched(3, 3, 4, 1, 16))));
-
-        AjaxResult r = service.enrollWithValidation(101L, 20L, 1L, null);
-
-        assertEquals(500, r.get(AjaxResult.CODE_TAG));
-        assertTrue(String.valueOf(r.get(AjaxResult.MSG_TAG)).contains("已选过该课程"),
-                "重复选课要说真实原因，不能报成与自己时间冲突：" + r.get(AjaxResult.MSG_TAG));
-        verify(offeringMapper, times(0)).occupySeat(anyLong());
-        verify(enrollmentMapper, times(0)).insertTpmSelectionEnrollment(any());
-    }
-
-    @Test
-    @DisplayName("P-2：并发重复提交被唯一键拦下时抛业务异常（让事务回滚、占的名额一起撤销）")
-    void enroll_duplicateKey_throwsServiceException() {
-        stubCleanEnrollPath(20L, 50);
-        when(offeringMapper.occupySeat(20L)).thenReturn(1);
-        when(enrollmentMapper.insertTpmSelectionEnrollment(any()))
-                .thenThrow(new DuplicateKeyException(
-                        "Duplicate entry '1-101-20-1' for key 'tpm_selection_enrollment.uk_enroll_active'"));
-
-        ServiceException ex = assertThrows(ServiceException.class,
-                () -> service.enrollWithValidation(101L, 20L, 1L, null));
-
-        assertTrue(ex.getMessage().contains("请勿重复提交"), "必须是可读的业务提示，而不是 MySQL 原文：" + ex.getMessage());
-        // 不能吞异常去返回 AjaxResult：返回值会让事务提交，刚占的名额就永久泄漏了
-        verify(cacheManager, times(0)).clearStudentCache(anyLong(), anyLong());
-    }
-
-    // ==================== swapCourse（T-3 先占后放） ====================
-
-    @Test
-    @DisplayName("T-3：改选先占新名额、后释放旧名额，失败不丢原课")
-    void swapCourse_occupiesNewThenReleasesOld() {
-        TpmSelectionEnrollment e = enroll(1L, 101L, 20L);
-        when(enrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L)).thenReturn(e);
-        TpmSelectionRound round = new TpmSelectionRound();
-        round.setRoundId(1L);
-        round.setAllowDropAdjust("1"); // 退改选窗口开放，且未配置起止时间
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(round);
-        when(enrollmentMapper.selectByStudentAndRound(101L, 1L)).thenReturn(new ArrayList<>());
-        when(scheduleMapper.selectTpmScheduleList(any())).thenReturn(new ArrayList<>());
-        TpmCourseOffering off21 = new TpmCourseOffering(); off21.setMaxStudents(50); off21.setEnrolledCount(1);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(21L)).thenReturn(off21);
-        when(ruleService.validate(1L, 101L, 21L)).thenReturn(new ArrayList<>());
-        when(offeringMapper.occupySeat(21L)).thenReturn(1);
-        when(enrollmentMapper.swapIfEnrolled(eq(1L), eq(20L), eq(21L), any())).thenReturn(1);
-
-        AjaxResult r = service.swapCourse(1L, 21L);
-
-        assertEquals(200, r.get(AjaxResult.CODE_TAG));
-        verify(enrollmentMapper).swapIfEnrolled(eq(1L), eq(20L), eq(21L), any());
-        verify(enrollmentMapper, times(0)).updateTpmSelectionEnrollment(any());
-        InOrder io = inOrder(offeringMapper);
-        io.verify(offeringMapper).occupySeat(21L);
-        io.verify(offeringMapper).releaseSeat(20L);
-        verify(cacheManager).clearStudentCache(101L, 1L);
-    }
-
-    @Test
-    @DisplayName("改选并发：条件迁移被抢时（affected=0）归还新名额且不释放旧名额")
-    void swapCourse_lostRace_returnsNewSeatOnly() {
-        TpmSelectionEnrollment e = enroll(1L, 101L, 20L);
-        when(enrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L)).thenReturn(e);
-        TpmSelectionRound round = new TpmSelectionRound();
-        round.setRoundId(1L);
-        round.setAllowDropAdjust("1");
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(round);
-        when(enrollmentMapper.selectByStudentAndRound(101L, 1L)).thenReturn(new ArrayList<>());
-        when(scheduleMapper.selectTpmScheduleList(any())).thenReturn(new ArrayList<>());
-        TpmCourseOffering off21 = new TpmCourseOffering(); off21.setMaxStudents(50); off21.setEnrolledCount(1);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(21L)).thenReturn(off21);
-        when(ruleService.validate(1L, 101L, 21L)).thenReturn(new ArrayList<>());
-        when(offeringMapper.occupySeat(21L)).thenReturn(1);
-        // 记录已被另一路改走/退掉：旧开课栅栏不命中
-        when(enrollmentMapper.swapIfEnrolled(eq(1L), eq(20L), eq(21L), any())).thenReturn(0);
-
-        AjaxResult r = service.swapCourse(1L, 21L);
-
-        assertEquals(500, r.get(AjaxResult.CODE_TAG));
-        verify(offeringMapper).releaseSeat(21L); // 刚占的新名额要归还
-        verify(offeringMapper, times(0)).releaseSeat(20L); // 旧名额不得释放（记录还在旧课上）
-        verify(cacheManager, times(0)).clearStudentCache(anyLong(), anyLong());
-    }
-
-    @Test
-    @DisplayName("T-3：目标课程已满时改选失败，不释放原课名额")
-    void swapCourse_targetFull_keepsOldSeat() {
-        TpmSelectionEnrollment e = enroll(1L, 101L, 20L);
-        when(enrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L)).thenReturn(e);
-        TpmSelectionRound round = new TpmSelectionRound();
-        round.setRoundId(1L);
-        round.setAllowDropAdjust("1");
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(round);
-        when(enrollmentMapper.selectByStudentAndRound(101L, 1L)).thenReturn(new ArrayList<>());
-        when(scheduleMapper.selectTpmScheduleList(any())).thenReturn(new ArrayList<>());
-        TpmCourseOffering off21 = new TpmCourseOffering(); off21.setMaxStudents(50); off21.setEnrolledCount(1);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(21L)).thenReturn(off21);
-        when(ruleService.validate(1L, 101L, 21L)).thenReturn(new ArrayList<>());
-        when(offeringMapper.occupySeat(21L)).thenReturn(0);
-
-        AjaxResult r = service.swapCourse(1L, 21L);
-
-        assertEquals(500, r.get(AjaxResult.CODE_TAG));
-        assertTrue(String.valueOf(r.get(AjaxResult.MSG_TAG)).contains("目标课程已满"));
-        assertEquals(20L, e.getCourseOfferingId(), "失败时报名记录不得改动");
-        verify(offeringMapper, times(0)).releaseSeat(anyLong());
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING))
+                .thenReturn(offering(TARGET_OFFERING, 10, 9, 700L));
+        assertTrue(service.enrollWithValidation(STUDENT_ID, TARGET_OFFERING, ROUND_ID).get("msg").toString()
+                .contains("课程已满"));
         verify(bizMetrics).recordOversell();
     }
 
-    // ==================== 容量重算 ====================
+    @Test
+    @DisplayName("选课：唯一键冲突翻成业务异常，成功时写入选课记录并清缓存")
+    void enrollSuccessAndDuplicateKey() {
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round("1"));
+        when(tpmCourseOfferingMapper.occupySeat(TARGET_OFFERING)).thenReturn(1);
+        when(tpmSelectionEnrollmentMapper.insertTpmSelectionEnrollment(any()))
+                .thenThrow(new DuplicateKeyException("dup"));
+        assertThrows(ServiceException.class,
+                () -> service.enrollWithValidation(STUDENT_ID, TARGET_OFFERING, ROUND_ID, 2));
+
+        org.mockito.Mockito.doReturn(1).when(tpmSelectionEnrollmentMapper)
+                .insertTpmSelectionEnrollment(any());
+        AjaxResult ok = service.enrollWithValidation(STUDENT_ID, TARGET_OFFERING, ROUND_ID, 2);
+        assertTrue(ok.isSuccess());
+
+        ArgumentCaptor<TpmSelectionEnrollment> captor = ArgumentCaptor.forClass(TpmSelectionEnrollment.class);
+        verify(tpmSelectionEnrollmentMapper, times(2)).insertTpmSelectionEnrollment(captor.capture());
+        TpmSelectionEnrollment saved = captor.getAllValues().get(1);
+        assertEquals("1", saved.getResultStatus());
+        assertEquals("0", saved.getLotteryResult());
+        assertEquals(Integer.valueOf(2), saved.getPriority());
+        assertNotNull(saved.getSelectTime());
+        verify(selectionCacheManager).clearStudentCache(STUDENT_ID, ROUND_ID);
+
+        AjaxResult noPriority = service.enrollWithValidation(STUDENT_ID, TARGET_OFFERING, ROUND_ID);
+        assertTrue(noPriority.isSuccess());
+    }
 
     @Test
-    @DisplayName("T-3：抽签落库后按报名表重算各开课已占名额")
-    void runLottery_recountsEnrolledSeats() {
-        when(roundMapper.selectTpmSelectionRoundByRoundId(1L)).thenReturn(openRound());
-        when(enrollmentMapper.selectTpmSelectionEnrollmentList(any())).thenReturn(new ArrayList<>(Arrays.asList(
-                enroll(1L, 101L, 20L), enroll(2L, 102L, 20L), enroll(3L, 103L, 21L))));
-        TpmCourseOffering off = new TpmCourseOffering(); off.setMaxStudents(5);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(20L)).thenReturn(off);
-        when(offeringMapper.selectTpmCourseOfferingByOfferingId(21L)).thenReturn(off);
+    @DisplayName("抽签：轮次缺失或状态不符返回软失败")
+    void lotteryValidation() {
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(null);
+        Map<String, Object> missing = service.runLottery(ROUND_ID);
+        assertEquals(Boolean.FALSE, missing.get("success"));
+        assertTrue(missing.get("message").toString().contains("轮次不存在"));
 
-        service.runLottery(1L, 999L);
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round("0"));
+        Map<String, Object> wrongStatus = service.runLottery(ROUND_ID, 1L);
+        assertEquals(Boolean.FALSE, wrongStatus.get("success"));
+        assertTrue(wrongStatus.get("message").toString().contains("不允许抽签"));
+    }
 
-        org.mockito.ArgumentCaptor<List> cap = org.mockito.ArgumentCaptor.forClass(List.class);
-        verify(offeringMapper).recountEnrolled(cap.capture());
-        @SuppressWarnings("unchecked")
-        List<Long> offeringIds = (List<Long>) cap.getValue();
-        assertEquals(2, offeringIds.size(), "每门涉及的开课都要重算一次");
-        assertTrue(offeringIds.containsAll(Arrays.asList(20L, 21L)));
+    @Test
+    @DisplayName("抽签：无报名记录或报名列表为空时成功且统计为 0")
+    void lotteryNoRecords() {
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round("1"));
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentList(any())).thenReturn(null);
+        Map<String, Object> nullResult = service.runLottery(ROUND_ID);
+        assertEquals(Boolean.TRUE, nullResult.get("success"));
+        assertEquals(0, nullResult.get("lotteryCourses"));
+
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentList(any()))
+                .thenReturn(Collections.emptyList());
+        Map<String, Object> emptyResult = service.runLottery(ROUND_ID);
+        assertEquals(0, emptyResult.get("failCount"));
+        verify(tpmSelectionEnrollmentMapper, never()).batchUpdateLotteryResult(any(), any());
+    }
+
+    @Test
+    @DisplayName("抽签：未超容量全部中签，落库并结束轮次")
+    void lotteryUnderCapacity() {
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round("1"));
+        TpmSelectionEnrollment e1 = enrollment(1L, TARGET_OFFERING, "1");
+        TpmSelectionEnrollment e2 = enrollment(2L, TARGET_OFFERING, "1");
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentList(any()))
+                .thenReturn(Arrays.asList(e1, e2));
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING))
+                .thenReturn(offering(TARGET_OFFERING, 5, 2, 700L));
+        List<int[]> progress = new ArrayList<>();
+        LotteryProgressListener listener = (processed, total, admitted, rejected) ->
+                progress.add(new int[] { processed, total, admitted, rejected });
+
+        Map<String, Object> result = service.runLottery(ROUND_ID, 42L, listener);
+
+        assertEquals(Boolean.TRUE, result.get("success"));
+        assertEquals(0, result.get("lotteryCourses"));
+        assertEquals(2, result.get("successCount"));
+        assertEquals(0, result.get("failCount"));
+        assertEquals(42L, result.get("seed"));
+        assertEquals("1", e1.getLotteryResult());
+        assertNull(e1.getWaitlistRank());
+        assertFalse(progress.isEmpty());
+        verify(tpmSelectionEnrollmentMapper).batchUpdateLotteryResult(any(), any());
+        verify(tpmCourseOfferingMapper).recountEnrolled(any());
+
+        ArgumentCaptor<TpmSelectionRound> roundCaptor = ArgumentCaptor.forClass(TpmSelectionRound.class);
+        verify(tpmSelectionRoundMapper).updateTpmSelectionRound(roundCaptor.capture());
+        assertEquals("2", roundCaptor.getValue().getRoundStatus());
+        assertEquals(Long.valueOf(42L), roundCaptor.getValue().getLotterySeed());
+        assertNotNull(roundCaptor.getValue().getLotteryTime());
+    }
+
+    @Test
+    @DisplayName("抽签：超容量随机抽签写入候补排名")
+    void lotteryOverCapacity() {
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round("1"));
+        List<TpmSelectionEnrollment> enrollments = new ArrayList<>();
+        for (long i = 1; i <= 3; i++) {
+            enrollments.add(enrollment(i, TARGET_OFFERING, "1"));
+        }
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentList(any())).thenReturn(enrollments);
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING))
+                .thenReturn(offering(TARGET_OFFERING, 1, 3, 700L));
+
+        Map<String, Object> result = service.runLottery(ROUND_ID, 7L);
+
+        assertEquals(1, result.get("lotteryCourses"));
+        assertEquals(1, result.get("successCount"));
+        assertEquals(2, result.get("failCount"));
+        long winners = enrollments.stream().filter(e -> "1".equals(e.getLotteryResult())).count();
+        long losers = enrollments.stream().filter(e -> "2".equals(e.getLotteryResult())).count();
+        assertEquals(1, winners);
+        assertEquals(2, losers);
+        assertTrue(enrollments.stream().filter(e -> "2".equals(e.getResultStatus()))
+                .allMatch(e -> e.getWaitlistRank() != null));
+    }
+
+    @Test
+    @DisplayName("抽签：weighted 模式按志愿排序，弹性扩容后不再超容量")
+    void lotteryWeightedAndElastic() {
+        TpmSelectionRound weighted = round("1");
+        weighted.setLotteryMode("weighted");
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(weighted);
+        List<TpmSelectionEnrollment> enrollments = new ArrayList<>();
+        TpmSelectionEnrollment first = enrollment(1L, TARGET_OFFERING, "1");
+        first.setPriority(1);
+        TpmSelectionEnrollment second = enrollment(2L, TARGET_OFFERING, "1");
+        second.setPriority(1);
+        TpmSelectionEnrollment third = enrollment(3L, TARGET_OFFERING, "1");
+        third.setPriority(2);
+        enrollments.add(second);
+        enrollments.add(third);
+        enrollments.add(first);
+        enrollments.add(enrollment(4L, TARGET_OFFERING, "1"));
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentList(any())).thenReturn(enrollments);
+        TpmCourseOffering elastic = offering(TARGET_OFFERING, 2, 4, 700L);
+        elastic.setElasticEnabled("1");
+        elastic.setElasticStep(2);
+        elastic.setElasticMax(3);
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING)).thenReturn(elastic);
+
+        Map<String, Object> result = service.runLottery(ROUND_ID, 9L);
+
+        assertEquals(1, result.get("lotteryCourses"));
+        assertEquals(3, result.get("successCount"));
+        assertEquals(1, result.get("failCount"));
+        assertEquals(Integer.valueOf(3), elastic.getMaxStudents());
+        verify(tpmCourseOfferingMapper).updateTpmCourseOffering(elastic);
+    }
+
+    @Test
+    @DisplayName("抽签：开课缺失的报名组被跳过，仍重算与结束轮次")
+    void lotterySkipsMissingOffering() {
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round("1"));
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentList(any()))
+                .thenReturn(Collections.singletonList(enrollment(1L, TARGET_OFFERING, "1")));
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING)).thenReturn(null);
+
+        Map<String, Object> result = service.runLottery(ROUND_ID, 3L);
+
+        assertEquals(Boolean.TRUE, result.get("success"));
+        assertEquals(0, result.get("successCount"));
+        verify(tpmSelectionEnrollmentMapper, never()).batchUpdateLotteryResult(any(), any());
+        verify(tpmCourseOfferingMapper).recountEnrolled(any());
+    }
+
+    @Test
+    @DisplayName("候补递补：开课缺失、无空位、无候补时直接返回")
+    void promoteEarlyReturns() {
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING)).thenReturn(null);
+        assertEquals(0, service.promoteWaitlist(TARGET_OFFERING).get("promoted"));
+
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING))
+                .thenReturn(offering(TARGET_OFFERING, 5, 5, 700L));
+        when(tpmSelectionEnrollmentMapper.countAdmittedByOffering(TARGET_OFFERING)).thenReturn(5);
+        assertEquals(0, service.promoteWaitlist(TARGET_OFFERING).get("promoted"));
+
+        when(tpmSelectionEnrollmentMapper.countAdmittedByOffering(TARGET_OFFERING)).thenReturn(3);
+        when(tpmSelectionEnrollmentMapper.selectWaitlistByOffering(TARGET_OFFERING)).thenReturn(null);
+        assertEquals(0, service.promoteWaitlist(TARGET_OFFERING).get("promoted"));
+
+        when(tpmSelectionEnrollmentMapper.selectWaitlistByOffering(TARGET_OFFERING))
+                .thenReturn(Collections.emptyList());
+        assertTrue(service.promoteWaitlist(TARGET_OFFERING).get("message").toString().contains("无候补学生"));
+    }
+
+    @Test
+    @DisplayName("候补递补：按空位数递补，占座失败或条件迁移失败即停止")
+    void promoteWaitlistBranches() {
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(TARGET_OFFERING))
+                .thenReturn(offering(TARGET_OFFERING, 5, 3, 700L));
+        when(tpmSelectionEnrollmentMapper.countAdmittedByOffering(TARGET_OFFERING)).thenReturn(3);
+        TpmSelectionEnrollment w1 = enrollment(11L, TARGET_OFFERING, "2");
+        TpmSelectionEnrollment w2 = enrollment(12L, TARGET_OFFERING, "2");
+        TpmSelectionEnrollment w3 = enrollment(13L, TARGET_OFFERING, "2");
+        when(tpmSelectionEnrollmentMapper.selectWaitlistByOffering(TARGET_OFFERING))
+                .thenReturn(Arrays.asList(w1, w2, w3));
+        when(tpmCourseOfferingMapper.occupySeat(TARGET_OFFERING)).thenReturn(1);
+        when(tpmSelectionEnrollmentMapper.promoteFromWaitlist(any(), any())).thenReturn(1);
+
+        Map<String, Object> result = service.promoteWaitlist(TARGET_OFFERING);
+        assertEquals(2, result.get("promoted"));
+        assertEquals(5, result.get("admitted"));
+        verify(selectionCacheManager, times(2)).clearStudentCache(STUDENT_ID, ROUND_ID);
+
+        when(tpmSelectionEnrollmentMapper.selectWaitlistByOffering(TARGET_OFFERING))
+                .thenReturn(Collections.singletonList(w1));
+        when(tpmCourseOfferingMapper.occupySeat(TARGET_OFFERING)).thenReturn(0);
+        assertEquals(0, service.promoteWaitlist(TARGET_OFFERING).get("promoted"));
+
+        when(tpmCourseOfferingMapper.occupySeat(TARGET_OFFERING)).thenReturn(1);
+        when(tpmSelectionEnrollmentMapper.promoteFromWaitlist(any(), any())).thenReturn(0);
+        assertEquals(0, service.promoteWaitlist(TARGET_OFFERING).get("promoted"));
+        verify(tpmCourseOfferingMapper, times(1)).releaseSeat(TARGET_OFFERING);
+    }
+
+    @Test
+    @DisplayName("退课：记录/状态/轮次校验与条件迁移失败均拒绝")
+    void dropValidation() {
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L)).thenReturn(null);
+        assertFalse(service.dropCourse(1L).isSuccess());
+
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L))
+                .thenReturn(enrollment(1L, TARGET_OFFERING, "2"));
+        assertFalse(service.dropCourse(1L).isSuccess());
+
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L))
+                .thenReturn(enrollment(1L, TARGET_OFFERING, "1"));
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(null);
+        assertTrue(service.dropCourse(1L).get("msg").toString().contains("轮次不存在"));
+
+        TpmSelectionEnrollment notLottery = enrollment(1L, TARGET_OFFERING, "1");
+        notLottery.setLotteryResult("0");
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L)).thenReturn(notLottery);
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round("2"));
+        assertTrue(service.dropCourse(1L).get("msg").toString().contains("不允许退课"));
+
+        TpmSelectionEnrollment lottery = enrollment(1L, TARGET_OFFERING, "1");
+        lottery.setLotteryResult("1");
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L)).thenReturn(lottery);
+        when(tpmSelectionEnrollmentMapper.dropIfEnrolled(any(), any())).thenReturn(0);
+        assertTrue(service.dropCourse(1L).get("msg").toString().contains("不允许退课"));
+    }
+
+    @Test
+    @DisplayName("退课：成功释放名额并清缓存，抽签中签者触发候补递补")
+    void dropSuccess() {
+        TpmSelectionEnrollment lottery = enrollment(1L, TARGET_OFFERING, "1");
+        lottery.setLotteryResult("1");
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L)).thenReturn(lottery);
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round("2"));
+        when(tpmSelectionEnrollmentMapper.dropIfEnrolled(any(), any())).thenReturn(1);
+
+        AjaxResult result = service.dropCourse(1L);
+
+        assertTrue(result.isSuccess());
+        verify(tpmCourseOfferingMapper).releaseSeat(TARGET_OFFERING);
+        verify(selectionCacheManager).clearStudentCache(STUDENT_ID, ROUND_ID);
+        verify(tpmCourseOfferingMapper).selectTpmCourseOfferingByOfferingId(TARGET_OFFERING);
+    }
+
+    @Test
+    @DisplayName("改选：记录/状态/目标/轮次与窗口校验")
+    void swapValidation() {
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L)).thenReturn(null);
+        assertFalse(service.swapCourse(1L, TARGET_OFFERING).isSuccess());
+
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L))
+                .thenReturn(enrollment(1L, TARGET_OFFERING, "2"));
+        assertFalse(service.swapCourse(1L, TARGET_OFFERING).isSuccess());
+
+        TpmSelectionEnrollment enrollment = enrollment(1L, TARGET_OFFERING, "1");
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L)).thenReturn(enrollment);
+        assertTrue(service.swapCourse(1L, TARGET_OFFERING).get("msg").toString().contains("不同的目标课程"));
+        assertTrue(service.swapCourse(1L, null).get("msg").toString().contains("不同的目标课程"));
+
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(null);
+        assertTrue(service.swapCourse(1L, 602L).get("msg").toString().contains("轮次不存在"));
+
+        TpmSelectionRound closed = round("1");
+        closed.setAllowDropAdjust("0");
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(closed);
+        assertTrue(service.swapCourse(1L, 602L).get("msg").toString().contains("未开放退改选"));
+
+        TpmSelectionRound future = round("1");
+        future.setAllowDropAdjust("1");
+        future.setDropAdjustStart(new Date(System.currentTimeMillis() + 3600_000L));
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(future);
+        assertTrue(service.swapCourse(1L, 602L).get("msg").toString().contains("尚未开始"));
+
+        TpmSelectionRound past = round("1");
+        past.setAllowDropAdjust("1");
+        past.setDropAdjustEnd(new Date(System.currentTimeMillis() - 3600_000L));
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(past);
+        assertTrue(service.swapCourse(1L, 602L).get("msg").toString().contains("已结束"));
+    }
+
+    @Test
+    @DisplayName("改选：新课程冲突、名额占用失败与条件迁移失败均拒绝")
+    void swapConflictAndSeatFailures() {
+        TpmSelectionEnrollment enrollment = enrollment(1L, TARGET_OFFERING, "1");
+        TpmSelectionRound round = round("1");
+        round.setAllowDropAdjust("1");
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L)).thenReturn(enrollment);
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round);
+
+        when(tpmSelectionEnrollmentMapper.selectByStudentAndRound(STUDENT_ID, ROUND_ID))
+                .thenReturn(Collections.singletonList(enrollment(1L, 602L, "1")));
+        assertTrue(service.swapCourse(1L, 602L).get("msg").toString().contains("改选失败"));
+
+        when(tpmSelectionEnrollmentMapper.selectByStudentAndRound(STUDENT_ID, ROUND_ID))
+                .thenReturn(Collections.emptyList());
+        when(tpmCourseOfferingMapper.occupySeat(602L)).thenReturn(0);
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(602L)).thenReturn(null);
+        assertTrue(service.swapCourse(1L, 602L).get("msg").toString().contains("目标课程信息异常"));
+
+        when(tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(602L))
+                .thenReturn(offering(602L, 5, 4, 700L));
+        assertTrue(service.swapCourse(1L, 602L).get("msg").toString().contains("目标课程已满"));
+        verify(bizMetrics).recordOversell();
+
+        when(tpmCourseOfferingMapper.occupySeat(602L)).thenReturn(1);
+        when(tpmSelectionEnrollmentMapper.swapIfEnrolled(any(), any(), any(), any())).thenReturn(0);
+        assertTrue(service.swapCourse(1L, 602L).get("msg").toString().contains("不允许改选"));
+        verify(tpmCourseOfferingMapper).releaseSeat(602L);
+    }
+
+    @Test
+    @DisplayName("改选：成功占用新名额、条件迁移并释放旧名额")
+    void swapSuccess() {
+        TpmSelectionEnrollment enrollment = enrollment(1L, TARGET_OFFERING, "1");
+        TpmSelectionRound round = round("1");
+        round.setAllowDropAdjust("1");
+        when(tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(1L)).thenReturn(enrollment);
+        when(tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(ROUND_ID)).thenReturn(round);
+        when(tpmSelectionEnrollmentMapper.selectByStudentAndRound(STUDENT_ID, ROUND_ID))
+                .thenReturn(Collections.emptyList());
+        when(tpmCourseOfferingMapper.occupySeat(602L)).thenReturn(1);
+        when(tpmSelectionEnrollmentMapper.swapIfEnrolled(eq(1L), eq(TARGET_OFFERING), eq(602L), any()))
+                .thenReturn(1);
+
+        AjaxResult result = service.swapCourse(1L, 602L);
+
+        assertTrue(result.isSuccess());
+        verify(tpmCourseOfferingMapper).releaseSeat(TARGET_OFFERING);
+        verify(selectionCacheManager).clearStudentCache(STUDENT_ID, ROUND_ID);
     }
 }

@@ -1,7 +1,6 @@
 # syntax=docker/dockerfile:1
 # CjluJwc 后端镜像：多阶段构建（Maven 编译 → JRE 运行）
-# 注意：父 pom 将 <directory> 定制为 ${project.basedir}/../build-temp/${artifactId}，
-#       故 fat jar 产物在 build-temp/yu-admin/yu-admin.jar（非 yu-admin/target）。
+# 构建产物遵循 Maven 标准目录：yu-admin/target/yu-admin.jar（E-2 已取消 build-temp 重定向）。
 
 # ---------- 构建阶段 ----------
 FROM maven:3.9-eclipse-temurin-17 AS builder
@@ -24,7 +23,7 @@ COPY yu-system/pom.xml         yu-system/
 COPY yu-tpm/pom.xml            yu-tpm/
 RUN mvn -q -B dependency:go-offline || true
 
-# 再拷贝源码并打包（finalName=yu-admin，输出 build-temp/yu-admin/yu-admin.jar）
+# 再拷贝源码并打包（finalName=yu-admin，输出 yu-admin/target/yu-admin.jar）
 COPY . .
 # 构建阶段仅用于容器镜像：跳过测试（测试由 CI 门禁执行）
 RUN mvn -q -B -DskipTests package
@@ -40,10 +39,11 @@ ENV TZ=Asia/Shanghai \
 RUN groupadd --system --gid 1001 spring && useradd --system --uid 1001 --gid spring --home /app --shell /usr/sbin/nologin spring \
     && mkdir -p /app/logs /app/uploadPath \
     && chown -R spring:spring /app
-COPY --from=builder --chown=spring:spring /build/build-temp/yu-admin/yu-admin.jar /app/app.jar
+COPY --from=builder --chown=spring:spring /build/yu-admin/target/yu-admin.jar /app/app.jar
 
 USER spring:spring
-EXPOSE 8080
+# 8080 业务端口；8081 为生产默认的 actuator 管理端口（E-6）
+EXPOSE 8080 8081
 
 # actuator 健康检查（V4.0 A5）：/actuator/health 已在 SecurityConfig 匿名放行，无需再靠 TCP 探活
 # 镜像不含 curl，沿用 JDK 自带 bash /dev/tcp 做端口级探活，业务存活由 compose 的 healthcheck 覆盖

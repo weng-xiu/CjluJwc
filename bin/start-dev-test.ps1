@@ -5,7 +5,7 @@ $env:DB_PASSWORD = "root"
 # Backend (JDK 17, port 8080)
 $java = "C:\Program Files\Java\jdk-17\bin\java.exe"
 Start-Process -FilePath $java `
-  -ArgumentList '-jar', 'build-temp\yu-admin\yu-admin.jar', '--server.port=8080' `
+  -ArgumentList '-jar', 'yu-admin\target\yu-admin.jar', '--server.port=8080' `
   -WorkingDirectory $root -WindowStyle Hidden `
   -RedirectStandardOutput "$root\output\backend-out.log" `
   -RedirectStandardError "$root\output\backend-err.log"

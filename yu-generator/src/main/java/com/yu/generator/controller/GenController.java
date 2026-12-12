@@ -130,6 +130,11 @@ public class GenController extends BaseController
     @PostMapping("/createTable")
     public AjaxResult createTableSave(@RequestParam("sql") String sql, @RequestParam("tplWebType") String tplWebType)
     {
+        // S-7 余面：生产环境关闭在线 DDL，建表统一走 db/migration，避免管理员误执行破坏性语句
+        if (!GenConfig.isCreateTableEnabled())
+        {
+            return AjaxResult.error("当前环境已禁用建表功能");
+        }
         try
         {
             SqlUtil.filterKeyword(sql);

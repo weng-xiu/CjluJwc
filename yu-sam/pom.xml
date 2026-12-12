@@ -12,10 +12,10 @@
     <artifactId>yu-sam</artifactId>
 
     <properties>
-        <!-- JaCoCo 行覆盖率防回归棘轮（Q1 第十六批收口 sam 长尾9控制器接口层：证书补办/学位配置/学位审核/毕业手续/手续环节/注册登记/预警/预警规则/预警帮扶，实测 ~26.4%，下限取 0.24；G5/V6.6 全量复跑实测 38.72%（1566/4044），下限上调至 0.36）-->
-        <jacoco.line.minimum>0.36</jacoco.line.minimum>
-        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 509/1604=31.73%，实测减 2 点取 0.29） -->
-        <jacoco.branch.minimum>0.29</jacoco.branch.minimum>
+        <!-- JaCoCo 行覆盖率防回归棘轮（Q1 第十六批收口 sam 长尾9控制器接口层：证书补办/学位配置/学位审核/毕业手续/手续环节/注册登记/预警/预警规则/预警帮扶，实测 ~26.4%，下限取 0.24；G5/V6.6 全量复跑实测 38.72%（1566/4044），下限上调至 0.36；V6.47~V6.57 依次补论文/异动/帮扶/预警引擎/离校/证书补办/证书编号/学位配置/干预闭环/学期注册/选题库/离校环节与预警规则等薄类，干净全量复跑实测 78.58%（3235/4117），下限上调至 0.76）-->
+        <jacoco.line.minimum>0.76</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（V6.57 干净全量基线 1234/1604=76.93%，实测减 2 点取 0.74） -->
+        <jacoco.branch.minimum>0.74</jacoco.branch.minimum>
     </properties>
 
     <description>

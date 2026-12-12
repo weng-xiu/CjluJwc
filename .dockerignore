@@ -4,6 +4,8 @@
 .vscode
 .mybatis
 build-temp
+target
+*/target
 logs
 output
 screenshots

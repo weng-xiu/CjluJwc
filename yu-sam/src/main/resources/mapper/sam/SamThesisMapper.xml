@@ -61,6 +61,13 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <if test="sampleStatus != null and sampleStatus.trim() != ''"> and t.sample_status = #{sampleStatus}</if>
         <if test="status != null and status.trim() != ''"> and t.status = #{status}</if>
     </sql>
+    <!-- 统计类查询共用过滤：仅统计有效档案，可选届别/导师/院系 -->
+    <sql id="thesisStatWhere">
+        and t.status = '0'
+        <if test="planYear != null and planYear.trim() != ''"> and t.plan_year = #{planYear}</if>
+        <if test="advisor != null and advisor.trim() != ''"> and t.advisor = #{advisor}</if>
+        <if test="deptName != null and deptName.trim() != ''"> and d.dept_name like concat('%', #{deptName}, '%')</if>
+    </sql>
     <select id="selectSamThesisList" parameterType="SamThesis" resultMap="SamThesisResult">
         <include refid="selectSamThesisVo"/>
         <where>
@@ -94,10 +101,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         left join brm_major m on s.major_id = m.major_id
         left join brm_class c on s.class_id = c.class_id
         <where>
-            and t.status = '0'
-            <if test="planYear != null and planYear.trim() != ''"> and t.plan_year = #{planYear}</if>
-            <if test="advisor != null and advisor.trim() != ''"> and t.advisor = #{advisor}</if>
-            <if test="deptName != null and deptName.trim() != ''"> and d.dept_name like concat('%', #{deptName}, '%')</if>
+            <include refid="thesisStatWhere"/>
         </where>
         group by t.current_stage
         order by t.current_stage asc
@@ -115,10 +119,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         left join sam_student s on t.student_id = s.student_id
         left join brm_department d on s.dept_id = d.dept_id
         <where>
-            and t.status = '0'
-            <if test="planYear != null and planYear.trim() != ''"> and t.plan_year = #{planYear}</if>
-            <if test="advisor != null and advisor.trim() != ''"> and t.advisor = #{advisor}</if>
-            <if test="deptName != null and deptName.trim() != ''"> and d.dept_name like concat('%', #{deptName}, '%')</if>
+            <include refid="thesisStatWhere"/>
         </where>
     </select>
     <insert id="insertSamThesis" parameterType="SamThesis" useGeneratedKeys="true" keyProperty="thesisId">

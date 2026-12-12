@@ -214,7 +214,7 @@ $env:RUIYI_PROFILE="D:/app/ruoyi/uploadPath"
 # 首次或依赖变更后，先构建全部模块
 mvn clean install -DskipTests
 
-# 启动 yu-admin（注意：根 pom 将构建输出目录重定向到 build-temp/，而非各模块 target/）
+# 启动 yu-admin（构建产物在各模块标准 target/ 目录）
 mvn spring-boot:run -pl yu-admin
 ```
 
@@ -222,7 +222,7 @@ mvn spring-boot:run -pl yu-admin
 
 ```bash
 mvn clean package -Dmaven.test.skip=true    # 或 bin/package.bat
-java -jar build-temp/yu-admin/yu-admin.jar --server.port=8080
+java -jar yu-admin/target/yu-admin.jar --server.port=8080
 ```
 
 **方式三：脚本管理（Windows，针对已打好的 jar）**
@@ -293,7 +293,7 @@ cd yu-portal-ui-vue3  && npm run build:prod    # 产物 yu-portal-ui-vue3/dist
 | Maven 编译报 `invalid target release: 17` | `JAVA_HOME` 未指向 JDK 17+，修正后重开终端 |
 | 前端 `npm run dev` 报 `ERR_OSSL_EVP_UNSUPPORTED` | Node ≥17 与 webpack 4 不兼容，改用 Node 16 或设 `NODE_OPTIONS=--openssl-legacy-provider` |
 | 执行 `bin/*.ps1` 报"字符串缺少终止符"等假语法错误 | 脚本含中文，必须为 **UTF-8 with BOM** 编码（PowerShell 5.1 无 BOM 按 GBK 解码），见 `bin/migrate-readme.md` |
-| 找不到构建产物 `target/*.jar` | 根 `pom.xml` 将输出目录重定向到 `build-temp/<模块名>/`，jar 位于 `build-temp/yu-admin/yu-admin.jar` |
+| 找不到构建产物 `target/*.jar` | 产物位于各模块标准目录，后端 jar 为 `yu-admin/target/yu-admin.jar` |
 | 接口 403 / 菜单缺失 | 检查对应角色是否分配了门户/管理端菜单权限；菜单平台双端隔离 |
 
 ## 项目结构
@@ -319,7 +319,7 @@ CjluJwc/
 ├── yu-portal-ui-vue3/ # 门户端前端 Vue3（端口 81，额外开发版本，/mobile 为移动端）
 ├── sql/               # 数据库脚本（基础建库、模块脚本、phase* 增量升级、备份）
 ├── bin/               # 运维脚本与内置 Redis（redis/、db-export/import.ps1、启动脚本）
-├── build-temp/        # Maven 构建输出目录（各模块 jar）
+├── yu-admin/target/   # Maven 构建输出（各模块产物在各自 target/ 下）
 ├── doc/               # 项目文档（含《长江大学教务管理系统需求优化计划》docx/md）
 ├── logs/              # 运行日志（sys-info/sys-error/sys-user，路径可用 LOG_PATH 覆盖）
 └── ruoyi/uploadPath   # 文件上传目录（运行时生成，路径可用 RUIYI_PROFILE 覆盖）

@@ -32,7 +32,7 @@ const ALLOWED_PHONES = new Set(['13800138000', '13900139000', '15888888888', '15
 const SYNTHETIC_PHONE = /^1380000\d{4}$/;
 
 const TEXT_EXT = /\.(sql|ya?ml|json|js|cjs|mjs|ts|vue|java|md|ps1|sh|bat|properties|xml|txt|csv|html)$/i;
-const EXCLUDED_DIR = /(^|\/)(node_modules|dist|build-temp|BOOT-INF|META-INF|\.git)\//;
+const EXCLUDED_DIR = /(^|\/)(node_modules|dist|target|build-temp|BOOT-INF|META-INF|\.git)\//;
 const MAX_BYTES = 8 * 1024 * 1024;
 
 const args = process.argv.slice(2).filter(a => !a.startsWith('--'));

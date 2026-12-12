@@ -12,10 +12,10 @@
     <artifactId>yu-tpm</artifactId>
 
     <properties>
-        <!-- JaCoCo 行覆盖率防回归棘轮（Q1 第十七批补测 tpm 长尾5控制器接口层：选课轮次/规则、学分结构、调停课审批、教室借用流程，实测 ~36.6%，下限取 0.34；G5/V6.6 全量复跑实测 49.57%（1842/3716），下限上调至 0.47） -->
-        <jacoco.line.minimum>0.47</jacoco.line.minimum>
-        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 681/1797=37.90%，实测减 2 点取 0.35） -->
-        <jacoco.branch.minimum>0.35</jacoco.branch.minimum>
+        <!-- JaCoCo 行覆盖率防回归棘轮（Q1 第十七批补测 tpm 长尾5控制器接口层：选课轮次/规则、学分结构、调停课审批、教室借用流程，实测 ~36.6%，下限取 0.34；G5/V6.6 全量复跑实测 49.57%（1842/3716），下限上调至 0.47；V6.58~V6.61 依次补零覆盖薄类、调停课、培养方案、教室借用流程，实测 76.51%（2869/3750），下限上调至 0.74；V6.62 补选课名单主链路，干净全量复跑实测 81.04%（3039/3750），下限上调至 0.79） -->
+        <jacoco.line.minimum>0.79</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（V6.62 干净全量基线 1285/1803=71.27%，实测减 2 点取 0.69） -->
+        <jacoco.branch.minimum>0.69</jacoco.branch.minimum>
     </properties>
 
     <description>
