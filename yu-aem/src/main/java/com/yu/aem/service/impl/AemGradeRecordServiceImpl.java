@@ -77,75 +77,18 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
     @org.springframework.beans.factory.annotation.Value("${aem.grade.entry.end:}")
     private String entryEnd;
 
-    /** 录入窗口时间格式 */
-    private static final String ENTRY_PAT = "uuuu-MM-dd HH:mm:ss";
-
     /**
      * A5：录入开放期校验。未开启时直接放行；开启后必须配置合法的起止时间，且当前时间须在 [start,end] 内。
      */
     private void checkEntryWindow()
     {
-        if (!entryEnabled)
-        {
-            return;
-        }
-        java.util.Date now = DateUtils.getNowDate();
-        java.util.Date start = parseEntryTime(entryStart);
-        java.util.Date end = parseEntryTime(entryEnd);
-        if (start.after(end))
-        {
-            throw new ServiceException("成绩录入开放时间不能晚于截止时间");
-        }
-        if (now.before(start))
-        {
-            throw new ServiceException("成绩录入未开放，开放时间：" + entryStart);
-        }
-        if (now.after(end))
-        {
-            throw new ServiceException("成绩录入已截止（" + entryEnd + "），如需修改请走成绩复核流程");
-        }
-    }
-
-    private java.util.Date parseEntryTime(String s)
-    {
-        if (s == null || s.trim().isEmpty())
-        {
-            throw new ServiceException("成绩录入时间配置不能为空");
-        }
-        try
-        {
-            java.time.LocalDateTime dateTime = java.time.LocalDateTime.parse(s.trim(),
-                    java.time.format.DateTimeFormatter.ofPattern(ENTRY_PAT)
-                            .withResolverStyle(java.time.format.ResolverStyle.STRICT));
-            return java.util.Date.from(dateTime.atZone(java.time.ZoneId.systemDefault()).toInstant());
-        }
-        catch (java.time.format.DateTimeParseException e)
-        {
-            throw new ServiceException("成绩录入时间配置非法，应为 yyyy-MM-dd HH:mm:ss：" + s);
-        }
+        AemGradeEntryWindowSupport.checkEntryWindow(entryEnabled, entryStart, entryEnd);
     }
 
     @Override
     public java.util.Map<String, Object> getEntryWindowStatus()
     {
-        java.util.Map<String, Object> map = new java.util.LinkedHashMap<>();
-        map.put("enabled", entryEnabled);
-        map.put("start", entryStart);
-        map.put("end", entryEnd);
-        if (!entryEnabled)
-        {
-            map.put("open", true);
-            return map;
-        }
-        java.util.Date now = DateUtils.getNowDate();
-        java.util.Date start = parseEntryTime(entryStart);
-        java.util.Date end = parseEntryTime(entryEnd);
-        if (start.after(end))
-        {
-            throw new ServiceException("成绩录入开放时间不能晚于截止时间");
-        }
-        map.put("open", !now.before(start) && !now.after(end));
-        return map;
+        return AemGradeEntryWindowSupport.status(entryEnabled, entryStart, entryEnd);
     }
 
     @Override

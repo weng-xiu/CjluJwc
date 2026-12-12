@@ -1,9 +1,6 @@
 package com.yu.system.service.impl;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
-import java.util.LinkedList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -22,7 +19,6 @@ import com.yu.common.core.text.Convert;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.SecurityUtils;
 import com.yu.common.utils.StringUtils;
-import com.yu.system.domain.vo.MetaVo;
 import com.yu.system.domain.vo.RouterVo;
 import com.yu.system.mapper.SysMenuMapper;
 import com.yu.system.mapper.SysRoleMapper;
@@ -39,9 +35,7 @@ public class SysMenuServiceImpl implements ISysMenuService
 {
     private static final Logger log = LoggerFactory.getLogger(SysMenuServiceImpl.class);
 
-    public static final String PREMISSION_STRING = "perms[\"{0}\"]";
-
-    public static final Long MENU_ROOT_ID = 0L;
+    public static final Long MENU_ROOT_ID = SysMenuViewBuilder.MENU_ROOT_ID;
 
     @Autowired
     private SysMenuMapper menuMapper;
@@ -192,18 +186,7 @@ public class SysMenuServiceImpl implements ISysMenuService
         {
             // 非管理员：先查所有权限菜单，再按平台ID范围过滤
             menus = menuMapper.selectMenuTreeByUserId(userId);
-            if (MenuConstants.PLATFORM_PORTAL.equals(platform))
-            {
-                menus = menus.stream()
-                    .filter(m -> m.getMenuId() >= MenuConstants.PORTAL_MENU_MIN_ID && m.getMenuId() <= MenuConstants.PORTAL_MENU_MAX_ID)
-                    .collect(Collectors.toList());
-            }
-            else
-            {
-                menus = menus.stream()
-                    .filter(m -> m.getMenuId() <= MenuConstants.ADMIN_MENU_MAX_ID)
-                    .collect(Collectors.toList());
-            }
+            menus = SysMenuViewBuilder.filterByPlatform(menus, platform);
         }
         return menus;
     }
@@ -227,53 +210,7 @@ public class SysMenuServiceImpl implements ISysMenuService
     @Override
     public List<RouterVo> buildMenus(List<SysMenu> menus)
     {
-        List<RouterVo> routers = new LinkedList<RouterVo>();
-        for (SysMenu menu : menus)
-        {
-            RouterVo router = new RouterVo();
-            router.setHidden("1".equals(menu.getVisible()));
-            router.setName(getRouteName(menu));
-            router.setPath(getRouterPath(menu));
-            router.setComponent(getComponent(menu));
-            router.setQuery(menu.getQuery());
-            router.setMeta(new MetaVo(menu.getMenuName(), menu.getIcon(), StringUtils.equals("1", menu.getIsCache()), menu.getPath()));
-            List<SysMenu> cMenus = menu.getChildren();
-            if (StringUtils.isNotEmpty(cMenus) && UserConstants.TYPE_DIR.equals(menu.getMenuType()))
-            {
-                router.setAlwaysShow(true);
-                router.setRedirect("noRedirect");
-                router.setChildren(buildMenus(cMenus));
-            }
-            else if (isMenuFrame(menu))
-            {
-                router.setMeta(null);
-                List<RouterVo> childrenList = new ArrayList<RouterVo>();
-                RouterVo children = new RouterVo();
-                children.setPath(menu.getPath());
-                children.setComponent(menu.getComponent());
-                children.setName(getRouteName(menu.getRouteName(), menu.getPath()));
-                children.setMeta(new MetaVo(menu.getMenuName(), menu.getIcon(), StringUtils.equals("1", menu.getIsCache()), menu.getPath()));
-                children.setQuery(menu.getQuery());
-                childrenList.add(children);
-                router.setChildren(childrenList);
-            }
-            else if (menu.getParentId().intValue() == MENU_ROOT_ID && isInnerLink(menu))
-            {
-                router.setMeta(new MetaVo(menu.getMenuName(), menu.getIcon()));
-                router.setPath("/");
-                List<RouterVo> childrenList = new ArrayList<RouterVo>();
-                RouterVo children = new RouterVo();
-                String routerPath = innerLinkReplaceEach(menu.getPath());
-                children.setPath(routerPath);
-                children.setComponent(UserConstants.INNER_LINK);
-                children.setName(getRouteName(menu.getRouteName(), routerPath));
-                children.setMeta(new MetaVo(menu.getMenuName(), menu.getIcon(), menu.getPath()));
-                childrenList.add(children);
-                router.setChildren(childrenList);
-            }
-            routers.add(router);
-        }
-        return routers;
+        return SysMenuViewBuilder.buildMenus(menus);
     }
 
     /**
@@ -285,23 +222,7 @@ public class SysMenuServiceImpl implements ISysMenuService
     @Override
     public List<SysMenu> buildMenuTree(List<SysMenu> menus)
     {
-        List<SysMenu> returnList = new ArrayList<SysMenu>();
-        List<Long> tempList = menus.stream().map(SysMenu::getMenuId).collect(Collectors.toList());
-        for (Iterator<SysMenu> iterator = menus.iterator(); iterator.hasNext();)
-        {
-            SysMenu menu = (SysMenu) iterator.next();
-            // 如果是顶级节点, 遍历该父节点的所有子节点
-            if (!tempList.contains(menu.getParentId()))
-            {
-                recursionFn(menus, menu);
-                returnList.add(menu);
-            }
-        }
-        if (returnList.isEmpty())
-        {
-            returnList = menus;
-        }
-        return returnList;
+        return SysMenuViewBuilder.buildMenuTree(menus);
     }
 
     /**
@@ -313,8 +234,7 @@ public class SysMenuServiceImpl implements ISysMenuService
     @Override
     public List<TreeSelect> buildMenuTreeSelect(List<SysMenu> menus)
     {
-        List<SysMenu> menuTrees = buildMenuTree(menus);
-        return menuTrees.stream().map(TreeSelect::new).collect(Collectors.toList());
+        return SysMenuViewBuilder.buildMenuTreeSelect(menus);
     }
 
     /**
@@ -484,12 +404,7 @@ public class SysMenuServiceImpl implements ISysMenuService
      */
     public String getRouteName(SysMenu menu)
     {
-        // 非外链并且是一级目录（类型为目录）
-        if (isMenuFrame(menu))
-        {
-            return StringUtils.EMPTY;
-        }
-        return getRouteName(menu.getRouteName(), menu.getPath());
+        return SysMenuViewBuilder.getRouteName(menu);
     }
 
     /**
@@ -501,8 +416,7 @@ public class SysMenuServiceImpl implements ISysMenuService
      */
     public String getRouteName(String name, String path)
     {
-        String routerName = StringUtils.isNotEmpty(name) ? name : path;
-        return StringUtils.capitalize(routerName);
+        return SysMenuViewBuilder.getRouteName(name, path);
     }
 
     /**
@@ -513,24 +427,7 @@ public class SysMenuServiceImpl implements ISysMenuService
      */
     public String getRouterPath(SysMenu menu)
     {
-        String routerPath = menu.getPath();
-        // 内链打开外网方式
-        if (menu.getParentId().intValue() != MENU_ROOT_ID && isInnerLink(menu))
-        {
-            routerPath = innerLinkReplaceEach(routerPath);
-        }
-        // 非外链并且是一级目录（类型为目录）
-        if (MENU_ROOT_ID == menu.getParentId().intValue() && UserConstants.TYPE_DIR.equals(menu.getMenuType())
-                && UserConstants.NO_FRAME.equals(menu.getIsFrame()))
-        {
-            routerPath = "/" + menu.getPath();
-        }
-        // 非外链并且是一级目录（类型为菜单）
-        else if (isMenuFrame(menu))
-        {
-            routerPath = "/";
-        }
-        return routerPath;
+        return SysMenuViewBuilder.getRouterPath(menu);
     }
 
     /**
@@ -541,20 +438,7 @@ public class SysMenuServiceImpl implements ISysMenuService
      */
     public String getComponent(SysMenu menu)
     {
-        String component = UserConstants.LAYOUT;
-        if (StringUtils.isNotEmpty(menu.getComponent()) && !isMenuFrame(menu))
-        {
-            component = menu.getComponent();
-        }
-        else if (StringUtils.isEmpty(menu.getComponent()) && menu.getParentId().intValue() != MENU_ROOT_ID && isInnerLink(menu))
-        {
-            component = UserConstants.INNER_LINK;
-        }
-        else if (StringUtils.isEmpty(menu.getComponent()) && isParentView(menu))
-        {
-            component = UserConstants.PARENT_VIEW;
-        }
-        return component;
+        return SysMenuViewBuilder.getComponent(menu);
     }
 
     /**
@@ -565,8 +449,7 @@ public class SysMenuServiceImpl implements ISysMenuService
      */
     public boolean isMenuFrame(SysMenu menu)
     {
-        return menu.getParentId().intValue() == MENU_ROOT_ID && UserConstants.TYPE_MENU.equals(menu.getMenuType())
-                && menu.getIsFrame().equals(UserConstants.NO_FRAME) && !isInnerLink(menu);
+        return SysMenuViewBuilder.isMenuFrame(menu);
     }
 
     /**
@@ -577,7 +460,7 @@ public class SysMenuServiceImpl implements ISysMenuService
      */
     public boolean isParentView(SysMenu menu)
     {
-        return menu.getParentId().intValue() != MENU_ROOT_ID && UserConstants.TYPE_DIR.equals(menu.getMenuType());
+        return SysMenuViewBuilder.isParentView(menu);
     }
 
     /**
@@ -588,7 +471,7 @@ public class SysMenuServiceImpl implements ISysMenuService
      */
     public boolean isInnerLink(SysMenu menu)
     {
-        return menu.getIsFrame().equals(UserConstants.NO_FRAME) && StringUtils.ishttp(menu.getPath());
+        return SysMenuViewBuilder.isInnerLink(menu);
     }
 
     /**
@@ -600,64 +483,7 @@ public class SysMenuServiceImpl implements ISysMenuService
      */
     public List<SysMenu> getChildPerms(List<SysMenu> list, long parentId)
     {
-        List<SysMenu> returnList = new ArrayList<SysMenu>();
-        for (Iterator<SysMenu> iterator = list.iterator(); iterator.hasNext();)
-        {
-            SysMenu t = (SysMenu) iterator.next();
-            // 一、根据传入的某个父节点ID,遍历该父节点的所有子节点
-            if (t.getParentId() == parentId)
-            {
-                recursionFn(list, t);
-                returnList.add(t);
-            }
-        }
-        return returnList;
-    }
-
-    /**
-     * 递归列表
-     * 
-     * @param list 分类表
-     * @param t 子节点
-     */
-    private void recursionFn(List<SysMenu> list, SysMenu t)
-    {
-        // 得到子节点列表
-        List<SysMenu> childList = getChildList(list, t);
-        t.setChildren(childList);
-        for (SysMenu tChild : childList)
-        {
-            if (hasChild(list, tChild))
-            {
-                recursionFn(list, tChild);
-            }
-        }
-    }
-
-    /**
-     * 得到子节点列表
-     */
-    private List<SysMenu> getChildList(List<SysMenu> list, SysMenu t)
-    {
-        List<SysMenu> tlist = new ArrayList<SysMenu>();
-        Iterator<SysMenu> it = list.iterator();
-        while (it.hasNext())
-        {
-            SysMenu n = (SysMenu) it.next();
-            if (n.getParentId().longValue() == t.getMenuId().longValue())
-            {
-                tlist.add(n);
-            }
-        }
-        return tlist;
-    }
-
-    /**
-     * 判断是否有子节点
-     */
-    private boolean hasChild(List<SysMenu> list, SysMenu t)
-    {
-        return getChildList(list, t).size() > 0;
+        return SysMenuViewBuilder.getChildPerms(list, parentId);
     }
 
     /**
@@ -667,7 +493,6 @@ public class SysMenuServiceImpl implements ISysMenuService
      */
     public String innerLinkReplaceEach(String path)
     {
-        return StringUtils.replaceEach(path, new String[] { Constants.HTTP, Constants.HTTPS, Constants.WWW, ".", ":" },
-                new String[] { "", "", "", "/", "/" });
+        return SysMenuViewBuilder.innerLinkReplaceEach(path);
     }
 }

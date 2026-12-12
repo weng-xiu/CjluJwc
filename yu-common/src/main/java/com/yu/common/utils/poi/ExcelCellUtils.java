@@ -1,5 +1,6 @@
 package com.yu.common.utils.poi;
 
+import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.time.LocalDate;
@@ -14,6 +15,8 @@ import org.apache.poi.ss.usermodel.Workbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.yu.common.annotation.Excel;
+import com.yu.common.core.text.Convert;
 import com.yu.common.utils.DateUtils;
 import com.yu.common.utils.StringUtils;
 import com.yu.common.utils.file.FileTypeUtils;
@@ -167,5 +170,32 @@ public final class ExcelCellUtils
             return Workbook.PICTURE_TYPE_PNG;
         }
         return Workbook.PICTURE_TYPE_JPEG;
+    }
+
+    /**
+     * 调用注解声明的数据处理器格式化值。
+     *
+     * <p>处理器异常只记录日志并回退到 {@link Convert#toStr(Object)}，不中断整批导入/导出。</p>
+     *
+     * @param value 原始值
+     * @param excel 列注解
+     * @param cell 当前单元格（导出时可空）
+     * @param wb 当前工作簿
+     * @return 格式化后的字符串
+     */
+    public static String formatValue(Object value, Excel excel, Cell cell, Workbook wb)
+    {
+        try
+        {
+            Object instance = excel.handler().getDeclaredConstructor().newInstance();
+            Method formatMethod = excel.handler().getMethod("format",
+                    new Class[] { Object.class, String[].class, Cell.class, Workbook.class });
+            value = formatMethod.invoke(instance, value, excel.args(), cell, wb);
+        }
+        catch (Exception e)
+        {
+            log.error("不能格式化数据 " + excel.handler(), e.getMessage());
+        }
+        return Convert.toStr(value);
     }
 }

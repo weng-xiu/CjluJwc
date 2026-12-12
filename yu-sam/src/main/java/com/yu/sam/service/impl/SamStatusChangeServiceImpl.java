@@ -4,6 +4,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.flowable.engine.runtime.ProcessInstance;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,11 +29,7 @@ import com.yu.system.domain.SysTodo;
 import com.yu.system.service.ISysMessageService;
 import com.yu.system.service.ISysTodoService;
 import com.yu.system.service.ISysUserService;
-import com.yu.system.notify.MessagePushedEvent;
-import com.yu.system.notify.TodoPushedEvent;
 import org.springframework.context.ApplicationEventPublisher;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * 学籍异动Service实现（接入Flowable多级审批+回写联动）
@@ -158,8 +156,8 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
 
         // 确定院系审批人和教务处审批人
         SamStudent student = samStudentMapper.selectSamStudentByStudentId(change.getStudentId());
-        String deptApprover = resolveDeptApprover(student, starter);
-        String academicAffairsApprover = resolveAcademicAffairsApprover(starter);
+        String deptApprover = SamStatusChangeFlowSupport.resolveDeptApprover(sysDeptService, student, starter);
+        String academicAffairsApprover = SamStatusChangeFlowSupport.resolveAcademicAffairsApprover(starter);
 
         Map<String, Object> variables = new HashMap<>();
         variables.put("changeId", changeId);
@@ -193,7 +191,7 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
         update.setUpdateTime(DateUtils.getNowDate());
         int rows = samStatusChangeMapper.updateSamStatusChange(update);
         // P1：审批自动产生待办——向院系审批人推送待办与消息
-        notifyApprovalTodo(change, deptApprover);
+        SamStatusChangeNotifySupport.notifyApprovalTodo(sysUserService, eventPublisher, change, deptApprover);
         return rows;
     }
 
@@ -215,7 +213,7 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
         oaWorkflowService.completeTask(taskId, assignee, variables, comment);
 
         // 检查流程是否已全部通过（无更多待办）
-        boolean processFinished = isProcessFinished(change.getProcInstId(), assignee);
+        boolean processFinished = SamStatusChangeFlowSupport.isProcessFinished(oaWorkflowService, change.getProcInstId(), assignee);
 
         if (processFinished)
         {
@@ -232,7 +230,7 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
 
             // 执行联动操作
             SamStudent student = samStudentMapper.selectSamStudentByStudentId(change.getStudentId());
-            executeLinkage(student, targetStatus);
+            SamStatusChangeFlowSupport.executeLinkage(approvalHandler, samLinkageMapper, student, targetStatus);
 
             // 更新异动记录为通过
             SamStatusChange update = new SamStatusChange();
@@ -246,10 +244,10 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
             samStatusChangeMapper.updateSamStatusChange(update);
 
             // 更新流程实例状态
-            updateProcessInstanceStatus(change.getProcInstId(), "1");
+            SamStatusChangeFlowSupport.updateProcessInstanceStatus(oaProcessInstanceMapper, change.getProcInstId(), "1");
             // P1：审批完成通知申请并办结相关待办
-            notifyApplicant(change, "学籍异动申请已通过", "您的学籍异动申请（编号" + changeId + "）已审批通过，学籍状态已联动更新。");
-            completeStatusChangeTodos(changeId);
+            SamStatusChangeNotifySupport.notifyApplicant(sysUserService, eventPublisher, change, "学籍异动申请已通过", "您的学籍异动申请（编号" + changeId + "）已审批通过，学籍状态已联动更新。");
+            SamStatusChangeNotifySupport.completeStatusChangeTodos(sysTodoService, changeId);
         }
         return 1;
     }
@@ -277,10 +275,10 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
         samStatusChangeMapper.updateSamStatusChange(update);
 
         // 更新流程实例状态
-        updateProcessInstanceStatus(change.getProcInstId(), "2");
+        SamStatusChangeFlowSupport.updateProcessInstanceStatus(oaProcessInstanceMapper, change.getProcInstId(), "2");
         // P1：驳回通知申请并办结相关待办
-        notifyApplicant(change, "学籍异动申请被驳回", "您的学籍异动申请（编号" + changeId + "）已被驳回。意见：" + (comment != null ? comment : "无"));
-        completeStatusChangeTodos(changeId);
+        SamStatusChangeNotifySupport.notifyApplicant(sysUserService, eventPublisher, change, "学籍异动申请被驳回", "您的学籍异动申请（编号" + changeId + "）已被驳回。意见：" + (comment != null ? comment : "无"));
+        SamStatusChangeNotifySupport.completeStatusChangeTodos(sysTodoService, changeId);
         return 1;
     }
 
@@ -324,7 +322,7 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
             {
                 log.warn("撤销流程实例失败（changeId={}）：{}", changeId, e.getMessage());
             }
-            updateProcessInstanceStatus(change.getProcInstId(), "3");
+            SamStatusChangeFlowSupport.updateProcessInstanceStatus(oaProcessInstanceMapper, change.getProcInstId(), "3");
         }
         SamStatusChange update = new SamStatusChange();
         update.setChangeId(changeId);
@@ -334,7 +332,7 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
         update.setApproveOpinion("申请人撤销");
         update.setUpdateTime(DateUtils.getNowDate());
         int rows = samStatusChangeMapper.updateSamStatusChange(update);
-        completeStatusChangeTodos(changeId);
+        SamStatusChangeNotifySupport.completeStatusChangeTodos(sysTodoService, changeId);
         return rows;
     }
 
@@ -350,220 +348,4 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
     }
 
     // ========== 私有方法 ==========
-
-    /** 根据用户名解析用户ID（失败返回 null，不阻断业务） */
-    private Long resolveUserId(String userName)
-    {
-        if (userName == null || userName.trim().isEmpty())
-        {
-            return null;
-        }
-        try
-        {
-            SysUser user = sysUserService.selectUserByUserName(userName);
-            return user != null ? user.getUserId() : null;
-        }
-        catch (Exception e)
-        {
-            log.warn("解析用户[{}]失败：{}", userName, e.getMessage());
-            return null;
-        }
-    }
-
-    /** P1：向院系审批人推送待办+消息（异常不影响主流程） */
-    private void notifyApprovalTodo(SamStatusChange change, String approver)
-    {
-        try
-        {
-            Long receiverId = resolveUserId(approver);
-            if (receiverId == null)
-            {
-                return;
-            }
-            String title = "学籍异动待审批（编号" + change.getChangeId() + "）";
-            SysTodo todo = new SysTodo();
-            todo.setReceiverId(receiverId);
-            todo.setTodoType("1");
-            todo.setTitle(title);
-            todo.setBusinessType("statusChange");
-            todo.setBusinessId(change.getChangeId());
-            todo.setCreateBy(SecurityUtils.getUsername());
-            eventPublisher.publishEvent(new TodoPushedEvent(todo));
-
-            SysMessage msg = new SysMessage();
-            msg.setReceiverId(receiverId);
-            msg.setMsgType("1");
-            msg.setTitle(title);
-            msg.setContent("您有一条学籍异动申请待审批，学生ID=" + change.getStudentId() + "，异动类型=" + change.getChangeType());
-            msg.setBusinessType("statusChange");
-            msg.setBusinessId(change.getChangeId());
-            msg.setCreateBy(SecurityUtils.getUsername());
-            eventPublisher.publishEvent(new MessagePushedEvent(msg));
-        }
-        catch (Exception e)
-        {
-            log.error("异动待办推送失败（changeId={}）", change.getChangeId(), e);
-        }
-    }
-
-    /** P1：向申请发起人推送审批结果消息 */
-    private void notifyApplicant(SamStatusChange change, String title, String content)
-    {
-        try
-        {
-            String applicant = change.getCreateBy();
-            Long receiverId = resolveUserId(applicant);
-            if (receiverId == null)
-            {
-                return;
-            }
-            SysMessage msg = new SysMessage();
-            msg.setReceiverId(receiverId);
-            msg.setMsgType("1");
-            msg.setTitle(title);
-            msg.setContent(content);
-            msg.setBusinessType("statusChange");
-            msg.setBusinessId(change.getChangeId());
-            msg.setCreateBy(SecurityUtils.getUsername());
-            eventPublisher.publishEvent(new MessagePushedEvent(msg));
-        }
-        catch (Exception e)
-        {
-            log.error("异动结果消息推送失败（changeId={}）", change.getChangeId(), e);
-        }
-    }
-
-    /** P1：办结该异动相关的未办待办 */
-    private void completeStatusChangeTodos(Long changeId)
-    {
-        try
-        {
-            SysTodo query = new SysTodo();
-            query.setBusinessType("statusChange");
-            query.setStatus("0");
-            List<SysTodo> todos = sysTodoService.selectTodoList(query);
-            if (todos != null)
-            {
-                for (SysTodo t : todos)
-                {
-                    if (changeId.equals(t.getBusinessId()))
-                    {
-                        sysTodoService.completeTodo(t.getTodoId(), t.getReceiverId());
-                    }
-                }
-            }
-        }
-        catch (Exception e)
-        {
-            log.error("办结异动待办失败（changeId={}）", changeId, e);
-        }
-    }
-
-    private String resolveDeptApprover(SamStudent student, String starter)
-    {
-        if (student != null && student.getDeptId() != null)
-        {
-            com.yu.common.core.domain.entity.SysDept dept = sysDeptService.selectDeptById(student.getDeptId());
-            if (dept != null && dept.getLeader() != null && !dept.getLeader().trim().isEmpty()
-                    && !dept.getLeader().equals(starter))
-            {
-                return dept.getLeader();
-            }
-        }
-        // fallback：使用admin
-        return "admin";
-    }
-
-    private String resolveAcademicAffairsApprover(String starter)
-    {
-        // 教务处审批人固定为admin，实际可配置
-        return "admin";
-    }
-
-    private boolean isProcessFinished(String procInstId, String assignee)
-    {
-        if (procInstId == null)
-        {
-            return true;
-        }
-        // 检查该流程实例是否还有当前用户的待办
-        org.flowable.task.api.Task remaining = oaWorkflowService.listTodoTasks(assignee, null).stream()
-                .filter(t -> procInstId.equals(t.getProcessInstanceId()))
-                .findFirst().orElse(null);
-        // 也要检查其他审批人是否有待办（流程是否真正结束）
-        // 简化：如果assignee完成且是最后一级，查流程实例状态
-        List<Map<String, Object>> instances = oaWorkflowService.listProcessInstances(null, null, "running");
-        for (Map<String, Object> inst : instances)
-        {
-            if (procInstId.equals(inst.get("processInstanceId")))
-            {
-                // 还有更多任务未完成（检查是否有其他人有待办）
-                return checkNoMoreTasks(procInstId);
-            }
-        }
-        return true; // 流程已不在运行中
-    }
-
-    private boolean checkNoMoreTasks(String procInstId)
-    {
-        // 查询流程实例详情看是否还有活跃任务
-        Map<String, Object> detail = oaWorkflowService.getProcessInstanceDetail(procInstId);
-        if (detail == null)
-        {
-            return true;
-        }
-        // 如果有endTime说明已结束
-        return detail.get("endTime") != null;
-    }
-
-    private void executeLinkage(SamStudent student, String targetStatus)
-    {
-        if (student == null || targetStatus == null)
-        {
-            return;
-        }
-        List<String> actions = approvalHandler.buildLinkageActions(student, targetStatus);
-        for (String action : actions)
-        {
-            if (action.startsWith("FREEZE_ENROLLMENT:"))
-            {
-                samLinkageMapper.freezeEnrollment(student.getStudentId());
-            }
-            else if (action.startsWith("UNFREEZE_ENROLLMENT:"))
-            {
-                samLinkageMapper.unfreezeEnrollment(student.getStudentId());
-            }
-            else if (action.startsWith("FLAG_GRADE:"))
-            {
-                samLinkageMapper.flagGradeRecords(student.getStudentId(), "学籍异动标记-" + targetStatus);
-            }
-            else if (action.startsWith("STOP_PAYMENT:"))
-            {
-                samLinkageMapper.stopPayment(student.getStudentId());
-            }
-            else if (action.startsWith("RESUME_PAYMENT:"))
-            {
-                samLinkageMapper.resumePayment(student.getStudentId());
-            }
-        }
-    }
-
-    private void updateProcessInstanceStatus(String procInstId, String status)
-    {
-        if (procInstId == null)
-        {
-            return;
-        }
-        OaProcessInstance query = new OaProcessInstance();
-        query.setProcInstId(procInstId);
-        List<OaProcessInstance> list = oaProcessInstanceMapper.selectOaProcessInstanceList(query);
-        if (!list.isEmpty())
-        {
-            OaProcessInstance instance = list.get(0);
-            instance.setProcessStatus(status);
-            instance.setEndTime(DateUtils.getNowDate());
-            instance.setUpdateTime(DateUtils.getNowDate());
-            oaProcessInstanceMapper.updateOaProcessInstance(instance);
-        }
-    }
 }

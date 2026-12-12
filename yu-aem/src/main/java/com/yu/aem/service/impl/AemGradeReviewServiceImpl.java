@@ -23,8 +23,6 @@ import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.service.ISysMessageService;
 import com.yu.system.service.ISysTodoService;
-import com.yu.system.notify.MessagePushedEvent;
-import com.yu.system.notify.TodoPushedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import com.yu.system.service.ISysUserService;
 import com.yu.aem.mapper.AemGradeReviewMapper;
@@ -49,15 +47,15 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
     private static final Logger log = LoggerFactory.getLogger(AemGradeReviewServiceImpl.class);
 
     /** 业务类型标识（贯穿 Flowable businessKey、待办、消息） */
-    private static final String BUSINESS_TYPE = "gradeReview";
+    static final String BUSINESS_TYPE = "gradeReview";
     private static final String PROCESS_KEY = "aem-grade-review-flow";
 
     // 审批状态机：0待审/初审中 4待教务处终审 1通过 2驳回 3已撤销
-    private static final String ST_PENDING = "0";
-    private static final String ST_AA = "4";
-    private static final String ST_APPROVED = "1";
-    private static final String ST_REJECTED = "2";
-    private static final String ST_CANCELLED = "3";
+    static final String ST_PENDING = "0";
+    static final String ST_AA = "4";
+    static final String ST_APPROVED = "1";
+    static final String ST_REJECTED = "2";
+    static final String ST_CANCELLED = "3";
 
     @Autowired
     private AemGradeReviewMapper aemGradeReviewMapper;
@@ -116,7 +114,8 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
             throw new ServiceException("复核原因不能为空");
         }
         // 同一成绩不允许存在多笔审批中的变更申请
-        if (aemGradeReview.getGradeId() != null && hasPendingReview(aemGradeReview.getGradeId(), null))
+        if (aemGradeReview.getGradeId() != null
+                && AemGradeReviewFlowSupport.hasPendingReview(aemGradeReviewMapper, aemGradeReview.getGradeId(), null))
         {
             throw new ServiceException("该成绩已存在审批中的变更申请，不允许重复提交");
         }
@@ -198,7 +197,7 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
         // 如果通过且是成绩修改类型，回写成绩
         if (approved && "0".equals(review.getReviewType()) && review.getNewScore() != null)
         {
-            writeBackGrade(review);
+            AemGradeReviewFlowSupport.writeBackGrade(aemGradeRecordMapper, aemGradeRecordService, review);
         }
         return rows;
     }
@@ -223,12 +222,13 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
         {
             throw new ServiceException("仅待审状态的申请可提交进入流程");
         }
-        if (hasPendingReview(review.getGradeId(), reviewId))
+        if (AemGradeReviewFlowSupport.hasPendingReview(aemGradeReviewMapper, review.getGradeId(), reviewId))
         {
             throw new ServiceException("该成绩已存在审批中的变更申请，不允许重复提交");
         }
         String starter = SecurityUtils.getUsername();
-        String deptApprover = resolveDeptApprover(review, starter);
+        String deptApprover = AemGradeReviewFlowSupport.resolveDeptApprover(aemGradeReviewMapper,
+                aemGradeRecordMapper, review, starter, deptApproverConfig);
         String aaApprover = StringUtils.isNotEmpty(aaApproverConfig) ? aaApproverConfig : "admin";
 
         Map<String, Object> variables = new HashMap<>();
@@ -260,7 +260,8 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
         update.setUpdateTime(DateUtils.getNowDate());
         int rows = aemGradeReviewMapper.updateAemGradeReview(update);
 
-        notifyTodo(deptApprover, reviewId, "成绩变更待课程负责人初审（编号" + reviewId + "）",
+        AemGradeReviewNotifySupport.notifyTodo(sysUserService, eventPublisher, deptApprover, reviewId,
+                "成绩变更待课程负责人初审（编号" + reviewId + "）",
                 "您有一条成绩变更申请待初审，学生ID=" + review.getStudentId()
                         + "，原成绩=" + review.getOriginalScore() + " → 新成绩=" + review.getNewScore()
                         + "，原因：" + (review.getReviewReason() != null ? review.getReviewReason() : "无"));
@@ -293,7 +294,7 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
         {
             throw new ServiceException("驳回必须填写审批意见");
         }
-        completeActiveTask(review.getProcInstId(), approved, opinion);
+        AemGradeReviewFlowSupport.completeActiveTask(oaWorkflowService, review.getProcInstId(), approved, opinion);
         String assignee = SecurityUtils.getUsername();
         Date now = DateUtils.getNowDate();
 
@@ -313,7 +314,8 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
             {
                 update.setApproveStatus(ST_AA);
                 aemGradeReviewMapper.updateAemGradeReview(update);
-                notifyTodo(StringUtils.isNotEmpty(aaApproverConfig) ? aaApproverConfig : "admin",
+                AemGradeReviewNotifySupport.notifyTodo(sysUserService, eventPublisher,
+                        StringUtils.isNotEmpty(aaApproverConfig) ? aaApproverConfig : "admin",
                         reviewId, "成绩变更待教务处终审（编号" + reviewId + "）",
                         "成绩变更申请已通过课程负责人初审，待教务处终审。学生ID=" + review.getStudentId());
             }
@@ -321,10 +323,12 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
             {
                 update.setApproveStatus(ST_REJECTED);
                 aemGradeReviewMapper.updateAemGradeReview(update);
-                updateProcessInstanceStatus(review.getProcInstId(), "2");
-                notifyResult(review, "成绩变更申请被驳回",
+                AemGradeReviewFlowSupport.updateProcessInstanceStatus(oaProcessInstanceMapper,
+                        review.getProcInstId(), "2");
+                AemGradeReviewNotifySupport.notifyResult(sysUserService, eventPublisher, aemGradeReviewMapper, review,
+                        "成绩变更申请被驳回",
                         "您的成绩变更申请（编号" + reviewId + "）课程负责人初审未通过。意见：" + opinion, false);
-                completeTodos(reviewId);
+                AemGradeReviewNotifySupport.completeTodos(sysTodoService, reviewId);
             }
         }
         else
@@ -340,23 +344,27 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
                 // 成绩修改类通过时回写新成绩并重算GPA
                 if ("0".equals(review.getReviewType()) && review.getNewScore() != null)
                 {
-                    writeBackGrade(review);
+                    AemGradeReviewFlowSupport.writeBackGrade(aemGradeRecordMapper, aemGradeRecordService, review);
                 }
-                updateProcessInstanceStatus(review.getProcInstId(), "1");
-                notifyResult(review, "成绩变更申请已通过",
+                AemGradeReviewFlowSupport.updateProcessInstanceStatus(oaProcessInstanceMapper,
+                        review.getProcInstId(), "1");
+                AemGradeReviewNotifySupport.notifyResult(sysUserService, eventPublisher, aemGradeReviewMapper, review,
+                        "成绩变更申请已通过",
                         "您的成绩变更申请（编号" + reviewId + "）已审批通过"
                                 + ("0".equals(review.getReviewType()) ? "，成绩已更新为 " + review.getNewScore() + " 分。" : "。"),
                         true);
-                completeTodos(reviewId);
+                AemGradeReviewNotifySupport.completeTodos(sysTodoService, reviewId);
             }
             else
             {
                 update.setApproveStatus(ST_REJECTED);
                 aemGradeReviewMapper.updateAemGradeReview(update);
-                updateProcessInstanceStatus(review.getProcInstId(), "2");
-                notifyResult(review, "成绩变更申请被驳回",
+                AemGradeReviewFlowSupport.updateProcessInstanceStatus(oaProcessInstanceMapper,
+                        review.getProcInstId(), "2");
+                AemGradeReviewNotifySupport.notifyResult(sysUserService, eventPublisher, aemGradeReviewMapper, review,
+                        "成绩变更申请被驳回",
                         "您的成绩变更申请（编号" + reviewId + "）教务处终审未通过。意见：" + opinion, false);
-                completeTodos(reviewId);
+                AemGradeReviewNotifySupport.completeTodos(sysTodoService, reviewId);
             }
         }
         return 1;
@@ -393,7 +401,8 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
             {
                 log.warn("撤销流程实例失败（reviewId={}）：{}", reviewId, e.getMessage());
             }
-            updateProcessInstanceStatus(review.getProcInstId(), "3");
+            AemGradeReviewFlowSupport.updateProcessInstanceStatus(oaProcessInstanceMapper,
+                    review.getProcInstId(), "3");
         }
         AemGradeReview update = new AemGradeReview();
         update.setReviewId(reviewId);
@@ -403,7 +412,7 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
         update.setApproveOpinion("申请人撤销");
         update.setUpdateTime(DateUtils.getNowDate());
         int rows = aemGradeReviewMapper.updateAemGradeReview(update);
-        completeTodos(reviewId);
+        AemGradeReviewNotifySupport.completeTodos(sysTodoService, reviewId);
         return rows;
     }
 
@@ -416,251 +425,5 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
             return null;
         }
         return oaWorkflowService.getProcessInstanceDetail(review.getProcInstId());
-    }
-
-    // ========== 私有方法 ==========
-
-    /** 该成绩是否存在审批中（0/4）的其他申请 */
-    private boolean hasPendingReview(Long gradeId, Long excludeReviewId)
-    {
-        AemGradeReview query = new AemGradeReview();
-        query.setGradeId(gradeId);
-        List<AemGradeReview> list = aemGradeReviewMapper.selectAemGradeReviewList(query);
-        for (AemGradeReview r : list)
-        {
-            if ((ST_PENDING.equals(r.getApproveStatus()) || ST_AA.equals(r.getApproveStatus()))
-                    && (excludeReviewId == null || !excludeReviewId.equals(r.getReviewId())))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** 终审通过后回写成绩、置已复核并重算GPA（失败不影响审批落库） */
-    private void writeBackGrade(AemGradeReview review)
-    {
-        AemGradeRecord gradeRecord = aemGradeRecordMapper.selectAemGradeRecordByGradeId(review.getGradeId());
-        if (gradeRecord == null)
-        {
-            return;
-        }
-        gradeRecord.setTotalScore(review.getNewScore());
-        gradeRecord.setIsReviewed("1");
-        gradeRecord.setUpdateTime(DateUtils.getNowDate());
-        aemGradeRecordMapper.updateAemGradeRecord(gradeRecord);
-        try
-        {
-            aemGradeRecordService.calculateStudentGpa(review.getStudentId(), gradeRecord.getSemesterId(), null);
-        }
-        catch (Exception e)
-        {
-            log.warn("成绩变更后GPA重算失败（studentId={}）：{}", review.getStudentId(), e.getMessage());
-        }
-    }
-
-    /** 定位流程实例当前活动任务并完成（以任务实际办理人身份完成，兼容管理员代办） */
-    @SuppressWarnings("unchecked")
-    private void completeActiveTask(String procInstId, boolean approved, String comment)
-    {
-        Map<String, Object> detail = oaWorkflowService.getProcessInstanceDetail(procInstId);
-        if (detail == null)
-        {
-            throw new ServiceException("流程实例不存在或已结束");
-        }
-        List<Map<String, Object>> tasks = (List<Map<String, Object>>) detail.get("tasks");
-        Map<String, Object> active = null;
-        if (tasks != null)
-        {
-            for (Map<String, Object> t : tasks)
-            {
-                if (t.get("endTime") == null)
-                {
-                    active = t;
-                    break;
-                }
-            }
-        }
-        if (active == null)
-        {
-            throw new ServiceException("没有待处理的审批任务");
-        }
-        String taskId = String.valueOf(active.get("taskId"));
-        String assignee = active.get("assignee") != null ? String.valueOf(active.get("assignee")) : SecurityUtils.getUsername();
-        Map<String, Object> variables = new HashMap<>();
-        variables.put("approved", approved);
-        oaWorkflowService.completeTask(taskId, assignee, variables, comment);
-    }
-
-    /** 解析课程负责人初审人：课程最近开课教师登录名，无则取配置兑底 */
-    private String resolveDeptApprover(AemGradeReview review, String starter)
-    {
-        try
-        {
-            if (review.getCourseId() != null)
-            {
-                AemGradeRecord grade = aemGradeRecordMapper.selectAemGradeRecordByGradeId(review.getGradeId());
-                String login = aemGradeReviewMapper.selectCourseTeacherLogin(review.getCourseId(),
-                        grade != null ? grade.getSemesterId() : null);
-                if (StringUtils.isNotEmpty(login) && !login.equals(starter))
-                {
-                    return login;
-                }
-            }
-        }
-        catch (Exception e)
-        {
-            log.warn("解析课程负责人失败（reviewId={}）：{}", review.getReviewId(), e.getMessage());
-        }
-        return StringUtils.isNotEmpty(deptApproverConfig) ? deptApproverConfig : "admin";
-    }
-
-    private Long resolveUserId(String userName)
-    {
-        if (StringUtils.isEmpty(userName))
-        {
-            return null;
-        }
-        try
-        {
-            SysUser user = sysUserService.selectUserByUserName(userName);
-            return user != null ? user.getUserId() : null;
-        }
-        catch (Exception e)
-        {
-            log.warn("解析用户[{}]失败：{}", userName, e.getMessage());
-            return null;
-        }
-    }
-
-    /** 向审批人推送待办+消息（异常不阻断主流程） */
-    private void notifyTodo(String approver, Long reviewId, String title, String content)
-    {
-        try
-        {
-            Long receiverId = resolveUserId(approver);
-            if (receiverId == null)
-            {
-                return;
-            }
-            SysTodo todo = new SysTodo();
-            todo.setReceiverId(receiverId);
-            todo.setTodoType("1");
-            todo.setTitle(title);
-            todo.setBusinessType(BUSINESS_TYPE);
-            todo.setBusinessId(reviewId);
-            todo.setCreateBy(SecurityUtils.getUsername());
-            eventPublisher.publishEvent(new TodoPushedEvent(todo));
-
-            SysMessage msg = new SysMessage();
-            msg.setReceiverId(receiverId);
-            msg.setMsgType("1");
-            msg.setTitle(title);
-            msg.setContent(content);
-            msg.setBusinessType(BUSINESS_TYPE);
-            msg.setBusinessId(reviewId);
-            msg.setCreateBy(SecurityUtils.getUsername());
-            eventPublisher.publishEvent(new MessagePushedEvent(msg));
-        }
-        catch (Exception e)
-        {
-            log.error("成绩变更待办推送失败（reviewId={}）：{}", reviewId, e.getMessage());
-        }
-    }
-
-    /** 向申请人推送审批结果消息；通过时同步通知学生 */
-    private void notifyResult(AemGradeReview review, String title, String content, boolean alsoNotifyStudent)
-    {
-        try
-        {
-            Long receiverId = resolveUserId(review.getCreateBy());
-            if (receiverId != null)
-            {
-                SysMessage msg = new SysMessage();
-                msg.setReceiverId(receiverId);
-                msg.setMsgType("1");
-                msg.setTitle(title);
-                msg.setContent(content);
-                msg.setBusinessType(BUSINESS_TYPE);
-                msg.setBusinessId(review.getReviewId());
-                msg.setCreateBy(SecurityUtils.getUsername());
-                eventPublisher.publishEvent(new MessagePushedEvent(msg));
-            }
-        }
-        catch (Exception e)
-        {
-            log.error("成绩变更结果消息推送失败（reviewId={}）", review.getReviewId(), e);
-        }
-        if (alsoNotifyStudent && review.getStudentId() != null)
-        {
-            try
-            {
-                Long studentUserId = aemGradeReviewMapper.selectStudentUserId(review.getStudentId());
-                if (studentUserId == null)
-                {
-                    return;
-                }
-                SysMessage msg = new SysMessage();
-                msg.setReceiverId(studentUserId);
-                msg.setMsgType("0");
-                msg.setTitle("成绩变更通知");
-                msg.setContent("您的课程（ID=" + review.getCourseId() + "）成绩已变更为 "
-                        + review.getNewScore() + " 分（原 " + review.getOriginalScore() + " 分）。" + title + "。" )
-                ;
-                msg.setBusinessType(BUSINESS_TYPE);
-                msg.setBusinessId(review.getReviewId());
-                msg.setCreateBy(SecurityUtils.getUsername());
-                eventPublisher.publishEvent(new MessagePushedEvent(msg));
-            }
-            catch (Exception e)
-            {
-                log.error("成绩变更学生通知失败（reviewId={}）", review.getReviewId(), e);
-            }
-        }
-    }
-
-    /** 办结该申请相关的未办待办 */
-    private void completeTodos(Long reviewId)
-    {
-        try
-        {
-            SysTodo query = new SysTodo();
-            query.setBusinessType(BUSINESS_TYPE);
-            query.setStatus("0");
-            List<SysTodo> todos = sysTodoService.selectTodoList(query);
-            if (todos != null)
-            {
-                for (SysTodo t : todos)
-                {
-                    if (reviewId.equals(t.getBusinessId()))
-                    {
-                        sysTodoService.completeTodo(t.getTodoId(), t.getReceiverId());
-                    }
-                }
-            }
-        }
-        catch (Exception e)
-        {
-            log.error("办结成绩变更待办失败（reviewId={}）", reviewId, e);
-        }
-    }
-
-    private void updateProcessInstanceStatus(String procInstId, String status)
-    {
-        if (procInstId == null)
-        {
-            return;
-        }
-        OaProcessInstance query = new OaProcessInstance();
-        query.setProcInstId(procInstId);
-        List<OaProcessInstance> list = oaProcessInstanceMapper.selectOaProcessInstanceList(query);
-        if (!list.isEmpty())
-        {
-            OaProcessInstance instance = list.get(0);
-            instance.setProcessStatus(status);
-            instance.setEndTime(DateUtils.getNowDate());
-            instance.setUpdateTime(DateUtils.getNowDate());
-            oaProcessInstanceMapper.updateOaProcessInstance(instance);
-        }
     }
 }

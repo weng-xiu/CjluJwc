@@ -24,9 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.alibaba.fastjson2.JSON;
-import com.alibaba.fastjson2.JSONObject;
 import com.yu.common.constant.Constants;
-import com.yu.common.constant.GenConstants;
 import com.yu.common.core.text.CharsetKit;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.StringUtils;
@@ -65,7 +63,7 @@ public class GenTableServiceImpl implements IGenTableService
     public GenTable selectGenTableById(Long id)
     {
         GenTable genTable = genTableMapper.selectGenTableById(id);
-        setTableFromOptions(genTable);
+        GenTableSupport.setTableFromOptions(genTable);
         return genTable;
     }
 
@@ -216,9 +214,9 @@ public class GenTableServiceImpl implements IGenTableService
         // 查询表信息
         GenTable table = genTableMapper.selectGenTableById(tableId);
         // 设置主子表信息
-        setSubTable(table);
+        GenTableSupport.setSubTable(table, genTableMapper);
         // 设置主键列信息
-        setPkColumn(table);
+        GenTableSupport.setPkColumn(table);
         VelocityInitializer.initVelocity();
 
         VelocityContext context = VelocityUtils.prepareContext(table);
@@ -259,9 +257,9 @@ public class GenTableServiceImpl implements IGenTableService
         // 查询表信息
         GenTable table = genTableMapper.selectGenTableByName(tableName);
         // 设置主子表信息
-        setSubTable(table);
+        GenTableSupport.setSubTable(table, genTableMapper);
         // 设置主键列信息
-        setPkColumn(table);
+        GenTableSupport.setPkColumn(table);
 
         VelocityInitializer.initVelocity();
 
@@ -279,7 +277,7 @@ public class GenTableServiceImpl implements IGenTableService
                 tpl.merge(context, sw);
                 try
                 {
-                    String path = getGenPath(table, template);
+                    String path = GenTableSupport.getGenPath(table, template);
                     FileUtils.writeStringToFile(new File(path), sw.toString(), CharsetKit.UTF_8);
                 }
                 catch (IOException e)
@@ -377,9 +375,9 @@ public class GenTableServiceImpl implements IGenTableService
         // 查询表信息
         GenTable table = genTableMapper.selectGenTableByName(tableName);
         // 设置主子表信息
-        setSubTable(table);
+        GenTableSupport.setSubTable(table, genTableMapper);
         // 设置主键列信息
-        setPkColumn(table);
+        GenTableSupport.setPkColumn(table);
 
         VelocityInitializer.initVelocity();
 
@@ -444,34 +442,7 @@ public class GenTableServiceImpl implements IGenTableService
     @Override
     public void validateEdit(GenTable genTable)
     {
-        if (GenConstants.TPL_TREE.equals(genTable.getTplCategory()))
-        {
-            String options = JSON.toJSONString(genTable.getParams());
-            JSONObject paramsObj = JSON.parseObject(options);
-            if (StringUtils.isEmpty(paramsObj.getString(GenConstants.TREE_CODE)))
-            {
-                throw new ServiceException("树编码字段不能为空");
-            }
-            else if (StringUtils.isEmpty(paramsObj.getString(GenConstants.TREE_PARENT_CODE)))
-            {
-                throw new ServiceException("树父编码字段不能为空");
-            }
-            else if (StringUtils.isEmpty(paramsObj.getString(GenConstants.TREE_NAME)))
-            {
-                throw new ServiceException("树名称字段不能为空");
-            }
-        }
-        else if (GenConstants.TPL_SUB.equals(genTable.getTplCategory()))
-        {
-            if (StringUtils.isEmpty(genTable.getSubTableName()))
-            {
-                throw new ServiceException("关联子表的表名不能为空");
-            }
-            else if (StringUtils.isEmpty(genTable.getSubTableFkName()))
-            {
-                throw new ServiceException("子表关联的外键名不能为空");
-            }
-        }
+        GenTableSupport.validateEdit(genTable);
     }
 
     /**
@@ -481,33 +452,7 @@ public class GenTableServiceImpl implements IGenTableService
      */
     public void setPkColumn(GenTable table)
     {
-        for (GenTableColumn column : table.getColumns())
-        {
-            if (column.isPk())
-            {
-                table.setPkColumn(column);
-                break;
-            }
-        }
-        if (StringUtils.isNull(table.getPkColumn()))
-        {
-            table.setPkColumn(table.getColumns().get(0));
-        }
-        if (GenConstants.TPL_SUB.equals(table.getTplCategory()))
-        {
-            for (GenTableColumn column : table.getSubTable().getColumns())
-            {
-                if (column.isPk())
-                {
-                    table.getSubTable().setPkColumn(column);
-                    break;
-                }
-            }
-            if (StringUtils.isNull(table.getSubTable().getPkColumn()))
-            {
-                table.getSubTable().setPkColumn(table.getSubTable().getColumns().get(0));
-            }
-        }
+        GenTableSupport.setPkColumn(table);
     }
 
     /**
@@ -517,11 +462,7 @@ public class GenTableServiceImpl implements IGenTableService
      */
     public void setSubTable(GenTable table)
     {
-        String subTableName = table.getSubTableName();
-        if (StringUtils.isNotEmpty(subTableName))
-        {
-            table.setSubTable(genTableMapper.selectGenTableByName(subTableName));
-        }
+        GenTableSupport.setSubTable(table, genTableMapper);
     }
 
     /**
@@ -531,23 +472,7 @@ public class GenTableServiceImpl implements IGenTableService
      */
     public void setTableFromOptions(GenTable genTable)
     {
-        JSONObject paramsObj = JSON.parseObject(genTable.getOptions());
-        if (StringUtils.isNotNull(paramsObj))
-        {
-            String treeCode = paramsObj.getString(GenConstants.TREE_CODE);
-            String treeParentCode = paramsObj.getString(GenConstants.TREE_PARENT_CODE);
-            String treeName = paramsObj.getString(GenConstants.TREE_NAME);
-            Long parentMenuId = paramsObj.getLongValue(GenConstants.PARENT_MENU_ID);
-            String parentMenuName = paramsObj.getString(GenConstants.PARENT_MENU_NAME);
-            boolean isView = paramsObj.getBooleanValue(GenConstants.GEN_VIEW);
-
-            genTable.setTreeCode(treeCode);
-            genTable.setTreeParentCode(treeParentCode);
-            genTable.setTreeName(treeName);
-            genTable.setParentMenuId(parentMenuId);
-            genTable.setParentMenuName(parentMenuName);
-            genTable.setView(isView);
-        }
+        GenTableSupport.setTableFromOptions(genTable);
     }
 
     /**
@@ -559,11 +484,6 @@ public class GenTableServiceImpl implements IGenTableService
      */
     public static String getGenPath(GenTable table, String template)
     {
-        String genPath = table.getGenPath();
-        if (StringUtils.equals(genPath, "/"))
-        {
-            return System.getProperty("user.dir") + File.separator + "src" + File.separator + VelocityUtils.getFileName(template, table);
-        }
-        return genPath + File.separator + VelocityUtils.getFileName(template, table);
+        return GenTableSupport.getGenPath(table, template);
     }
 }
