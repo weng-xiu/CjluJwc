@@ -29,20 +29,11 @@ public final class HTMLFilter
     private static final Pattern P_QUOTED_ATTRIBUTES = Pattern.compile("([a-z0-9]+)=([\"'])(.*?)\\2", REGEX_FLAGS_SI);
     private static final Pattern P_UNQUOTED_ATTRIBUTES = Pattern.compile("([a-z0-9]+)(=)([^\"\\s']+)", REGEX_FLAGS_SI);
     private static final Pattern P_PROTOCOL = Pattern.compile("^([^:]+):", REGEX_FLAGS_SI);
-    private static final Pattern P_ENTITY = Pattern.compile("&#(\\d+);?");
-    private static final Pattern P_ENTITY_UNICODE = Pattern.compile("&#x([0-9a-f]+);?");
-    private static final Pattern P_ENCODE = Pattern.compile("%([0-9a-f]{2});?");
-    private static final Pattern P_VALID_ENTITIES = Pattern.compile("&([^&;]*)(?=(;|&|$))");
-    private static final Pattern P_VALID_QUOTES = Pattern.compile("(>|^)([^<]+?)(<|$)", Pattern.DOTALL);
     private static final Pattern P_END_ARROW = Pattern.compile("^>");
     private static final Pattern P_BODY_TO_END = Pattern.compile("<([^>]*?)(?=<|$)");
     private static final Pattern P_XML_CONTENT = Pattern.compile("(^|>)([^<]*?)(?=>)");
     private static final Pattern P_STRAY_LEFT_ARROW = Pattern.compile("<([^>]*?)(?=<|$)");
     private static final Pattern P_STRAY_RIGHT_ARROW = Pattern.compile("(^|>)([^<]*?)(?=>)");
-    private static final Pattern P_AMP = Pattern.compile("&");
-    private static final Pattern P_QUOTE = Pattern.compile("\"");
-    private static final Pattern P_LEFT_ARROW = Pattern.compile("<");
-    private static final Pattern P_RIGHT_ARROW = Pattern.compile(">");
     private static final Pattern P_BOTH_ARROWS = Pattern.compile("<>");
 
     // @xxx could grow large... maybe use sesat's ReferenceMap
@@ -174,17 +165,12 @@ public final class HTMLFilter
     // my versions of some PHP library functions
     public static String chr(final int decimal)
     {
-        return String.valueOf((char) decimal);
+        return HtmlEscapeSupport.chr(decimal);
     }
 
     public static String htmlSpecialChars(final String s)
     {
-        String result = s;
-        result = regexReplace(P_AMP, "&amp;", result);
-        result = regexReplace(P_QUOTE, "&quot;", result);
-        result = regexReplace(P_LEFT_ARROW, "&lt;", result);
-        result = regexReplace(P_RIGHT_ARROW, "&gt;", result);
-        return result;
+        return HtmlEscapeSupport.htmlSpecialChars(s);
     }
 
     // ---------------------------------------------------------------
@@ -249,10 +235,10 @@ public final class HTMLFilter
             //
             // try and form html
             //
-            s = regexReplace(P_END_ARROW, "", s);
+            s = HtmlEscapeSupport.regexReplace(P_END_ARROW, "", s);
             // 不追加结束标签
-            s = regexReplace(P_BODY_TO_END, "<$1>", s);
-            s = regexReplace(P_XML_CONTENT, "$1<$2", s);
+            s = HtmlEscapeSupport.regexReplace(P_BODY_TO_END, "<$1>", s);
+            s = HtmlEscapeSupport.regexReplace(P_XML_CONTENT, "$1<$2", s);
 
         }
         else
@@ -260,15 +246,15 @@ public final class HTMLFilter
             //
             // escape stray brackets
             //
-            s = regexReplace(P_STRAY_LEFT_ARROW, "&lt;$1", s);
-            s = regexReplace(P_STRAY_RIGHT_ARROW, "$1$2&gt;<", s);
+            s = HtmlEscapeSupport.regexReplace(P_STRAY_LEFT_ARROW, "&lt;$1", s);
+            s = HtmlEscapeSupport.regexReplace(P_STRAY_RIGHT_ARROW, "$1$2&gt;<", s);
 
             //
             // the last regexp causes '<>' entities to appear
             // (we need to do a lookahead assertion so that the last bracket can
             // be used in the next pass of the regexp)
             //
-            s = regexReplace(P_BOTH_ARROWS, "", s);
+            s = HtmlEscapeSupport.regexReplace(P_BOTH_ARROWS, "", s);
         }
 
         return s;
@@ -311,21 +297,15 @@ public final class HTMLFilter
             {
                 P_REMOVE_PAIR_BLANKS.putIfAbsent(tag, Pattern.compile("<" + tag + "(\\s[^>]*)?></" + tag + ">"));
             }
-            result = regexReplace(P_REMOVE_PAIR_BLANKS.get(tag), "", result);
+            result = HtmlEscapeSupport.regexReplace(P_REMOVE_PAIR_BLANKS.get(tag), "", result);
             if (!P_REMOVE_SELF_BLANKS.containsKey(tag))
             {
                 P_REMOVE_SELF_BLANKS.putIfAbsent(tag, Pattern.compile("<" + tag + "(\\s[^>]*)?/>"));
             }
-            result = regexReplace(P_REMOVE_SELF_BLANKS.get(tag), "", result);
+            result = HtmlEscapeSupport.regexReplace(P_REMOVE_SELF_BLANKS.get(tag), "", result);
         }
 
         return result;
-    }
-
-    private static String regexReplace(final Pattern regex_pattern, final String replacement, final String s)
-    {
-        Matcher m = regex_pattern.matcher(s);
-        return m.replaceAll(replacement);
     }
 
     private String processTag(final String s)
@@ -337,7 +317,7 @@ public final class HTMLFilter
             final String name = m.group(1).toLowerCase();
             if (allowed(name))
             {
-                if (!inArray(name, vSelfClosingTags))
+                if (!HtmlEscapeSupport.inArray(name, vSelfClosingTags))
                 {
                     if (vTagCounts.containsKey(name))
                     {
@@ -388,7 +368,7 @@ public final class HTMLFilter
 
                     if (allowedAttribute(name, paramName))
                     {
-                        if (inArray(paramName, vProtocolAtts))
+                        if (HtmlEscapeSupport.inArray(paramName, vProtocolAtts))
                         {
                             paramValue = processParamProtocol(paramValue);
                         }
@@ -397,12 +377,12 @@ public final class HTMLFilter
                     }
                 }
 
-                if (inArray(name, vSelfClosingTags))
+                if (HtmlEscapeSupport.inArray(name, vSelfClosingTags))
                 {
                     ending = " /";
                 }
 
-                if (inArray(name, vNeedClosingTags))
+                if (HtmlEscapeSupport.inArray(name, vNeedClosingTags))
                 {
                     ending = "";
                 }
@@ -442,12 +422,12 @@ public final class HTMLFilter
 
     private String processParamProtocol(String s)
     {
-        s = decodeEntities(s);
+        s = HtmlEscapeSupport.decodeEntities(s, vAllowedEntities, encodeQuotes);
         final Matcher m = P_PROTOCOL.matcher(s);
         if (m.find())
         {
             final String protocol = m.group(1);
-            if (!inArray(protocol, vAllowedProtocols))
+            if (!HtmlEscapeSupport.inArray(protocol, vAllowedProtocols))
             {
                 // bad protocol, turn into local anchor link instead
                 s = "#" + s.substring(protocol.length() + 1);
@@ -461,112 +441,9 @@ public final class HTMLFilter
         return s;
     }
 
-    private String decodeEntities(String s)
-    {
-        StringBuffer buf = new StringBuffer();
-
-        Matcher m = P_ENTITY.matcher(s);
-        while (m.find())
-        {
-            final String match = m.group(1);
-            final int decimal = Integer.decode(match).intValue();
-            m.appendReplacement(buf, Matcher.quoteReplacement(chr(decimal)));
-        }
-        m.appendTail(buf);
-        s = buf.toString();
-
-        buf = new StringBuffer();
-        m = P_ENTITY_UNICODE.matcher(s);
-        while (m.find())
-        {
-            final String match = m.group(1);
-            final int decimal = Integer.valueOf(match, 16).intValue();
-            m.appendReplacement(buf, Matcher.quoteReplacement(chr(decimal)));
-        }
-        m.appendTail(buf);
-        s = buf.toString();
-
-        buf = new StringBuffer();
-        m = P_ENCODE.matcher(s);
-        while (m.find())
-        {
-            final String match = m.group(1);
-            final int decimal = Integer.valueOf(match, 16).intValue();
-            m.appendReplacement(buf, Matcher.quoteReplacement(chr(decimal)));
-        }
-        m.appendTail(buf);
-        s = buf.toString();
-
-        s = validateEntities(s);
-        return s;
-    }
-
-    private String validateEntities(final String s)
-    {
-        StringBuffer buf = new StringBuffer();
-
-        // validate entities throughout the string
-        Matcher m = P_VALID_ENTITIES.matcher(s);
-        while (m.find())
-        {
-            final String one = m.group(1); // ([^&;]*)
-            final String two = m.group(2); // (?=(;|&|$))
-            m.appendReplacement(buf, Matcher.quoteReplacement(checkEntity(one, two)));
-        }
-        m.appendTail(buf);
-
-        return encodeQuotes(buf.toString());
-    }
-
-    private String encodeQuotes(final String s)
-    {
-        if (encodeQuotes)
-        {
-            StringBuffer buf = new StringBuffer();
-            Matcher m = P_VALID_QUOTES.matcher(s);
-            while (m.find())
-            {
-                final String one = m.group(1); // (>|^)
-                final String two = m.group(2); // ([^<]+?)
-                final String three = m.group(3); // (<|$)
-                // 不替换双引号为&quot;，防止json格式无效 regexReplace(P_QUOTE, "&quot;", two)
-                m.appendReplacement(buf, Matcher.quoteReplacement(one + two + three));
-            }
-            m.appendTail(buf);
-            return buf.toString();
-        }
-        else
-        {
-            return s;
-        }
-    }
-
-    private String checkEntity(final String preamble, final String term)
-    {
-
-        return ";".equals(term) && isValidEntity(preamble) ? '&' + preamble : "&amp;" + preamble;
-    }
-
-    private boolean isValidEntity(final String entity)
-    {
-        return inArray(entity, vAllowedEntities);
-    }
-
-    private static boolean inArray(final String s, final String[] array)
-    {
-        for (String item : array)
-        {
-            if (item != null && item.equals(s))
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private boolean allowed(final String name)
     {
-        return (vAllowed.isEmpty() || vAllowed.containsKey(name)) && !inArray(name, vDisallowed);
+        return (vAllowed.isEmpty() || vAllowed.containsKey(name)) && !HtmlEscapeSupport.inArray(name, vDisallowed);
     }
 
     private boolean allowedAttribute(final String name, final String paramName)

@@ -5,12 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -65,15 +63,12 @@ class StringUtilsTest
     }
 
     @Test
-    @DisplayName("isNull / isArray")
-    void isNullAndArray()
+    @DisplayName("isNull")
+    void isNull()
     {
         assertTrue(StringUtils.isNull(null));
         assertFalse(StringUtils.isNull(""));
         assertTrue(StringUtils.isNotNull(""));
-        assertTrue(StringUtils.isArray(new int[] { 1 }));
-        assertFalse(StringUtils.isArray("abc"));
-        assertFalse(StringUtils.isArray(null));
     }
 
     @Test
@@ -155,17 +150,16 @@ class StringUtilsTest
     }
 
     @Test
-    @DisplayName("str2List / str2Set：默认过滤空白项")
-    void str2ListSet()
+    @DisplayName("str2List：默认过滤空白项")
+    void str2List()
     {
         assertEquals(List.of("a", "b"), StringUtils.str2List("a,b", ","));
         assertEquals(List.of(), StringUtils.str2List(null, ","));
         assertEquals(List.of(), StringUtils.str2List("   ", ","), "纯空白整体判空");
 
-        assertEquals(List.of("a", "b"), StringUtils.str2List("a, ,b", ",", true, true), "空白项要被过滤");
-        assertEquals(List.of(" a", " b"), StringUtils.str2List(" a, b", ",", true, false), "trim=false 保留首尾空格");
-
-        assertEquals(Set.of("a", "b"), StringUtils.str2Set("a,b,a", ","), "set 天然去重");
+        assertEquals(List.of("a", "b"), StringFormatSupport.str2List("a, ,b", ",", true, true), "空白项要被过滤");
+        assertEquals(List.of(" a", " b"), StringFormatSupport.str2List(" a, b", ",", true, false),
+                "trim=false 保留首尾空格");
     }
 
     @Test
@@ -190,7 +184,6 @@ class StringUtilsTest
         assertTrue(StringUtils.startsWithIgnoreCase("abc", "AB"));
 
         assertTrue(StringUtils.endsWith("abc", "bc"));
-        assertTrue(StringUtils.endsWithAny("abc", "x", "bc"));
         assertTrue(StringUtils.endsWithIgnoreCase("abc", "BC"));
 
         assertTrue(StringUtils.equals("a", "a"));
@@ -237,26 +230,14 @@ class StringUtilsTest
     }
 
     @Test
-    @DisplayName("matches / isMatch：Ant 风格通配")
+    @DisplayName("matches：Ant 风格通配")
     void matches()
     {
-        assertTrue(StringUtils.isMatch("/sys/user/*", "/sys/user/list"));
-        assertFalse(StringUtils.isMatch("/sys/user/*", "/sys/user/list/1"), "* 不跨层级");
-        assertTrue(StringUtils.isMatch("/sys/**", "/sys/user/list/1"), "** 可跨层级");
-
         assertTrue(StringUtils.matches("/sys/user/list", List.of("/sys/user/*")));
         assertFalse(StringUtils.matches("/sys/user/list", List.of("/other/*")));
         assertFalse(StringUtils.matches(null, List.of("/sys/**")), "空串不匹配任何规则");
         assertFalse(StringUtils.matches("/a", Collections.emptyList()));
-    }
-
-    @Test
-    @DisplayName("lastStringDel：只删末尾一个字符")
-    void lastStringDel()
-    {
-        assertEquals("a,b", StringUtils.lastStringDel("a,b,", ","));
-        assertEquals("a,b", StringUtils.lastStringDel("a,b", ","), "不以分隔符结尾时原样返回");
-        assertEquals("a,b,", StringUtils.lastStringDel("a,b,,", ","), "注意：只删末尾 1 个字符，不是删整个 spit");
+        assertTrue(StringUtils.matches("/sys/user/list/1", List.of("/sys/**")), "** 可跨层级");
     }
 
     @Test
@@ -264,17 +245,8 @@ class StringUtilsTest
     void padl()
     {
         assertEquals("005", StringUtils.padl(5, 3));
-        assertEquals("00a", StringUtils.padl("a", 3, '0'));
-        assertEquals("bc", StringUtils.padl("abc", 2, '0'), "超长要保留尾部，学号截断依赖它");
-        assertEquals("000", StringUtils.padl((String) null, 3, '0'), "null 用补齐字符填满");
-    }
-
-    @Test
-    @DisplayName("cast：仅做类型擦除转换，不做校验")
-    void cast()
-    {
-        Object o = "abc";
-        assertEquals("abc", StringUtils.<String> cast(o));
-        assertEquals(Arrays.asList(1, 2), StringUtils.<List<Integer>> cast(Arrays.asList(1, 2)));
+        assertEquals("00a", StringNamingSupport.padl("a", 3, '0'));
+        assertEquals("bc", StringNamingSupport.padl("abc", 2, '0'), "超长要保留尾部，学号截断依赖它");
+        assertEquals("000", StringNamingSupport.padl(null, 3, '0'), "null 用补齐字符填满");
     }
 }

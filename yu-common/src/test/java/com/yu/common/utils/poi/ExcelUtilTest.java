@@ -14,7 +14,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -399,7 +398,7 @@ class ExcelUtilTest
         assertTrue(util.isSubList());
 
         ExcelUtil<ExcelUtilFixtures.BrokenSubListVo> broken = new ExcelUtil<>(ExcelUtilFixtures.BrokenSubListVo.class);
-        assertNull(broken.getSubMethod("details", ExcelUtilFixtures.BrokenSubListVo.class),
+        assertNull(ExcelFieldDiscovery.getSubMethod("details", ExcelUtilFixtures.BrokenSubListVo.class),
                 "getter 命名不符时返回 null，由调用方按 0 行处理");
     }
 
@@ -449,18 +448,6 @@ class ExcelUtilTest
         {
             new RuoYiConfig().setProfile(tempDir.toString());
         }
-    }
-
-    @Test
-    @DisplayName("parseDateToStr：同一实例反复调用不带状态（导出多行不会串日期）")
-    void parseDateToStrStateless()
-    {
-        ExcelUtil<ExportVo> util = new ExcelUtil<>(ExportVo.class);
-        Date one = DateUtils.parseDate("2020-01-02");
-        Date two = DateUtils.parseDate("2021-12-31");
-        assertEquals("2020-01-02", util.parseDateToStr("yyyy-MM-dd", one));
-        assertEquals("2021-12-31", util.parseDateToStr("yyyy-MM-dd", two));
-        assertEquals("2020-01-02", util.parseDateToStr("yyyy-MM-dd", one));
     }
 
     @Test
