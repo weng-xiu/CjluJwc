@@ -15,7 +15,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.web.domain.SubjectReportVo;
-import com.yu.web.service.ISubjectStatService;
+import com.yu.web.service.impl.SubjectStatServiceImpl;
 
 /**
  * 主题分析Controller（P3：学生结构 / 成绩分析 / 师资分析 + 师生数据上报导出）
@@ -30,7 +30,7 @@ import com.yu.web.service.ISubjectStatService;
 public class SysSubjectStatController extends BaseController
 {
     @Autowired
-    private ISubjectStatService subjectStatService;
+    private SubjectStatServiceImpl subjectStatService;
 
     /** 学生结构主题 */
     @PreAuthorize("@ss.hasPermi('system:subjectStat:list')")

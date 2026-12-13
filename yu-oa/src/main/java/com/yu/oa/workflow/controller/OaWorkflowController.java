@@ -32,9 +32,9 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.oa.workflow.domain.OaCountersignItem;
-import com.yu.oa.workflow.service.IOaCountersignService;
-import com.yu.oa.workflow.service.IOaProcessDiagramService;
-import com.yu.oa.workflow.service.IOaWorkflowService;
+import com.yu.oa.workflow.service.impl.OaCountersignServiceImpl;
+import com.yu.oa.workflow.service.impl.OaProcessDiagramServiceImpl;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 
 /**
  * OA 工作流管理 Controller
@@ -47,13 +47,13 @@ import com.yu.oa.workflow.service.IOaWorkflowService;
 public class OaWorkflowController extends BaseController
 {
     @Autowired
-    private IOaWorkflowService oaWorkflowService;
+    private OaWorkflowServiceImpl oaWorkflowService;
 
     @Autowired
-    private IOaCountersignService oaCountersignService;
+    private OaCountersignServiceImpl oaCountersignService;
 
     @Autowired
-    private IOaProcessDiagramService oaProcessDiagramService;
+    private OaProcessDiagramServiceImpl oaProcessDiagramService;
 
     /**
      * 上传并部署 BPMN 流程文件

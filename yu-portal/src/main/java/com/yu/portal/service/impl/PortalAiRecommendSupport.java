@@ -14,9 +14,9 @@ import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.TpmSelectionRound;
 import com.yu.tpm.domain.dto.ConflictWarning;
-import com.yu.tpm.service.ITpmCourseOfferingService;
-import com.yu.tpm.service.ITpmSelectionEnrollmentService;
-import com.yu.tpm.service.ITpmSelectionRoundService;
+import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
+import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
+import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
 
 /**
  * 门户 AI 选课推荐：硬约束复用 + 多信号加权（A-9：从 {@link PortalAiServiceImpl} 拆出）。
@@ -49,8 +49,8 @@ final class PortalAiRecommendSupport
     {
     }
 
-    static Map<String, Object> recommend(PortalAiMapper portalAiMapper, ITpmSelectionRoundService roundService,
-            ITpmCourseOfferingService offeringService, ITpmSelectionEnrollmentService enrollmentService,
+    static Map<String, Object> recommend(PortalAiMapper portalAiMapper, TpmSelectionRoundServiceImpl roundService,
+            TpmCourseOfferingServiceImpl offeringService, TpmSelectionEnrollmentServiceImpl enrollmentService,
             ISysConfigService configService, Long studentId)
     {
         Map<String, Object> result = new LinkedHashMap<>();

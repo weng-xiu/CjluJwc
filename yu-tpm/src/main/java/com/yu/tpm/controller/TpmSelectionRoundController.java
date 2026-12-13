@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.tpm.domain.TpmSelectionRound;
-import com.yu.tpm.service.ITpmSelectionRoundService;
+import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -33,7 +33,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class TpmSelectionRoundController extends BaseController
 {
     @Autowired
-    private ITpmSelectionRoundService tpmSelectionRoundService;
+    private TpmSelectionRoundServiceImpl tpmSelectionRoundService;
 
     @PreAuthorize("@ss.hasPermi('tpm:round:list')")
     @GetMapping("/list")

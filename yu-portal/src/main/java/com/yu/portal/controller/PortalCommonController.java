@@ -13,7 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.brm.domain.BrmSemester;
-import com.yu.brm.service.IBrmSemesterService;
+import com.yu.brm.service.impl.BrmSemesterServiceImpl;
 
 /**
  * 门户公共字典Controller（学期等轻量下拉，登录用户均可访问）
@@ -28,7 +28,7 @@ import com.yu.brm.service.IBrmSemesterService;
 public class PortalCommonController extends BaseController
 {
     @Autowired
-    private IBrmSemesterService brmSemesterService;
+    private BrmSemesterServiceImpl brmSemesterService;
 
     /** 学期下拉：启用学期按学期ID倒序（最新在前），仅回传下拉所需字段 */
     // S-11：显式标注为「登录即可读」，不再依赖扫描器默认豁免

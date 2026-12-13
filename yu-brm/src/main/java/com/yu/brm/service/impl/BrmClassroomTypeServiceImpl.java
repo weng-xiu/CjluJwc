@@ -10,7 +10,6 @@ import com.yu.brm.mapper.BrmClassroomTypeMapper;
 import com.yu.brm.mapper.BrmClassroomMapper;
 import com.yu.brm.domain.BrmClassroomType;
 import com.yu.brm.domain.BrmClassroom;
-import com.yu.brm.service.IBrmClassroomTypeService;
 
 /**
  * 教室类型Service业务层处理
@@ -19,7 +18,7 @@ import com.yu.brm.service.IBrmClassroomTypeService;
  * @date 2026-05-08
  */
 @Service
-public class BrmClassroomTypeServiceImpl implements IBrmClassroomTypeService 
+public class BrmClassroomTypeServiceImpl 
 {
     @Autowired
     private BrmClassroomTypeMapper brmClassroomTypeMapper;
@@ -27,19 +26,16 @@ public class BrmClassroomTypeServiceImpl implements IBrmClassroomTypeService
     @Autowired
     private BrmClassroomMapper brmClassroomMapper;
 
-    @Override
     public BrmClassroomType selectBrmClassroomTypeByTypeId(Long typeId)
     {
         return brmClassroomTypeMapper.selectBrmClassroomTypeByTypeId(typeId);
     }
 
-    @Override
     public List<BrmClassroomType> selectBrmClassroomTypeList(BrmClassroomType brmClassroomType)
     {
         return brmClassroomTypeMapper.selectBrmClassroomTypeList(brmClassroomType);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmClassroomType(BrmClassroomType brmClassroomType)
     {
@@ -55,7 +51,6 @@ public class BrmClassroomTypeServiceImpl implements IBrmClassroomTypeService
         return brmClassroomTypeMapper.insertBrmClassroomType(brmClassroomType);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBrmClassroomType(BrmClassroomType brmClassroomType)
     {
@@ -77,7 +72,6 @@ public class BrmClassroomTypeServiceImpl implements IBrmClassroomTypeService
         return brmClassroomTypeMapper.updateBrmClassroomType(brmClassroomType);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmClassroomTypeByTypeId(Long typeId)
     {
@@ -91,7 +85,6 @@ public class BrmClassroomTypeServiceImpl implements IBrmClassroomTypeService
         return brmClassroomTypeMapper.deleteBrmClassroomTypeByTypeId(typeId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmClassroomTypeByTypeIds(Long[] typeIds)
     {

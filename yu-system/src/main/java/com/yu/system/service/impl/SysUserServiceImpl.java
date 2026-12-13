@@ -20,7 +20,7 @@ import com.yu.common.core.redis.RedisCache;
 import com.yu.common.enums.UserStatus;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.text.StringUtils;
-import com.yu.brm.service.IBrmTeacherService;
+import com.yu.brm.service.impl.BrmTeacherServiceImpl;
 import com.yu.system.domain.SysPost;
 import com.yu.system.mapper.SysPostMapper;
 import com.yu.system.mapper.SysRoleMapper;
@@ -70,7 +70,7 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
     private RedisCache redisCache;
 
     @Autowired
-    private IBrmTeacherService brmTeacherService;
+    private BrmTeacherServiceImpl brmTeacherService;
 
     /** K1 合规③：字段级数据变更留痕服务（系统用户含教师，手机号/邮箱等个人信息修改须可追溯） */
     @Autowired

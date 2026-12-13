@@ -13,7 +13,6 @@ import com.yu.common.constant.ScheduleConstants;
 import com.yu.common.exception.job.TaskException;
 import com.yu.quartz.domain.SysJob;
 import com.yu.quartz.mapper.SysJobMapper;
-import com.yu.quartz.service.ISysJobService;
 import com.yu.quartz.util.CronUtils;
 import com.yu.quartz.util.ScheduleUtils;
 
@@ -23,7 +22,7 @@ import com.yu.quartz.util.ScheduleUtils;
  * @author ruoyi
  */
 @Service
-public class SysJobServiceImpl implements ISysJobService
+public class SysJobServiceImpl
 {
     @Autowired
     private Scheduler scheduler;
@@ -51,7 +50,6 @@ public class SysJobServiceImpl implements ISysJobService
      * @param job 调度信息
      * @return
      */
-    @Override
     public List<SysJob> selectJobList(SysJob job)
     {
         return jobMapper.selectJobList(job);
@@ -63,7 +61,6 @@ public class SysJobServiceImpl implements ISysJobService
      * @param jobId 调度任务ID
      * @return 调度任务对象信息
      */
-    @Override
     public SysJob selectJobById(Long jobId)
     {
         return jobMapper.selectJobById(jobId);
@@ -74,7 +71,6 @@ public class SysJobServiceImpl implements ISysJobService
      * 
      * @param job 调度信息
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int pauseJob(SysJob job) throws SchedulerException
     {
@@ -94,7 +90,6 @@ public class SysJobServiceImpl implements ISysJobService
      * 
      * @param job 调度信息
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int resumeJob(SysJob job) throws SchedulerException
     {
@@ -114,7 +109,6 @@ public class SysJobServiceImpl implements ISysJobService
      * 
      * @param job 调度信息
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteJob(SysJob job) throws SchedulerException
     {
@@ -134,7 +128,6 @@ public class SysJobServiceImpl implements ISysJobService
      * @param jobIds 需要删除的任务ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteJobByIds(Long[] jobIds) throws SchedulerException
     {
@@ -150,7 +143,6 @@ public class SysJobServiceImpl implements ISysJobService
      * 
      * @param job 调度信息
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int changeStatus(SysJob job) throws SchedulerException
     {
@@ -172,7 +164,6 @@ public class SysJobServiceImpl implements ISysJobService
      * 
      * @param job 调度信息
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean run(SysJob job) throws SchedulerException
     {
@@ -197,7 +188,6 @@ public class SysJobServiceImpl implements ISysJobService
      * 
      * @param job 调度信息 调度信息
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertJob(SysJob job) throws SchedulerException, TaskException
     {
@@ -215,7 +205,6 @@ public class SysJobServiceImpl implements ISysJobService
      * 
      * @param job 调度信息
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateJob(SysJob job) throws SchedulerException, TaskException
     {
@@ -253,7 +242,6 @@ public class SysJobServiceImpl implements ISysJobService
      * @param cronExpression 表达式
      * @return 结果
      */
-    @Override
     public boolean checkCronExpressionIsValid(String cronExpression)
     {
         return CronUtils.isValid(cronExpression);

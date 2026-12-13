@@ -24,7 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.portal.domain.PortalNotice;
-import com.yu.portal.service.IPortalNoticeService;
+import com.yu.portal.service.impl.PortalNoticeServiceImpl;
 
 /**
  * 教务通知前台接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -36,7 +36,7 @@ import com.yu.portal.service.IPortalNoticeService;
 class PortalNoticeFrontControllerMockMvcTest {
 
     @Mock
-    private IPortalNoticeService portalNoticeService;
+    private PortalNoticeServiceImpl portalNoticeService;
 
     @InjectMocks
     private PortalNoticeFrontController controller;

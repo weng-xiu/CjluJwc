@@ -30,7 +30,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.oa.domain.OaMeeting;
 import com.yu.oa.domain.OaMeetingMinutes;
 import com.yu.oa.domain.OaMeetingParticipant;
-import com.yu.oa.service.IOaMeetingService;
+import com.yu.oa.service.impl.OaMeetingServiceImpl;
 
 /**
  * OA 会议管理接口层测试（Q1 第五批：MockMvc standalone）。
@@ -42,7 +42,7 @@ import com.yu.oa.service.IOaMeetingService;
 class OaMeetingControllerMockMvcTest {
 
     @Mock
-    private IOaMeetingService oaMeetingService;
+    private OaMeetingServiceImpl oaMeetingService;
 
     @InjectMocks
     private OaMeetingController controller;

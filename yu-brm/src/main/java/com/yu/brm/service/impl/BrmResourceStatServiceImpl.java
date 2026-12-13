@@ -10,7 +10,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.yu.brm.mapper.BrmResourceStatMapper;
-import com.yu.brm.service.IBrmResourceStatService;
 
 /**
  * 资源利用分析Service业务层处理（B2）
@@ -19,7 +18,7 @@ import com.yu.brm.service.IBrmResourceStatService;
  * @date 2026-09-21
  */
 @Service
-public class BrmResourceStatServiceImpl implements IBrmResourceStatService
+public class BrmResourceStatServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(BrmResourceStatServiceImpl.class);
 
@@ -38,7 +37,6 @@ public class BrmResourceStatServiceImpl implements IBrmResourceStatService
     @Value("${brm.maintenance.dueDays:180}")
     private int maintenanceDueDays;
 
-    @Override
     public Map<String, Object> overview(Long semesterId)
     {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -100,7 +98,6 @@ public class BrmResourceStatServiceImpl implements IBrmResourceStatService
         return result;
     }
 
-    @Override
     public List<Map<String, Object>> classroomUtilization(Long semesterId, Long buildingId)
     {
         List<Map<String, Object>> list = brmResourceStatMapper.classroomUtilization(semesterId, buildingId);
@@ -118,14 +115,12 @@ public class BrmResourceStatServiceImpl implements IBrmResourceStatService
         return list;
     }
 
-    @Override
     public List<Map<String, Object>> teacherWorkload(Long semesterId)
     {
         List<Map<String, Object>> list = brmResourceStatMapper.teacherWorkload(semesterId);
         return list == null ? new ArrayList<>() : list;
     }
 
-    @Override
     public List<Map<String, Object>> maintenanceDue()
     {
         List<Map<String, Object>> list = brmResourceStatMapper.maintenanceDueList(maintenanceDueDays);

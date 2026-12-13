@@ -25,7 +25,6 @@ import com.yu.tpm.domain.TpmSchedule;
 import com.yu.tpm.domain.TpmScheduleAdjustment;
 import com.yu.tpm.mapper.TpmScheduleAdjustmentMapper;
 import com.yu.tpm.mapper.TpmScheduleMapper;
-import com.yu.tpm.service.ITpmScheduleAdjustmentService;
 
 /**
  * 调停课申请Service业务层处理
@@ -34,7 +33,7 @@ import com.yu.tpm.service.ITpmScheduleAdjustmentService;
  * @date 2026-05-09
  */
 @Service
-public class TpmScheduleAdjustmentServiceImpl implements ITpmScheduleAdjustmentService 
+public class TpmScheduleAdjustmentServiceImpl 
 {
     private static final Logger log = LoggerFactory.getLogger(TpmScheduleAdjustmentServiceImpl.class);
 
@@ -60,20 +59,17 @@ public class TpmScheduleAdjustmentServiceImpl implements ITpmScheduleAdjustmentS
     @Value("${tpm.adjust.approver:admin}")
     private String adjustApprover;
 
-    @Override
     public TpmScheduleAdjustment selectTpmScheduleAdjustmentByAdjustId(Long adjustId)
     {
         return tpmScheduleAdjustmentMapper.selectTpmScheduleAdjustmentByAdjustId(adjustId);
     }
 
-    @Override
     public List<TpmScheduleAdjustment> selectTpmScheduleAdjustmentList(TpmScheduleAdjustment tpmScheduleAdjustment)
     {
         return tpmScheduleAdjustmentMapper.selectTpmScheduleAdjustmentList(tpmScheduleAdjustment);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int insertTpmScheduleAdjustment(TpmScheduleAdjustment tpmScheduleAdjustment)
     {
         tpmScheduleAdjustment.setCreateTime(DateUtils.getNowDate());
@@ -93,7 +89,6 @@ public class TpmScheduleAdjustmentServiceImpl implements ITpmScheduleAdjustmentS
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int cancelByApplicant(Long adjustId, String operator)
     {
         TpmScheduleAdjustment adjustment = tpmScheduleAdjustmentMapper
@@ -120,7 +115,6 @@ public class TpmScheduleAdjustmentServiceImpl implements ITpmScheduleAdjustmentS
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int updateTpmScheduleAdjustment(TpmScheduleAdjustment tpmScheduleAdjustment)
     {
         tpmScheduleAdjustment.setUpdateTime(DateUtils.getNowDate());
@@ -128,21 +122,18 @@ public class TpmScheduleAdjustmentServiceImpl implements ITpmScheduleAdjustmentS
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmScheduleAdjustmentByAdjustId(Long adjustId)
     {
         return tpmScheduleAdjustmentMapper.deleteTpmScheduleAdjustmentByAdjustId(adjustId);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmScheduleAdjustmentByAdjustIds(Long[] adjustIds)
     {
         return tpmScheduleAdjustmentMapper.deleteTpmScheduleAdjustmentByAdjustIds(adjustIds);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public void approve(Long adjustId, String approveComment)
     {
         TpmScheduleAdjustment adjustment = tpmScheduleAdjustmentMapper
@@ -239,7 +230,6 @@ public class TpmScheduleAdjustmentServiceImpl implements ITpmScheduleAdjustmentS
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public void reject(Long adjustId, String approveComment)
     {
         TpmScheduleAdjustment adjustment = tpmScheduleAdjustmentMapper

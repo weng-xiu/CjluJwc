@@ -15,7 +15,7 @@ import com.yu.tpm.mapper.TpmCourseLibraryMapper;
 import com.yu.tpm.mapper.TpmCourseOfferingMapper;
 import com.yu.tpm.mapper.TpmScheduleMapper;
 import com.yu.tpm.mapper.TpmSelectionEnrollmentMapper;
-import com.yu.tpm.service.ITpmSelectionRuleService;
+import com.yu.tpm.service.impl.TpmSelectionRuleServiceImpl;
 
 /**
  * 选课冲突检测与排课时间描述（A-9：从 {@link TpmSelectionEnrollmentServiceImpl} 拆出）。
@@ -43,7 +43,7 @@ final class SelectionConflictSupport
      */
     static List<ConflictWarning> checkSelectionConflicts(TpmSelectionEnrollmentMapper enrollmentMapper,
             TpmScheduleMapper scheduleMapper, TpmCourseOfferingMapper offeringMapper,
-            TpmCourseLibraryMapper libraryMapper, ITpmSelectionRuleService ruleService, double maxCredits,
+            TpmCourseLibraryMapper libraryMapper, TpmSelectionRuleServiceImpl ruleService, double maxCredits,
             Long studentId, Long courseOfferingId, Long roundId)
     {
         List<ConflictWarning> warnings = new ArrayList<>();

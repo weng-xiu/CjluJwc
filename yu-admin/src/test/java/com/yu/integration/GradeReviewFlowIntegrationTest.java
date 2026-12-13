@@ -23,7 +23,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.yu.aem.domain.AemGradeReview;
-import com.yu.aem.service.IAemGradeReviewService;
+import com.yu.aem.service.impl.AemGradeReviewServiceImpl;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
@@ -58,7 +58,7 @@ class GradeReviewFlowIntegrationTest extends AbstractIntegrationTest
     private static final String PROCESS_KEY = "aem-grade-review-flow";
 
     @Autowired
-    private IAemGradeReviewService gradeReviewService;
+    private AemGradeReviewServiceImpl gradeReviewService;
 
     @Autowired
     private RuntimeService runtimeService;

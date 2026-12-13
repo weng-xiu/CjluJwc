@@ -22,12 +22,12 @@ import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemEvaluationQuestion;
 import com.yu.aem.domain.AemEvaluationQuestionnaire;
 import com.yu.aem.domain.AemEvaluationResult;
-import com.yu.aem.service.IAemEvaluationQuestionService;
-import com.yu.aem.service.IAemEvaluationQuestionnaireService;
-import com.yu.aem.service.IAemEvaluationResultService;
-import com.yu.aem.service.IAemEvaluationStatService;
+import com.yu.aem.service.impl.AemEvaluationQuestionServiceImpl;
+import com.yu.aem.service.impl.AemEvaluationQuestionnaireServiceImpl;
+import com.yu.aem.service.impl.AemEvaluationResultServiceImpl;
+import com.yu.aem.service.impl.AemEvaluationStatServiceImpl;
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.service.IBrmTeacherService;
+import com.yu.brm.service.impl.BrmTeacherServiceImpl;
 
 /**
  * 评教门户Controller（学生评教入口 + 教师评教结果查询）
@@ -40,19 +40,19 @@ import com.yu.brm.service.IBrmTeacherService;
 public class PortalEvaluationController extends BaseController
 {
     @Autowired
-    private IAemEvaluationQuestionnaireService aemEvaluationQuestionnaireService;
+    private AemEvaluationQuestionnaireServiceImpl aemEvaluationQuestionnaireService;
 
     @Autowired
-    private IAemEvaluationQuestionService aemEvaluationQuestionService;
+    private AemEvaluationQuestionServiceImpl aemEvaluationQuestionService;
 
     @Autowired
-    private IAemEvaluationResultService aemEvaluationResultService;
+    private AemEvaluationResultServiceImpl aemEvaluationResultService;
 
     @Autowired
-    private IAemEvaluationStatService aemEvaluationStatService;
+    private AemEvaluationStatServiceImpl aemEvaluationStatService;
 
     @Autowired
-    private IBrmTeacherService brmTeacherService;
+    private BrmTeacherServiceImpl brmTeacherService;
 
     /** 学生端：待评教问卷列表（附带当前用户 completed 标记） */
     @PreAuthorize("@ss.hasPermi('portal:evaluation:list')")

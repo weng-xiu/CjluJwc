@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.tpm.domain.TpmSchedule;
-import com.yu.tpm.service.ITpmScheduleService;
+import com.yu.tpm.service.impl.TpmScheduleServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -33,7 +33,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class TpmScheduleController extends BaseController
 {
     @Autowired
-    private ITpmScheduleService tpmScheduleService;
+    private TpmScheduleServiceImpl tpmScheduleService;
 
     @PreAuthorize("@ss.hasPermi('tpm:schedule:list')")
     @GetMapping("/list")

@@ -11,7 +11,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.aem.mapper.AemEvaluationResultMapper;
 import com.yu.aem.domain.AemEvaluationResult;
-import com.yu.aem.service.IAemEvaluationResultService;
 
 /**
  * 评教结果Service业务层处理
@@ -20,26 +19,23 @@ import com.yu.aem.service.IAemEvaluationResultService;
  * @date 2026-05-11
  */
 @Service
-public class AemEvaluationResultServiceImpl implements IAemEvaluationResultService
+public class AemEvaluationResultServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(AemEvaluationResultServiceImpl.class);
 
     @Autowired
     private AemEvaluationResultMapper aemEvaluationResultMapper;
 
-    @Override
     public AemEvaluationResult selectAemEvaluationResultByResultId(Long resultId)
     {
         return aemEvaluationResultMapper.selectAemEvaluationResultByResultId(resultId);
     }
 
-    @Override
     public List<AemEvaluationResult> selectAemEvaluationResultList(AemEvaluationResult aemEvaluationResult)
     {
         return aemEvaluationResultMapper.selectAemEvaluationResultList(aemEvaluationResult);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertAemEvaluationResult(AemEvaluationResult aemEvaluationResult)
     {
@@ -47,7 +43,6 @@ public class AemEvaluationResultServiceImpl implements IAemEvaluationResultServi
         return aemEvaluationResultMapper.insertAemEvaluationResult(aemEvaluationResult);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateAemEvaluationResult(AemEvaluationResult aemEvaluationResult)
     {
@@ -55,14 +50,12 @@ public class AemEvaluationResultServiceImpl implements IAemEvaluationResultServi
         return aemEvaluationResultMapper.updateAemEvaluationResult(aemEvaluationResult);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemEvaluationResultByResultId(Long resultId)
     {
         return aemEvaluationResultMapper.deleteAemEvaluationResultByResultId(resultId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemEvaluationResultByResultIds(Long[] resultIds)
     {
@@ -72,7 +65,6 @@ public class AemEvaluationResultServiceImpl implements IAemEvaluationResultServi
     /**
      * 按教师和课程聚合评教结果
      */
-    @Override
     public Map<String, Object> aggregateByTeacher(Long teacherId, Long courseId)
     {
         Map<String, Object> result = new HashMap<>();

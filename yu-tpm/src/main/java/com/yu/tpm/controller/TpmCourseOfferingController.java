@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.tpm.domain.TpmCourseOffering;
-import com.yu.tpm.service.ITpmCourseOfferingService;
+import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -33,7 +33,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class TpmCourseOfferingController extends BaseController
 {
     @Autowired
-    private ITpmCourseOfferingService tpmCourseOfferingService;
+    private TpmCourseOfferingServiceImpl tpmCourseOfferingService;
 
     @PreAuthorize("@ss.hasPermi('tpm:offering:list')")
     @GetMapping("/list")

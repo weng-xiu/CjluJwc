@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.tpm.domain.TpmSelectionRule;
-import com.yu.tpm.service.ITpmSelectionRuleService;
+import com.yu.tpm.service.impl.TpmSelectionRuleServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -33,7 +33,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class TpmSelectionRuleController extends BaseController
 {
     @Autowired
-    private ITpmSelectionRuleService tpmSelectionRuleService;
+    private TpmSelectionRuleServiceImpl tpmSelectionRuleService;
 
     @PreAuthorize("@ss.hasPermi('tpm:rule:list')")
     @GetMapping("/list")

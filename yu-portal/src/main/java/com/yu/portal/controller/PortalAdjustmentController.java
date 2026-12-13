@@ -23,9 +23,9 @@ import com.yu.portal.security.PortalAdjustmentApproverPolicy;
 import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSchedule;
 import com.yu.tpm.domain.TpmScheduleAdjustment;
-import com.yu.tpm.service.ITpmCourseOfferingService;
-import com.yu.tpm.service.ITpmScheduleAdjustmentService;
-import com.yu.tpm.service.ITpmScheduleService;
+import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
+import com.yu.tpm.service.impl.TpmScheduleAdjustmentServiceImpl;
+import com.yu.tpm.service.impl.TpmScheduleServiceImpl;
 
 /**
  * 调停课申请门户Controller（教师端，P6：申请—审批—进度查询—结果通知闭环）
@@ -43,13 +43,13 @@ public class PortalAdjustmentController extends BaseController
     private static final List<String> ALLOWED_ADJUST_TYPES = Arrays.asList("1", "2", "3");
 
     @Autowired
-    private ITpmScheduleAdjustmentService tpmScheduleAdjustmentService;
+    private TpmScheduleAdjustmentServiceImpl tpmScheduleAdjustmentService;
 
     @Autowired
-    private ITpmScheduleService tpmScheduleService;
+    private TpmScheduleServiceImpl tpmScheduleService;
 
     @Autowired
-    private ITpmCourseOfferingService tpmCourseOfferingService;
+    private TpmCourseOfferingServiceImpl tpmCourseOfferingService;
 
     /** 调停课审批人策略：admin / portal:adjustment:approve 权限字符 / tpm.adjust.approver(s) 配置名单 */
     @Autowired

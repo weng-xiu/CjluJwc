@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.tpm.domain.TpmCreditStructure;
-import com.yu.tpm.service.ITpmCreditStructureService;
+import com.yu.tpm.service.impl.TpmCreditStructureServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -33,7 +33,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class TpmCreditStructureController extends BaseController
 {
     @Autowired
-    private ITpmCreditStructureService tpmCreditStructureService;
+    private TpmCreditStructureServiceImpl tpmCreditStructureService;
 
     @PreAuthorize("@ss.hasPermi('tpm:credit:list')")
     @GetMapping("/list")

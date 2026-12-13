@@ -32,7 +32,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.tpm.domain.dto.AvailableClassroom;
 import com.yu.tpm.domain.dto.ScheduleConflict;
-import com.yu.tpm.service.IScheduleOptimizationService;
+import com.yu.tpm.service.impl.ScheduleOptimizationServiceImpl;
 
 /**
  * 排课优化接口层测试（Q1 第三批：MockMvc standalone）。
@@ -44,7 +44,7 @@ import com.yu.tpm.service.IScheduleOptimizationService;
 class ScheduleOptimizationControllerMockMvcTest {
 
     @Mock
-    private IScheduleOptimizationService scheduleOptimizationService;
+    private ScheduleOptimizationServiceImpl scheduleOptimizationService;
 
     @InjectMocks
     private ScheduleOptimizationController controller;

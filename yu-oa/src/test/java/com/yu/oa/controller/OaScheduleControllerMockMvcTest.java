@@ -26,7 +26,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.oa.domain.OaSchedule;
-import com.yu.oa.service.IOaScheduleService;
+import com.yu.oa.service.impl.OaScheduleServiceImpl;
 
 /**
  * OA 日程安排接口层测试（Q1 第五批：MockMvc standalone）。
@@ -38,7 +38,7 @@ import com.yu.oa.service.IOaScheduleService;
 class OaScheduleControllerMockMvcTest {
 
     @Mock
-    private IOaScheduleService oaScheduleService;
+    private OaScheduleServiceImpl oaScheduleService;
 
     @InjectMocks
     private OaScheduleController controller;

@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.aem.domain.AemExamSeat;
-import com.yu.aem.service.IAemExamSeatService;
+import com.yu.aem.service.impl.AemExamSeatServiceImpl;
 
 /**
  * 考场座位编排接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -41,7 +41,7 @@ import com.yu.aem.service.IAemExamSeatService;
 class AemExamSeatControllerMockMvcTest {
 
     @Mock
-    private IAemExamSeatService aemExamSeatService;
+    private AemExamSeatServiceImpl aemExamSeatService;
 
     @InjectMocks
     private AemExamSeatController controller;

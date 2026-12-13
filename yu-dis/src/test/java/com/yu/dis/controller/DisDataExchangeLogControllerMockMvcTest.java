@@ -25,7 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.dis.domain.DisDataExchangeLog;
-import com.yu.dis.service.IDisDataExchangeLogService;
+import com.yu.dis.service.impl.DisDataExchangeLogServiceImpl;
 
 /**
  * 数据交换日志接口层测试（Q1 第十六批：MockMvc standalone，覆盖 yu-dis 长尾日志控制器）。
@@ -38,7 +38,7 @@ import com.yu.dis.service.IDisDataExchangeLogService;
 class DisDataExchangeLogControllerMockMvcTest {
 
     @Mock
-    private IDisDataExchangeLogService disDataExchangeLogService;
+    private DisDataExchangeLogServiceImpl disDataExchangeLogService;
 
     @InjectMocks
     private DisDataExchangeLogController controller;

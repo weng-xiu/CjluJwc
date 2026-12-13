@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.dis.domain.DisInterfaceConfig;
-import com.yu.dis.service.IDisInterfaceConfigService;
+import com.yu.dis.service.impl.DisInterfaceConfigServiceImpl;
 
 /**
  * 接口配置接口层测试（Q1 第十五批：MockMvc standalone，覆盖 yu-dis 接口配置控制器）。
@@ -42,7 +42,7 @@ import com.yu.dis.service.IDisInterfaceConfigService;
 class DisInterfaceConfigControllerMockMvcTest {
 
     @Mock
-    private IDisInterfaceConfigService disInterfaceConfigService;
+    private DisInterfaceConfigServiceImpl disInterfaceConfigService;
 
     @InjectMocks
     private DisInterfaceConfigController controller;

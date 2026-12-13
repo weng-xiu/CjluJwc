@@ -40,7 +40,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.yu.aem.domain.AemGradeRecord;
-import com.yu.aem.service.IAemGradeRecordService;
+import com.yu.aem.service.impl.AemGradeRecordServiceImpl;
 import com.yu.aem.task.AemGradeImportTaskHandler;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
@@ -59,7 +59,7 @@ import com.yu.common.office.OfficeTaskService;
 class AemGradeRecordControllerMockMvcTest {
 
     @Mock
-    private IAemGradeRecordService aemGradeRecordService;
+    private AemGradeRecordServiceImpl aemGradeRecordService;
 
     @Mock
     private OfficeTaskService officeTaskService;

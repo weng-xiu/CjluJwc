@@ -21,7 +21,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemGradeImportResult;
 import com.yu.aem.domain.AemGradeRecord;
-import com.yu.aem.service.IAemGradeRecordService;
+import com.yu.aem.service.impl.AemGradeRecordServiceImpl;
 import com.yu.aem.task.AemGradeImportTaskHandler;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.office.OfficeTask;
@@ -40,7 +40,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class AemGradeRecordController extends BaseController
 {
     @Autowired
-    private IAemGradeRecordService aemGradeRecordService;
+    private AemGradeRecordServiceImpl aemGradeRecordService;
 
     @Autowired
     private OfficeTaskService officeTaskService;

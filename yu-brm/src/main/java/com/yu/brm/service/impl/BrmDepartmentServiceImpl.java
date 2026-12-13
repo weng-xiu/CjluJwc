@@ -14,7 +14,6 @@ import com.yu.brm.mapper.BrmDepartmentMapper;
 import com.yu.brm.mapper.BrmMajorMapper;
 import com.yu.brm.domain.BrmDepartment;
 import com.yu.brm.domain.BrmMajor;
-import com.yu.brm.service.IBrmDepartmentService;
 import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.utils.text.StringUtils;
 
@@ -25,7 +24,7 @@ import com.yu.common.utils.text.StringUtils;
  * @date 2026-05-08
  */
 @Service
-public class BrmDepartmentServiceImpl implements IBrmDepartmentService 
+public class BrmDepartmentServiceImpl 
 {
     @Autowired
     private BrmDepartmentMapper brmDepartmentMapper;
@@ -33,25 +32,21 @@ public class BrmDepartmentServiceImpl implements IBrmDepartmentService
     @Autowired
     private BrmMajorMapper brmMajorMapper;
 
-    @Override
     public BrmDepartment selectBrmDepartmentByDeptId(Long deptId)
     {
         return brmDepartmentMapper.selectBrmDepartmentByDeptId(deptId);
     }
 
-    @Override
     public List<BrmDepartment> selectBrmDepartmentList(BrmDepartment brmDepartment)
     {
         return brmDepartmentMapper.selectBrmDepartmentList(brmDepartment);
     }
 
-    @Override
     public List<BrmDepartment> selectChildrenDeptById(Long deptId)
     {
         return brmDepartmentMapper.selectChildrenDeptById(deptId);
     }
 
-    @Override
     public String checkDeptNameUnique(BrmDepartment dept)
     {
         Long deptId = StringUtils.isNull(dept.getDeptId()) ? -1L : dept.getDeptId();
@@ -63,14 +58,12 @@ public class BrmDepartmentServiceImpl implements IBrmDepartmentService
         return "1";
     }
 
-    @Override
     public boolean checkDeptExistUser(Long deptId)
     {
         int result = brmDepartmentMapper.checkDeptExistUser(deptId);
         return result > 0;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmDepartment(BrmDepartment dept)
     {
@@ -93,7 +86,6 @@ public class BrmDepartmentServiceImpl implements IBrmDepartmentService
         return brmDepartmentMapper.insertBrmDepartment(dept);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBrmDepartment(BrmDepartment dept)
     {
@@ -129,7 +121,6 @@ public class BrmDepartmentServiceImpl implements IBrmDepartmentService
         }
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmDepartmentByDeptId(Long deptId)
     {
@@ -143,7 +134,6 @@ public class BrmDepartmentServiceImpl implements IBrmDepartmentService
         return brmDepartmentMapper.deleteBrmDepartmentByDeptId(deptId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmDepartmentByDeptIds(Long[] deptIds)
     {
@@ -172,7 +162,6 @@ public class BrmDepartmentServiceImpl implements IBrmDepartmentService
      * 全量同步：清空 brm_department 后，将 sys_dept（部门管理）整树灌入 brm_department（院系管理），
      * 共享同一 dept_id，零风险。dept_code 由 dept_id 生成。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int syncFromSysDept()
     {
@@ -207,7 +196,6 @@ public class BrmDepartmentServiceImpl implements IBrmDepartmentService
     /**
      * 单条 upsert：部门增改时，将对应部门同步到 brm_department
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int upsertFromSysDept(SysDept s)
     {
@@ -251,7 +239,6 @@ public class BrmDepartmentServiceImpl implements IBrmDepartmentService
     /**
      * 单条删除：部门删除时，同步逻辑删除 brm_department 对应记录
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteByDeptId(Long deptId)
     {

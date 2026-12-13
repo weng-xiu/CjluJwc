@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
-import com.yu.aem.service.IAemEvaluationStatService;
+import com.yu.aem.service.impl.AemEvaluationStatServiceImpl;
 
 /**
  * 评教统计Controller（A6：多维统计与反馈分析）
@@ -23,7 +23,7 @@ import com.yu.aem.service.IAemEvaluationStatService;
 public class AemEvaluationStatController extends BaseController
 {
     @Autowired
-    private IAemEvaluationStatService aemEvaluationStatService;
+    private AemEvaluationStatServiceImpl aemEvaluationStatService;
 
     /** 总览：核心指标 + 分数段分布 */
     @PreAuthorize("@ss.hasPermi('aem:evaluationStat:list')")

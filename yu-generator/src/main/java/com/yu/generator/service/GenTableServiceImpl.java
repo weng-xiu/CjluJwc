@@ -43,7 +43,7 @@ import com.yu.generator.util.VelocityUtils;
  * @author ruoyi
  */
 @Service
-public class GenTableServiceImpl implements IGenTableService
+public class GenTableServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(GenTableServiceImpl.class);
 
@@ -59,7 +59,6 @@ public class GenTableServiceImpl implements IGenTableService
      * @param id 业务ID
      * @return 业务信息
      */
-    @Override
     public GenTable selectGenTableById(Long id)
     {
         GenTable genTable = genTableMapper.selectGenTableById(id);
@@ -73,7 +72,6 @@ public class GenTableServiceImpl implements IGenTableService
      * @param genTable 业务信息
      * @return 业务集合
      */
-    @Override
     public List<GenTable> selectGenTableList(GenTable genTable)
     {
         return genTableMapper.selectGenTableList(genTable);
@@ -85,7 +83,6 @@ public class GenTableServiceImpl implements IGenTableService
      * @param genTable 业务信息
      * @return 数据库表集合
      */
-    @Override
     public List<GenTable> selectDbTableList(GenTable genTable)
     {
         return genTableMapper.selectDbTableList(genTable);
@@ -97,7 +94,6 @@ public class GenTableServiceImpl implements IGenTableService
      * @param tableNames 表名称组
      * @return 数据库表集合
      */
-    @Override
     public List<GenTable> selectDbTableListByNames(String[] tableNames)
     {
         return genTableMapper.selectDbTableListByNames(tableNames);
@@ -108,7 +104,6 @@ public class GenTableServiceImpl implements IGenTableService
      * 
      * @return 表信息集合
      */
-    @Override
     public List<GenTable> selectGenTableAll()
     {
         return genTableMapper.selectGenTableAll();
@@ -120,7 +115,6 @@ public class GenTableServiceImpl implements IGenTableService
      * @param genTable 业务信息
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateGenTable(GenTable genTable)
     {
@@ -142,7 +136,6 @@ public class GenTableServiceImpl implements IGenTableService
      * @param tableIds 需要删除的数据ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteGenTableByIds(Long[] tableIds)
     {
@@ -156,7 +149,6 @@ public class GenTableServiceImpl implements IGenTableService
      * @param sql 创建表语句
      * @return 结果
      */
-    @Override
     public boolean createTable(String sql)
     {
         // S-7：${sql} 是全仓唯一「整条语句直拼」点。上游 GenController 已做 filterKeyword + JSqlParser
@@ -171,7 +163,6 @@ public class GenTableServiceImpl implements IGenTableService
      * 
      * @param tableList 导入表列表
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void importGenTable(List<GenTable> tableList, String tplWebType, String operName)
     {
@@ -207,7 +198,6 @@ public class GenTableServiceImpl implements IGenTableService
      * @param tableId 表编号
      * @return 预览数据列表
      */
-    @Override
     public Map<String, String> previewCode(Long tableId)
     {
         Map<String, String> dataMap = new LinkedHashMap<>();
@@ -240,7 +230,6 @@ public class GenTableServiceImpl implements IGenTableService
      * @param tableName 表名称
      * @return 数据
      */
-    @Override
     public byte[] downloadCode(String tableName)
     {
         return downloadCode(new String[] { tableName });
@@ -251,7 +240,6 @@ public class GenTableServiceImpl implements IGenTableService
      * 
      * @param tableName 表名称
      */
-    @Override
     public void generatorCode(String tableName)
     {
         // 查询表信息
@@ -293,7 +281,6 @@ public class GenTableServiceImpl implements IGenTableService
      * 
      * @param tableName 表名称
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void synchDb(String tableName)
     {
@@ -349,7 +336,6 @@ public class GenTableServiceImpl implements IGenTableService
      * @param tableNames 表数组
      * @return 数据
      */
-    @Override
     public byte[] downloadCode(String[] tableNames)
     {
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
@@ -439,7 +425,6 @@ public class GenTableServiceImpl implements IGenTableService
      * 
      * @param genTable 业务信息
      */
-    @Override
     public void validateEdit(GenTable genTable)
     {
         GenTableSupport.validateEdit(genTable);

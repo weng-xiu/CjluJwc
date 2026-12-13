@@ -24,7 +24,7 @@ import com.yu.common.constant.ScheduleConstants;
 import com.yu.common.utils.spring.SpringUtils;
 import com.yu.quartz.domain.SysJob;
 import com.yu.quartz.domain.SysJobLog;
-import com.yu.quartz.service.ISysJobLogService;
+import com.yu.quartz.service.impl.SysJobLogServiceImpl;
 
 /**
  * 抽象 Quartz 任务执行测试（G5 覆盖率爬坡 · V6.39 · yu-quartz）。
@@ -39,7 +39,7 @@ class AbstractQuartzJobTest
 {
     private MockedStatic<SpringUtils> springUtils;
 
-    private ISysJobLogService jobLogService;
+    private SysJobLogServiceImpl jobLogService;
 
     private JobFailureAlertService alertService;
 
@@ -53,9 +53,9 @@ class AbstractQuartzJobTest
     void setUp()
     {
         springUtils = mockStatic(SpringUtils.class);
-        jobLogService = mock(ISysJobLogService.class);
+        jobLogService = mock(SysJobLogServiceImpl.class);
         alertService = mock(JobFailureAlertService.class);
-        springUtils.when(() -> SpringUtils.getBean(ISysJobLogService.class)).thenReturn(jobLogService);
+        springUtils.when(() -> SpringUtils.getBean(SysJobLogServiceImpl.class)).thenReturn(jobLogService);
         springUtils.when(() -> SpringUtils.getBean(JobFailureAlertService.class)).thenReturn(alertService);
 
         sysJob = new SysJob();

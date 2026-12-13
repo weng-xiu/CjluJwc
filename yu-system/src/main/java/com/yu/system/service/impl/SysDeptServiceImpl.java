@@ -20,7 +20,7 @@ import com.yu.common.utils.spring.SpringUtils;
 import com.yu.system.mapper.SysDeptMapper;
 import com.yu.system.mapper.SysRoleMapper;
 import com.yu.system.service.ISysDeptService;
-import com.yu.brm.service.IBrmDepartmentService;
+import com.yu.brm.service.impl.BrmDepartmentServiceImpl;
 
 /**
  * 部门管理 服务实现
@@ -37,7 +37,7 @@ public class SysDeptServiceImpl implements ISysDeptService
     private SysRoleMapper roleMapper;
 
     @Autowired
-    private IBrmDepartmentService brmDepartmentService;
+    private BrmDepartmentServiceImpl brmDepartmentService;
 
     /**
      * 查询部门管理数据

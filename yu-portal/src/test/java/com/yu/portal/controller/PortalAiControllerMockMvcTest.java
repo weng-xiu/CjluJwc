@@ -31,7 +31,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.office.OfficeTask;
-import com.yu.portal.service.IPortalAiService;
+import com.yu.portal.service.impl.PortalAiServiceImpl;
 import com.yu.system.service.IAiChatTaskService;
 import com.yu.system.service.IAiLlmClient;
 import com.yu.system.service.ISysAiChatService;
@@ -57,7 +57,7 @@ class PortalAiControllerMockMvcTest {
     private IAiLlmClient aiLlmClient;
 
     @Mock
-    private IPortalAiService portalAiService;
+    private PortalAiServiceImpl portalAiService;
 
     @InjectMocks
     private PortalAiController controller;

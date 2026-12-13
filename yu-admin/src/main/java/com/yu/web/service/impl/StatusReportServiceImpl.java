@@ -20,7 +20,6 @@ import com.yu.web.domain.StatusReportField;
 import com.yu.web.domain.StatusStudentVo;
 import com.yu.web.domain.StatusTeacherVo;
 import com.yu.web.mapper.StatusReportMapper;
-import com.yu.web.service.IStatusReportService;
 
 /**
  * 教育部状态数据上报Service业务层处理
@@ -33,18 +32,28 @@ import com.yu.web.service.IStatusReportService;
  * @date 2026-09-26
  */
 @Service
-public class StatusReportServiceImpl implements IStatusReportService
+public class StatusReportServiceImpl
 {
+    /** 上报类型：学生基本信息 */
+    public static final String TYPE_STUDENT = "01";
+
+    /** 上报类型：课程基本信息 */
+    public static final String TYPE_COURSE = "02";
+
+    /** 上报类型：成绩信息 */
+    public static final String TYPE_GRADE = "03";
+
+    /** 上报类型：教师基本信息 */
+    public static final String TYPE_TEACHER = "04";
+
     @Autowired
     private StatusReportMapper statusReportMapper;
 
-    @Override
     public List<StatusReportField> selectFieldList(String reportType)
     {
         return statusReportMapper.selectFieldList(reportType);
     }
 
-    @Override
     public List<?> selectReportData(String reportType, String reportYear, Long deptId)
     {
         String year = StringUtils.trimToEmpty(reportYear);
@@ -69,7 +78,6 @@ public class StatusReportServiceImpl implements IStatusReportService
     }
 
     /** 预览口径：身份证保留前6后4，手机号保留前3后4，其余字段原样 */
-    @Override
     public List<?> selectReportDataForPreview(String reportType, String reportYear, Long deptId)
     {
         List<?> rows = selectReportData(reportType, reportYear, deptId);
@@ -90,13 +98,11 @@ public class StatusReportServiceImpl implements IStatusReportService
         return rows;
     }
 
-    @Override
     public List<Map<String, Object>> selectDeptOptions()
     {
         return statusReportMapper.selectDeptOptions();
     }
 
-    @Override
     public String reportTypeName(String reportType)
     {
         if (TYPE_STUDENT.equals(reportType)) return "学生基本信息";
@@ -106,19 +112,16 @@ public class StatusReportServiceImpl implements IStatusReportService
         return "未知类型";
     }
 
-    @Override
     public List<StatusReportBatch> selectBatchList(StatusReportBatch query)
     {
         return statusReportMapper.selectBatchList(query);
     }
 
-    @Override
     public StatusReportBatch selectBatchById(Long batchId)
     {
         return batchId == null ? null : statusReportMapper.selectBatchById(batchId);
     }
 
-    @Override
     public StatusReportBatch generateBatch(StatusReportBatch batch, String operator)
     {
         if (StringUtils.isEmpty(batch.getReportType()))
@@ -145,7 +148,6 @@ public class StatusReportServiceImpl implements IStatusReportService
         return batch;
     }
 
-    @Override
     public int markSubmitted(Long batchId, String operator)
     {
         StatusReportBatch batch = requireBatch(batchId);
@@ -162,7 +164,6 @@ public class StatusReportServiceImpl implements IStatusReportService
         return statusReportMapper.updateBatch(update);
     }
 
-    @Override
     public int cancelBatch(Long batchId, String operator)
     {
         StatusReportBatch batch = requireBatch(batchId);
@@ -178,7 +179,6 @@ public class StatusReportServiceImpl implements IStatusReportService
         return statusReportMapper.updateBatch(update);
     }
 
-    @Override
     public int deleteBatchById(Long batchId)
     {
         StatusReportBatch batch = requireBatch(batchId);
@@ -189,7 +189,6 @@ public class StatusReportServiceImpl implements IStatusReportService
         return statusReportMapper.deleteBatchById(batch.getBatchId());
     }
 
-    @Override
     public void exportExcel(HttpServletResponse response, String reportType, String reportYear, Long deptId,
             Long batchId, String operator)
     {
@@ -207,7 +206,6 @@ public class StatusReportServiceImpl implements IStatusReportService
     }
 
     @SuppressWarnings({ "unchecked", "rawtypes" })
-    @Override
     public StatusReportExportResult exportExcelBytes(String reportType, String reportYear, Long deptId,
             Long batchId, String operator)
     {

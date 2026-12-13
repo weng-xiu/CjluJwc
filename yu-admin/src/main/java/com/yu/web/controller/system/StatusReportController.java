@@ -24,7 +24,7 @@ import com.yu.common.enums.LimitType;
 import com.yu.common.office.OfficeTask;
 import com.yu.common.office.OfficeTaskService;
 import com.yu.web.domain.StatusReportBatch;
-import com.yu.web.service.IStatusReportService;
+import com.yu.web.service.impl.StatusReportServiceImpl;
 import com.yu.web.task.StatusReportExportTaskHandler;
 
 /**
@@ -41,7 +41,7 @@ import com.yu.web.task.StatusReportExportTaskHandler;
 public class StatusReportController extends BaseController
 {
     @Autowired
-    private IStatusReportService statusReportService;
+    private StatusReportServiceImpl statusReportService;
 
     @Autowired
     private OfficeTaskService officeTaskService;

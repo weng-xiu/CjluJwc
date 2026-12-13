@@ -35,7 +35,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.portal.domain.PortalArticle;
-import com.yu.portal.service.IPortalArticleService;
+import com.yu.portal.service.impl.PortalArticleServiceImpl;
 
 import java.util.Collections;
 
@@ -51,7 +51,7 @@ import java.util.Collections;
 class PortalArticleManageControllerMockMvcTest {
 
     @Mock
-    private IPortalArticleService portalArticleService;
+    private PortalArticleServiceImpl portalArticleService;
 
     @InjectMocks
     private PortalArticleManageController controller;

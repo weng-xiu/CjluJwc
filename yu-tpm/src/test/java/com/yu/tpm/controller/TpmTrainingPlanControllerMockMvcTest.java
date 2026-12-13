@@ -40,8 +40,8 @@ import com.yu.tpm.domain.TpmCourseLibrary;
 import com.yu.tpm.domain.TpmCreditStructure;
 import com.yu.tpm.domain.TpmPlanSnapshot;
 import com.yu.tpm.domain.TpmTrainingPlan;
-import com.yu.tpm.service.ITpmTrainingPlanService;
-import com.yu.tpm.service.ITpmPlanSnapshotService;
+import com.yu.tpm.service.impl.TpmTrainingPlanServiceImpl;
+import com.yu.tpm.service.impl.TpmPlanSnapshotServiceImpl;
 
 /**
  * 培养方案接口层测试（Q1 第四批：MockMvc standalone）。
@@ -54,10 +54,10 @@ import com.yu.tpm.service.ITpmPlanSnapshotService;
 class TpmTrainingPlanControllerMockMvcTest {
 
     @Mock
-    private ITpmTrainingPlanService tpmTrainingPlanService;
+    private TpmTrainingPlanServiceImpl tpmTrainingPlanService;
 
     @Mock
-    private ITpmPlanSnapshotService tpmPlanSnapshotService;
+    private TpmPlanSnapshotServiceImpl tpmPlanSnapshotService;
 
     @InjectMocks
     private TpmTrainingPlanController controller;

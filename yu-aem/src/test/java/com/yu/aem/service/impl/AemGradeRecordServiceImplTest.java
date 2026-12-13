@@ -37,7 +37,7 @@ import com.yu.aem.domain.AemGpaAlgorithmConfig;
 import com.yu.aem.mapper.AemGpaAlgorithmConfigMapper;
 import com.yu.aem.mapper.AemGradeRecordMapper;
 import com.yu.aem.mapper.AemGradeReviewMapper;
-import com.yu.aem.service.IAemGradeWeightService;
+import com.yu.aem.service.impl.AemGradeWeightServiceImpl;
 import com.yu.aem.strategy.ChinaStandardGpaStrategy;
 import com.yu.aem.strategy.GpaStrategyFactory;
 import com.yu.common.exception.ServiceException;
@@ -76,7 +76,7 @@ class AemGradeRecordServiceImplTest
     private GpaStrategyFactory gpaStrategyFactory;
 
     @Mock
-    private IAemGradeWeightService aemGradeWeightService;
+    private AemGradeWeightServiceImpl aemGradeWeightService;
 
     @Mock
     private IDataChangeAuditService dataChangeAuditService;

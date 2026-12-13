@@ -10,7 +10,6 @@ import com.yu.brm.mapper.BrmBuildingMapper;
 import com.yu.brm.mapper.BrmClassroomMapper;
 import com.yu.brm.domain.BrmBuilding;
 import com.yu.brm.domain.BrmClassroom;
-import com.yu.brm.service.IBrmBuildingService;
 
 /**
  * 教学楼Service业务层处理
@@ -19,7 +18,7 @@ import com.yu.brm.service.IBrmBuildingService;
  * @date 2026-05-08
  */
 @Service
-public class BrmBuildingServiceImpl implements IBrmBuildingService 
+public class BrmBuildingServiceImpl 
 {
     @Autowired
     private BrmBuildingMapper brmBuildingMapper;
@@ -27,19 +26,16 @@ public class BrmBuildingServiceImpl implements IBrmBuildingService
     @Autowired
     private BrmClassroomMapper brmClassroomMapper;
 
-    @Override
     public BrmBuilding selectBrmBuildingByBuildingId(Long buildingId)
     {
         return brmBuildingMapper.selectBrmBuildingByBuildingId(buildingId);
     }
 
-    @Override
     public List<BrmBuilding> selectBrmBuildingList(BrmBuilding brmBuilding)
     {
         return brmBuildingMapper.selectBrmBuildingList(brmBuilding);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmBuilding(BrmBuilding brmBuilding)
     {
@@ -47,7 +43,6 @@ public class BrmBuildingServiceImpl implements IBrmBuildingService
         return brmBuildingMapper.insertBrmBuilding(brmBuilding);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBrmBuilding(BrmBuilding brmBuilding)
     {
@@ -55,7 +50,6 @@ public class BrmBuildingServiceImpl implements IBrmBuildingService
         return brmBuildingMapper.updateBrmBuilding(brmBuilding);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmBuildingByBuildingId(Long buildingId)
     {
@@ -69,7 +63,6 @@ public class BrmBuildingServiceImpl implements IBrmBuildingService
         return brmBuildingMapper.deleteBrmBuildingByBuildingId(buildingId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmBuildingByBuildingIds(Long[] buildingIds)
     {

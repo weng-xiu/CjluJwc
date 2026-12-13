@@ -13,7 +13,7 @@ import com.yu.common.utils.bean.BeanUtils;
 import com.yu.common.utils.spring.SpringUtils;
 import com.yu.quartz.domain.SysJob;
 import com.yu.quartz.domain.SysJobLog;
-import com.yu.quartz.service.ISysJobLogService;
+import com.yu.quartz.service.impl.SysJobLogServiceImpl;
 
 /**
  * 抽象quartz调用
@@ -102,7 +102,7 @@ public abstract class AbstractQuartzJob implements Job
         }
 
         // 写入数据库当中
-        SpringUtils.getBean(ISysJobLogService.class).addJobLog(sysJobLog);
+        SpringUtils.getBean(SysJobLogServiceImpl.class).addJobLog(sysJobLog);
     }
 
     /**

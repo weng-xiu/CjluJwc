@@ -31,7 +31,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.dis.domain.DisSyncTask;
-import com.yu.dis.service.IDisSyncTaskService;
+import com.yu.dis.service.impl.DisSyncTaskServiceImpl;
 
 /**
  * 数据同步任务接口层测试（Q1 第十四批：MockMvc standalone，首次覆盖 yu-dis 业务域控制器）。
@@ -44,7 +44,7 @@ import com.yu.dis.service.IDisSyncTaskService;
 class DisSyncTaskControllerMockMvcTest {
 
     @Mock
-    private IDisSyncTaskService disSyncTaskService;
+    private DisSyncTaskServiceImpl disSyncTaskService;
 
     @InjectMocks
     private DisSyncTaskController controller;

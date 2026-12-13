@@ -15,7 +15,7 @@ import com.yu.common.office.OfficeTaskResult;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.web.domain.StatusReportExportResult;
-import com.yu.web.service.IStatusReportService;
+import com.yu.web.service.impl.StatusReportServiceImpl;
 
 /**
  * 报盘异步导出处理器，复用同步导出的数据查询、Excel 生成与批次留痕逻辑。
@@ -26,7 +26,7 @@ public class StatusReportExportTaskHandler implements OfficeTaskHandler
     public static final String TYPE = "system-status-report-export";
 
     @Autowired
-    private IStatusReportService statusReportService;
+    private StatusReportServiceImpl statusReportService;
 
     @Override
     public String type()

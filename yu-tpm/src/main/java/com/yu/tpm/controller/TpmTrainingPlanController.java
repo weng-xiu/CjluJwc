@@ -27,8 +27,8 @@ import com.yu.tpm.domain.TpmCourseLibrary;
 import com.yu.tpm.domain.TpmCreditStructure;
 import com.yu.tpm.domain.TpmPlanSnapshot;
 import com.yu.tpm.domain.dto.PlanImportRow;
-import com.yu.tpm.service.ITpmTrainingPlanService;
-import com.yu.tpm.service.ITpmPlanSnapshotService;
+import com.yu.tpm.service.impl.TpmTrainingPlanServiceImpl;
+import com.yu.tpm.service.impl.TpmPlanSnapshotServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -43,10 +43,10 @@ import com.yu.common.core.page.TableDataInfo;
 public class TpmTrainingPlanController extends BaseController
 {
     @Autowired
-    private ITpmTrainingPlanService tpmTrainingPlanService;
+    private TpmTrainingPlanServiceImpl tpmTrainingPlanService;
 
     @Autowired
-    private ITpmPlanSnapshotService tpmPlanSnapshotService;
+    private TpmPlanSnapshotServiceImpl tpmPlanSnapshotService;
 
     /** Jackson 对象映射（静态实例，无需 Spring Bean） */
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();

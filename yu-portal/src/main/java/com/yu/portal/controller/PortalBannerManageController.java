@@ -17,7 +17,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.portal.domain.PortalBanner;
-import com.yu.portal.service.IPortalBannerService;
+import com.yu.portal.service.impl.PortalBannerServiceImpl;
 import com.yu.common.core.page.TableDataInfo;
 
 /**
@@ -31,7 +31,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class PortalBannerManageController extends BaseController
 {
     @Autowired
-    private IPortalBannerService portalBannerService;
+    private PortalBannerServiceImpl portalBannerService;
 
     @PreAuthorize("@ss.hasPermi('portal:banner:list')")
     @GetMapping("/list")

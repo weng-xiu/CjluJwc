@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.yu.web.mapper.DashboardStatMapper;
 import com.yu.web.service.CurrentSemesterCacheService;
-import com.yu.web.service.IDashboardStatService;
 
 /**
  * 教务数据驾驶舱Service实现（P2）
@@ -18,7 +17,7 @@ import com.yu.web.service.IDashboardStatService;
  * @date 2026-09-19
  */
 @Service
-public class DashboardStatServiceImpl implements IDashboardStatService
+public class DashboardStatServiceImpl
 {
     /** 预警级别名称（0一般 1严重 2高危） */
     private static final String[] WARNING_LEVEL_NAMES = { "一般", "严重", "高危" };
@@ -32,7 +31,6 @@ public class DashboardStatServiceImpl implements IDashboardStatService
     @Autowired
     private CurrentSemesterCacheService currentSemesterCacheService;
 
-    @Override
     public Map<String, Object> selectOverview()
     {
         Map<String, Object> overview = new HashMap<>();

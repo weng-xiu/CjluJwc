@@ -28,7 +28,7 @@ import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.service.IBrmTeacherService;
+import com.yu.brm.service.impl.BrmTeacherServiceImpl;
 import com.yu.system.service.ISysDeptService;
 import com.yu.system.service.ISysPostService;
 import com.yu.system.service.ISysRoleService;
@@ -59,7 +59,7 @@ public class SysUserController extends BaseController
     private ISysPostService postService;
 
     @Autowired
-    private IBrmTeacherService brmTeacherService;
+    private BrmTeacherServiceImpl brmTeacherService;
 
     /**
      * 获取用户列表

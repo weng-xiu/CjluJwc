@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.dis.domain.DisExternalSystem;
-import com.yu.dis.service.IDisExternalSystemService;
+import com.yu.dis.service.impl.DisExternalSystemServiceImpl;
 
 /**
  * 外部系统配置接口层测试（Q1 第十四批：MockMvc standalone）。
@@ -41,7 +41,7 @@ import com.yu.dis.service.IDisExternalSystemService;
 class DisExternalSystemControllerMockMvcTest {
 
     @Mock
-    private IDisExternalSystemService disExternalSystemService;
+    private DisExternalSystemServiceImpl disExternalSystemService;
 
     @InjectMocks
     private DisExternalSystemController controller;

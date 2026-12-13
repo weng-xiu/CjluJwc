@@ -7,7 +7,7 @@ import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.utils.date.DateUtils;
 import com.yu.oa.domain.OaProcessInstance;
 import com.yu.oa.mapper.OaProcessInstanceMapper;
-import com.yu.oa.workflow.service.IOaWorkflowService;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.mapper.SamLinkageMapper;
 import com.yu.sam.workflow.StatusChangeApprovalHandler;
@@ -45,7 +45,7 @@ final class SamStatusChangeFlowSupport
         return "admin";
     }
 
-    static boolean isProcessFinished(IOaWorkflowService workflowService, String procInstId, String assignee)
+    static boolean isProcessFinished(OaWorkflowServiceImpl workflowService, String procInstId, String assignee)
     {
         if (procInstId == null)
         {
@@ -69,7 +69,7 @@ final class SamStatusChangeFlowSupport
         return true; // 流程已不在运行中
     }
 
-    private static boolean checkNoMoreTasks(IOaWorkflowService workflowService, String procInstId)
+    private static boolean checkNoMoreTasks(OaWorkflowServiceImpl workflowService, String procInstId)
     {
         // 查询流程实例详情看是否还有活跃任务
         Map<String, Object> detail = workflowService.getProcessInstanceDetail(procInstId);

@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.aem.domain.AemGradeWeight;
 import com.yu.aem.mapper.AemGradeWeightMapper;
-import com.yu.aem.service.IAemGradeWeightService;
 
 /**
  * 成绩权重配置Service业务层处理（A4）
@@ -19,7 +18,7 @@ import com.yu.aem.service.IAemGradeWeightService;
  * @date 2026-09-19
  */
 @Service
-public class AemGradeWeightServiceImpl implements IAemGradeWeightService
+public class AemGradeWeightServiceImpl
 {
     /** 系统默认权重：平时30% + 考试70%（与历史硬编码口径一致） */
     private static final double[] DEFAULT_RATIOS = {0.3, 0.7};
@@ -27,20 +26,17 @@ public class AemGradeWeightServiceImpl implements IAemGradeWeightService
     @Autowired
     private AemGradeWeightMapper aemGradeWeightMapper;
 
-    @Override
     public AemGradeWeight selectAemGradeWeightByWeightId(Long weightId)
     {
         return aemGradeWeightMapper.selectAemGradeWeightByWeightId(weightId);
     }
 
-    @Override
     public List<AemGradeWeight> selectAemGradeWeightList(AemGradeWeight aemGradeWeight)
     {
         return aemGradeWeightMapper.selectAemGradeWeightList(aemGradeWeight);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int insertAemGradeWeight(AemGradeWeight aemGradeWeight)
     {
         checkWeight(aemGradeWeight);
@@ -49,7 +45,6 @@ public class AemGradeWeightServiceImpl implements IAemGradeWeightService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int updateAemGradeWeight(AemGradeWeight aemGradeWeight)
     {
         checkWeight(aemGradeWeight);
@@ -58,7 +53,6 @@ public class AemGradeWeightServiceImpl implements IAemGradeWeightService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteAemGradeWeightByWeightIds(Long[] weightIds)
     {
         return aemGradeWeightMapper.deleteAemGradeWeightByWeightIds(weightIds);
@@ -97,7 +91,6 @@ public class AemGradeWeightServiceImpl implements IAemGradeWeightService
         }
     }
 
-    @Override
     public double[] resolveRatios(Long courseId)
     {
         if (courseId != null)

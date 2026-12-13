@@ -6,7 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.yu.dis.domain.DisSyncTask;
-import com.yu.dis.service.IDisSyncTaskService;
+import com.yu.dis.service.impl.DisSyncTaskServiceImpl;
 
 /**
  * 数据对接质量看板服务（N2 质量看板）。
@@ -20,7 +20,7 @@ import com.yu.dis.service.IDisSyncTaskService;
 public class DisQualityService
 {
     @Autowired
-    private IDisSyncTaskService disSyncTaskService;
+    private DisSyncTaskServiceImpl disSyncTaskService;
 
     /** 生成当前质量看板 */
     public DisQualityVo dashboard()

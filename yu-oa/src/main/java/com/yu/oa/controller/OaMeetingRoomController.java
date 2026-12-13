@@ -23,8 +23,8 @@ import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.oa.domain.OaMeeting;
 import com.yu.oa.domain.OaMeetingRoom;
-import com.yu.oa.service.IOaMeetingRoomService;
-import com.yu.oa.service.IOaMeetingService;
+import com.yu.oa.service.impl.OaMeetingRoomServiceImpl;
+import com.yu.oa.service.impl.OaMeetingServiceImpl;
 
 /**
  * 会议室Controller
@@ -37,10 +37,10 @@ import com.yu.oa.service.IOaMeetingService;
 public class OaMeetingRoomController extends BaseController
 {
     @Autowired
-    private IOaMeetingRoomService oaMeetingRoomService;
+    private OaMeetingRoomServiceImpl oaMeetingRoomService;
 
     @Autowired
-    private IOaMeetingService oaMeetingService;
+    private OaMeetingServiceImpl oaMeetingService;
 
     /**
      * O2：会议室占用日历——查询某会议室某天的会议安排。

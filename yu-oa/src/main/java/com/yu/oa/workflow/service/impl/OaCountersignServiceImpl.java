@@ -18,7 +18,6 @@ import com.yu.common.utils.text.StringUtils;
 import com.yu.oa.workflow.domain.OaCountersignBatch;
 import com.yu.oa.workflow.domain.OaCountersignItem;
 import com.yu.oa.workflow.mapper.OaCountersignMapper;
-import com.yu.oa.workflow.service.IOaCountersignService;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.service.ISysMessageService;
@@ -33,8 +32,26 @@ import com.yu.system.service.ISysUserService;
  * @date 2026-09-26
  */
 @Service
-public class OaCountersignServiceImpl implements IOaCountersignService
+public class OaCountersignServiceImpl
 {
+    /** 加签模式：前加签 */
+    public static final String MODE_PRE_SIGN = "0";
+
+    /** 加签模式：后加签 */
+    public static final String MODE_POST_SIGN = "1";
+
+    /** 加签模式：会签 */
+    public static final String MODE_COUNTER_SIGN = "2";
+
+    /** 加签模式：委托 */
+    public static final String MODE_DELEGATE = "3";
+
+    /** 表决规则：全部同意 */
+    public static final String RULE_ALL = "ALL";
+
+    /** 表决规则：一人同意即定论 */
+    public static final String RULE_ANY = "ANY";
+
     private static final Logger log = LoggerFactory.getLogger(OaCountersignServiceImpl.class);
 
     /** 待办业务类型，用于协同待办的创建与办结 */
@@ -61,7 +78,6 @@ public class OaCountersignServiceImpl implements IOaCountersignService
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Long addSign(String taskId, String operator, String mode, List<String> handlers, String reason)
     {
@@ -90,7 +106,6 @@ public class OaCountersignServiceImpl implements IOaCountersignService
         return batch.getBatchId();
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Long counterSign(String taskId, String operator, List<String> handlers, String rule, String reason)
     {
@@ -123,7 +138,6 @@ public class OaCountersignServiceImpl implements IOaCountersignService
         return batch.getBatchId();
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Long delegate(String taskId, String operator, String handler, String reason)
     {
@@ -160,7 +174,6 @@ public class OaCountersignServiceImpl implements IOaCountersignService
         return batch.getBatchId();
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void reclaimDelegate(String taskId, String operator, String reason)
     {
@@ -201,7 +214,6 @@ public class OaCountersignServiceImpl implements IOaCountersignService
         }
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void submitOpinion(Long itemId, String operator, boolean agree, String opinion)
     {
@@ -256,25 +268,21 @@ public class OaCountersignServiceImpl implements IOaCountersignService
         }
     }
 
-    @Override
     public List<OaCountersignItem> listMyPending(String handler)
     {
         return oaCountersignMapper.selectPendingItemsByHandler(handler);
     }
 
-    @Override
     public List<OaCountersignItem> listByProcessInstance(String processInstanceId)
     {
         return oaCountersignMapper.selectItemsByProcessInstanceId(processInstanceId);
     }
 
-    @Override
     public List<Map<String, Object>> listHandlerOptions()
     {
         return oaCountersignMapper.selectHandlerOptions();
     }
 
-    @Override
     public void assertGatePassed(String taskId)
     {
         List<OaCountersignBatch> batches = oaCountersignMapper.selectActiveBatchByTaskId(taskId);
@@ -295,7 +303,6 @@ public class OaCountersignServiceImpl implements IOaCountersignService
         }
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void afterTaskCompleted(String taskId, String operator)
     {
@@ -329,7 +336,6 @@ public class OaCountersignServiceImpl implements IOaCountersignService
         }
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void cancelByProcessInstance(String processInstanceId)
     {

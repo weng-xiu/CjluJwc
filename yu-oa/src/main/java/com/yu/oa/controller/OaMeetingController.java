@@ -22,7 +22,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.oa.domain.OaMeeting;
 import com.yu.oa.domain.OaMeetingMinutes;
 import com.yu.oa.domain.OaMeetingParticipant;
-import com.yu.oa.service.IOaMeetingService;
+import com.yu.oa.service.impl.OaMeetingServiceImpl;
 
 /**
  * 会议管理Controller
@@ -35,7 +35,7 @@ import com.yu.oa.service.IOaMeetingService;
 public class OaMeetingController extends BaseController
 {
     @Autowired
-    private IOaMeetingService oaMeetingService;
+    private OaMeetingServiceImpl oaMeetingService;
 
     /**
      * 查询会议管理列表

@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
-import com.yu.web.service.IDashboardStatService;
+import com.yu.web.service.impl.DashboardStatServiceImpl;
 
 /**
  * 教务数据驾驶舱 Controller（P2）
@@ -21,7 +21,7 @@ import com.yu.web.service.IDashboardStatService;
 public class SysDashboardController extends BaseController
 {
     @Autowired
-    private IDashboardStatService dashboardStatService;
+    private DashboardStatServiceImpl dashboardStatService;
 
     /**
      * 驾驶舱总览：当前学期 + 核心指标 + 预警分布 + 低通过率课程TOP + 选课结果分布

@@ -37,7 +37,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.dis.domain.DisQualityTicket;
-import com.yu.dis.service.IDisQualityTicketService;
+import com.yu.dis.service.impl.DisQualityTicketServiceImpl;
 
 /**
  * 质量异常工单接口层测试（F5，MockMvc standalone）。
@@ -53,7 +53,7 @@ import com.yu.dis.service.IDisQualityTicketService;
 class DisQualityTicketControllerMockMvcTest
 {
     @Mock
-    private IDisQualityTicketService disQualityTicketService;
+    private DisQualityTicketServiceImpl disQualityTicketService;
 
     @InjectMocks
     private DisQualityTicketController controller;

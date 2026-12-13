@@ -39,7 +39,7 @@ import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.dis.arbitration.ArbitrationPreviewRequest;
 import com.yu.dis.domain.DisSourcePriority;
-import com.yu.dis.service.IDisSourcePriorityService;
+import com.yu.dis.service.impl.DisSourcePriorityServiceImpl;
 
 /**
  * 主数据裁决矩阵接口层测试（F5，MockMvc standalone）。
@@ -54,7 +54,7 @@ import com.yu.dis.service.IDisSourcePriorityService;
 class DisSourcePriorityControllerMockMvcTest
 {
     @Mock
-    private IDisSourcePriorityService disSourcePriorityService;
+    private DisSourcePriorityServiceImpl disSourcePriorityService;
 
     @InjectMocks
     private DisSourcePriorityController controller;

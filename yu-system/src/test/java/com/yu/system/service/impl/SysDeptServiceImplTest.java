@@ -23,7 +23,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.yu.brm.service.IBrmDepartmentService;
+import com.yu.brm.service.impl.BrmDepartmentServiceImpl;
 import com.yu.common.core.domain.model.TreeSelect;
 import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.core.domain.entity.SysRole;
@@ -53,7 +53,7 @@ class SysDeptServiceImplTest
     private SysRoleMapper roleMapper;
 
     @Mock
-    private IBrmDepartmentService brmDepartmentService;
+    private BrmDepartmentServiceImpl brmDepartmentService;
 
     @InjectMocks
     private SysDeptServiceImpl deptService;

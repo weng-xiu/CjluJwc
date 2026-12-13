@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.portal.domain.PortalBanner;
-import com.yu.portal.service.IPortalBannerService;
+import com.yu.portal.service.impl.PortalBannerServiceImpl;
 
 /**
  * 门户轮播管理接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -41,7 +41,7 @@ import com.yu.portal.service.IPortalBannerService;
 class PortalBannerManageControllerMockMvcTest {
 
     @Mock
-    private IPortalBannerService portalBannerService;
+    private PortalBannerServiceImpl portalBannerService;
 
     @InjectMocks
     private PortalBannerManageController controller;

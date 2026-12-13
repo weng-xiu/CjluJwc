@@ -53,7 +53,7 @@ import org.mockito.quality.Strictness;
 import com.yu.oa.domain.OaTaskRecord;
 import com.yu.oa.mapper.OaProcessInstanceMapper;
 import com.yu.oa.mapper.OaTaskRecordMapper;
-import com.yu.oa.workflow.service.IOaCountersignService;
+import com.yu.oa.workflow.service.impl.OaCountersignServiceImpl;
 
 /**
  * OA 工作流服务测试（G5 覆盖率爬坡 · V6.32 · yu-oa）。
@@ -90,7 +90,7 @@ class OaWorkflowServiceImplTest
     @Mock
     private OaTaskRecordMapper oaTaskRecordMapper;
     @Mock
-    private IOaCountersignService oaCountersignService;
+    private OaCountersignServiceImpl oaCountersignService;
 
     @Mock
     private DeploymentBuilder deploymentBuilder;

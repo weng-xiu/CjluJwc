@@ -13,7 +13,6 @@ import com.yu.tpm.mapper.TpmCourseLibraryMapper;
 import com.yu.tpm.mapper.TpmCourseOfferingMapper;
 import com.yu.tpm.domain.TpmCourseLibrary;
 import com.yu.tpm.domain.TpmCourseOffering;
-import com.yu.tpm.service.ITpmCourseLibraryService;
 
 /**
  * 课程库Service业务层处理
@@ -22,7 +21,7 @@ import com.yu.tpm.service.ITpmCourseLibraryService;
  * @date 2026-05-09
  */
 @Service
-public class TpmCourseLibraryServiceImpl implements ITpmCourseLibraryService 
+public class TpmCourseLibraryServiceImpl 
 {
     private static final Logger log = LoggerFactory.getLogger(TpmCourseLibraryServiceImpl.class);
 
@@ -32,20 +31,17 @@ public class TpmCourseLibraryServiceImpl implements ITpmCourseLibraryService
     @Autowired
     private TpmCourseOfferingMapper tpmCourseOfferingMapper;
 
-    @Override
     public TpmCourseLibrary selectTpmCourseLibraryByCourseId(Long courseId)
     {
         return tpmCourseLibraryMapper.selectTpmCourseLibraryByCourseId(courseId);
     }
 
-    @Override
     public List<TpmCourseLibrary> selectTpmCourseLibraryList(TpmCourseLibrary tpmCourseLibrary)
     {
         return tpmCourseLibraryMapper.selectTpmCourseLibraryList(tpmCourseLibrary);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int insertTpmCourseLibrary(TpmCourseLibrary tpmCourseLibrary)
     {
         // 唯一性校验：课程编码不能重复
@@ -59,7 +55,6 @@ public class TpmCourseLibraryServiceImpl implements ITpmCourseLibraryService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int updateTpmCourseLibrary(TpmCourseLibrary tpmCourseLibrary)
     {
         // 唯一性校验：课程编码不能重复（排除自身）
@@ -73,7 +68,6 @@ public class TpmCourseLibraryServiceImpl implements ITpmCourseLibraryService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmCourseLibraryByCourseId(Long courseId)
     {
         TpmCourseOffering query = new TpmCourseOffering();
@@ -87,7 +81,6 @@ public class TpmCourseLibraryServiceImpl implements ITpmCourseLibraryService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmCourseLibraryByCourseIds(Long[] courseIds)
     {
         for (Long courseId : courseIds)
@@ -107,7 +100,6 @@ public class TpmCourseLibraryServiceImpl implements ITpmCourseLibraryService
      * P7：批量导入课程，逐行校验（必填、编码唯一）并生成校验报告。
      */
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public String importCourse(List<TpmCourseLibrary> courseList, String operName, boolean updateSupport)
     {
         if (courseList == null || courseList.isEmpty())

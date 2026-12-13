@@ -17,7 +17,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.portal.domain.PortalColumn;
-import com.yu.portal.service.IPortalColumnService;
+import com.yu.portal.service.impl.PortalColumnServiceImpl;
 import com.yu.common.core.page.TableDataInfo;
 
 /**
@@ -31,7 +31,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class PortalColumnManageController extends BaseController
 {
     @Autowired
-    private IPortalColumnService portalColumnService;
+    private PortalColumnServiceImpl portalColumnService;
 
     @PreAuthorize("@ss.hasPermi('portal:column:list')")
     @GetMapping("/list")

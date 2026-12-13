@@ -31,7 +31,7 @@ import com.yu.common.core.redis.RedisCache;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.spring.SpringUtils;
-import com.yu.brm.service.IBrmTeacherService;
+import com.yu.brm.service.impl.BrmTeacherServiceImpl;
 import com.yu.system.mapper.SysPostMapper;
 import com.yu.system.mapper.SysRoleMapper;
 import com.yu.system.mapper.SysUserMapper;
@@ -89,7 +89,7 @@ class SysUserImportAndScopeTest
     private RedisCache redisCache;
 
     @Mock
-    private IBrmTeacherService brmTeacherService;
+    private BrmTeacherServiceImpl brmTeacherService;
 
     @Mock
     private IDataChangeAuditService dataChangeAuditService;

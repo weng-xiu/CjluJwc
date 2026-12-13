@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.dis.domain.DisExternalSystem;
-import com.yu.dis.service.IDisExternalSystemService;
+import com.yu.dis.service.impl.DisExternalSystemServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -27,7 +27,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class DisExternalSystemController extends BaseController
 {
     @Autowired
-    private IDisExternalSystemService disExternalSystemService;
+    private DisExternalSystemServiceImpl disExternalSystemService;
 
     @PreAuthorize("@ss.hasPermi('dis:system:list')")
     @GetMapping("/list")

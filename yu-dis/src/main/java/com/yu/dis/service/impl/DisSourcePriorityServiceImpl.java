@@ -15,7 +15,6 @@ import com.yu.dis.arbitration.MasterDataArbiter.MasterCandidate;
 import com.yu.dis.arbitration.MasterDataPriorityPolicy;
 import com.yu.dis.domain.DisSourcePriority;
 import com.yu.dis.mapper.DisSourcePriorityMapper;
-import com.yu.dis.service.IDisSourcePriorityService;
 
 /**
  * 主数据裁决数据源优先级 Service 实现（F5）。
@@ -26,7 +25,7 @@ import com.yu.dis.service.IDisSourcePriorityService;
  * @author F5
  */
 @Service
-public class DisSourcePriorityServiceImpl implements IDisSourcePriorityService
+public class DisSourcePriorityServiceImpl
 {
     @Autowired
     private DisSourcePriorityMapper disSourcePriorityMapper;
@@ -37,19 +36,16 @@ public class DisSourcePriorityServiceImpl implements IDisSourcePriorityService
     @Autowired
     private MasterDataArbiter masterDataArbiter;
 
-    @Override
     public DisSourcePriority selectDisSourcePriorityByPriorityId(Long priorityId)
     {
         return disSourcePriorityMapper.selectDisSourcePriorityByPriorityId(priorityId);
     }
 
-    @Override
     public List<DisSourcePriority> selectDisSourcePriorityList(DisSourcePriority disSourcePriority)
     {
         return disSourcePriorityMapper.selectDisSourcePriorityList(disSourcePriority);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertDisSourcePriority(DisSourcePriority disSourcePriority)
     {
@@ -59,7 +55,6 @@ public class DisSourcePriorityServiceImpl implements IDisSourcePriorityService
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateDisSourcePriority(DisSourcePriority disSourcePriority)
     {
@@ -69,7 +64,6 @@ public class DisSourcePriorityServiceImpl implements IDisSourcePriorityService
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteDisSourcePriorityByPriorityIds(Long[] priorityIds)
     {
@@ -78,7 +72,6 @@ public class DisSourcePriorityServiceImpl implements IDisSourcePriorityService
         return rows;
     }
 
-    @Override
     public void reloadPolicy()
     {
         List<DisSourcePriority> enabled = disSourcePriorityMapper.selectEnabledList();
@@ -98,7 +91,6 @@ public class DisSourcePriorityServiceImpl implements IDisSourcePriorityService
         priorityPolicy.replaceAll(map);
     }
 
-    @Override
     public Map<String, Object> preview(ArbitrationPreviewRequest request)
     {
         Map<String, Object> result = new LinkedHashMap<>();

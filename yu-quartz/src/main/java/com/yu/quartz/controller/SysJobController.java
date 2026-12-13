@@ -23,7 +23,7 @@ import com.yu.common.exception.job.TaskException;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.quartz.domain.SysJob;
-import com.yu.quartz.service.ISysJobService;
+import com.yu.quartz.service.impl.SysJobServiceImpl;
 import com.yu.quartz.util.CronUtils;
 import com.yu.quartz.util.ScheduleUtils;
 
@@ -37,7 +37,7 @@ import com.yu.quartz.util.ScheduleUtils;
 public class SysJobController extends BaseController
 {
     @Autowired
-    private ISysJobService jobService;
+    private SysJobServiceImpl jobService;
 
     /**
      * 查询定时任务列表

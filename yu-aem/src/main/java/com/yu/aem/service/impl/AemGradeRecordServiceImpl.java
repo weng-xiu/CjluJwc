@@ -17,8 +17,7 @@ import com.yu.aem.domain.AemGradeRecord;
 import com.yu.aem.domain.AemGradeReview;
 import com.yu.aem.domain.AemGradeImportResult;
 import com.yu.aem.domain.AemGpaAlgorithmConfig;
-import com.yu.aem.service.IAemGradeRecordService;
-import com.yu.aem.service.IAemGradeWeightService;
+import com.yu.aem.service.impl.AemGradeWeightServiceImpl;
 import com.yu.aem.strategy.GpaStrategyFactory;
 import com.yu.aem.strategy.IGpaCalculationStrategy;
 import com.yu.common.utils.bean.FieldChange;
@@ -39,7 +38,7 @@ import java.util.Set;
  * @date 2026-05-11
  */
 @Service
-public class AemGradeRecordServiceImpl implements IAemGradeRecordService 
+public class AemGradeRecordServiceImpl 
 {
     @Autowired
     private AemGradeRecordMapper aemGradeRecordMapper;
@@ -55,7 +54,7 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
 
     /** A4：成绩权重配置（无配置时回退默认 30/70） */
     @Autowired
-    private IAemGradeWeightService aemGradeWeightService;
+    private AemGradeWeightServiceImpl aemGradeWeightService;
 
     /** K1 合规③：字段级数据变更留痕服务（成绩属重要数据，修改须可追溯旧值/新值/操作人） */
     @Autowired
@@ -85,19 +84,16 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
         AemGradeEntryWindowSupport.checkEntryWindow(entryEnabled, entryStart, entryEnd);
     }
 
-    @Override
     public java.util.Map<String, Object> getEntryWindowStatus()
     {
         return AemGradeEntryWindowSupport.status(entryEnabled, entryStart, entryEnd);
     }
 
-    @Override
     public AemGradeRecord selectAemGradeRecordByGradeId(Long gradeId)
     {
         return aemGradeRecordMapper.selectAemGradeRecordByGradeId(gradeId);
     }
 
-    @Override
     public AemGradeRecord selectAemGradeRecordDetail(Long gradeId)
     {
         AemGradeRecord record = aemGradeRecordMapper.selectAemGradeRecordByGradeId(gradeId);
@@ -111,21 +107,18 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
         return record;
     }
 
-    @Override
     @DataScope(deptAlias = "d", userAlias = "ss")
     public List<AemGradeRecord> selectAemGradeRecordList(AemGradeRecord aemGradeRecord)
     {
         return aemGradeRecordMapper.selectAemGradeRecordList(aemGradeRecord);
     }
 
-    @Override
     public List<AemGradeRecord> selectAemGradeRecordListForPortal(AemGradeRecord aemGradeRecord)
     {
         // 门户端专供：sam_student 无 user_id 列，不能走 @DataScope(userAlias="ss")，否则学生查询直接 SQL 报错
         return aemGradeRecordMapper.selectAemGradeRecordListForPortal(aemGradeRecord);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertAemGradeRecord(AemGradeRecord aemGradeRecord)
     {
@@ -153,7 +146,6 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
         return aemGradeRecordMapper.insertAemGradeRecord(aemGradeRecord);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateAemGradeRecord(AemGradeRecord aemGradeRecord)
     {
@@ -195,7 +187,6 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemGradeRecordByGradeId(Long gradeId)
     {
@@ -204,7 +195,6 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
         return aemGradeRecordMapper.deleteAemGradeRecordByGradeId(gradeId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemGradeRecordByGradeIds(Long[] gradeIds)
     {
@@ -215,7 +205,6 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
         return aemGradeRecordMapper.deleteAemGradeRecordByGradeIds(gradeIds);
     }
 
-    @Override
     public Double calculateStudentGpa(Long studentId, Long semesterId, String algorithmCode)
     {
         IGpaCalculationStrategy strategy = getStrategy(algorithmCode);
@@ -247,7 +236,6 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
         return totalWeightedGpa.divide(totalCredits, 2, RoundingMode.HALF_UP).doubleValue();
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void batchRecalculateGpa(Long semesterId, String algorithmCode)
     {
@@ -268,7 +256,6 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
         aemGradeRecordMapper.updateGradePointBatch(records);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public AemGradeImportResult importGrade(List<AemGradeRecord> list, String operator, String algorithmCode)
     {
@@ -384,7 +371,6 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
         return record.getStudentId() + "|" + record.getCourseId() + "|" + record.getSemesterId() + "|" + examType;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int submitGrade(Long[] gradeIds, String operator)
     {
@@ -395,7 +381,6 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
         return aemGradeRecordMapper.submitGradeBatch(gradeIds, operator, DateUtils.getNowDate());
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int auditGrade(Long[] gradeIds, boolean approved, String operator)
     {
@@ -408,7 +393,6 @@ public class AemGradeRecordServiceImpl implements IAemGradeRecordService
         return aemGradeRecordMapper.auditGradeBatch(gradeIds, target, operator, DateUtils.getNowDate());
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int unlockGrade(Long[] gradeIds, String operator)
     {

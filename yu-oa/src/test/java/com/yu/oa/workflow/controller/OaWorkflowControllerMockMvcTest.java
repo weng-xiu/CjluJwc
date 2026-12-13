@@ -43,9 +43,9 @@ import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.oa.workflow.domain.OaCountersignItem;
 import com.yu.oa.workflow.domain.vo.ProcessDiagramVo;
-import com.yu.oa.workflow.service.IOaCountersignService;
-import com.yu.oa.workflow.service.IOaProcessDiagramService;
-import com.yu.oa.workflow.service.IOaWorkflowService;
+import com.yu.oa.workflow.service.impl.OaCountersignServiceImpl;
+import com.yu.oa.workflow.service.impl.OaProcessDiagramServiceImpl;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 
 /**
  * OA 工作流接口层测试（Q1 第五批：MockMvc standalone）。
@@ -59,13 +59,13 @@ import com.yu.oa.workflow.service.IOaWorkflowService;
 class OaWorkflowControllerMockMvcTest {
 
     @Mock
-    private IOaWorkflowService oaWorkflowService;
+    private OaWorkflowServiceImpl oaWorkflowService;
 
     @Mock
-    private IOaCountersignService oaCountersignService;
+    private OaCountersignServiceImpl oaCountersignService;
 
     @Mock
-    private IOaProcessDiagramService oaProcessDiagramService;
+    private OaProcessDiagramServiceImpl oaProcessDiagramService;
 
     @InjectMocks
     private OaWorkflowController controller;

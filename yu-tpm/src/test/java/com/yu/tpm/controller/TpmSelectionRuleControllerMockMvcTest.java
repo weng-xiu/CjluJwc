@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.tpm.domain.TpmSelectionRule;
-import com.yu.tpm.service.ITpmSelectionRuleService;
+import com.yu.tpm.service.impl.TpmSelectionRuleServiceImpl;
 
 /**
  * 选课规则接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -41,7 +41,7 @@ import com.yu.tpm.service.ITpmSelectionRuleService;
 class TpmSelectionRuleControllerMockMvcTest {
 
     @Mock
-    private ITpmSelectionRuleService tpmSelectionRuleService;
+    private TpmSelectionRuleServiceImpl tpmSelectionRuleService;
 
     @InjectMocks
     private TpmSelectionRuleController controller;

@@ -32,7 +32,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.quartz.domain.SysJob;
-import com.yu.quartz.service.ISysJobService;
+import com.yu.quartz.service.impl.SysJobServiceImpl;
 
 /**
  * 定时任务接口层测试（G5 覆盖率爬坡 · V6.30 · yu-quartz，MockMvc standalone）。
@@ -49,7 +49,7 @@ import com.yu.quartz.service.ISysJobService;
 class SysJobControllerMockMvcTest
 {
     @Mock
-    private ISysJobService jobService;
+    private SysJobServiceImpl jobService;
 
     @InjectMocks
     private SysJobController controller;

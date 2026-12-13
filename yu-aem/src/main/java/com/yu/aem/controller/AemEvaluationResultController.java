@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemEvaluationResult;
-import com.yu.aem.service.IAemEvaluationResultService;
+import com.yu.aem.service.impl.AemEvaluationResultServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -33,7 +33,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class AemEvaluationResultController extends BaseController
 {
     @Autowired
-    private IAemEvaluationResultService aemEvaluationResultService;
+    private AemEvaluationResultServiceImpl aemEvaluationResultService;
 
     @PreAuthorize("@ss.hasPermi('aem:evaluationResult:list')")
     @GetMapping("/list")

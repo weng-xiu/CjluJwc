@@ -17,7 +17,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.quartz.domain.SysJobLog;
-import com.yu.quartz.service.ISysJobLogService;
+import com.yu.quartz.service.impl.SysJobLogServiceImpl;
 
 /**
  * 调度日志操作处理
@@ -29,7 +29,7 @@ import com.yu.quartz.service.ISysJobLogService;
 public class SysJobLogController extends BaseController
 {
     @Autowired
-    private ISysJobLogService jobLogService;
+    private SysJobLogServiceImpl jobLogService;
 
     /**
      * 查询定时任务调度日志列表

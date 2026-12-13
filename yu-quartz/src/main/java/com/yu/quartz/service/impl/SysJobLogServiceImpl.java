@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.yu.quartz.domain.SysJobLog;
 import com.yu.quartz.mapper.SysJobLogMapper;
-import com.yu.quartz.service.ISysJobLogService;
 
 /**
  * 定时任务调度日志信息 服务层
@@ -13,7 +12,7 @@ import com.yu.quartz.service.ISysJobLogService;
  * @author ruoyi
  */
 @Service
-public class SysJobLogServiceImpl implements ISysJobLogService
+public class SysJobLogServiceImpl
 {
     @Autowired
     private SysJobLogMapper jobLogMapper;
@@ -24,7 +23,6 @@ public class SysJobLogServiceImpl implements ISysJobLogService
      * @param jobLog 调度日志信息
      * @return 调度任务日志集合
      */
-    @Override
     public List<SysJobLog> selectJobLogList(SysJobLog jobLog)
     {
         return jobLogMapper.selectJobLogList(jobLog);
@@ -36,7 +34,6 @@ public class SysJobLogServiceImpl implements ISysJobLogService
      * @param jobLogId 调度任务日志ID
      * @return 调度任务日志对象信息
      */
-    @Override
     public SysJobLog selectJobLogById(Long jobLogId)
     {
         return jobLogMapper.selectJobLogById(jobLogId);
@@ -47,7 +44,6 @@ public class SysJobLogServiceImpl implements ISysJobLogService
      * 
      * @param jobLog 调度日志信息
      */
-    @Override
     public void addJobLog(SysJobLog jobLog)
     {
         jobLogMapper.insertJobLog(jobLog);
@@ -59,7 +55,6 @@ public class SysJobLogServiceImpl implements ISysJobLogService
      * @param logIds 需要删除的数据ID
      * @return 结果
      */
-    @Override
     public int deleteJobLogByIds(Long[] logIds)
     {
         return jobLogMapper.deleteJobLogByIds(logIds);
@@ -70,7 +65,6 @@ public class SysJobLogServiceImpl implements ISysJobLogService
      * 
      * @param jobId 调度日志ID
      */
-    @Override
     public int deleteJobLogById(Long jobId)
     {
         return jobLogMapper.deleteJobLogById(jobId);
@@ -79,7 +73,6 @@ public class SysJobLogServiceImpl implements ISysJobLogService
     /**
      * 清空任务日志
      */
-    @Override
     public void cleanJobLog()
     {
         jobLogMapper.cleanJobLog();

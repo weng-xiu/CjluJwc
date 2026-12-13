@@ -13,7 +13,6 @@ import com.yu.aem.mapper.AemEvaluationResultMapper;
 import com.yu.aem.domain.AemEvaluationQuestionnaire;
 import com.yu.aem.domain.AemEvaluationQuestion;
 import com.yu.aem.domain.AemEvaluationResult;
-import com.yu.aem.service.IAemEvaluationQuestionnaireService;
 
 /**
  * 评教问卷配置Service业务层处理
@@ -22,7 +21,7 @@ import com.yu.aem.service.IAemEvaluationQuestionnaireService;
  * @date 2026-05-11
  */
 @Service
-public class AemEvaluationQuestionnaireServiceImpl implements IAemEvaluationQuestionnaireService
+public class AemEvaluationQuestionnaireServiceImpl
 {
     @Autowired
     private AemEvaluationQuestionnaireMapper aemEvaluationQuestionnaireMapper;
@@ -33,13 +32,11 @@ public class AemEvaluationQuestionnaireServiceImpl implements IAemEvaluationQues
     @Autowired
     private AemEvaluationResultMapper aemEvaluationResultMapper;
 
-    @Override
     public AemEvaluationQuestionnaire selectAemEvaluationQuestionnaireByQuestionnaireId(Long questionnaireId)
     {
         return aemEvaluationQuestionnaireMapper.selectAemEvaluationQuestionnaireByQuestionnaireId(questionnaireId);
     }
 
-    @Override
     public AemEvaluationQuestionnaire selectAemEvaluationQuestionnaireDetail(Long questionnaireId)
     {
         AemEvaluationQuestionnaire questionnaire = aemEvaluationQuestionnaireMapper.selectAemEvaluationQuestionnaireByQuestionnaireId(questionnaireId);
@@ -55,13 +52,11 @@ public class AemEvaluationQuestionnaireServiceImpl implements IAemEvaluationQues
         return questionnaire;
     }
 
-    @Override
     public List<AemEvaluationQuestionnaire> selectAemEvaluationQuestionnaireList(AemEvaluationQuestionnaire aemEvaluationQuestionnaire)
     {
         return aemEvaluationQuestionnaireMapper.selectAemEvaluationQuestionnaireList(aemEvaluationQuestionnaire);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertAemEvaluationQuestionnaire(AemEvaluationQuestionnaire aemEvaluationQuestionnaire)
     {
@@ -72,7 +67,6 @@ public class AemEvaluationQuestionnaireServiceImpl implements IAemEvaluationQues
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateAemEvaluationQuestionnaire(AemEvaluationQuestionnaire aemEvaluationQuestionnaire)
     {
@@ -154,7 +148,6 @@ public class AemEvaluationQuestionnaireServiceImpl implements IAemEvaluationQues
         }
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemEvaluationQuestionnaireByQuestionnaireId(Long questionnaireId)
     {
@@ -170,7 +163,6 @@ public class AemEvaluationQuestionnaireServiceImpl implements IAemEvaluationQues
         return aemEvaluationQuestionnaireMapper.deleteAemEvaluationQuestionnaireByQuestionnaireId(questionnaireId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemEvaluationQuestionnaireByQuestionnaireIds(Long[] questionnaireIds)
     {

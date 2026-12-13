@@ -20,7 +20,7 @@ import com.yu.tpm.mapper.TpmCourseLibraryMapper;
 import com.yu.tpm.mapper.TpmCourseOfferingMapper;
 import com.yu.tpm.mapper.TpmScheduleMapper;
 import com.yu.tpm.mapper.TpmSelectionRoundMapper;
-import com.yu.tpm.service.ITpmSelectionRuleService;
+import com.yu.tpm.service.impl.TpmSelectionRuleServiceImpl;
 import com.yu.tpm.service.LotteryProgressListener;
 import com.yu.brm.mapper.BrmTeacherMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +28,6 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.tpm.mapper.TpmSelectionEnrollmentMapper;
-import com.yu.tpm.service.ITpmSelectionEnrollmentService;
 
 /**
  * 选课名单Service业务层处理
@@ -37,7 +36,7 @@ import com.yu.tpm.service.ITpmSelectionEnrollmentService;
  * @date 2026-05-09
  */
 @Service
-public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmentService 
+public class TpmSelectionEnrollmentServiceImpl 
 {
     /** 默认学分上限（从配置读取） */
     @org.springframework.beans.factory.annotation.Value("${tpm.selection.maxCredits:30.0}")
@@ -65,26 +64,23 @@ public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmen
     private SelectionCacheManager selectionCacheManager;
 
     @Autowired
-    private ITpmSelectionRuleService tpmSelectionRuleService;
+    private TpmSelectionRuleServiceImpl tpmSelectionRuleService;
 
     /** Q3/P2 可观测性：超卖尝试埋点门面（写入 Micrometer，失败自行降级不影响主流程） */
     @Autowired
     private BizMetrics bizMetrics;
 
-    @Override
     public TpmSelectionEnrollment selectTpmSelectionEnrollmentByEnrollId(Long enrollId)
     {
         return tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(enrollId);
     }
 
-    @Override
     public List<TpmSelectionEnrollment> selectTpmSelectionEnrollmentList(TpmSelectionEnrollment tpmSelectionEnrollment)
     {
         return tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentList(tpmSelectionEnrollment);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int insertTpmSelectionEnrollment(TpmSelectionEnrollment tpmSelectionEnrollment)
     {
         return SelectionEnrollmentWriteSupport.insert(tpmSelectionEnrollmentMapper, tpmCourseOfferingMapper,
@@ -92,7 +88,6 @@ public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmen
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int updateTpmSelectionEnrollment(TpmSelectionEnrollment tpmSelectionEnrollment)
     {
         return SelectionEnrollmentWriteSupport.update(tpmSelectionEnrollmentMapper, tpmCourseOfferingMapper,
@@ -100,7 +95,6 @@ public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmen
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmSelectionEnrollmentByEnrollId(Long enrollId)
     {
         return SelectionEnrollmentWriteSupport.deleteById(tpmSelectionEnrollmentMapper, tpmCourseOfferingMapper,
@@ -108,7 +102,6 @@ public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmen
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmSelectionEnrollmentByEnrollIds(Long[] enrollIds)
     {
         return SelectionEnrollmentWriteSupport.deleteByIds(tpmSelectionEnrollmentMapper, tpmCourseOfferingMapper,
@@ -124,7 +117,6 @@ public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmen
      * @param roundId          轮次ID
      * @return 冲突警告列表，为空表示无冲突
      */
-    @Override
     public List<ConflictWarning> checkSelectionConflicts(Long studentId, Long courseOfferingId, Long roundId)
     {
         return SelectionConflictSupport.checkSelectionConflicts(tpmSelectionEnrollmentMapper, tpmScheduleMapper,
@@ -141,7 +133,6 @@ public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmen
      * @param roundId          轮次ID
      * @return 替代课程建议列表
      */
-    @Override
     public List<CourseSuggestion> getAlternativeCourses(Long studentId, Long courseOfferingId, Long roundId)
     {
         return SelectionSuggestionSupport.getAlternativeCourses(tpmSelectionEnrollmentMapper, tpmScheduleMapper,
@@ -159,7 +150,6 @@ public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmen
      * @return 操作结果
      */
     @Transactional(rollbackFor = Exception.class)
-    @Override
     @BizMetric("selection")
     public AjaxResult enrollWithValidation(Long studentId, Long courseOfferingId, Long roundId)
     {
@@ -175,7 +165,6 @@ public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmen
     // 否则容量扣减、选课落库、异常回补三步不在同一事务内（历史缺陷）。
     // T-2：显式 rollbackFor，避免受检异常导致部分提交。
     @Transactional(rollbackFor = Exception.class)
-    @Override
     @BizMetric("selection")
     public AjaxResult enrollWithValidation(Long studentId, Long courseOfferingId, Long roundId, Integer priority)
     {
@@ -270,7 +259,6 @@ public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmen
      * @return 抽签结果统计
      */
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public Map<String, Object> runLottery(Long roundId)
     {
         return runLottery(roundId, null, LotteryProgressListener.NOOP);
@@ -283,7 +271,6 @@ public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmen
      * ③ 抽签完成后按报名表重算各开课已占名额（容量真相在 DB 列，不再回写 Redis）。
      */
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public Map<String, Object> runLottery(Long roundId, Long seed)
     {
         return runLottery(roundId, seed, LotteryProgressListener.NOOP);
@@ -301,7 +288,6 @@ public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmen
      * 无论从哪个入口进入（同步接口 / 异步任务），最外层都由代理开启事务。</p>
      */
     @Transactional(rollbackFor = Exception.class)
-    @Override
     @BizMetric("lottery")
     public Map<String, Object> runLottery(Long roundId, Long seed, LotteryProgressListener listener)
     {
@@ -315,7 +301,6 @@ public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmen
      * 立即停止递补（剩余候补等下一次触发），不会出现“记录已递补、名额没占到”的越界。
      */
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public Map<String, Object> promoteWaitlist(Long offeringId)
     {
         return SelectionWaitlistSupport.promoteWaitlist(tpmSelectionEnrollmentMapper, tpmCourseOfferingMapper,
@@ -327,7 +312,6 @@ public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmen
      * 校验记录存在、当前为选中状态、轮次进行中；置为退课状态并释放 DB 名额（releaseSeat）
      */
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public AjaxResult dropCourse(Long enrollId)
     {
         TpmSelectionEnrollment enrollment = tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(enrollId);
@@ -386,7 +370,6 @@ public class TpmSelectionEnrollmentServiceImpl implements ITpmSelectionEnrollmen
      * @return 操作结果
      */
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public AjaxResult swapCourse(Long enrollId, Long newOfferingId)
     {
         TpmSelectionEnrollment enrollment = tpmSelectionEnrollmentMapper.selectTpmSelectionEnrollmentByEnrollId(enrollId);

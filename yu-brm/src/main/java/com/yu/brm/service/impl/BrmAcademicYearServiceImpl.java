@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.brm.mapper.BrmAcademicYearMapper;
 import com.yu.brm.domain.BrmAcademicYear;
-import com.yu.brm.service.IBrmAcademicYearService;
 
 /**
  * 学年Service业务层处理
@@ -17,24 +16,21 @@ import com.yu.brm.service.IBrmAcademicYearService;
  * @date 2026-05-08
  */
 @Service
-public class BrmAcademicYearServiceImpl implements IBrmAcademicYearService 
+public class BrmAcademicYearServiceImpl 
 {
     @Autowired
     private BrmAcademicYearMapper brmAcademicYearMapper;
 
-    @Override
     public BrmAcademicYear selectBrmAcademicYearByYearId(Long yearId)
     {
         return brmAcademicYearMapper.selectBrmAcademicYearByYearId(yearId);
     }
 
-    @Override
     public List<BrmAcademicYear> selectBrmAcademicYearList(BrmAcademicYear brmAcademicYear)
     {
         return brmAcademicYearMapper.selectBrmAcademicYearList(brmAcademicYear);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmAcademicYear(BrmAcademicYear brmAcademicYear)
     {
@@ -50,7 +46,6 @@ public class BrmAcademicYearServiceImpl implements IBrmAcademicYearService
         return brmAcademicYearMapper.insertBrmAcademicYear(brmAcademicYear);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBrmAcademicYear(BrmAcademicYear brmAcademicYear)
     {
@@ -72,14 +67,12 @@ public class BrmAcademicYearServiceImpl implements IBrmAcademicYearService
         return brmAcademicYearMapper.updateBrmAcademicYear(brmAcademicYear);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmAcademicYearByYearId(Long yearId)
     {
         return brmAcademicYearMapper.deleteBrmAcademicYearByYearId(yearId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmAcademicYearByYearIds(Long[] yearIds)
     {

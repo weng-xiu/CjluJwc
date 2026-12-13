@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.brm.domain.BrmEquipmentMaintenance;
-import com.yu.brm.service.IBrmEquipmentMaintenanceService;
+import com.yu.brm.service.impl.BrmEquipmentMaintenanceServiceImpl;
 
 /**
  * 设备维护记录接口层测试（Q1 第十六批：MockMvc standalone，覆盖 yu-brm 长尾资产控制器）。
@@ -43,7 +43,7 @@ import com.yu.brm.service.IBrmEquipmentMaintenanceService;
 class BrmEquipmentMaintenanceControllerMockMvcTest {
 
     @Mock
-    private IBrmEquipmentMaintenanceService brmEquipmentMaintenanceService;
+    private BrmEquipmentMaintenanceServiceImpl brmEquipmentMaintenanceService;
 
     @InjectMocks
     private BrmEquipmentMaintenanceController controller;

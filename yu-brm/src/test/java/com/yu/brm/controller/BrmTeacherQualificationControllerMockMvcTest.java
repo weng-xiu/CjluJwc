@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.brm.domain.BrmTeacherQualification;
-import com.yu.brm.service.IBrmTeacherQualificationService;
+import com.yu.brm.service.impl.BrmTeacherQualificationServiceImpl;
 
 /**
  * 教师授课资格接口层测试（Q1 第十六批：MockMvc standalone，覆盖 yu-brm 长尾教师子域控制器）。
@@ -43,7 +43,7 @@ import com.yu.brm.service.IBrmTeacherQualificationService;
 class BrmTeacherQualificationControllerMockMvcTest {
 
     @Mock
-    private IBrmTeacherQualificationService brmTeacherQualificationService;
+    private BrmTeacherQualificationServiceImpl brmTeacherQualificationService;
 
     @InjectMocks
     private BrmTeacherQualificationController controller;

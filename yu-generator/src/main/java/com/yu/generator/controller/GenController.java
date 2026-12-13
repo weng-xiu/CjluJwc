@@ -34,8 +34,8 @@ import com.yu.common.utils.sql.SqlUtil;
 import com.yu.generator.config.GenConfig;
 import com.yu.generator.domain.GenTable;
 import com.yu.generator.domain.GenTableColumn;
-import com.yu.generator.service.IGenTableColumnService;
-import com.yu.generator.service.IGenTableService;
+import com.yu.generator.service.GenTableColumnServiceImpl;
+import com.yu.generator.service.GenTableServiceImpl;
 
 /**
  * 代码生成 操作处理
@@ -47,10 +47,10 @@ import com.yu.generator.service.IGenTableService;
 public class GenController extends BaseController
 {
     @Autowired
-    private IGenTableService genTableService;
+    private GenTableServiceImpl genTableService;
 
     @Autowired
-    private IGenTableColumnService genTableColumnService;
+    private GenTableColumnServiceImpl genTableColumnService;
 
     /**
      * 查询代码生成列表

@@ -13,7 +13,6 @@ import com.yu.brm.mapper.BrmBuildingMapper;
 import com.yu.brm.mapper.BrmClassroomMapper;
 import com.yu.brm.mapper.BrmClassroomTypeMapper;
 import com.yu.brm.domain.BrmClassroom;
-import com.yu.brm.service.IBrmClassroomService;
 
 /**
  * 教室Service业务层处理
@@ -22,7 +21,7 @@ import com.yu.brm.service.IBrmClassroomService;
  * @date 2026-05-08
  */
 @Service
-public class BrmClassroomServiceImpl implements IBrmClassroomService 
+public class BrmClassroomServiceImpl 
 {
     private static final Logger log = LoggerFactory.getLogger(BrmClassroomServiceImpl.class);
 
@@ -35,19 +34,16 @@ public class BrmClassroomServiceImpl implements IBrmClassroomService
     @Autowired
     private BrmClassroomTypeMapper brmClassroomTypeMapper;
 
-    @Override
     public BrmClassroom selectBrmClassroomByClassroomId(Long classroomId)
     {
         return brmClassroomMapper.selectBrmClassroomByClassroomId(classroomId);
     }
 
-    @Override
     public List<BrmClassroom> selectBrmClassroomList(BrmClassroom brmClassroom)
     {
         return brmClassroomMapper.selectBrmClassroomList(brmClassroom);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmClassroom(BrmClassroom brmClassroom)
     {
@@ -60,7 +56,6 @@ public class BrmClassroomServiceImpl implements IBrmClassroomService
         return brmClassroomMapper.insertBrmClassroom(brmClassroom);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBrmClassroom(BrmClassroom brmClassroom)
     {
@@ -73,14 +68,12 @@ public class BrmClassroomServiceImpl implements IBrmClassroomService
         return brmClassroomMapper.updateBrmClassroom(brmClassroom);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmClassroomByClassroomId(Long classroomId)
     {
         return brmClassroomMapper.deleteBrmClassroomByClassroomId(classroomId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmClassroomByClassroomIds(Long[] classroomIds)
     {
@@ -91,7 +84,6 @@ public class BrmClassroomServiceImpl implements IBrmClassroomService
      * P7：批量导入教室，逐行校验（名称/教学楼/类型必填、容量为正、外键存在、教学楼+名称唯一）并生成校验报告。
      */
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public String importClassroom(List<BrmClassroom> classroomList, String operName, boolean updateSupport)
     {
         if (classroomList == null || classroomList.isEmpty())

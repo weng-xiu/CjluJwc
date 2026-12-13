@@ -16,7 +16,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.dis.domain.DisFieldMapping;
-import com.yu.dis.service.IDisFieldMappingService;
+import com.yu.dis.service.impl.DisFieldMappingServiceImpl;
 import com.yu.common.core.page.TableDataInfo;
 
 /**
@@ -29,7 +29,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class DisFieldMappingController extends BaseController
 {
     @Autowired
-    private IDisFieldMappingService disFieldMappingService;
+    private DisFieldMappingServiceImpl disFieldMappingService;
 
     @PreAuthorize("@ss.hasPermi('dis:fieldMapping:list')")
     @GetMapping("/list")

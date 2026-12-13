@@ -36,12 +36,12 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.brm.domain.BrmClassroom;
 import com.yu.brm.domain.BrmClassroomBorrow;
-import com.yu.brm.service.IBrmClassroomBorrowService;
-import com.yu.brm.service.IBrmClassroomService;
+import com.yu.brm.service.impl.BrmClassroomBorrowServiceImpl;
+import com.yu.brm.service.impl.BrmClassroomServiceImpl;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
-import com.yu.tpm.service.IBrmBorrowFlowService;
+import com.yu.tpm.service.impl.BrmBorrowFlowServiceImpl;
 
 /**
  * 门户教室借用接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -56,13 +56,13 @@ import com.yu.tpm.service.IBrmBorrowFlowService;
 class PortalBorrowControllerMockMvcTest {
 
     @Mock
-    private IBrmClassroomBorrowService brmClassroomBorrowService;
+    private BrmClassroomBorrowServiceImpl brmClassroomBorrowService;
 
     @Mock
-    private IBrmBorrowFlowService brmBorrowFlowService;
+    private BrmBorrowFlowServiceImpl brmBorrowFlowService;
 
     @Mock
-    private IBrmClassroomService brmClassroomService;
+    private BrmClassroomServiceImpl brmClassroomService;
 
     @InjectMocks
     private PortalBorrowController controller;

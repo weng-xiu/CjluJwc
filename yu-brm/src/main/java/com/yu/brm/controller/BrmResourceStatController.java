@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
-import com.yu.brm.service.IBrmResourceStatService;
+import com.yu.brm.service.impl.BrmResourceStatServiceImpl;
 
 /**
  * 资源利用分析Controller（B2）
@@ -21,7 +21,7 @@ import com.yu.brm.service.IBrmResourceStatService;
 public class BrmResourceStatController extends BaseController
 {
     @Autowired
-    private IBrmResourceStatService brmResourceStatService;
+    private BrmResourceStatServiceImpl brmResourceStatService;
 
     /** 资源总览 */
     @PreAuthorize("@ss.hasPermi('brm:resourceStat:list')")

@@ -18,7 +18,7 @@ import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.oa.domain.OaProcessInstance;
 import com.yu.oa.mapper.OaProcessInstanceMapper;
-import com.yu.oa.workflow.service.IOaWorkflowService;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.service.ISysMessageService;
@@ -29,8 +29,7 @@ import com.yu.aem.mapper.AemGradeReviewMapper;
 import com.yu.aem.domain.AemGradeReview;
 import com.yu.aem.domain.AemGradeRecord;
 import com.yu.aem.mapper.AemGradeRecordMapper;
-import com.yu.aem.service.IAemGradeRecordService;
-import com.yu.aem.service.IAemGradeReviewService;
+import com.yu.aem.service.impl.AemGradeRecordServiceImpl;
 
 /**
  * 成绩复核审批Service业务层处理
@@ -42,7 +41,7 @@ import com.yu.aem.service.IAemGradeReviewService;
  * @date 2026-05-11
  */
 @Service
-public class AemGradeReviewServiceImpl implements IAemGradeReviewService 
+public class AemGradeReviewServiceImpl 
 {
     private static final Logger log = LoggerFactory.getLogger(AemGradeReviewServiceImpl.class);
 
@@ -64,10 +63,10 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
     private AemGradeRecordMapper aemGradeRecordMapper;
 
     @Autowired
-    private IAemGradeRecordService aemGradeRecordService;
+    private AemGradeRecordServiceImpl aemGradeRecordService;
 
     @Autowired
-    private IOaWorkflowService oaWorkflowService;
+    private OaWorkflowServiceImpl oaWorkflowService;
 
     @Autowired
     private OaProcessInstanceMapper oaProcessInstanceMapper;
@@ -92,19 +91,16 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
     @Value("${aem.review.aaApprover:admin}")
     private String aaApproverConfig;
 
-    @Override
     public AemGradeReview selectAemGradeReviewByReviewId(Long reviewId)
     {
         return aemGradeReviewMapper.selectAemGradeReviewByReviewId(reviewId);
     }
 
-    @Override
     public List<AemGradeReview> selectAemGradeReviewList(AemGradeReview aemGradeReview)
     {
         return aemGradeReviewMapper.selectAemGradeReviewList(aemGradeReview);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertAemGradeReview(AemGradeReview aemGradeReview)
     {
@@ -132,7 +128,6 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
         return aemGradeReviewMapper.insertAemGradeReview(aemGradeReview);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateAemGradeReview(AemGradeReview aemGradeReview)
     {
@@ -152,14 +147,12 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
         return aemGradeReviewMapper.updateAemGradeReview(aemGradeReview);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemGradeReviewByReviewId(Long reviewId)
     {
         return aemGradeReviewMapper.deleteAemGradeReviewByReviewId(reviewId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemGradeReviewByReviewIds(Long[] reviewIds)
     {
@@ -170,7 +163,6 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
      * 审批成绩复核（旧单级口径，仅限未进入流程的存量单）
      * 通过后回写成绩并触发GPA重算
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int approveReview(Long reviewId, boolean approved, String approveBy, String approveOpinion)
     {
@@ -205,7 +197,6 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
     /**
      * O1：提交复核申请并启动 Flowable 多级审批流程（课程负责人初审 → 教务处终审）
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int submitForApproval(Long reviewId)
     {
@@ -271,7 +262,6 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
     /**
      * O1：流程审批，按当前状态路由：0=课程负责人初审，4=教务处终审
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int approveReviewByFlow(Long reviewId, boolean approved, String opinion)
     {
@@ -373,7 +363,6 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
     /**
      * O1：申请人撤销审批中的复核申请
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int cancelByApplicant(Long reviewId, String operator)
     {
@@ -416,7 +405,6 @@ public class AemGradeReviewServiceImpl implements IAemGradeReviewService
         return rows;
     }
 
-    @Override
     public Map<String, Object> traceReview(Long reviewId)
     {
         AemGradeReview review = aemGradeReviewMapper.selectAemGradeReviewByReviewId(reviewId);

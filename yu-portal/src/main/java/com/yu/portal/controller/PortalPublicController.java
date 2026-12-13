@@ -14,9 +14,9 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.portal.domain.PortalArticle;
 import com.yu.portal.domain.PortalColumn;
-import com.yu.portal.service.IPortalArticleService;
-import com.yu.portal.service.IPortalBannerService;
-import com.yu.portal.service.IPortalColumnService;
+import com.yu.portal.service.impl.PortalArticleServiceImpl;
+import com.yu.portal.service.impl.PortalBannerServiceImpl;
+import com.yu.portal.service.impl.PortalColumnServiceImpl;
 
 /**
  * 门户前台公开Controller（匿名访问）
@@ -30,13 +30,13 @@ import com.yu.portal.service.IPortalColumnService;
 public class PortalPublicController extends BaseController
 {
     @Autowired
-    private IPortalArticleService portalArticleService;
+    private PortalArticleServiceImpl portalArticleService;
 
     @Autowired
-    private IPortalBannerService portalBannerService;
+    private PortalBannerServiceImpl portalBannerService;
 
     @Autowired
-    private IPortalColumnService portalColumnService;
+    private PortalColumnServiceImpl portalColumnService;
 
     /**
      * 首页聚合数据

@@ -15,7 +15,7 @@ import com.yu.common.utils.date.DateUtils;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.oa.domain.OaProcessInstance;
 import com.yu.oa.mapper.OaProcessInstanceMapper;
-import com.yu.oa.workflow.service.IOaWorkflowService;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.sam.domain.SamStatusChange;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.mapper.SamLinkageMapper;
@@ -52,7 +52,7 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
     private StatusChangeApprovalHandler approvalHandler;
 
     @Autowired
-    private IOaWorkflowService oaWorkflowService;
+    private OaWorkflowServiceImpl oaWorkflowService;
 
     @Autowired
     private OaProcessInstanceMapper oaProcessInstanceMapper;

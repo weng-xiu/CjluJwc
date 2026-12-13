@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.tpm.domain.TpmSelectionRound;
-import com.yu.tpm.service.ITpmSelectionRoundService;
+import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
 
 /**
  * 选课轮次接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -41,7 +41,7 @@ import com.yu.tpm.service.ITpmSelectionRoundService;
 class TpmSelectionRoundControllerMockMvcTest {
 
     @Mock
-    private ITpmSelectionRoundService tpmSelectionRoundService;
+    private TpmSelectionRoundServiceImpl tpmSelectionRoundService;
 
     @InjectMocks
     private TpmSelectionRoundController controller;

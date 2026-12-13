@@ -27,8 +27,8 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import com.yu.common.core.cache.DistributedLock;
 import com.yu.tpm.domain.TpmLotteryTask;
-import com.yu.tpm.service.ITpmLotteryTaskService;
-import com.yu.tpm.service.ITpmSelectionEnrollmentService;
+import com.yu.tpm.service.impl.TpmLotteryTaskServiceImpl;
+import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
 import com.yu.tpm.service.LotteryProgressListener;
 
 /**
@@ -42,10 +42,10 @@ import com.yu.tpm.service.LotteryProgressListener;
 class LotteryTaskRunnerTest
 {
     @Mock
-    private ITpmSelectionEnrollmentService tpmSelectionEnrollmentService;
+    private TpmSelectionEnrollmentServiceImpl tpmSelectionEnrollmentService;
 
     @Mock
-    private ITpmLotteryTaskService tpmLotteryTaskService;
+    private TpmLotteryTaskServiceImpl tpmLotteryTaskService;
 
     @Mock
     private DistributedLock distributedLock;

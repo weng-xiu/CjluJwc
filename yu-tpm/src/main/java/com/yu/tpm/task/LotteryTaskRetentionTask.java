@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.yu.common.utils.date.DateUtils;
-import com.yu.tpm.service.ITpmLotteryTaskService;
+import com.yu.tpm.service.impl.TpmLotteryTaskServiceImpl;
 
 /**
  * 抽签任务保留期清理任务（bean：lotteryTaskRetentionTask）。
@@ -26,7 +26,7 @@ public class LotteryTaskRetentionTask
     private static final long DAY_MILLIS = 86400000L;
 
     @Autowired
-    private ITpmLotteryTaskService lotteryTaskService;
+    private TpmLotteryTaskServiceImpl lotteryTaskService;
 
     @Value("${yu.lottery-task-retention.retention-days:180}")
     private int retentionDays;

@@ -19,7 +19,6 @@ import com.yu.oa.mapper.OaMeetingMapper;
 import com.yu.oa.mapper.OaMeetingMinutesMapper;
 import com.yu.oa.mapper.OaMeetingParticipantMapper;
 import com.yu.oa.mapper.OaMeetingRoomMapper;
-import com.yu.oa.service.IOaMeetingService;
 
 /**
  * 会议管理Service业务层处理
@@ -28,7 +27,7 @@ import com.yu.oa.service.IOaMeetingService;
  * @date 2026-07-13
  */
 @Service
-public class OaMeetingServiceImpl implements IOaMeetingService
+public class OaMeetingServiceImpl
 {
     @Autowired
     private OaMeetingMapper oaMeetingMapper;
@@ -42,7 +41,6 @@ public class OaMeetingServiceImpl implements IOaMeetingService
     @Autowired
     private OaMeetingRoomMapper oaMeetingRoomMapper;
 
-    @Override
     public OaMeeting selectOaMeetingByMeetingId(Long meetingId)
     {
         OaMeeting meeting = oaMeetingMapper.selectOaMeetingByMeetingId(meetingId);
@@ -54,13 +52,11 @@ public class OaMeetingServiceImpl implements IOaMeetingService
         return meeting;
     }
 
-    @Override
     public List<OaMeeting> selectOaMeetingList(OaMeeting oaMeeting)
     {
         return oaMeetingMapper.selectOaMeetingList(oaMeeting);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertOaMeeting(OaMeeting oaMeeting)
     {
@@ -78,7 +74,6 @@ public class OaMeetingServiceImpl implements IOaMeetingService
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateOaMeeting(OaMeeting oaMeeting)
     {
@@ -93,7 +88,6 @@ public class OaMeetingServiceImpl implements IOaMeetingService
         return oaMeetingMapper.updateOaMeeting(oaMeeting);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteOaMeetingByMeetingId(Long meetingId)
     {
@@ -102,7 +96,6 @@ public class OaMeetingServiceImpl implements IOaMeetingService
         return oaMeetingMapper.deleteOaMeetingByMeetingId(meetingId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteOaMeetingByMeetingIds(Long[] meetingIds)
     {
@@ -114,7 +107,6 @@ public class OaMeetingServiceImpl implements IOaMeetingService
         return oaMeetingMapper.deleteOaMeetingByMeetingIds(meetingIds);
     }
 
-    @Override
     public boolean checkMeetingConflict(OaMeeting oaMeeting)
     {
         if (oaMeeting.getRoomId() == null || oaMeeting.getStartTime() == null || oaMeeting.getEndTime() == null)
@@ -129,7 +121,6 @@ public class OaMeetingServiceImpl implements IOaMeetingService
         return oaMeetingMapper.countMeetingConflict(params) > 0;
     }
 
-    @Override
     public List<OaMeeting> roomOccupancy(Long roomId, Date beginTime, Date endTime)
     {
         Map<String, Object> params = new HashMap<>();
@@ -162,7 +153,6 @@ public class OaMeetingServiceImpl implements IOaMeetingService
         }
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int saveMinutes(OaMeetingMinutes minutes)
     {
@@ -180,14 +170,12 @@ public class OaMeetingServiceImpl implements IOaMeetingService
         return oaMeetingMinutesMapper.insertOaMeetingMinutes(minutes);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateParticipantStatus(OaMeetingParticipant participant)
     {
         return oaMeetingParticipantMapper.updateOaMeetingParticipant(participant);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int signMeeting(Long participantId)
     {

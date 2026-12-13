@@ -21,7 +21,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.dis.arbitration.ArbitrationPreviewRequest;
 import com.yu.dis.domain.DisSourcePriority;
-import com.yu.dis.service.IDisSourcePriorityService;
+import com.yu.dis.service.impl.DisSourcePriorityServiceImpl;
 
 /**
  * 主数据裁决矩阵 Controller（F5 主数据裁决前端化）。
@@ -35,7 +35,7 @@ import com.yu.dis.service.IDisSourcePriorityService;
 public class DisSourcePriorityController extends BaseController
 {
     @Autowired
-    private IDisSourcePriorityService disSourcePriorityService;
+    private DisSourcePriorityServiceImpl disSourcePriorityService;
 
     @PreAuthorize("@ss.hasPermi('dis:priority:list')")
     @GetMapping("/list")

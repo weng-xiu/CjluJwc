@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.brm.domain.BrmClass;
-import com.yu.brm.service.IBrmClassService;
+import com.yu.brm.service.impl.BrmClassServiceImpl;
 
 /**
  * 班级接口层测试（Q1 第十四批：MockMvc standalone）。
@@ -41,7 +41,7 @@ import com.yu.brm.service.IBrmClassService;
 class BrmClassControllerMockMvcTest {
 
     @Mock
-    private IBrmClassService brmClassService;
+    private BrmClassServiceImpl brmClassService;
 
     @InjectMocks
     private BrmClassController controller;

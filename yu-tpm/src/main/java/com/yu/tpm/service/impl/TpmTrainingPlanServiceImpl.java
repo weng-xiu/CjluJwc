@@ -18,10 +18,9 @@ import com.yu.tpm.domain.TpmTrainingPlan;
 import com.yu.tpm.domain.TpmCreditStructure;
 import com.yu.tpm.domain.TpmCourseLibrary;
 import com.yu.tpm.domain.dto.PlanImportRow;
-import com.yu.tpm.service.ITpmCourseLibraryService;
-import com.yu.tpm.service.ITpmCreditStructureService;
-import com.yu.tpm.service.ITpmPlanSnapshotService;
-import com.yu.tpm.service.ITpmTrainingPlanService;
+import com.yu.tpm.service.impl.TpmCourseLibraryServiceImpl;
+import com.yu.tpm.service.impl.TpmCreditStructureServiceImpl;
+import com.yu.tpm.service.impl.TpmPlanSnapshotServiceImpl;
 
 /**
  * 人才培养方案Service业务层处理
@@ -30,7 +29,7 @@ import com.yu.tpm.service.ITpmTrainingPlanService;
  * @date 2026-05-09
  */
 @Service
-public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService 
+public class TpmTrainingPlanServiceImpl 
 {
     private static final Logger log = LoggerFactory.getLogger(TpmTrainingPlanServiceImpl.class);
 
@@ -44,21 +43,19 @@ public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService
     private TpmCourseLibraryMapper tpmCourseLibraryMapper;
 
     @Autowired
-    private ITpmCourseLibraryService tpmCourseLibraryService;
+    private TpmCourseLibraryServiceImpl tpmCourseLibraryService;
 
     @Autowired
-    private ITpmCreditStructureService tpmCreditStructureService;
+    private TpmCreditStructureServiceImpl tpmCreditStructureService;
 
     @Autowired
-    private ITpmPlanSnapshotService tpmPlanSnapshotService;
+    private TpmPlanSnapshotServiceImpl tpmPlanSnapshotService;
 
-    @Override
     public TpmTrainingPlan selectTpmTrainingPlanByPlanId(Long planId)
     {
         return tpmTrainingPlanMapper.selectTpmTrainingPlanByPlanId(planId);
     }
 
-    @Override
     @DataScope(deptAlias = "d")
     public List<TpmTrainingPlan> selectTpmTrainingPlanList(TpmTrainingPlan tpmTrainingPlan)
     {
@@ -66,7 +63,6 @@ public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int insertTpmTrainingPlan(TpmTrainingPlan tpmTrainingPlan)
     {
         // T3：新建方案未指定版本号时默认 V1
@@ -79,7 +75,6 @@ public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int updateTpmTrainingPlan(TpmTrainingPlan tpmTrainingPlan)
     {
         // T3：已发布方案锁定，不允许编辑（含 savePlanWithChildren 的更新分支）
@@ -108,7 +103,6 @@ public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmTrainingPlanByPlanId(Long planId)
     {
         checkCanDelete(planId);
@@ -116,7 +110,6 @@ public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmTrainingPlanByPlanIds(Long[] planIds)
     {
         for (Long planId : planIds)
@@ -149,7 +142,6 @@ public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int publishTrainingPlan(Long planId)
     {
         // T3：发布前校验——存在性/重复发布/同专业同学年冲突
@@ -205,7 +197,6 @@ public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deprecateTrainingPlan(Long planId)
     {
         TpmTrainingPlan plan = new TpmTrainingPlan();
@@ -219,7 +210,6 @@ public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService
      * T3：复制培养方案（含课程与学分结构子表）为新草稿版本，版本号自动递增。
      */
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public Long copyTrainingPlan(Long planId)
     {
         TpmTrainingPlan src = tpmTrainingPlanMapper.selectTpmTrainingPlanByPlanId(planId);
@@ -293,7 +283,6 @@ public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService
         return newPlanId;
     }
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int savePlanWithChildren(TpmTrainingPlan plan, List<TpmCourseLibrary> courseList, List<TpmCreditStructure> creditList)
     {
         int rows;
@@ -352,7 +341,6 @@ public class TpmTrainingPlanServiceImpl implements ITpmTrainingPlanService
      * 新行建为草稿(V1)，已存在且 updateSupport 时仅允许覆盖未发布方案；课程清单按编码挂接 plan_id。
      * 部分失败不回滚已成功行，返回逐行报告。
      */
-    @Override
     public String importPlan(List<PlanImportRow> rows, String operName, boolean updateSupport)
     {
         return TpmPlanImportSupport.importPlan(tpmTrainingPlanMapper, tpmCourseLibraryMapper, rows, operName,

@@ -10,7 +10,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.aem.mapper.AemGradeStatisticsMapper;
 import com.yu.aem.domain.AemGradeStatistics;
-import com.yu.aem.service.IAemGradeStatisticsService;
 
 /**
  * 成绩统计分析Service业务层处理
@@ -19,26 +18,23 @@ import com.yu.aem.service.IAemGradeStatisticsService;
  * @date 2026-05-11
  */
 @Service
-public class AemGradeStatisticsServiceImpl implements IAemGradeStatisticsService
+public class AemGradeStatisticsServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(AemGradeStatisticsServiceImpl.class);
 
     @Autowired
     private AemGradeStatisticsMapper aemGradeStatisticsMapper;
 
-    @Override
     public AemGradeStatistics selectAemGradeStatisticsByStatId(Long statId)
     {
         return aemGradeStatisticsMapper.selectAemGradeStatisticsByStatId(statId);
     }
 
-    @Override
     public List<AemGradeStatistics> selectAemGradeStatisticsList(AemGradeStatistics aemGradeStatistics)
     {
         return aemGradeStatisticsMapper.selectAemGradeStatisticsList(aemGradeStatistics);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertAemGradeStatistics(AemGradeStatistics aemGradeStatistics)
     {
@@ -46,14 +42,12 @@ public class AemGradeStatisticsServiceImpl implements IAemGradeStatisticsService
         return aemGradeStatisticsMapper.insertAemGradeStatistics(aemGradeStatistics);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemGradeStatisticsByStatId(Long statId)
     {
         return aemGradeStatisticsMapper.deleteAemGradeStatisticsByStatId(statId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemGradeStatisticsByStatIds(Long[] statIds)
     {
@@ -63,7 +57,6 @@ public class AemGradeStatisticsServiceImpl implements IAemGradeStatisticsService
     /**
      * 按课程聚合成绩统计（使用SQL聚合，避免全量加载成绩到内存）
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public AemGradeStatistics aggregateByCourse(Long courseId, Long semesterId)
     {
@@ -82,7 +75,6 @@ public class AemGradeStatisticsServiceImpl implements IAemGradeStatisticsService
     /**
      * 按学期批量聚合所有课程的成绩统计
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int aggregateBySemester(Long semesterId)
     {
@@ -112,49 +104,42 @@ public class AemGradeStatisticsServiceImpl implements IAemGradeStatisticsService
     /**
      * 分数段分布（供前端图表）
      */
-    @Override
     public Map<String, Object> scoreDistribution(Long courseId, Long semesterId)
     {
         Map<String, Object> dist = aemGradeStatisticsMapper.scoreDistribution(courseId, semesterId);
         return dist == null ? Map.of() : dist;
     }
 
-    @Override
     public Map<String, Object> semesterOverview(Long semesterId)
     {
         Map<String, Object> overview = aemGradeStatisticsMapper.semesterOverview(semesterId);
         return overview == null ? Map.of() : overview;
     }
 
-    @Override
     public List<Map<String, Object>> courseRanking(Long courseId, Long semesterId)
     {
         return aemGradeStatisticsMapper.courseRanking(courseId, semesterId);
     }
 
     /** A7：班级维度成绩统计 */
-    @Override
     public List<Map<String, Object>> statByClass(Long semesterId, Long courseId)
     {
         return aemGradeStatisticsMapper.statByClass(semesterId, courseId);
     }
 
     /** A7：教师维度成绩统计（经开课计划归口，近似口径） */
-    @Override
     public List<Map<String, Object>> statByTeacher(Long semesterId)
     {
         return aemGradeStatisticsMapper.statByTeacher(semesterId);
     }
 
     /** A7：专业维度成绩统计 */
-    @Override
     public List<Map<String, Object>> statByMajor(Long semesterId)
     {
         return aemGradeStatisticsMapper.statByMajor(semesterId);
     }
 
     /** A7：按学期历史趋势 */
-    @Override
     public List<Map<String, Object>> gradeTrend(Long courseId)
     {
         return aemGradeStatisticsMapper.gradeTrend(courseId);

@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.tpm.mapper.TpmSelectionRuleMapper;
-import com.yu.tpm.service.ITpmSelectionRuleService;
 
 /**
  * 选课规则Service业务层处理
@@ -23,7 +22,7 @@ import com.yu.tpm.service.ITpmSelectionRuleService;
  * @date 2026-05-09
  */
 @Service
-public class TpmSelectionRuleServiceImpl implements ITpmSelectionRuleService
+public class TpmSelectionRuleServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(TpmSelectionRuleServiceImpl.class);
 
@@ -47,20 +46,17 @@ public class TpmSelectionRuleServiceImpl implements ITpmSelectionRuleService
     @Autowired
     private TpmSelectionEnrollmentMapper tpmSelectionEnrollmentMapper;
 
-    @Override
     public TpmSelectionRule selectTpmSelectionRuleByRuleId(Long ruleId)
     {
         return tpmSelectionRuleMapper.selectTpmSelectionRuleByRuleId(ruleId);
     }
 
-    @Override
     public List<TpmSelectionRule> selectTpmSelectionRuleList(TpmSelectionRule tpmSelectionRule)
     {
         return tpmSelectionRuleMapper.selectTpmSelectionRuleList(tpmSelectionRule);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int insertTpmSelectionRule(TpmSelectionRule tpmSelectionRule)
     {
         tpmSelectionRule.setCreateTime(DateUtils.getNowDate());
@@ -68,7 +64,6 @@ public class TpmSelectionRuleServiceImpl implements ITpmSelectionRuleService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int updateTpmSelectionRule(TpmSelectionRule tpmSelectionRule)
     {
         tpmSelectionRule.setUpdateTime(DateUtils.getNowDate());
@@ -76,14 +71,12 @@ public class TpmSelectionRuleServiceImpl implements ITpmSelectionRuleService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmSelectionRuleByRuleId(Long ruleId)
     {
         return tpmSelectionRuleMapper.deleteTpmSelectionRuleByRuleId(ruleId);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmSelectionRuleByRuleIds(Long[] ruleIds)
     {
         return tpmSelectionRuleMapper.deleteTpmSelectionRuleByRuleIds(ruleIds);
@@ -93,7 +86,6 @@ public class TpmSelectionRuleServiceImpl implements ITpmSelectionRuleService
      * 规则引擎：校验学生选课时是否违反该轮次下启用的规则
      * 学生信息来源：yu-sam 的 SamStudentMapper.selectSamStudentByStudentId（含 majorId/deptId/enrollmentYear）
      */
-    @Override
     public List<String> validate(Long roundId, Long studentId, Long courseOfferingId)
     {
         List<String> violations = new ArrayList<>();

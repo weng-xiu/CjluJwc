@@ -35,7 +35,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.service.IBrmTeacherService;
+import com.yu.brm.service.impl.BrmTeacherServiceImpl;
 import com.yu.common.core.domain.model.TreeSelect;
 import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.core.domain.entity.SysRole;
@@ -70,7 +70,7 @@ class SysUserControllerMockMvcTest {
     private ISysPostService postService;
 
     @Mock
-    private IBrmTeacherService brmTeacherService;
+    private BrmTeacherServiceImpl brmTeacherService;
 
     @InjectMocks
     private SysUserController controller;

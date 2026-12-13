@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.brm.domain.BrmAcademicYear;
-import com.yu.brm.service.IBrmAcademicYearService;
+import com.yu.brm.service.impl.BrmAcademicYearServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -27,7 +27,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class BrmAcademicYearController extends BaseController
 {
     @Autowired
-    private IBrmAcademicYearService brmAcademicYearService;
+    private BrmAcademicYearServiceImpl brmAcademicYearService;
 
     @PreAuthorize("@ss.hasPermi('brm:year:list')")
     @GetMapping("/list")

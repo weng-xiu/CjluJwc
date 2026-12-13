@@ -11,8 +11,8 @@ import org.springframework.stereotype.Component;
 
 import com.yu.common.core.cache.DistributedLock;
 import com.yu.tpm.domain.TpmLotteryTask;
-import com.yu.tpm.service.ITpmLotteryTaskService;
-import com.yu.tpm.service.ITpmSelectionEnrollmentService;
+import com.yu.tpm.service.impl.TpmLotteryTaskServiceImpl;
+import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
 
 /**
  * 抽签任务执行体（T-5）。
@@ -44,10 +44,10 @@ public class LotteryTaskRunner
     private static final long LEASE_TIME_MS = 30000L;
 
     @Autowired
-    private ITpmSelectionEnrollmentService tpmSelectionEnrollmentService;
+    private TpmSelectionEnrollmentServiceImpl tpmSelectionEnrollmentService;
 
     @Autowired
-    private ITpmLotteryTaskService tpmLotteryTaskService;
+    private TpmLotteryTaskServiceImpl tpmLotteryTaskService;
 
     @Autowired
     private DistributedLock distributedLock;

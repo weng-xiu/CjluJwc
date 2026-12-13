@@ -6,11 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.yu.portal.mapper.PortalAiMapper;
-import com.yu.portal.service.IPortalAiService;
 import com.yu.system.service.ISysConfigService;
-import com.yu.tpm.service.ITpmCourseOfferingService;
-import com.yu.tpm.service.ITpmSelectionEnrollmentService;
-import com.yu.tpm.service.ITpmSelectionRoundService;
+import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
+import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
+import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
 
 /**
  * 门户 AI 分析实现（Phase34 AI应用试点）
@@ -24,31 +23,29 @@ import com.yu.tpm.service.ITpmSelectionRoundService;
  * @date 2026-09-26
  */
 @Service
-public class PortalAiServiceImpl implements IPortalAiService
+public class PortalAiServiceImpl
 {
     @Autowired
     private PortalAiMapper portalAiMapper;
 
     @Autowired
-    private ITpmSelectionRoundService tpmSelectionRoundService;
+    private TpmSelectionRoundServiceImpl tpmSelectionRoundService;
 
     @Autowired
-    private ITpmCourseOfferingService tpmCourseOfferingService;
+    private TpmCourseOfferingServiceImpl tpmCourseOfferingService;
 
     @Autowired
-    private ITpmSelectionEnrollmentService tpmSelectionEnrollmentService;
+    private TpmSelectionEnrollmentServiceImpl tpmSelectionEnrollmentService;
 
     @Autowired
     private ISysConfigService configService;
 
-    @Override
     public Map<String, Object> recommendCourses(Long studentId)
     {
         return PortalAiRecommendSupport.recommend(portalAiMapper, tpmSelectionRoundService,
                 tpmCourseOfferingService, tpmSelectionEnrollmentService, configService, studentId);
     }
 
-    @Override
     public Map<String, Object> buildPortrait(Long studentId)
     {
         return PortalAiProfileSupport.buildPortrait(portalAiMapper, tpmSelectionRoundService,

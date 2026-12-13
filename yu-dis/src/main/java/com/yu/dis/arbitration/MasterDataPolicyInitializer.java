@@ -7,7 +7,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
-import com.yu.dis.service.IDisSourcePriorityService;
+import com.yu.dis.service.impl.DisSourcePriorityServiceImpl;
 
 /**
  * 主数据裁决优先级启动加载器（F5 主数据裁决前端化）。
@@ -24,7 +24,7 @@ public class MasterDataPolicyInitializer implements ApplicationRunner
     private static final Logger log = LoggerFactory.getLogger(MasterDataPolicyInitializer.class);
 
     @Autowired
-    private IDisSourcePriorityService disSourcePriorityService;
+    private DisSourcePriorityServiceImpl disSourcePriorityService;
 
     @Override
     public void run(ApplicationArguments args)

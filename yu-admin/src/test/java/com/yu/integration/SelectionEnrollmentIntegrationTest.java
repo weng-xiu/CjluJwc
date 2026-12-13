@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.cache.SelectionCacheManager;
-import com.yu.tpm.service.ITpmSelectionEnrollmentService;
+import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
 
 /**
  * G4 首批集成测试 · 选课容量扣减（V5.0 §7.2 G4 / 债务 D11；T-3 容量改 DB 条件更新后重写）。
@@ -30,7 +30,7 @@ class SelectionEnrollmentIntegrationTest extends AbstractIntegrationTest
     private static final long FULL_OFFERING_ID = 9723L;
 
     @Autowired
-    private ITpmSelectionEnrollmentService enrollmentService;
+    private TpmSelectionEnrollmentServiceImpl enrollmentService;
 
     @Autowired
     private SelectionCacheManager cacheManager;

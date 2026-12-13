@@ -10,7 +10,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.portal.domain.PortalNotice;
-import com.yu.portal.service.IPortalNoticeService;
+import com.yu.portal.service.impl.PortalNoticeServiceImpl;
 
 /**
  * 教务通知前台Controller（学生/教师查看通知）
@@ -23,7 +23,7 @@ import com.yu.portal.service.IPortalNoticeService;
 public class PortalNoticeFrontController extends BaseController
 {
     @Autowired
-    private IPortalNoticeService portalNoticeService;
+    private PortalNoticeServiceImpl portalNoticeService;
 
     @PreAuthorize("@ss.hasPermi('portal:notice:list')")
     @GetMapping("/list")

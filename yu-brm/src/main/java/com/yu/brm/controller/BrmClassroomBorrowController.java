@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.brm.domain.BrmClassroomBorrow;
-import com.yu.brm.service.IBrmClassroomBorrowService;
+import com.yu.brm.service.impl.BrmClassroomBorrowServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -27,7 +27,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class BrmClassroomBorrowController extends BaseController
 {
     @Autowired
-    private IBrmClassroomBorrowService brmClassroomBorrowService;
+    private BrmClassroomBorrowServiceImpl brmClassroomBorrowService;
 
     @PreAuthorize("@ss.hasPermi('brm:borrow:list')")
     @GetMapping("/list")

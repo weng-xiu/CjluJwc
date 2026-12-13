@@ -23,8 +23,7 @@ import com.yu.oa.mapper.OaDocumentAttachMapper;
 import com.yu.oa.mapper.OaDocumentCopyMapper;
 import com.yu.oa.mapper.OaProcessInstanceMapper;
 import com.yu.oa.mapper.OaTaskRecordMapper;
-import com.yu.oa.service.IOaDocumentService;
-import com.yu.oa.workflow.service.IOaWorkflowService;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 
 /**
  * 公文Service业务层处理
@@ -33,7 +32,7 @@ import com.yu.oa.workflow.service.IOaWorkflowService;
  * @date 2026-07-13
  */
 @Service
-public class OaDocumentServiceImpl implements IOaDocumentService
+public class OaDocumentServiceImpl
 {
     @Autowired
     private OaDocumentMapper oaDocumentMapper;
@@ -51,12 +50,11 @@ public class OaDocumentServiceImpl implements IOaDocumentService
     private OaTaskRecordMapper oaTaskRecordMapper;
 
     @Autowired
-    private IOaWorkflowService oaWorkflowService;
+    private OaWorkflowServiceImpl oaWorkflowService;
 
     @Autowired
     private com.yu.system.service.ISysDeptService sysDeptService;
 
-    @Override
     public OaDocument selectOaDocumentByDocumentId(Long documentId)
     {
         OaDocument document = oaDocumentMapper.selectOaDocumentByDocumentId(documentId);
@@ -68,13 +66,11 @@ public class OaDocumentServiceImpl implements IOaDocumentService
         return document;
     }
 
-    @Override
     public List<OaDocument> selectOaDocumentList(OaDocument oaDocument)
     {
         return oaDocumentMapper.selectOaDocumentList(oaDocument);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertOaDocument(OaDocument oaDocument)
     {
@@ -89,7 +85,6 @@ public class OaDocumentServiceImpl implements IOaDocumentService
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateOaDocument(OaDocument oaDocument)
     {
@@ -102,7 +97,6 @@ public class OaDocumentServiceImpl implements IOaDocumentService
         return oaDocumentMapper.updateOaDocument(oaDocument);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteOaDocumentByDocumentId(Long documentId)
     {
@@ -111,7 +105,6 @@ public class OaDocumentServiceImpl implements IOaDocumentService
         return oaDocumentMapper.deleteOaDocumentByDocumentId(documentId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteOaDocumentByDocumentIds(Long[] documentIds)
     {
@@ -123,7 +116,6 @@ public class OaDocumentServiceImpl implements IOaDocumentService
         return oaDocumentMapper.deleteOaDocumentByDocumentIds(documentIds);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int submitDocument(Long documentId)
     {
@@ -180,7 +172,6 @@ public class OaDocumentServiceImpl implements IOaDocumentService
         return oaDocumentMapper.updateOaDocument(update);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int approveDocument(Long documentId, String taskId, String comment)
     {
@@ -204,7 +195,6 @@ public class OaDocumentServiceImpl implements IOaDocumentService
         return 1;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int rejectDocument(Long documentId, String taskId, String comment)
     {
@@ -237,7 +227,6 @@ public class OaDocumentServiceImpl implements IOaDocumentService
         return 1;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int cancelDocument(Long documentId)
     {
@@ -262,7 +251,6 @@ public class OaDocumentServiceImpl implements IOaDocumentService
         return oaDocumentMapper.updateOaDocument(update);
     }
 
-    @Override
     public List<OaDocument> selectTodoList(OaDocument oaDocument)
     {
         String assignee = SecurityUtils.getUsername();
@@ -285,7 +273,6 @@ public class OaDocumentServiceImpl implements IOaDocumentService
         return result;
     }
 
-    @Override
     public List<OaDocument> selectDoneList(OaDocument oaDocument)
     {
         Long userId = SecurityUtils.getLoginUser().getUserId();

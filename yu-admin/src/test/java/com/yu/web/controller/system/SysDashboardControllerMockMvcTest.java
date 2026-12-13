@@ -19,7 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.web.service.IDashboardStatService;
+import com.yu.web.service.impl.DashboardStatServiceImpl;
 
 /**
  * 数据驾驶舱控制器契约测试（G5）：锁定管理端首页看板的总览聚合接口契约。
@@ -30,7 +30,7 @@ import com.yu.web.service.IDashboardStatService;
 class SysDashboardControllerMockMvcTest
 {
     @Mock
-    private IDashboardStatService dashboardStatService;
+    private DashboardStatServiceImpl dashboardStatService;
 
     @InjectMocks
     private SysDashboardController controller;

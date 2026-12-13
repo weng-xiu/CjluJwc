@@ -8,14 +8,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import com.yu.dis.domain.DisSyncTask;
 import com.yu.dis.mapper.DisSyncTaskMapper;
-import com.yu.dis.service.IDisSyncTaskService;
+import com.yu.dis.service.impl.DisSyncTaskServiceImpl;
 
 /**
  * 同步任务到期调度器（D1 链路调度端）。
  *
  * 周期性扫描"已启用且到达下次执行时间"的同步任务并触发执行；
  * 每次执行的完整链路（调用—解析—落库—留痕）与下次执行时间计算由
- * {@link IDisSyncTaskService#executeSyncTask(Long)} 负责。
+ * {@link DisSyncTaskServiceImpl#executeSyncTask(Long)} 负责。
  *
  * <p>G7 调度双轨收敛：原 {@code @Scheduled(fixedDelay=60s)} 与 Quartz 并存，任务入口不统一、
  * 存在监控盲区。现移除 Spring {@code @Scheduled}，改由 Quartz 统一调度——本类以 bean 名
@@ -33,7 +33,7 @@ public class SyncTaskScheduler
     private DisSyncTaskMapper disSyncTaskMapper;
 
     @Autowired
-    private IDisSyncTaskService disSyncTaskService;
+    private DisSyncTaskServiceImpl disSyncTaskService;
 
     /**
      * 扫描并执行到期同步任务（由 Quartz 调度，建议每分钟一次；禁止并发执行避免同轮重复触发）。

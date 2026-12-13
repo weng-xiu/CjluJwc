@@ -43,14 +43,14 @@ import com.yu.aem.domain.AemGradeRecord;
 import com.yu.aem.domain.AemGradeReview;
 import com.yu.aem.mapper.AemGradeRecordMapper;
 import com.yu.aem.mapper.AemGradeReviewMapper;
-import com.yu.aem.service.IAemGradeRecordService;
+import com.yu.aem.service.impl.AemGradeRecordServiceImpl;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.oa.domain.OaProcessInstance;
 import com.yu.oa.mapper.OaProcessInstanceMapper;
-import com.yu.oa.workflow.service.IOaWorkflowService;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.service.ISysMessageService;
@@ -94,10 +94,10 @@ class AemGradeReviewServiceImplTest
     private AemGradeRecordMapper aemGradeRecordMapper;
 
     @Mock
-    private IAemGradeRecordService aemGradeRecordService;
+    private AemGradeRecordServiceImpl aemGradeRecordService;
 
     @Mock
-    private IOaWorkflowService oaWorkflowService;
+    private OaWorkflowServiceImpl oaWorkflowService;
 
     @Mock
     private OaProcessInstanceMapper oaProcessInstanceMapper;

@@ -11,7 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.brm.domain.BrmClassroomBorrow;
-import com.yu.brm.service.IBrmClassroomBorrowService;
+import com.yu.brm.service.impl.BrmClassroomBorrowServiceImpl;
 import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.exception.ServiceException;
@@ -19,7 +19,7 @@ import com.yu.common.utils.date.DateUtils;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.oa.domain.OaProcessInstance;
 import com.yu.oa.mapper.OaProcessInstanceMapper;
-import com.yu.oa.workflow.service.IOaWorkflowService;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.service.ISysDeptService;
@@ -29,7 +29,6 @@ import com.yu.system.notify.MessagePushedEvent;
 import com.yu.system.notify.TodoPushedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import com.yu.system.service.ISysUserService;
-import com.yu.tpm.service.IBrmBorrowFlowService;
 
 /**
  * 教室借用审批流程Service实现（B1）
@@ -38,7 +37,7 @@ import com.yu.tpm.service.IBrmBorrowFlowService;
  * @date 2026-09-21
  */
 @Service
-public class BrmBorrowFlowServiceImpl implements IBrmBorrowFlowService
+public class BrmBorrowFlowServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(BrmBorrowFlowServiceImpl.class);
 
@@ -54,10 +53,10 @@ public class BrmBorrowFlowServiceImpl implements IBrmBorrowFlowService
     private static final String ST_CANCELLED = "4";
 
     @Autowired
-    private IBrmClassroomBorrowService brmClassroomBorrowService;
+    private BrmClassroomBorrowServiceImpl brmClassroomBorrowService;
 
     @Autowired
-    private IOaWorkflowService oaWorkflowService;
+    private OaWorkflowServiceImpl oaWorkflowService;
 
     @Autowired
     private OaProcessInstanceMapper oaProcessInstanceMapper;
@@ -81,7 +80,6 @@ public class BrmBorrowFlowServiceImpl implements IBrmBorrowFlowService
     @Value("${brm.borrow.aaApprover:admin}")
     private String aaApproverConfig;
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public BrmClassroomBorrow submit(Long borrowId)
     {
@@ -140,7 +138,6 @@ public class BrmBorrowFlowServiceImpl implements IBrmBorrowFlowService
         return borrow;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void deptApprove(Long borrowId, boolean approved, String opinion)
     {
@@ -174,7 +171,6 @@ public class BrmBorrowFlowServiceImpl implements IBrmBorrowFlowService
         }
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void aaApprove(Long borrowId, boolean approved, String opinion)
     {
@@ -222,7 +218,6 @@ public class BrmBorrowFlowServiceImpl implements IBrmBorrowFlowService
         }
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void cancel(Long borrowId)
     {
@@ -257,7 +252,6 @@ public class BrmBorrowFlowServiceImpl implements IBrmBorrowFlowService
         completeTodos(borrowId);
     }
 
-    @Override
     public Map<String, Object> trace(Long borrowId)
     {
         BrmClassroomBorrow borrow = brmClassroomBorrowService.selectBrmClassroomBorrowByBorrowId(borrowId);

@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.brm.mapper.BrmEquipmentMapper;
 import com.yu.brm.domain.BrmEquipment;
-import com.yu.brm.service.IBrmEquipmentService;
 
 /**
  * 多媒体设备Service业务层处理
@@ -16,24 +15,21 @@ import com.yu.brm.service.IBrmEquipmentService;
  * @date 2026-05-08
  */
 @Service
-public class BrmEquipmentServiceImpl implements IBrmEquipmentService 
+public class BrmEquipmentServiceImpl 
 {
     @Autowired
     private BrmEquipmentMapper brmEquipmentMapper;
 
-    @Override
     public BrmEquipment selectBrmEquipmentByEquipId(Long equipId)
     {
         return brmEquipmentMapper.selectBrmEquipmentByEquipId(equipId);
     }
 
-    @Override
     public List<BrmEquipment> selectBrmEquipmentList(BrmEquipment brmEquipment)
     {
         return brmEquipmentMapper.selectBrmEquipmentList(brmEquipment);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmEquipment(BrmEquipment brmEquipment)
     {
@@ -41,7 +37,6 @@ public class BrmEquipmentServiceImpl implements IBrmEquipmentService
         return brmEquipmentMapper.insertBrmEquipment(brmEquipment);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBrmEquipment(BrmEquipment brmEquipment)
     {
@@ -49,14 +44,12 @@ public class BrmEquipmentServiceImpl implements IBrmEquipmentService
         return brmEquipmentMapper.updateBrmEquipment(brmEquipment);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmEquipmentByEquipId(Long equipId)
     {
         return brmEquipmentMapper.deleteBrmEquipmentByEquipId(equipId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmEquipmentByEquipIds(Long[] equipIds)
     {

@@ -31,7 +31,7 @@ import org.mockito.quality.Strictness;
 import com.yu.dis.domain.DisQualityTicket;
 import com.yu.dis.domain.DisSyncTask;
 import com.yu.dis.mapper.DisQualityTicketMapper;
-import com.yu.dis.service.IDisSyncTaskService;
+import com.yu.dis.service.impl.DisSyncTaskServiceImpl;
 
 /**
  * 质量异常工单服务测试（G5 覆盖率爬坡 · V6.40 · yu-dis）。
@@ -50,7 +50,7 @@ class DisQualityTicketServiceImplTest
     private DisQualityTicketMapper disQualityTicketMapper;
 
     @Mock
-    private IDisSyncTaskService disSyncTaskService;
+    private DisSyncTaskServiceImpl disSyncTaskService;
 
     @InjectMocks
     private DisQualityTicketServiceImpl service;

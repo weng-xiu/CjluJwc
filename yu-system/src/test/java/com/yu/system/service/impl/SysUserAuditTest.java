@@ -25,7 +25,7 @@ import org.mockito.quality.Strictness;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.redis.RedisCache;
 import com.yu.common.utils.bean.FieldChange;
-import com.yu.brm.service.IBrmTeacherService;
+import com.yu.brm.service.impl.BrmTeacherServiceImpl;
 import com.yu.system.mapper.SysPostMapper;
 import com.yu.system.mapper.SysRoleMapper;
 import com.yu.system.mapper.SysUserMapper;
@@ -62,7 +62,7 @@ class SysUserAuditTest {
     @Mock
     private RedisCache redisCache;
     @Mock
-    private IBrmTeacherService brmTeacherService;
+    private BrmTeacherServiceImpl brmTeacherService;
     @Mock
     private IDataChangeAuditService dataChangeAuditService;
 

@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.brm.mapper.BrmTeacherPositionMapper;
 import com.yu.brm.domain.BrmTeacherPosition;
-import com.yu.brm.service.IBrmTeacherPositionService;
 
 /**
  * 教师任职信息Service业务层处理
@@ -16,24 +15,21 @@ import com.yu.brm.service.IBrmTeacherPositionService;
  * @date 2026-05-08
  */
 @Service
-public class BrmTeacherPositionServiceImpl implements IBrmTeacherPositionService 
+public class BrmTeacherPositionServiceImpl 
 {
     @Autowired
     private BrmTeacherPositionMapper brmTeacherPositionMapper;
 
-    @Override
     public BrmTeacherPosition selectBrmTeacherPositionByPosId(Long posId)
     {
         return brmTeacherPositionMapper.selectBrmTeacherPositionByPosId(posId);
     }
 
-    @Override
     public List<BrmTeacherPosition> selectBrmTeacherPositionList(BrmTeacherPosition brmTeacherPosition)
     {
         return brmTeacherPositionMapper.selectBrmTeacherPositionList(brmTeacherPosition);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmTeacherPosition(BrmTeacherPosition brmTeacherPosition)
     {
@@ -41,7 +37,6 @@ public class BrmTeacherPositionServiceImpl implements IBrmTeacherPositionService
         return brmTeacherPositionMapper.insertBrmTeacherPosition(brmTeacherPosition);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBrmTeacherPosition(BrmTeacherPosition brmTeacherPosition)
     {
@@ -49,14 +44,12 @@ public class BrmTeacherPositionServiceImpl implements IBrmTeacherPositionService
         return brmTeacherPositionMapper.updateBrmTeacherPosition(brmTeacherPosition);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmTeacherPositionByPosId(Long posId)
     {
         return brmTeacherPositionMapper.deleteBrmTeacherPositionByPosId(posId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmTeacherPositionByPosIds(Long[] posIds)
     {

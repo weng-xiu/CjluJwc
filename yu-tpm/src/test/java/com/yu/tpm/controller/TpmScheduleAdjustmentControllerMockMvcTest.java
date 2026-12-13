@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.tpm.domain.TpmScheduleAdjustment;
-import com.yu.tpm.service.ITpmScheduleAdjustmentService;
+import com.yu.tpm.service.impl.TpmScheduleAdjustmentServiceImpl;
 
 /**
  * 调停课申请接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -42,7 +42,7 @@ import com.yu.tpm.service.ITpmScheduleAdjustmentService;
 class TpmScheduleAdjustmentControllerMockMvcTest {
 
     @Mock
-    private ITpmScheduleAdjustmentService tpmScheduleAdjustmentService;
+    private TpmScheduleAdjustmentServiceImpl tpmScheduleAdjustmentService;
 
     @InjectMocks
     private TpmScheduleAdjustmentController controller;

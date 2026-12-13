@@ -20,7 +20,6 @@ import com.yu.tpm.domain.dto.AvailableClassroom;
 import com.yu.tpm.domain.dto.ScheduleConflict;
 import com.yu.tpm.mapper.TpmCourseOfferingMapper;
 import com.yu.tpm.mapper.TpmScheduleMapper;
-import com.yu.tpm.service.IScheduleOptimizationService;
 
 /**
  * 排课优化Service实现
@@ -28,7 +27,7 @@ import com.yu.tpm.service.IScheduleOptimizationService;
  * @author ruoyi
  */
 @Service
-public class ScheduleOptimizationServiceImpl implements IScheduleOptimizationService
+public class ScheduleOptimizationServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(ScheduleOptimizationServiceImpl.class);
 
@@ -75,7 +74,6 @@ public class ScheduleOptimizationServiceImpl implements IScheduleOptimizationSer
      * 2. 按教室分组，检测同一教室的时间冲突
      * 3. 按教师分组，检测同一教师的时间冲突（通过offeringId间接判断）
      */
-    @Override
     public List<ScheduleConflict> detectConflicts(Long semesterId)
     {
         return ScheduleConflictSupport.detectSemesterConflicts(scheduleMapper, semesterId);
@@ -84,7 +82,6 @@ public class ScheduleOptimizationServiceImpl implements IScheduleOptimizationSer
     /**
      * 检查指定教室在某时间段是否可用
      */
-    @Override
     public boolean canAssignClassroom(Long classroomId, Integer weekDay, Integer startPeriod,
                                        Integer endPeriod, Integer startWeek, Integer endWeek)
     {
@@ -98,7 +95,6 @@ public class ScheduleOptimizationServiceImpl implements IScheduleOptimizationSer
      * 2. 对每个教室检查该时间段是否可用
      * 3. 返回可用教室列表
      */
-    @Override
     public List<AvailableClassroom> findAvailableClassrooms(Integer minCapacity, Integer weekDay,
                                                             Integer startPeriod, Integer endPeriod,
                                                             Integer startWeek, Integer endWeek)
@@ -115,7 +111,6 @@ public class ScheduleOptimizationServiceImpl implements IScheduleOptimizationSer
      * 4. 分配教室，更新排课记录
      * 5. 返回分配结果统计（成功数/失败数/失败原因）
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> autoAssignClassrooms(Long semesterId)
     {
@@ -129,7 +124,6 @@ public class ScheduleOptimizationServiceImpl implements IScheduleOptimizationSer
      * 中择优（教师不冲突、教室不冲突为硬约束；类型/校区/楼宇/容量贴合、周课时均衡为软约束评分）。
      * 以 (星期,节次) 二维网格保守屏蔽占用，并用学期内已有排课预热，保证与手动课表零硬冲突。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> autoScheduleTimetable(Long semesterId, boolean dryRun,
                                                      Integer daysPerWeek, Integer periodsPerDay,
@@ -139,7 +133,6 @@ public class ScheduleOptimizationServiceImpl implements IScheduleOptimizationSer
         return autoScheduleTimetable(semesterId, dryRun, daysPerWeek, periodsPerDay, periodsPerSession, totalWeeks, "capacity");
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> autoScheduleTimetable(Long semesterId, boolean dryRun,
                                                      Integer daysPerWeek, Integer periodsPerDay,
@@ -156,7 +149,6 @@ public class ScheduleOptimizationServiceImpl implements IScheduleOptimizationSer
      * 依据编排数/失败数/软约束命中计算方案分并排名，供人工择优后按选中策略落库。
      * 复用已测试覆盖的 autoScheduleTimetable，不改动其内部逻辑，纯增量。
      */
-    @Override
     public Map<String, Object> compareSchedulePlans(Long semesterId,
                                                     Integer daysPerWeek, Integer periodsPerDay,
                                                     Integer periodsPerSession, Integer totalWeeks)
@@ -214,7 +206,6 @@ public class ScheduleOptimizationServiceImpl implements IScheduleOptimizationSer
      * N4 增量重排：仅重排受影响开课，其余既有排课锁定为占用。默认策略等价既有贪心口径，
      * 可通过约束 DSL 声明式调参。dryRun 预览不落库；落库时先删除受影响开课的旧排课再写入新排课。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> incrementalReschedule(Long semesterId, List<Long> offeringIds,
                                                      boolean dryRun, String constraintDsl)
@@ -313,7 +304,6 @@ public class ScheduleOptimizationServiceImpl implements IScheduleOptimizationSer
      * 三类检测均复用 T2 修正后的口径：教室按占用记录+周次重叠判定，教师经开课表取 teacherId，
      * 学生按选课名单精确判定（定位查询仅扫本开课学生，避免全学期量级开销）。
      */
-    @Override
     public List<ScheduleConflict> checkTargetSlotConflicts(Long scheduleId, Integer weekDay, Integer startPeriod, Integer endPeriod)
     {
         return ScheduleConflictSupport.checkTargetSlotConflicts(scheduleMapper, courseOfferingMapper, scheduleId,
@@ -324,7 +314,6 @@ public class ScheduleOptimizationServiceImpl implements IScheduleOptimizationSer
      * T5 拖拽调整：将排课移动到目标星期/节次窗口并落库（保持连堂跨度与周次不变）。
      * 非强制模式下存在冲突即拒绝，回传冲突明细供前端提示。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> applyDragAdjust(Long scheduleId, Integer weekDay, Integer startPeriod, Integer endPeriod, boolean force)
     {

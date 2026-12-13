@@ -29,7 +29,7 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.yu.aem.domain.AemGradeImportResult;
 import com.yu.aem.domain.AemGradeRecord;
-import com.yu.aem.service.IAemGradeRecordService;
+import com.yu.aem.service.impl.AemGradeRecordServiceImpl;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.office.OfficeTaskContext;
 import com.yu.common.office.OfficeTaskResult;
@@ -42,7 +42,7 @@ import com.yu.common.utils.security.SecurityUtils;
 class AemGradeImportTaskHandlerTest
 {
     @Mock
-    private IAemGradeRecordService aemGradeRecordService;
+    private AemGradeRecordServiceImpl aemGradeRecordService;
 
     @InjectMocks
     private AemGradeImportTaskHandler handler;

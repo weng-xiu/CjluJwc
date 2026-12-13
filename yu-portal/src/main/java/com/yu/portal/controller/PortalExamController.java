@@ -13,10 +13,10 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.aem.domain.AemExamPlan;
 import com.yu.aem.domain.AemExamInvigilation;
-import com.yu.aem.service.IAemExamPlanService;
-import com.yu.aem.service.IAemExamInvigilationService;
+import com.yu.aem.service.impl.AemExamPlanServiceImpl;
+import com.yu.aem.service.impl.AemExamInvigilationServiceImpl;
 import com.yu.brm.domain.BrmClassroom;
-import com.yu.brm.service.IBrmClassroomService;
+import com.yu.brm.service.impl.BrmClassroomServiceImpl;
 
 /**
  * 考试安排与监考安排门户Controller
@@ -29,13 +29,13 @@ import com.yu.brm.service.IBrmClassroomService;
 public class PortalExamController extends BaseController
 {
     @Autowired
-    private IAemExamPlanService aemExamPlanService;
+    private AemExamPlanServiceImpl aemExamPlanService;
 
     @Autowired
-    private IAemExamInvigilationService aemExamInvigilationService;
+    private AemExamInvigilationServiceImpl aemExamInvigilationService;
 
     @Autowired
-    private IBrmClassroomService brmClassroomService;
+    private BrmClassroomServiceImpl brmClassroomService;
 
     /** 学生端：考试安排查询（门户专用，不套用部门数据范围） */
     @PreAuthorize("@ss.hasPermi('portal:exam:list')")

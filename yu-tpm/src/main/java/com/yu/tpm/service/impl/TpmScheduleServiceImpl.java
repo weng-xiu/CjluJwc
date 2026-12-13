@@ -14,8 +14,7 @@ import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSchedule;
 import com.yu.tpm.mapper.TpmCourseOfferingMapper;
 import com.yu.tpm.mapper.TpmScheduleMapper;
-import com.yu.tpm.service.IScheduleOptimizationService;
-import com.yu.tpm.service.ITpmScheduleService;
+import com.yu.tpm.service.impl.ScheduleOptimizationServiceImpl;
 
 /**
  * 排课Service业务层处理
@@ -24,7 +23,7 @@ import com.yu.tpm.service.ITpmScheduleService;
  * @date 2026-05-09
  */
 @Service
-public class TpmScheduleServiceImpl implements ITpmScheduleService
+public class TpmScheduleServiceImpl
 {
     @Autowired
     private TpmScheduleMapper tpmScheduleMapper;
@@ -33,21 +32,18 @@ public class TpmScheduleServiceImpl implements ITpmScheduleService
     private TpmCourseOfferingMapper tpmCourseOfferingMapper;
 
     @Autowired
-    private IScheduleOptimizationService scheduleOptimizationService;
+    private ScheduleOptimizationServiceImpl scheduleOptimizationService;
 
-    @Override
     public TpmSchedule selectTpmScheduleByScheduleId(Long scheduleId)
     {
         return tpmScheduleMapper.selectTpmScheduleByScheduleId(scheduleId);
     }
 
-    @Override
     public List<TpmSchedule> selectTpmScheduleList(TpmSchedule tpmSchedule)
     {
         return tpmScheduleMapper.selectTpmScheduleList(tpmSchedule);
     }
 
-    @Override
     @Cacheable(cacheNames = CacheConstants.CACHE_STUDENT_SCHEDULE,
             key = "#studentId + ':' + (#semesterId != null ? #semesterId : 'all')",
             unless = "#result == null || #result.isEmpty()")
@@ -138,7 +134,6 @@ public class TpmScheduleServiceImpl implements ITpmScheduleService
 
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = CacheConstants.CACHE_STUDENT_SCHEDULE, allEntries = true)
-    @Override
     public int insertTpmSchedule(TpmSchedule tpmSchedule)
     {
         checkConflict(tpmSchedule, null);
@@ -148,7 +143,6 @@ public class TpmScheduleServiceImpl implements ITpmScheduleService
 
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = CacheConstants.CACHE_STUDENT_SCHEDULE, allEntries = true)
-    @Override
     public int updateTpmSchedule(TpmSchedule tpmSchedule)
     {
         checkConflict(tpmSchedule, tpmSchedule.getScheduleId());
@@ -158,7 +152,6 @@ public class TpmScheduleServiceImpl implements ITpmScheduleService
 
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = CacheConstants.CACHE_STUDENT_SCHEDULE, allEntries = true)
-    @Override
     public int deleteTpmScheduleByScheduleId(Long scheduleId)
     {
         return tpmScheduleMapper.deleteTpmScheduleByScheduleId(scheduleId);
@@ -166,7 +159,6 @@ public class TpmScheduleServiceImpl implements ITpmScheduleService
 
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = CacheConstants.CACHE_STUDENT_SCHEDULE, allEntries = true)
-    @Override
     public int deleteTpmScheduleByScheduleIds(Long[] scheduleIds)
     {
         return tpmScheduleMapper.deleteTpmScheduleByScheduleIds(scheduleIds);

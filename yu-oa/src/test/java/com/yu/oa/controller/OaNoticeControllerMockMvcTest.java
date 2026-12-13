@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.oa.domain.OaNotice;
-import com.yu.oa.service.IOaNoticeService;
+import com.yu.oa.service.impl.OaNoticeServiceImpl;
 
 /**
  * OA 通知公告接口层测试（Q1 第五批：MockMvc standalone）。
@@ -40,7 +40,7 @@ import com.yu.oa.service.IOaNoticeService;
 class OaNoticeControllerMockMvcTest {
 
     @Mock
-    private IOaNoticeService oaNoticeService;
+    private OaNoticeServiceImpl oaNoticeService;
 
     @InjectMocks
     private OaNoticeController controller;

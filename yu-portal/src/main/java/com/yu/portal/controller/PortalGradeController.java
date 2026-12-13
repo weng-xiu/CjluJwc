@@ -23,8 +23,8 @@ import com.yu.common.security.PortalDataScope;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.aem.domain.AemGradeRecord;
 import com.yu.aem.domain.AemGradeStatistics;
-import com.yu.aem.service.IAemGradeRecordService;
-import com.yu.aem.service.IAemGradeStatisticsService;
+import com.yu.aem.service.impl.AemGradeRecordServiceImpl;
+import com.yu.aem.service.impl.AemGradeStatisticsServiceImpl;
 
 /**
  * 成绩查询与录入门户Controller
@@ -37,10 +37,10 @@ import com.yu.aem.service.IAemGradeStatisticsService;
 public class PortalGradeController extends BaseController
 {
     @Autowired
-    private IAemGradeRecordService aemGradeRecordService;
+    private AemGradeRecordServiceImpl aemGradeRecordService;
 
     @Autowired
-    private IAemGradeStatisticsService aemGradeStatisticsService;
+    private AemGradeStatisticsServiceImpl aemGradeStatisticsService;
 
     /** 学生端：成绩查询（强制只查本人，避开部门数据范围 SQL 报错） */
     @PreAuthorize("@ss.hasPermi('portal:grade:list')")

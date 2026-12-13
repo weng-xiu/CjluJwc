@@ -16,7 +16,6 @@ import com.yu.brm.mapper.BrmTeacherMapper;
 import com.yu.brm.domain.BrmTeacher;
 import com.yu.brm.domain.BrmTeacherPosition;
 import com.yu.brm.domain.BrmTeacherQualification;
-import com.yu.brm.service.IBrmTeacherService;
 
 /**
  * 教师Service业务层处理
@@ -25,7 +24,7 @@ import com.yu.brm.service.IBrmTeacherService;
  * @date 2026-05-08
  */
 @Service
-public class BrmTeacherServiceImpl implements IBrmTeacherService 
+public class BrmTeacherServiceImpl 
 {
     private static final Logger log = LoggerFactory.getLogger(BrmTeacherServiceImpl.class);
 
@@ -35,26 +34,22 @@ public class BrmTeacherServiceImpl implements IBrmTeacherService
     @Autowired
     private BrmDepartmentMapper brmDepartmentMapper;
 
-    @Override
     public BrmTeacher selectBrmTeacherByTeacherId(Long teacherId)
     {
         return brmTeacherMapper.selectBrmTeacherByTeacherId(teacherId);
     }
 
-    @Override
     public BrmTeacher selectBrmTeacherByUserId(Long userId)
     {
         return brmTeacherMapper.selectBrmTeacherByUserId(userId);
     }
 
-    @Override
     @DataScope(deptAlias = "d", userAlias = "t")
     public List<BrmTeacher> selectBrmTeacherList(BrmTeacher brmTeacher)
     {
         return brmTeacherMapper.selectBrmTeacherList(brmTeacher);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmTeacher(BrmTeacher brmTeacher)
     {
@@ -65,7 +60,6 @@ public class BrmTeacherServiceImpl implements IBrmTeacherService
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBrmTeacher(BrmTeacher brmTeacher)
     {
@@ -77,7 +71,6 @@ public class BrmTeacherServiceImpl implements IBrmTeacherService
         return brmTeacherMapper.updateBrmTeacher(brmTeacher);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBrmTeacherByUserId(BrmTeacher brmTeacher)
     {
@@ -85,7 +78,6 @@ public class BrmTeacherServiceImpl implements IBrmTeacherService
         return brmTeacherMapper.updateBrmTeacherByUserId(brmTeacher);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmTeacherByTeacherId(Long teacherId)
     {
@@ -94,7 +86,6 @@ public class BrmTeacherServiceImpl implements IBrmTeacherService
         return brmTeacherMapper.deleteBrmTeacherByTeacherId(teacherId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmTeacherByTeacherIds(Long[] teacherIds)
     {
@@ -103,7 +94,6 @@ public class BrmTeacherServiceImpl implements IBrmTeacherService
         return brmTeacherMapper.deleteBrmTeacherByTeacherIds(teacherIds);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmTeacherByUserId(Long userId)
     {
@@ -160,7 +150,6 @@ public class BrmTeacherServiceImpl implements IBrmTeacherService
      * P7：批量导入教师，逐行校验（工号/姓名必填、院系存在、工号唯一）并生成校验报告。
      */
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public String importTeacher(List<BrmTeacher> teacherList, String operName, boolean updateSupport)
     {
         if (teacherList == null || teacherList.isEmpty())

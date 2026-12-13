@@ -21,7 +21,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.web.service.ISubjectStatService;
+import com.yu.web.service.impl.SubjectStatServiceImpl;
 
 /**
  * 主题分析控制器契约测试（G5，P3 只读跨模块聚合）。
@@ -33,7 +33,7 @@ import com.yu.web.service.ISubjectStatService;
 class SysSubjectStatControllerMockMvcTest
 {
     @Mock
-    private ISubjectStatService subjectStatService;
+    private SubjectStatServiceImpl subjectStatService;
 
     @InjectMocks
     private SysSubjectStatController controller;

@@ -10,7 +10,6 @@ import com.yu.brm.mapper.BrmCampusMapper;
 import com.yu.brm.mapper.BrmBuildingMapper;
 import com.yu.brm.domain.BrmCampus;
 import com.yu.brm.domain.BrmBuilding;
-import com.yu.brm.service.IBrmCampusService;
 
 /**
  * 校区Service业务层处理
@@ -19,7 +18,7 @@ import com.yu.brm.service.IBrmCampusService;
  * @date 2026-05-08
  */
 @Service
-public class BrmCampusServiceImpl implements IBrmCampusService 
+public class BrmCampusServiceImpl 
 {
     @Autowired
     private BrmCampusMapper brmCampusMapper;
@@ -27,19 +26,16 @@ public class BrmCampusServiceImpl implements IBrmCampusService
     @Autowired
     private BrmBuildingMapper brmBuildingMapper;
 
-    @Override
     public BrmCampus selectBrmCampusByCampusId(Long campusId)
     {
         return brmCampusMapper.selectBrmCampusByCampusId(campusId);
     }
 
-    @Override
     public List<BrmCampus> selectBrmCampusList(BrmCampus brmCampus)
     {
         return brmCampusMapper.selectBrmCampusList(brmCampus);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmCampus(BrmCampus brmCampus)
     {
@@ -55,7 +51,6 @@ public class BrmCampusServiceImpl implements IBrmCampusService
         return brmCampusMapper.insertBrmCampus(brmCampus);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBrmCampus(BrmCampus brmCampus)
     {
@@ -77,7 +72,6 @@ public class BrmCampusServiceImpl implements IBrmCampusService
         return brmCampusMapper.updateBrmCampus(brmCampus);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmCampusByCampusId(Long campusId)
     {
@@ -91,7 +85,6 @@ public class BrmCampusServiceImpl implements IBrmCampusService
         return brmCampusMapper.deleteBrmCampusByCampusId(campusId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmCampusByCampusIds(Long[] campusIds)
     {

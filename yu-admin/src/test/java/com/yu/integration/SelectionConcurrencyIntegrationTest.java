@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.yu.common.core.domain.response.AjaxResult;
-import com.yu.tpm.service.ITpmSelectionEnrollmentService;
+import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
 
 /**
  * T-3 并发收口集成测试（真库 InnoDB 行锁口径）。
@@ -76,7 +76,7 @@ class SelectionConcurrencyIntegrationTest extends AbstractIntegrationTest
             DUPLICATE_OFFERING };
 
     @Autowired
-    private ITpmSelectionEnrollmentService enrollmentService;
+    private TpmSelectionEnrollmentServiceImpl enrollmentService;
 
     @BeforeEach
     @AfterEach

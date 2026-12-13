@@ -20,7 +20,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.brm.domain.BrmDepartment;
-import com.yu.brm.service.IBrmDepartmentService;
+import com.yu.brm.service.impl.BrmDepartmentServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.utils.text.StringUtils;
 
@@ -29,7 +29,7 @@ import com.yu.common.utils.text.StringUtils;
 public class BrmDepartmentController extends BaseController
 {
     @Autowired
-    private IBrmDepartmentService brmDepartmentService;
+    private BrmDepartmentServiceImpl brmDepartmentService;
 
     @PreAuthorize("@ss.hasPermi('brm:dept:list')")
     @GetMapping("/list")

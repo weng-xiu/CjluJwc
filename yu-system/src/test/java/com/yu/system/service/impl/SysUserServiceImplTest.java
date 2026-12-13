@@ -42,7 +42,7 @@ import com.yu.common.core.redis.RedisCache;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.service.IBrmTeacherService;
+import com.yu.brm.service.impl.BrmTeacherServiceImpl;
 import com.yu.system.domain.SysPost;
 import com.yu.system.domain.SysUserPost;
 import com.yu.system.domain.SysUserRole;
@@ -102,7 +102,7 @@ class SysUserServiceImplTest
     private RedisCache redisCache;
 
     @Mock
-    private IBrmTeacherService brmTeacherService;
+    private BrmTeacherServiceImpl brmTeacherService;
 
     @Mock
     private IDataChangeAuditService dataChangeAuditService;

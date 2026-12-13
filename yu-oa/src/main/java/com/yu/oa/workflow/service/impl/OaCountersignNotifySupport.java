@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 
 import com.yu.common.utils.text.StringUtils;
-import com.yu.oa.workflow.service.IOaCountersignService;
+import com.yu.oa.workflow.service.impl.OaCountersignServiceImpl;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.notify.MessagePushedEvent;
 import com.yu.system.notify.TodoPushedEvent;
@@ -124,19 +124,19 @@ final class OaCountersignNotifySupport
 
     static String modeName(String mode)
     {
-        if (IOaCountersignService.MODE_PRE_SIGN.equals(mode))
+        if (OaCountersignServiceImpl.MODE_PRE_SIGN.equals(mode))
         {
             return "前加签";
         }
-        if (IOaCountersignService.MODE_POST_SIGN.equals(mode))
+        if (OaCountersignServiceImpl.MODE_POST_SIGN.equals(mode))
         {
             return "后加签";
         }
-        if (IOaCountersignService.MODE_COUNTER_SIGN.equals(mode))
+        if (OaCountersignServiceImpl.MODE_COUNTER_SIGN.equals(mode))
         {
             return "会签";
         }
-        if (IOaCountersignService.MODE_DELEGATE.equals(mode))
+        if (OaCountersignServiceImpl.MODE_DELEGATE.equals(mode))
         {
             return "委托";
         }

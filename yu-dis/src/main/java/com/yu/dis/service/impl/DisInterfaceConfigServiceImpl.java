@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.dis.mapper.DisInterfaceConfigMapper;
 import com.yu.dis.domain.DisInterfaceConfig;
-import com.yu.dis.service.IDisInterfaceConfigService;
 
 /**
  * 接口配置Service业务层处理
@@ -16,25 +15,22 @@ import com.yu.dis.service.IDisInterfaceConfigService;
  * @date 2026-05-14
  */
 @Service
-public class DisInterfaceConfigServiceImpl implements IDisInterfaceConfigService 
+public class DisInterfaceConfigServiceImpl 
 {
     @Autowired
     private DisInterfaceConfigMapper disInterfaceConfigMapper;
 
-    @Override
     public DisInterfaceConfig selectDisInterfaceConfigByInterfaceId(Long interfaceId)
     {
         return disInterfaceConfigMapper.selectDisInterfaceConfigByInterfaceId(interfaceId);
     }
 
-    @Override
     public List<DisInterfaceConfig> selectDisInterfaceConfigList(DisInterfaceConfig disInterfaceConfig)
     {
         return disInterfaceConfigMapper.selectDisInterfaceConfigList(disInterfaceConfig);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int insertDisInterfaceConfig(DisInterfaceConfig disInterfaceConfig)
     {
         disInterfaceConfig.setCreateTime(DateUtils.getNowDate());
@@ -42,7 +38,6 @@ public class DisInterfaceConfigServiceImpl implements IDisInterfaceConfigService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int updateDisInterfaceConfig(DisInterfaceConfig disInterfaceConfig)
     {
         disInterfaceConfig.setUpdateTime(DateUtils.getNowDate());
@@ -50,14 +45,12 @@ public class DisInterfaceConfigServiceImpl implements IDisInterfaceConfigService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteDisInterfaceConfigByInterfaceId(Long interfaceId)
     {
         return disInterfaceConfigMapper.deleteDisInterfaceConfigByInterfaceId(interfaceId);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteDisInterfaceConfigByInterfaceIds(Long[] interfaceIds)
     {
         return disInterfaceConfigMapper.deleteDisInterfaceConfigByInterfaceIds(interfaceIds);

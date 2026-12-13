@@ -54,7 +54,7 @@ import com.yu.tpm.mapper.TpmCourseOfferingMapper;
 import com.yu.tpm.mapper.TpmScheduleMapper;
 import com.yu.tpm.mapper.TpmSelectionEnrollmentMapper;
 import com.yu.tpm.mapper.TpmSelectionRoundMapper;
-import com.yu.tpm.service.ITpmSelectionRuleService;
+import com.yu.tpm.service.impl.TpmSelectionRuleServiceImpl;
 import com.yu.tpm.service.LotteryProgressListener;
 
 /**
@@ -93,7 +93,7 @@ class TpmSelectionEnrollmentServiceImplTest {
     private SelectionCacheManager selectionCacheManager;
 
     @Mock
-    private ITpmSelectionRuleService tpmSelectionRuleService;
+    private TpmSelectionRuleServiceImpl tpmSelectionRuleService;
 
     @Mock
     private BizMetrics bizMetrics;

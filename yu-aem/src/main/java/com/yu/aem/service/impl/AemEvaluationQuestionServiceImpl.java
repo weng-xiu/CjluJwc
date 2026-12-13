@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.aem.mapper.AemEvaluationQuestionMapper;
 import com.yu.aem.domain.AemEvaluationQuestion;
-import com.yu.aem.service.IAemEvaluationQuestionService;
 
 /**
  * 评教问题Service业务层处理
@@ -18,24 +17,21 @@ import com.yu.aem.service.IAemEvaluationQuestionService;
  * @date 2026-05-11
  */
 @Service
-public class AemEvaluationQuestionServiceImpl implements IAemEvaluationQuestionService 
+public class AemEvaluationQuestionServiceImpl 
 {
     @Autowired
     private AemEvaluationQuestionMapper aemEvaluationQuestionMapper;
 
-    @Override
     public AemEvaluationQuestion selectAemEvaluationQuestionByQuestionId(Long questionId)
     {
         return aemEvaluationQuestionMapper.selectAemEvaluationQuestionByQuestionId(questionId);
     }
 
-    @Override
     public List<AemEvaluationQuestion> selectAemEvaluationQuestionList(AemEvaluationQuestion aemEvaluationQuestion)
     {
         return aemEvaluationQuestionMapper.selectAemEvaluationQuestionList(aemEvaluationQuestion);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertAemEvaluationQuestion(AemEvaluationQuestion aemEvaluationQuestion)
     {
@@ -43,7 +39,6 @@ public class AemEvaluationQuestionServiceImpl implements IAemEvaluationQuestionS
         return aemEvaluationQuestionMapper.insertAemEvaluationQuestion(aemEvaluationQuestion);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateAemEvaluationQuestion(AemEvaluationQuestion aemEvaluationQuestion)
     {
@@ -51,21 +46,18 @@ public class AemEvaluationQuestionServiceImpl implements IAemEvaluationQuestionS
         return aemEvaluationQuestionMapper.updateAemEvaluationQuestion(aemEvaluationQuestion);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemEvaluationQuestionByQuestionId(Long questionId)
     {
         return aemEvaluationQuestionMapper.deleteAemEvaluationQuestionByQuestionId(questionId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemEvaluationQuestionByQuestionIds(Long[] questionIds)
     {
         return aemEvaluationQuestionMapper.deleteAemEvaluationQuestionByQuestionIds(questionIds);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int importQuestion(List<AemEvaluationQuestion> list, String operator)
     {

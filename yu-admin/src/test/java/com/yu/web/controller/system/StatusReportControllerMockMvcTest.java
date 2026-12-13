@@ -40,7 +40,7 @@ import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.office.OfficeTask;
 import com.yu.common.office.OfficeTaskService;
 import com.yu.web.domain.StatusReportBatch;
-import com.yu.web.service.IStatusReportService;
+import com.yu.web.service.impl.StatusReportServiceImpl;
 import com.yu.web.task.StatusReportExportTaskHandler;
 
 /**
@@ -54,7 +54,7 @@ import com.yu.web.task.StatusReportExportTaskHandler;
 class StatusReportControllerMockMvcTest
 {
     @Mock
-    private IStatusReportService statusReportService;
+    private StatusReportServiceImpl statusReportService;
 
     @Mock
     private OfficeTaskService officeTaskService;

@@ -32,7 +32,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.aem.domain.AemGradeWeight;
-import com.yu.aem.service.IAemGradeWeightService;
+import com.yu.aem.service.impl.AemGradeWeightServiceImpl;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 
@@ -47,7 +47,7 @@ import com.yu.common.core.domain.model.LoginUser;
 class AemGradeWeightControllerMockMvcTest {
 
     @Mock
-    private IAemGradeWeightService aemGradeWeightService;
+    private AemGradeWeightServiceImpl aemGradeWeightService;
 
     @InjectMocks
     private AemGradeWeightController controller;

@@ -30,7 +30,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.tpm.domain.TpmCourseOffering;
-import com.yu.tpm.service.ITpmCourseOfferingService;
+import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
 
 /**
  * 门户教学任务查询接口层测试（Q1 第四批：MockMvc standalone）。
@@ -42,7 +42,7 @@ import com.yu.tpm.service.ITpmCourseOfferingService;
 class PortalTeachingTaskControllerMockMvcTest {
 
     @Mock
-    private ITpmCourseOfferingService tpmCourseOfferingService;
+    private TpmCourseOfferingServiceImpl tpmCourseOfferingService;
 
     @InjectMocks
     private PortalTeachingTaskController controller;

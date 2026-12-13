@@ -20,7 +20,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemExamSeat;
-import com.yu.aem.service.IAemExamSeatService;
+import com.yu.aem.service.impl.AemExamSeatServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -35,7 +35,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class AemExamSeatController extends BaseController
 {
     @Autowired
-    private IAemExamSeatService aemExamSeatService;
+    private AemExamSeatServiceImpl aemExamSeatService;
 
     @PreAuthorize("@ss.hasPermi('aem:examSeat:list')")
     @GetMapping("/list")

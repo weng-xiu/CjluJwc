@@ -24,7 +24,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.aem.service.IAemGradePredictionService;
+import com.yu.aem.service.impl.AemGradePredictionServiceImpl;
 
 /**
  * 成绩与学业预测接口层测试（Q1 第十三批：MockMvc standalone，覆盖 F2-3 新增只读分析控制器）。
@@ -37,7 +37,7 @@ import com.yu.aem.service.IAemGradePredictionService;
 class AemGradePredictionControllerMockMvcTest {
 
     @Mock
-    private IAemGradePredictionService gradePredictionService;
+    private AemGradePredictionServiceImpl gradePredictionService;
 
     @InjectMocks
     private AemGradePredictionController controller;

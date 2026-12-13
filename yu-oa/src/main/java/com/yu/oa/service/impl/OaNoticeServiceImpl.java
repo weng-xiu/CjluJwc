@@ -14,7 +14,6 @@ import com.yu.oa.domain.OaNoticeRead;
 import com.yu.oa.mapper.OaNoticeMapper;
 import com.yu.oa.mapper.OaNoticeDeptMapper;
 import com.yu.oa.mapper.OaNoticeReadMapper;
-import com.yu.oa.service.IOaNoticeService;
 
 /**
  * 通知公告Service业务层处理
@@ -23,7 +22,7 @@ import com.yu.oa.service.IOaNoticeService;
  * @date 2026-07-13
  */
 @Service
-public class OaNoticeServiceImpl implements IOaNoticeService
+public class OaNoticeServiceImpl
 {
     @Autowired
     private OaNoticeMapper oaNoticeMapper;
@@ -40,7 +39,6 @@ public class OaNoticeServiceImpl implements IOaNoticeService
      * @param noticeId 通知公告ID
      * @return 通知公告
      */
-    @Override
     public OaNotice selectOaNoticeByNoticeId(Long noticeId)
     {
         OaNotice notice = oaNoticeMapper.selectOaNoticeByNoticeId(noticeId);
@@ -57,7 +55,6 @@ public class OaNoticeServiceImpl implements IOaNoticeService
      * @param oaNotice 通知公告
      * @return 通知公告集合
      */
-    @Override
     public List<OaNotice> selectOaNoticeList(OaNotice oaNotice)
     {
         return oaNoticeMapper.selectOaNoticeList(oaNotice);
@@ -69,7 +66,6 @@ public class OaNoticeServiceImpl implements IOaNoticeService
      * @param oaNotice 通知公告
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertOaNotice(OaNotice oaNotice)
     {
@@ -90,7 +86,6 @@ public class OaNoticeServiceImpl implements IOaNoticeService
      * @param oaNotice 通知公告
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateOaNotice(OaNotice oaNotice)
     {
@@ -107,7 +102,6 @@ public class OaNoticeServiceImpl implements IOaNoticeService
      * @param noticeIds 需要删除的通知公告ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteOaNoticeByNoticeIds(Long[] noticeIds)
     {
@@ -125,7 +119,6 @@ public class OaNoticeServiceImpl implements IOaNoticeService
      * @param noticeId 通知公告ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteOaNoticeByNoticeId(Long noticeId)
     {
@@ -140,7 +133,6 @@ public class OaNoticeServiceImpl implements IOaNoticeService
      * @param noticeId 通知公告ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int publishOaNotice(Long noticeId)
     {
@@ -158,7 +150,6 @@ public class OaNoticeServiceImpl implements IOaNoticeService
      * @param noticeId 通知公告ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int revokeOaNotice(Long noticeId)
     {
@@ -175,7 +166,6 @@ public class OaNoticeServiceImpl implements IOaNoticeService
      * @param noticeId 通知公告ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int readOaNotice(Long noticeId)
     {

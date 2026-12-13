@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemGradeReview;
-import com.yu.aem.service.IAemGradeReviewService;
+import com.yu.aem.service.impl.AemGradeReviewServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -33,7 +33,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class AemGradeReviewController extends BaseController
 {
     @Autowired
-    private IAemGradeReviewService aemGradeReviewService;
+    private AemGradeReviewServiceImpl aemGradeReviewService;
 
     @PreAuthorize("@ss.hasPermi('aem:gradeReview:list')")
     @GetMapping("/list")

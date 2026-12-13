@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.yu.web.domain.SubjectReportVo;
 import com.yu.web.mapper.SubjectStatMapper;
-import com.yu.web.service.ISubjectStatService;
 
 /**
  * 主题分析Service实现（P3）
@@ -24,14 +23,13 @@ import com.yu.web.service.ISubjectStatService;
  * @date 2026-09-25
  */
 @Service
-public class SubjectStatServiceImpl implements ISubjectStatService
+public class SubjectStatServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SubjectStatServiceImpl.class);
 
     @Autowired
     private SubjectStatMapper subjectStatMapper;
 
-    @Override
     public Map<String, Object> selectStudentStructure()
     {
         Map<String, Object> result = new HashMap<>();
@@ -44,7 +42,6 @@ public class SubjectStatServiceImpl implements ISubjectStatService
         return result;
     }
 
-    @Override
     public Map<String, Object> selectGradeAnalysis(Long semesterId)
     {
         Map<String, Object> result = new HashMap<>();
@@ -56,7 +53,6 @@ public class SubjectStatServiceImpl implements ISubjectStatService
         return result;
     }
 
-    @Override
     public Map<String, Object> selectTeacherStructure(Long semesterId)
     {
         Map<String, Object> result = new HashMap<>();
@@ -70,7 +66,6 @@ public class SubjectStatServiceImpl implements ISubjectStatService
         return result;
     }
 
-    @Override
     public List<SubjectReportVo> selectReportByDept(Long semesterId)
     {
         List<Map<String, Object>> rows = subjectStatMapper.selectReportByDept(semesterId);

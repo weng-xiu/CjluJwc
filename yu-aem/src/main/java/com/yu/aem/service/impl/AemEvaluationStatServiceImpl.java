@@ -10,7 +10,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.yu.aem.mapper.AemEvaluationStatMapper;
-import com.yu.aem.service.IAemEvaluationStatService;
 
 /**
  * 评教统计Service业务层处理（A6：多维统计与教师反馈报告）
@@ -19,7 +18,7 @@ import com.yu.aem.service.IAemEvaluationStatService;
  * @date 2026-09-21
  */
 @Service
-public class AemEvaluationStatServiceImpl implements IAemEvaluationStatService
+public class AemEvaluationStatServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(AemEvaluationStatServiceImpl.class);
 
@@ -36,7 +35,6 @@ public class AemEvaluationStatServiceImpl implements IAemEvaluationStatService
             "太快", "枯燥", "照本宣科", "互动少", "作业多", "听不懂", "敷衍", "迟到",
             "占用", "划重点", "点名", "考试多", "板书", "节奏", "案例少", "照读", "无趣");
 
-    @Override
     public Map<String, Object> overview(Long questionnaireId, Long semesterId)
     {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -47,14 +45,12 @@ public class AemEvaluationStatServiceImpl implements IAemEvaluationStatService
         return result;
     }
 
-    @Override
     public List<Map<String, Object>> byCourse(Long questionnaireId, Long semesterId)
     {
         List<Map<String, Object>> list = aemEvaluationStatMapper.statByCourse(questionnaireId, semesterId);
         return list == null ? new ArrayList<>() : list;
     }
 
-    @Override
     public List<Map<String, Object>> byTeacher(Long questionnaireId, Long semesterId)
     {
         List<Map<String, Object>> list = aemEvaluationStatMapper.statByTeacher(questionnaireId, semesterId);
@@ -70,21 +66,18 @@ public class AemEvaluationStatServiceImpl implements IAemEvaluationStatService
         return list;
     }
 
-    @Override
     public List<Map<String, Object>> byClass(Long questionnaireId, Long semesterId, Long courseId)
     {
         List<Map<String, Object>> list = aemEvaluationStatMapper.statByClass(questionnaireId, semesterId, courseId);
         return list == null ? new ArrayList<>() : list;
     }
 
-    @Override
     public List<Map<String, Object>> trend(Long questionnaireId)
     {
         List<Map<String, Object>> list = aemEvaluationStatMapper.statTrend(questionnaireId);
         return list == null ? new ArrayList<>() : list;
     }
 
-    @Override
     public Map<String, Object> teacherReport(Long teacherId)
     {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -102,14 +95,12 @@ public class AemEvaluationStatServiceImpl implements IAemEvaluationStatService
         return result;
     }
 
-    @Override
     public List<Map<String, Object>> teacherCourseBreakdown(Long teacherId)
     {
         List<Map<String, Object>> list = aemEvaluationStatMapper.teacherCourseBreakdown(teacherId);
         return list == null ? new ArrayList<>() : list;
     }
 
-    @Override
     public Map<String, Object> commentAnalysis(Long teacherId, Long courseId, Long questionnaireId)
     {
         List<String> comments = aemEvaluationStatMapper.selectComments(teacherId, courseId, questionnaireId);

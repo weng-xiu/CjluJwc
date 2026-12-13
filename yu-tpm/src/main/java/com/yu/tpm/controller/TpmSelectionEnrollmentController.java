@@ -24,8 +24,8 @@ import com.yu.tpm.domain.TpmLotteryTask;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.dto.ConflictWarning;
 import com.yu.tpm.domain.dto.CourseSuggestion;
-import com.yu.tpm.service.ITpmLotteryTaskService;
-import com.yu.tpm.service.ITpmSelectionEnrollmentService;
+import com.yu.tpm.service.impl.TpmLotteryTaskServiceImpl;
+import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
 import com.yu.common.core.cache.DistributedLock;
 import com.yu.common.core.cache.SelectionAdmission;
 import com.yu.common.utils.poi.ExcelUtil;
@@ -42,7 +42,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class TpmSelectionEnrollmentController extends BaseController
 {
     @Autowired
-    private ITpmSelectionEnrollmentService tpmSelectionEnrollmentService;
+    private TpmSelectionEnrollmentServiceImpl tpmSelectionEnrollmentService;
 
     /** A3：多实例下保护抽签/递补等全量重算写路径的竞态 */
     @Autowired
@@ -50,7 +50,7 @@ public class TpmSelectionEnrollmentController extends BaseController
 
     /** T-5：抽签任务表（提交异步任务、查询进度） */
     @Autowired
-    private ITpmLotteryTaskService tpmLotteryTaskService;
+    private TpmLotteryTaskServiceImpl tpmLotteryTaskService;
 
     /** A1：选课尖峰削峰与排队号发号 */
     @Autowired

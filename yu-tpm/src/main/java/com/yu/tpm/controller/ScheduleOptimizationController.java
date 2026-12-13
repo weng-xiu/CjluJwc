@@ -16,7 +16,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.tpm.domain.dto.AvailableClassroom;
 import com.yu.tpm.domain.dto.ScheduleConflict;
-import com.yu.tpm.service.IScheduleOptimizationService;
+import com.yu.tpm.service.impl.ScheduleOptimizationServiceImpl;
 
 /**
  * 排课优化Controller
@@ -28,7 +28,7 @@ import com.yu.tpm.service.IScheduleOptimizationService;
 public class ScheduleOptimizationController extends BaseController
 {
     @Autowired
-    private IScheduleOptimizationService scheduleOptimizationService;
+    private ScheduleOptimizationServiceImpl scheduleOptimizationService;
 
     /**
      * 检测排课冲突

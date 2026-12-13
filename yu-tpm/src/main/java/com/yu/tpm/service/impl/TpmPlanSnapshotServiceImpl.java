@@ -17,7 +17,6 @@ import com.yu.tpm.domain.TpmTrainingPlan;
 import com.yu.tpm.mapper.TpmCourseLibraryMapper;
 import com.yu.tpm.mapper.TpmCreditStructureMapper;
 import com.yu.tpm.mapper.TpmPlanSnapshotMapper;
-import com.yu.tpm.service.ITpmPlanSnapshotService;
 import com.yu.tpm.snapshot.TrainingPlanSnapshotService;
 
 /**
@@ -31,7 +30,7 @@ import com.yu.tpm.snapshot.TrainingPlanSnapshotService;
  * @date 2026-10-17
  */
 @Service
-public class TpmPlanSnapshotServiceImpl implements ITpmPlanSnapshotService
+public class TpmPlanSnapshotServiceImpl
 {
     /** JSON 序列化（静态实例，无需 Spring Bean） */
     private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
@@ -48,7 +47,6 @@ public class TpmPlanSnapshotServiceImpl implements ITpmPlanSnapshotService
     @Autowired
     private TrainingPlanSnapshotService trainingPlanSnapshotService;
 
-    @Override
     public TpmPlanSnapshot createSnapshotOnPublish(TpmTrainingPlan plan)
     {
         if (plan == null || plan.getPlanId() == null)
@@ -122,13 +120,11 @@ public class TpmPlanSnapshotServiceImpl implements ITpmPlanSnapshotService
         return snapshot;
     }
 
-    @Override
     public List<TpmPlanSnapshot> selectSnapshotsByPlanId(Long planId)
     {
         return tpmPlanSnapshotMapper.selectSnapshotsByPlanId(planId);
     }
 
-    @Override
     public TpmPlanSnapshot selectSnapshotBySnapshotId(Long snapshotId)
     {
         return tpmPlanSnapshotMapper.selectTpmPlanSnapshotBySnapshotId(snapshotId);

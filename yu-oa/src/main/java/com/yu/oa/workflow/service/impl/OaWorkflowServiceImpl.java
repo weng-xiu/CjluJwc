@@ -33,8 +33,7 @@ import com.yu.oa.domain.OaProcessInstance;
 import com.yu.oa.domain.OaTaskRecord;
 import com.yu.oa.mapper.OaProcessInstanceMapper;
 import com.yu.oa.mapper.OaTaskRecordMapper;
-import com.yu.oa.workflow.service.IOaCountersignService;
-import com.yu.oa.workflow.service.IOaWorkflowService;
+import com.yu.oa.workflow.service.impl.OaCountersignServiceImpl;
 
 /**
  * OA 工作流服务实现
@@ -43,7 +42,7 @@ import com.yu.oa.workflow.service.IOaWorkflowService;
  * @date 2026-07-13
  */
 @Service
-public class OaWorkflowServiceImpl implements IOaWorkflowService
+public class OaWorkflowServiceImpl
 {
     @Autowired
     private RepositoryService repositoryService;
@@ -64,9 +63,8 @@ public class OaWorkflowServiceImpl implements IOaWorkflowService
     private OaTaskRecordMapper oaTaskRecordMapper;
 
     @Autowired
-    private IOaCountersignService oaCountersignService;
+    private OaCountersignServiceImpl oaCountersignService;
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Deployment deployProcess(String processName, InputStream bpmnInputStream)
     {
@@ -76,14 +74,12 @@ public class OaWorkflowServiceImpl implements IOaWorkflowService
                 .deploy();
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Deployment deployProcess(String processName, String bpmnXml)
     {
         return deployProcess(processName, new ByteArrayInputStream(bpmnXml.getBytes(StandardCharsets.UTF_8)));
     }
 
-    @Override
     public List<ProcessDefinition> listProcessDefinitions()
     {
         return repositoryService.createProcessDefinitionQuery()
@@ -91,7 +87,6 @@ public class OaWorkflowServiceImpl implements IOaWorkflowService
                 .list();
     }
 
-    @Override
     public List<Map<String, Object>> listProcessInstances(String processDefinitionName, String startUserId, String status)
     {
         HistoricProcessInstanceQuery query = historyService.createHistoricProcessInstanceQuery();
@@ -133,7 +128,6 @@ public class OaWorkflowServiceImpl implements IOaWorkflowService
         return result;
     }
 
-    @Override
     public Map<String, Object> getProcessInstanceDetail(String processInstanceId)
     {
         HistoricProcessInstance hpi = historyService.createHistoricProcessInstanceQuery()
@@ -181,14 +175,12 @@ public class OaWorkflowServiceImpl implements IOaWorkflowService
         return detail;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public ProcessInstance startProcessInstance(String processKey, String businessKey, Map<String, Object> variables)
     {
         return runtimeService.startProcessInstanceByKey(processKey, businessKey, variables);
     }
 
-    @Override
     public List<Task> listTodoTasks(String assignee, String taskName)
     {
         TaskQuery query = taskService.createTaskQuery().taskAssignee(assignee);
@@ -199,7 +191,6 @@ public class OaWorkflowServiceImpl implements IOaWorkflowService
         return query.orderByTaskCreateTime().desc().list();
     }
 
-    @Override
     public List<HistoricTaskInstance> listDoneTasks(String assignee, String taskName)
     {
         HistoricTaskInstanceQuery query = historyService.createHistoricTaskInstanceQuery()
@@ -211,7 +202,6 @@ public class OaWorkflowServiceImpl implements IOaWorkflowService
         return query.orderByHistoricTaskInstanceEndTime().desc().list();
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void completeTask(String taskId, String assignee, Map<String, Object> variables, String comment)
     {
@@ -234,7 +224,6 @@ public class OaWorkflowServiceImpl implements IOaWorkflowService
         oaCountersignService.afterTaskCompleted(taskId, assignee);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void rejectTask(String taskId, String assignee, String comment)
     {
@@ -257,7 +246,6 @@ public class OaWorkflowServiceImpl implements IOaWorkflowService
         oaCountersignService.afterTaskCompleted(taskId, assignee);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void transferTask(String taskId, String originalAssignee, String newAssignee, String comment)
     {
@@ -273,7 +261,6 @@ public class OaWorkflowServiceImpl implements IOaWorkflowService
         }
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void cancelProcessInstance(String processInstanceId, String reason)
     {
@@ -282,13 +269,11 @@ public class OaWorkflowServiceImpl implements IOaWorkflowService
         oaCountersignService.cancelByProcessInstance(processInstanceId);
     }
 
-    @Override
     public List<OaTaskRecord> listTaskRecords(Long instanceId)
     {
         return oaTaskRecordMapper.selectOaTaskRecordByInstanceId(instanceId);
     }
 
-    @Override
     public String getProcessBpmnXml(String definitionId)
     {
         ProcessDefinition processDefinition = repositoryService.createProcessDefinitionQuery()
@@ -309,7 +294,6 @@ public class OaWorkflowServiceImpl implements IOaWorkflowService
         }
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteDeployment(String deploymentId)
     {

@@ -44,9 +44,9 @@ import com.yu.tpm.domain.dto.PlanImportRow;
 import com.yu.tpm.mapper.TpmCourseLibraryMapper;
 import com.yu.tpm.mapper.TpmCreditStructureMapper;
 import com.yu.tpm.mapper.TpmTrainingPlanMapper;
-import com.yu.tpm.service.ITpmCourseLibraryService;
-import com.yu.tpm.service.ITpmCreditStructureService;
-import com.yu.tpm.service.ITpmPlanSnapshotService;
+import com.yu.tpm.service.impl.TpmCourseLibraryServiceImpl;
+import com.yu.tpm.service.impl.TpmCreditStructureServiceImpl;
+import com.yu.tpm.service.impl.TpmPlanSnapshotServiceImpl;
 
 /**
  * 人才培养方案服务单元测试（G5 覆盖率爬坡 · V6.60）。
@@ -72,13 +72,13 @@ class TpmTrainingPlanServiceImplTest {
     private TpmCourseLibraryMapper tpmCourseLibraryMapper;
 
     @Mock
-    private ITpmCourseLibraryService tpmCourseLibraryService;
+    private TpmCourseLibraryServiceImpl tpmCourseLibraryService;
 
     @Mock
-    private ITpmCreditStructureService tpmCreditStructureService;
+    private TpmCreditStructureServiceImpl tpmCreditStructureService;
 
     @Mock
-    private ITpmPlanSnapshotService tpmPlanSnapshotService;
+    private TpmPlanSnapshotServiceImpl tpmPlanSnapshotService;
 
     @InjectMocks
     private TpmTrainingPlanServiceImpl service;

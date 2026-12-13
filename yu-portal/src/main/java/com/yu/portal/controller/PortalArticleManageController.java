@@ -20,7 +20,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.html.RichTextSanitizer;
 import com.yu.portal.domain.PortalArticle;
-import com.yu.portal.service.IPortalArticleService;
+import com.yu.portal.service.impl.PortalArticleServiceImpl;
 import com.yu.common.core.page.TableDataInfo;
 
 /**
@@ -34,7 +34,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class PortalArticleManageController extends BaseController
 {
     @Autowired
-    private IPortalArticleService portalArticleService;
+    private PortalArticleServiceImpl portalArticleService;
 
     @PreAuthorize("@ss.hasPermi('portal:article:list')")
     @GetMapping("/list")

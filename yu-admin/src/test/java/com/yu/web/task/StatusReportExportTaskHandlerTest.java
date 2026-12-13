@@ -25,14 +25,14 @@ import com.yu.common.exception.ServiceException;
 import com.yu.common.office.OfficeTaskContext;
 import com.yu.common.office.OfficeTaskResult;
 import com.yu.web.domain.StatusReportExportResult;
-import com.yu.web.service.IStatusReportService;
+import com.yu.web.service.impl.StatusReportServiceImpl;
 
 /** 报盘异步导出处理器契约测试。 */
 @ExtendWith(MockitoExtension.class)
 class StatusReportExportTaskHandlerTest
 {
     @Mock
-    private IStatusReportService statusReportService;
+    private StatusReportServiceImpl statusReportService;
 
     @Mock
     private OfficeTaskContext context;

@@ -26,8 +26,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.brm.service.IBrmClassroomBorrowService;
-import com.yu.tpm.service.IBrmBorrowFlowService;
+import com.yu.brm.service.impl.BrmClassroomBorrowServiceImpl;
+import com.yu.tpm.service.impl.BrmBorrowFlowServiceImpl;
 
 /**
  * 教室借用审批流程接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -41,10 +41,10 @@ import com.yu.tpm.service.IBrmBorrowFlowService;
 class BrmBorrowFlowControllerMockMvcTest {
 
     @Mock
-    private IBrmBorrowFlowService brmBorrowFlowService;
+    private BrmBorrowFlowServiceImpl brmBorrowFlowService;
 
     @Mock
-    private IBrmClassroomBorrowService brmClassroomBorrowService;
+    private BrmClassroomBorrowServiceImpl brmClassroomBorrowService;
 
     @InjectMocks
     private BrmBorrowFlowController controller;

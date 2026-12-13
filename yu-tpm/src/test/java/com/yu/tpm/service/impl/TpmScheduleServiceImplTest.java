@@ -28,7 +28,7 @@ import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSchedule;
 import com.yu.tpm.mapper.TpmCourseOfferingMapper;
 import com.yu.tpm.mapper.TpmScheduleMapper;
-import com.yu.tpm.service.IScheduleOptimizationService;
+import com.yu.tpm.service.impl.ScheduleOptimizationServiceImpl;
 
 /**
  * 排课服务单元测试（G5 覆盖率爬坡 · V6.58）。
@@ -50,7 +50,7 @@ class TpmScheduleServiceImplTest {
     private TpmCourseOfferingMapper tpmCourseOfferingMapper;
 
     @Mock
-    private IScheduleOptimizationService scheduleOptimizationService;
+    private ScheduleOptimizationServiceImpl scheduleOptimizationService;
 
     @InjectMocks
     private TpmScheduleServiceImpl service;

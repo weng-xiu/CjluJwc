@@ -21,8 +21,8 @@ import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.aem.domain.AemGpaAlgorithmConfig;
 import com.yu.aem.domain.AemGpaScoreMapping;
-import com.yu.aem.service.IGpaAlgorithmConfigService;
-import com.yu.aem.service.IAemGradeRecordService;
+import com.yu.aem.service.impl.GpaAlgorithmConfigServiceImpl;
+import com.yu.aem.service.impl.AemGradeRecordServiceImpl;
 
 /**
  * GPA算法配置Controller
@@ -35,10 +35,10 @@ import com.yu.aem.service.IAemGradeRecordService;
 public class GpaAlgorithmConfigController extends BaseController
 {
     @Autowired
-    private IGpaAlgorithmConfigService gpaAlgorithmConfigService;
+    private GpaAlgorithmConfigServiceImpl gpaAlgorithmConfigService;
 
     @Autowired
-    private IAemGradeRecordService aemGradeRecordService;
+    private AemGradeRecordServiceImpl aemGradeRecordService;
 
     @PreAuthorize("@ss.hasPermi('aem:gpaConfig:list')")
     @GetMapping("/list")

@@ -10,7 +10,6 @@ import com.yu.brm.mapper.BrmMajorMapper;
 import com.yu.brm.mapper.BrmClassMapper;
 import com.yu.brm.domain.BrmMajor;
 import com.yu.brm.domain.BrmClass;
-import com.yu.brm.service.IBrmMajorService;
 
 /**
  * 专业Service业务层处理
@@ -19,7 +18,7 @@ import com.yu.brm.service.IBrmMajorService;
  * @date 2026-05-08
  */
 @Service
-public class BrmMajorServiceImpl implements IBrmMajorService 
+public class BrmMajorServiceImpl 
 {
     @Autowired
     private BrmMajorMapper brmMajorMapper;
@@ -27,19 +26,16 @@ public class BrmMajorServiceImpl implements IBrmMajorService
     @Autowired
     private BrmClassMapper brmClassMapper;
 
-    @Override
     public BrmMajor selectBrmMajorByMajorId(Long majorId)
     {
         return brmMajorMapper.selectBrmMajorByMajorId(majorId);
     }
 
-    @Override
     public List<BrmMajor> selectBrmMajorList(BrmMajor brmMajor)
     {
         return brmMajorMapper.selectBrmMajorList(brmMajor);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmMajor(BrmMajor brmMajor)
     {
@@ -47,7 +43,6 @@ public class BrmMajorServiceImpl implements IBrmMajorService
         return brmMajorMapper.insertBrmMajor(brmMajor);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBrmMajor(BrmMajor brmMajor)
     {
@@ -55,7 +50,6 @@ public class BrmMajorServiceImpl implements IBrmMajorService
         return brmMajorMapper.updateBrmMajor(brmMajor);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmMajorByMajorId(Long majorId)
     {
@@ -69,7 +63,6 @@ public class BrmMajorServiceImpl implements IBrmMajorService
         return brmMajorMapper.deleteBrmMajorByMajorId(majorId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmMajorByMajorIds(Long[] majorIds)
     {

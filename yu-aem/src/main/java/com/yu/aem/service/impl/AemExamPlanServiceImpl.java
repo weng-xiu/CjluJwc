@@ -21,7 +21,6 @@ import com.yu.aem.domain.AemExamSeat;
 import com.yu.aem.domain.AemExamInvigilation;
 import com.yu.brm.domain.BrmClassroom;
 import com.yu.brm.mapper.BrmClassroomMapper;
-import com.yu.aem.service.IAemExamPlanService;
 
 /**
  * 考试安排Service业务层处理
@@ -30,7 +29,7 @@ import com.yu.aem.service.IAemExamPlanService;
  * @date 2026-05-11
  */
 @Service
-public class AemExamPlanServiceImpl implements IAemExamPlanService
+public class AemExamPlanServiceImpl
 {
     @Autowired
     private AemExamPlanMapper aemExamPlanMapper;
@@ -44,13 +43,11 @@ public class AemExamPlanServiceImpl implements IAemExamPlanService
     @Autowired
     private BrmClassroomMapper brmClassroomMapper;
 
-    @Override
     public AemExamPlan selectAemExamPlanByExamId(Long examId)
     {
         return aemExamPlanMapper.selectAemExamPlanByExamId(examId);
     }
 
-    @Override
     public AemExamPlan selectAemExamPlanDetail(Long examId)
     {
         AemExamPlan plan = aemExamPlanMapper.selectAemExamPlanByExamId(examId);
@@ -68,14 +65,12 @@ public class AemExamPlanServiceImpl implements IAemExamPlanService
         return plan;
     }
 
-    @Override
     @DataScope(deptAlias = "d")
     public List<AemExamPlan> selectAemExamPlanList(AemExamPlan aemExamPlan)
     {
         return aemExamPlanMapper.selectAemExamPlanList(aemExamPlan);
     }
 
-    @Override
     public List<AemExamPlan> selectAemExamPlanListForPortal(AemExamPlan aemExamPlan)
     {
         // 门户端无部门视角，显式置空 dataScope，避免“仅本人”数据范围把考试列表过滤为空。
@@ -84,7 +79,6 @@ public class AemExamPlanServiceImpl implements IAemExamPlanService
         return aemExamPlanMapper.selectAemExamPlanList(aemExamPlan);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertAemExamPlan(AemExamPlan aemExamPlan)
     {
@@ -92,7 +86,6 @@ public class AemExamPlanServiceImpl implements IAemExamPlanService
         return aemExamPlanMapper.insertAemExamPlan(aemExamPlan);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateAemExamPlan(AemExamPlan aemExamPlan)
     {
@@ -114,7 +107,6 @@ public class AemExamPlanServiceImpl implements IAemExamPlanService
         return aemExamPlanMapper.updateAemExamPlan(aemExamPlan);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemExamPlanByExamId(Long examId)
     {
@@ -124,7 +116,6 @@ public class AemExamPlanServiceImpl implements IAemExamPlanService
         return aemExamPlanMapper.deleteAemExamPlanByExamId(examId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemExamPlanByExamIds(Long[] examIds)
     {
@@ -141,7 +132,6 @@ public class AemExamPlanServiceImpl implements IAemExamPlanService
      * 流程：取考生名单 → 查询同时段未占用教室（按容量降序贪心） → 超容量自动拆分到多教室
      *      → 各教室蛇形排座 → 置为已安排。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> autoArrangeExam(Long examId)
     {
@@ -285,7 +275,6 @@ public class AemExamPlanServiceImpl implements IAemExamPlanService
     /**
      * A2：考试冲突检测。两两比较时间重叠的考试，输出教室/学生/监考教师冲突。
      */
-    @Override
     public List<Map<String, Object>> detectExamConflicts(Long semesterId)
     {
         List<Map<String, Object>> conflicts = new ArrayList<>();

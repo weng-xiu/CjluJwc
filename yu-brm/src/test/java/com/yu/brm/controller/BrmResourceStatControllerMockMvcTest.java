@@ -19,7 +19,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.brm.service.IBrmResourceStatService;
+import com.yu.brm.service.impl.BrmResourceStatServiceImpl;
 
 /**
  * 资源利用分析接口层测试（Q1 第十六批：MockMvc standalone，覆盖 yu-brm B2 资源统计控制器）。
@@ -33,7 +33,7 @@ import com.yu.brm.service.IBrmResourceStatService;
 class BrmResourceStatControllerMockMvcTest {
 
     @Mock
-    private IBrmResourceStatService brmResourceStatService;
+    private BrmResourceStatServiceImpl brmResourceStatService;
 
     @InjectMocks
     private BrmResourceStatController controller;

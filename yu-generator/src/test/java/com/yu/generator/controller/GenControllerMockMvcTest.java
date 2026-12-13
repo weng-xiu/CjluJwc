@@ -42,8 +42,8 @@ import com.yu.common.utils.security.SecurityUtils;
 import com.yu.generator.config.GenConfig;
 import com.yu.generator.domain.GenTable;
 import com.yu.generator.domain.GenTableColumn;
-import com.yu.generator.service.IGenTableColumnService;
-import com.yu.generator.service.IGenTableService;
+import com.yu.generator.service.GenTableColumnServiceImpl;
+import com.yu.generator.service.GenTableServiceImpl;
 
 /**
  * 代码生成控制器契约测试（G5 覆盖率爬坡 · yu-generator）。
@@ -57,10 +57,10 @@ import com.yu.generator.service.IGenTableService;
 class GenControllerMockMvcTest
 {
     @Mock
-    private IGenTableService genTableService;
+    private GenTableServiceImpl genTableService;
 
     @Mock
-    private IGenTableColumnService genTableColumnService;
+    private GenTableColumnServiceImpl genTableColumnService;
 
     @InjectMocks
     private GenController controller;

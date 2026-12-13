@@ -23,7 +23,6 @@ import com.yu.aem.mapper.AemExamPlanMapper;
 import com.yu.aem.mapper.AemExamSeatMapper;
 import com.yu.brm.domain.BrmTeacher;
 import com.yu.brm.mapper.BrmTeacherMapper;
-import com.yu.aem.service.IAemExamInvigilationService;
 
 /**
  * 监考教师分配Service业务层处理
@@ -32,7 +31,7 @@ import com.yu.aem.service.IAemExamInvigilationService;
  * @date 2026-05-11
  */
 @Service
-public class AemExamInvigilationServiceImpl implements IAemExamInvigilationService
+public class AemExamInvigilationServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(AemExamInvigilationServiceImpl.class);
 
@@ -60,19 +59,16 @@ public class AemExamInvigilationServiceImpl implements IAemExamInvigilationServi
     @Value("${aem.invigilation.deptAvoid:true}")
     private boolean deptAvoid;
 
-    @Override
     public AemExamInvigilation selectAemExamInvigilationByInvigilationId(Long invigilationId)
     {
         return aemExamInvigilationMapper.selectAemExamInvigilationByInvigilationId(invigilationId);
     }
 
-    @Override
     public List<AemExamInvigilation> selectAemExamInvigilationList(AemExamInvigilation aemExamInvigilation)
     {
         return aemExamInvigilationMapper.selectAemExamInvigilationList(aemExamInvigilation);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertAemExamInvigilation(AemExamInvigilation aemExamInvigilation)
     {
@@ -80,7 +76,6 @@ public class AemExamInvigilationServiceImpl implements IAemExamInvigilationServi
         return aemExamInvigilationMapper.insertAemExamInvigilation(aemExamInvigilation);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateAemExamInvigilation(AemExamInvigilation aemExamInvigilation)
     {
@@ -88,14 +83,12 @@ public class AemExamInvigilationServiceImpl implements IAemExamInvigilationServi
         return aemExamInvigilationMapper.updateAemExamInvigilation(aemExamInvigilation);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemExamInvigilationByInvigilationId(Long invigilationId)
     {
         return aemExamInvigilationMapper.deleteAemExamInvigilationByInvigilationId(invigilationId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemExamInvigilationByInvigilationIds(Long[] invigilationIds)
     {
@@ -110,7 +103,6 @@ public class AemExamInvigilationServiceImpl implements IAemExamInvigilationServi
      * 3. 每个考场分配1名主监考+1名副监考
      * 4. 回避同一教师在同一时间的冲突
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> autoDispatchInvigilators(Long examId)
     {
@@ -289,7 +281,6 @@ public class AemExamInvigilationServiceImpl implements IAemExamInvigilationServi
         return null;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int importInvigilation(List<AemExamInvigilation> list, String operator)
     {

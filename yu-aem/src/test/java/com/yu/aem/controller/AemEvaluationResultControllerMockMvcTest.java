@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.aem.domain.AemEvaluationResult;
-import com.yu.aem.service.IAemEvaluationResultService;
+import com.yu.aem.service.impl.AemEvaluationResultServiceImpl;
 
 /**
  * 评教结果接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -41,7 +41,7 @@ import com.yu.aem.service.IAemEvaluationResultService;
 class AemEvaluationResultControllerMockMvcTest {
 
     @Mock
-    private IAemEvaluationResultService aemEvaluationResultService;
+    private AemEvaluationResultServiceImpl aemEvaluationResultService;
 
     @InjectMocks
     private AemEvaluationResultController controller;

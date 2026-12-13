@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.tpm.mapper.TpmTeacherForbiddenMapper;
 import com.yu.tpm.domain.TpmTeacherForbidden;
-import com.yu.tpm.service.ITpmTeacherForbiddenService;
 
 /**
  * 教师禁排时间片Service业务层处理（F2-1）
@@ -17,25 +16,22 @@ import com.yu.tpm.service.ITpmTeacherForbiddenService;
  * @date 2026-10-02
  */
 @Service
-public class TpmTeacherForbiddenServiceImpl implements ITpmTeacherForbiddenService
+public class TpmTeacherForbiddenServiceImpl
 {
     @Autowired
     private TpmTeacherForbiddenMapper tpmTeacherForbiddenMapper;
 
-    @Override
     public TpmTeacherForbidden selectTpmTeacherForbiddenByForbiddenId(Long forbiddenId)
     {
         return tpmTeacherForbiddenMapper.selectTpmTeacherForbiddenByForbiddenId(forbiddenId);
     }
 
-    @Override
     public List<TpmTeacherForbidden> selectTpmTeacherForbiddenList(TpmTeacherForbidden tpmTeacherForbidden)
     {
         return tpmTeacherForbiddenMapper.selectTpmTeacherForbiddenList(tpmTeacherForbidden);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int insertTpmTeacherForbidden(TpmTeacherForbidden tpmTeacherForbidden)
     {
         validateSlot(tpmTeacherForbidden);
@@ -48,7 +44,6 @@ public class TpmTeacherForbiddenServiceImpl implements ITpmTeacherForbiddenServi
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int updateTpmTeacherForbidden(TpmTeacherForbidden tpmTeacherForbidden)
     {
         validateSlot(tpmTeacherForbidden);
@@ -57,14 +52,12 @@ public class TpmTeacherForbiddenServiceImpl implements ITpmTeacherForbiddenServi
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmTeacherForbiddenByForbiddenId(Long forbiddenId)
     {
         return tpmTeacherForbiddenMapper.deleteTpmTeacherForbiddenByForbiddenId(forbiddenId);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmTeacherForbiddenByForbiddenIds(Long[] forbiddenIds)
     {
         return tpmTeacherForbiddenMapper.deleteTpmTeacherForbiddenByForbiddenIds(forbiddenIds);

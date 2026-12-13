@@ -21,7 +21,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.dis.domain.DisQualityTicket;
-import com.yu.dis.service.IDisQualityTicketService;
+import com.yu.dis.service.impl.DisQualityTicketServiceImpl;
 
 /**
  * 数据对接质量异常工单 Controller（F5 质量看板异常工单化）。
@@ -35,7 +35,7 @@ import com.yu.dis.service.IDisQualityTicketService;
 public class DisQualityTicketController extends BaseController
 {
     @Autowired
-    private IDisQualityTicketService disQualityTicketService;
+    private DisQualityTicketServiceImpl disQualityTicketService;
 
     @PreAuthorize("@ss.hasPermi('dis:qualityTicket:list')")
     @GetMapping("/list")

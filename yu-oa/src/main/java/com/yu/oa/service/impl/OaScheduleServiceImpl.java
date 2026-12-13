@@ -10,7 +10,6 @@ import com.yu.oa.domain.OaSchedule;
 import com.yu.oa.domain.OaScheduleShare;
 import com.yu.oa.mapper.OaScheduleMapper;
 import com.yu.oa.mapper.OaScheduleShareMapper;
-import com.yu.oa.service.IOaScheduleService;
 
 /**
  * 日程安排Service业务层处理
@@ -19,7 +18,7 @@ import com.yu.oa.service.IOaScheduleService;
  * @date 2026-07-13
  */
 @Service
-public class OaScheduleServiceImpl implements IOaScheduleService
+public class OaScheduleServiceImpl
 {
     @Autowired
     private OaScheduleMapper oaScheduleMapper;
@@ -33,7 +32,6 @@ public class OaScheduleServiceImpl implements IOaScheduleService
      * @param scheduleId 日程安排ID
      * @return 日程安排
      */
-    @Override
     public OaSchedule selectOaScheduleByScheduleId(Long scheduleId)
     {
         OaSchedule schedule = oaScheduleMapper.selectOaScheduleByScheduleId(scheduleId);
@@ -50,7 +48,6 @@ public class OaScheduleServiceImpl implements IOaScheduleService
      * @param oaSchedule 日程安排
      * @return 日程安排集合
      */
-    @Override
     public List<OaSchedule> selectOaScheduleList(OaSchedule oaSchedule)
     {
         return oaScheduleMapper.selectOaScheduleList(oaSchedule);
@@ -62,7 +59,6 @@ public class OaScheduleServiceImpl implements IOaScheduleService
      * @param oaSchedule 日程安排
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertOaSchedule(OaSchedule oaSchedule)
     {
@@ -80,7 +76,6 @@ public class OaScheduleServiceImpl implements IOaScheduleService
      * @param oaSchedule 日程安排
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateOaSchedule(OaSchedule oaSchedule)
     {
@@ -96,7 +91,6 @@ public class OaScheduleServiceImpl implements IOaScheduleService
      * @param scheduleIds 需要删除的日程安排ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteOaScheduleByScheduleIds(Long[] scheduleIds)
     {
@@ -113,7 +107,6 @@ public class OaScheduleServiceImpl implements IOaScheduleService
      * @param scheduleId 日程安排ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteOaScheduleByScheduleId(Long scheduleId)
     {

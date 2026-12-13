@@ -31,8 +31,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.aem.domain.AemGpaAlgorithmConfig;
 import com.yu.aem.domain.AemGpaScoreMapping;
-import com.yu.aem.service.IAemGradeRecordService;
-import com.yu.aem.service.IGpaAlgorithmConfigService;
+import com.yu.aem.service.impl.AemGradeRecordServiceImpl;
+import com.yu.aem.service.impl.GpaAlgorithmConfigServiceImpl;
 
 /**
  * GPA算法配置接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -46,10 +46,10 @@ import com.yu.aem.service.IGpaAlgorithmConfigService;
 class GpaAlgorithmConfigControllerMockMvcTest {
 
     @Mock
-    private IGpaAlgorithmConfigService gpaAlgorithmConfigService;
+    private GpaAlgorithmConfigServiceImpl gpaAlgorithmConfigService;
 
     @Mock
-    private IAemGradeRecordService aemGradeRecordService;
+    private AemGradeRecordServiceImpl aemGradeRecordService;
 
     @InjectMocks
     private GpaAlgorithmConfigController controller;

@@ -36,9 +36,9 @@ import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.TpmSelectionRound;
 import com.yu.tpm.domain.dto.ConflictWarning;
-import com.yu.tpm.service.ITpmCourseOfferingService;
-import com.yu.tpm.service.ITpmSelectionEnrollmentService;
-import com.yu.tpm.service.ITpmSelectionRoundService;
+import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
+import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
+import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
 
 /**
  * 门户 AI 分析服务覆盖率测试（G5 覆盖率爬坡 · V6.42 · yu-portal）。
@@ -71,13 +71,13 @@ class PortalAiServiceImplCoverageTest
     private PortalAiMapper portalAiMapper;
 
     @Mock
-    private ITpmSelectionRoundService tpmSelectionRoundService;
+    private TpmSelectionRoundServiceImpl tpmSelectionRoundService;
 
     @Mock
-    private ITpmCourseOfferingService tpmCourseOfferingService;
+    private TpmCourseOfferingServiceImpl tpmCourseOfferingService;
 
     @Mock
-    private ITpmSelectionEnrollmentService tpmSelectionEnrollmentService;
+    private TpmSelectionEnrollmentServiceImpl tpmSelectionEnrollmentService;
 
     @Mock
     private ISysConfigService configService;

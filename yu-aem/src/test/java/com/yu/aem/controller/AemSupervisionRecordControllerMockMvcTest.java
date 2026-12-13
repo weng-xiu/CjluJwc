@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.aem.domain.AemSupervisionRecord;
-import com.yu.aem.service.IAemSupervisionRecordService;
+import com.yu.aem.service.impl.AemSupervisionRecordServiceImpl;
 
 /**
  * 督导听课记录接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -40,7 +40,7 @@ import com.yu.aem.service.IAemSupervisionRecordService;
 class AemSupervisionRecordControllerMockMvcTest {
 
     @Mock
-    private IAemSupervisionRecordService aemSupervisionRecordService;
+    private AemSupervisionRecordServiceImpl aemSupervisionRecordService;
 
     @InjectMocks
     private AemSupervisionRecordController controller;

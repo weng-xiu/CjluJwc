@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.brm.domain.BrmBuilding;
-import com.yu.brm.service.IBrmBuildingService;
+import com.yu.brm.service.impl.BrmBuildingServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -27,7 +27,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class BrmBuildingController extends BaseController
 {
     @Autowired
-    private IBrmBuildingService brmBuildingService;
+    private BrmBuildingServiceImpl brmBuildingService;
 
     @PreAuthorize("@ss.hasPermi('brm:building:list')")
     @GetMapping("/list")

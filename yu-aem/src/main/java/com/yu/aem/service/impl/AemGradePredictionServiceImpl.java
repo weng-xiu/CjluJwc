@@ -11,7 +11,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.yu.aem.mapper.AemGradePredictionMapper;
-import com.yu.aem.service.IAemGradePredictionService;
 
 /**
  * 成绩与学业预测Service实现（F2-3 智能算法深化）。
@@ -26,7 +25,7 @@ import com.yu.aem.service.IAemGradePredictionService;
  * @author ruoyi
  */
 @Service
-public class AemGradePredictionServiceImpl implements IAemGradePredictionService
+public class AemGradePredictionServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(AemGradePredictionServiceImpl.class);
 
@@ -41,7 +40,6 @@ public class AemGradePredictionServiceImpl implements IAemGradePredictionService
     @org.springframework.beans.factory.annotation.Value("${aem.prediction.declineSlope:-3.0}")
     private double declineSlope;
 
-    @Override
     public Map<String, Object> predictStudentRisk(Long studentId)
     {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -128,7 +126,6 @@ public class AemGradePredictionServiceImpl implements IAemGradePredictionService
         return result;
     }
 
-    @Override
     public List<Map<String, Object>> courseDifficultyProfile(Long semesterId)
     {
         List<Map<String, Object>> list = predictionMapper.selectCourseDifficulty(semesterId);
@@ -153,7 +150,6 @@ public class AemGradePredictionServiceImpl implements IAemGradePredictionService
         return out;
     }
 
-    @Override
     public Map<String, Object> riskBoard(Long semesterId, Long classId)
     {
         Map<String, Object> result = new LinkedHashMap<>();

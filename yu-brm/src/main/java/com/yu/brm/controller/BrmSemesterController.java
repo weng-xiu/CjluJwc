@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.brm.domain.BrmSemester;
-import com.yu.brm.service.IBrmSemesterService;
+import com.yu.brm.service.impl.BrmSemesterServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -27,7 +27,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class BrmSemesterController extends BaseController
 {
     @Autowired
-    private IBrmSemesterService brmSemesterService;
+    private BrmSemesterServiceImpl brmSemesterService;
 
     @PreAuthorize("@ss.hasPermi('brm:semester:list')")
     @GetMapping("/list")

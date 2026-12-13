@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.oa.domain.OaDocument;
-import com.yu.oa.service.IOaDocumentService;
+import com.yu.oa.service.impl.OaDocumentServiceImpl;
 
 /**
  * OA 公文接口层测试（Q1 第五批：MockMvc standalone）。
@@ -42,7 +42,7 @@ import com.yu.oa.service.IOaDocumentService;
 class OaDocumentControllerMockMvcTest {
 
     @Mock
-    private IOaDocumentService oaDocumentService;
+    private OaDocumentServiceImpl oaDocumentService;
 
     @InjectMocks
     private OaDocumentController controller;

@@ -12,7 +12,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.yu.brm.mapper.BrmClassroomBorrowMapper;
 import com.yu.brm.mapper.BrmBorrowConflictMapper;
 import com.yu.brm.domain.BrmClassroomBorrow;
-import com.yu.brm.service.IBrmClassroomBorrowService;
 
 /**
  * 教室借用Service业务层处理
@@ -21,7 +20,7 @@ import com.yu.brm.service.IBrmClassroomBorrowService;
  * @date 2026-05-08
  */
 @Service
-public class BrmClassroomBorrowServiceImpl implements IBrmClassroomBorrowService 
+public class BrmClassroomBorrowServiceImpl 
 {
     @Autowired
     private BrmClassroomBorrowMapper brmClassroomBorrowMapper;
@@ -29,19 +28,16 @@ public class BrmClassroomBorrowServiceImpl implements IBrmClassroomBorrowService
     @Autowired
     private BrmBorrowConflictMapper brmBorrowConflictMapper;
 
-    @Override
     public BrmClassroomBorrow selectBrmClassroomBorrowByBorrowId(Long borrowId)
     {
         return brmClassroomBorrowMapper.selectBrmClassroomBorrowByBorrowId(borrowId);
     }
 
-    @Override
     public List<BrmClassroomBorrow> selectBrmClassroomBorrowList(BrmClassroomBorrow brmClassroomBorrow)
     {
         return brmClassroomBorrowMapper.selectBrmClassroomBorrowList(brmClassroomBorrow);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmClassroomBorrow(BrmClassroomBorrow brmClassroomBorrow)
     {
@@ -55,7 +51,6 @@ public class BrmClassroomBorrowServiceImpl implements IBrmClassroomBorrowService
         return brmClassroomBorrowMapper.insertBrmClassroomBorrow(brmClassroomBorrow);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBrmClassroomBorrow(BrmClassroomBorrow brmClassroomBorrow)
     {
@@ -63,21 +58,18 @@ public class BrmClassroomBorrowServiceImpl implements IBrmClassroomBorrowService
         return brmClassroomBorrowMapper.updateBrmClassroomBorrow(brmClassroomBorrow);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmClassroomBorrowByBorrowId(Long borrowId)
     {
         return brmClassroomBorrowMapper.deleteBrmClassroomBorrowByBorrowId(borrowId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmClassroomBorrowByBorrowIds(Long[] borrowIds)
     {
         return brmClassroomBorrowMapper.deleteBrmClassroomBorrowByBorrowIds(borrowIds);
     }
 
-    @Override
     public List<String> checkConflict(Long classroomId, Date borrowDate, String startTime, String endTime, Long excludeBorrowId)
     {
         List<String> conflicts = new ArrayList<>();
@@ -114,7 +106,6 @@ public class BrmClassroomBorrowServiceImpl implements IBrmClassroomBorrowService
         return conflicts;
     }
 
-    @Override
     public Map<String, Object> classroomOccupancy(Long classroomId, Date beginDate, Date endDate)
     {
         Map<String, Object> result = new HashMap<>();

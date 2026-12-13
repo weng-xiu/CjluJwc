@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.dis.domain.DisInterfaceConfig;
-import com.yu.dis.service.IDisInterfaceConfigService;
+import com.yu.dis.service.impl.DisInterfaceConfigServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -27,7 +27,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class DisInterfaceConfigController extends BaseController
 {
     @Autowired
-    private IDisInterfaceConfigService disInterfaceConfigService;
+    private DisInterfaceConfigServiceImpl disInterfaceConfigService;
 
     @PreAuthorize("@ss.hasPermi('dis:interface:list')")
     @GetMapping("/list")

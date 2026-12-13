@@ -15,7 +15,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.dis.domain.DisDataExchangeLog;
-import com.yu.dis.service.IDisDataExchangeLogService;
+import com.yu.dis.service.impl.DisDataExchangeLogServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -24,7 +24,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class DisDataExchangeLogController extends BaseController
 {
     @Autowired
-    private IDisDataExchangeLogService disDataExchangeLogService;
+    private DisDataExchangeLogServiceImpl disDataExchangeLogService;
 
     @PreAuthorize("@ss.hasPermi('dis:exchangeLog:list')")
     @GetMapping("/list")

@@ -1,0 +1,17 @@
+{
+  "updatedAt": "2026-12-13",
+  "note": "A-6 响应契约基线：Controller handler 返回值只允许 AjaxResult / TableDataInfo / void；逐条例外需登记原因。",
+  "allowedTypes": [
+    "AjaxResult",
+    "TableDataInfo",
+    "void"
+  ],
+  "exemptions": [
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysIndexController.java",
+      "method": "index",
+      "type": "String",
+      "reason": "站点根路径 / 返回纯文本欢迎语，非 JSON 数据接口，保持文本响应"
+    }
+  ]
+}

@@ -13,7 +13,6 @@ import com.yu.tpm.mapper.TpmSelectionEnrollmentMapper;
 import com.yu.tpm.domain.TpmSelectionRound;
 import com.yu.tpm.domain.TpmSelectionRule;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
-import com.yu.tpm.service.ITpmSelectionRoundService;
 
 /**
  * 选课轮次Service业务层处理
@@ -22,7 +21,7 @@ import com.yu.tpm.service.ITpmSelectionRoundService;
  * @date 2026-05-09
  */
 @Service
-public class TpmSelectionRoundServiceImpl implements ITpmSelectionRoundService 
+public class TpmSelectionRoundServiceImpl 
 {
     @Autowired
     private TpmSelectionRoundMapper tpmSelectionRoundMapper;
@@ -36,20 +35,17 @@ public class TpmSelectionRoundServiceImpl implements ITpmSelectionRoundService
     @Autowired
     private SelectionCacheManager selectionCacheManager;
 
-    @Override
     public TpmSelectionRound selectTpmSelectionRoundByRoundId(Long roundId)
     {
         return tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(roundId);
     }
 
-    @Override
     public List<TpmSelectionRound> selectTpmSelectionRoundList(TpmSelectionRound tpmSelectionRound)
     {
         return tpmSelectionRoundMapper.selectTpmSelectionRoundList(tpmSelectionRound);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int insertTpmSelectionRound(TpmSelectionRound tpmSelectionRound)
     {
         tpmSelectionRound.setCreateTime(DateUtils.getNowDate());
@@ -57,7 +53,6 @@ public class TpmSelectionRoundServiceImpl implements ITpmSelectionRoundService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int updateTpmSelectionRound(TpmSelectionRound tpmSelectionRound)
     {
         tpmSelectionRound.setUpdateTime(DateUtils.getNowDate());
@@ -65,7 +60,6 @@ public class TpmSelectionRoundServiceImpl implements ITpmSelectionRoundService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmSelectionRoundByRoundId(Long roundId)
     {
         TpmSelectionRule ruleQuery = new TpmSelectionRule();
@@ -86,7 +80,6 @@ public class TpmSelectionRoundServiceImpl implements ITpmSelectionRoundService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmSelectionRoundByRoundIds(Long[] roundIds)
     {
         for (Long roundId : roundIds)
@@ -110,7 +103,6 @@ public class TpmSelectionRoundServiceImpl implements ITpmSelectionRoundService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int startRound(Long roundId)
     {
         TpmSelectionRound round = tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(roundId);
@@ -130,7 +122,6 @@ public class TpmSelectionRoundServiceImpl implements ITpmSelectionRoundService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int finishRound(Long roundId)
     {
         TpmSelectionRound round = tpmSelectionRoundMapper.selectTpmSelectionRoundByRoundId(roundId);

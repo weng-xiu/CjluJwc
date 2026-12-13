@@ -32,8 +32,8 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.cache.DistributedLock;
 import com.yu.tpm.domain.TpmLotteryTask;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
-import com.yu.tpm.service.ITpmLotteryTaskService;
-import com.yu.tpm.service.ITpmSelectionEnrollmentService;
+import com.yu.tpm.service.impl.TpmLotteryTaskServiceImpl;
+import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
 
 /**
  * 选课名单接口层测试（Q1 第三批：MockMvc standalone）。
@@ -48,7 +48,7 @@ import com.yu.tpm.service.ITpmSelectionEnrollmentService;
 class TpmSelectionEnrollmentControllerMockMvcTest {
 
     @Mock
-    private ITpmSelectionEnrollmentService tpmSelectionEnrollmentService;
+    private TpmSelectionEnrollmentServiceImpl tpmSelectionEnrollmentService;
 
     /** A3：抽签/递补写路径依赖分布式锁，standalone 需显式提供 mock，否则控制器字段为 null */
     @Mock
@@ -56,7 +56,7 @@ class TpmSelectionEnrollmentControllerMockMvcTest {
 
     /** T-5：抽签改为异步任务，控制器依赖任务 Service */
     @Mock
-    private ITpmLotteryTaskService tpmLotteryTaskService;
+    private TpmLotteryTaskServiceImpl tpmLotteryTaskService;
 
     @InjectMocks
     private TpmSelectionEnrollmentController controller;

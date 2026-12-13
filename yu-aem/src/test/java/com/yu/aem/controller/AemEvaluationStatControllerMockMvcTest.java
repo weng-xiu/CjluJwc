@@ -23,7 +23,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.aem.service.IAemEvaluationStatService;
+import com.yu.aem.service.impl.AemEvaluationStatServiceImpl;
 
 /**
  * 评教统计接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -36,7 +36,7 @@ import com.yu.aem.service.IAemEvaluationStatService;
 class AemEvaluationStatControllerMockMvcTest {
 
     @Mock
-    private IAemEvaluationStatService aemEvaluationStatService;
+    private AemEvaluationStatServiceImpl aemEvaluationStatService;
 
     @InjectMocks
     private AemEvaluationStatController controller;

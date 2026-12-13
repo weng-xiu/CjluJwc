@@ -39,14 +39,14 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.yu.brm.domain.BrmClassroomBorrow;
-import com.yu.brm.service.IBrmClassroomBorrowService;
+import com.yu.brm.service.impl.BrmClassroomBorrowServiceImpl;
 import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
 import com.yu.oa.domain.OaProcessInstance;
 import com.yu.oa.mapper.OaProcessInstanceMapper;
-import com.yu.oa.workflow.service.IOaWorkflowService;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.service.ISysDeptService;
 import com.yu.system.service.ISysMessageService;
@@ -67,10 +67,10 @@ class BrmBorrowFlowServiceImplTest {
     private static final String PROC_INST_ID = "proc-1";
 
     @Mock
-    private IBrmClassroomBorrowService brmClassroomBorrowService;
+    private BrmClassroomBorrowServiceImpl brmClassroomBorrowService;
 
     @Mock
-    private IOaWorkflowService oaWorkflowService;
+    private OaWorkflowServiceImpl oaWorkflowService;
 
     @Mock
     private OaProcessInstanceMapper oaProcessInstanceMapper;

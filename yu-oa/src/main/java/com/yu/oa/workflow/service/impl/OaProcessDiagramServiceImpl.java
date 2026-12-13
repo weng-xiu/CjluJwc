@@ -21,7 +21,6 @@ import org.springframework.stereotype.Service;
 
 import com.yu.common.utils.date.DateUtils;
 import com.yu.oa.workflow.domain.vo.ProcessDiagramVo;
-import com.yu.oa.workflow.service.IOaProcessDiagramService;
 
 /**
  * 流程图渲染数据服务实现
@@ -34,7 +33,7 @@ import com.yu.oa.workflow.service.IOaProcessDiagramService;
  * @date 2026-09-26
  */
 @Service
-public class OaProcessDiagramServiceImpl implements IOaProcessDiagramService
+public class OaProcessDiagramServiceImpl
 {
     @Autowired
     private RepositoryService repositoryService;
@@ -45,7 +44,6 @@ public class OaProcessDiagramServiceImpl implements IOaProcessDiagramService
     @Autowired
     private TaskService taskService;
 
-    @Override
     public ProcessDiagramVo buildDiagram(String processInstanceId)
     {
         HistoricProcessInstance hpi = historyService.createHistoricProcessInstanceQuery()

@@ -20,7 +20,7 @@ import com.yu.common.utils.html.RichTextSanitizer;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.oa.domain.OaNotice;
-import com.yu.oa.service.IOaNoticeService;
+import com.yu.oa.service.impl.OaNoticeServiceImpl;
 
 /**
  * 通知公告Controller
@@ -33,7 +33,7 @@ import com.yu.oa.service.IOaNoticeService;
 public class OaNoticeController extends BaseController
 {
     @Autowired
-    private IOaNoticeService oaNoticeService;
+    private OaNoticeServiceImpl oaNoticeService;
 
     /**
      * 查询通知公告列表

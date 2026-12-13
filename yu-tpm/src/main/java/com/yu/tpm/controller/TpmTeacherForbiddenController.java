@@ -20,7 +20,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.tpm.domain.TpmTeacherForbidden;
-import com.yu.tpm.service.ITpmTeacherForbiddenService;
+import com.yu.tpm.service.impl.TpmTeacherForbiddenServiceImpl;
 
 /**
  * 教师禁排时间片Controller（F2-1）
@@ -33,7 +33,7 @@ import com.yu.tpm.service.ITpmTeacherForbiddenService;
 public class TpmTeacherForbiddenController extends BaseController
 {
     @Autowired
-    private ITpmTeacherForbiddenService tpmTeacherForbiddenService;
+    private TpmTeacherForbiddenServiceImpl tpmTeacherForbiddenService;
 
     @PreAuthorize("@ss.hasPermi('tpm:teacherForbidden:list')")
     @GetMapping("/list")

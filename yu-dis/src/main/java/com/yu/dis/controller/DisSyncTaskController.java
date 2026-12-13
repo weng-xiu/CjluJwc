@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.dis.domain.DisSyncTask;
-import com.yu.dis.service.IDisSyncTaskService;
+import com.yu.dis.service.impl.DisSyncTaskServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -27,7 +27,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class DisSyncTaskController extends BaseController
 {
     @Autowired
-    private IDisSyncTaskService disSyncTaskService;
+    private DisSyncTaskServiceImpl disSyncTaskService;
 
     @PreAuthorize("@ss.hasPermi('dis:syncTask:list')")
     @GetMapping("/list")

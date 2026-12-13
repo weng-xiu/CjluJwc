@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.tpm.domain.TpmCourseLibrary;
-import com.yu.tpm.service.ITpmCourseLibraryService;
+import com.yu.tpm.service.impl.TpmCourseLibraryServiceImpl;
 
 /**
  * 课程库接口层测试（Q1 第十三批：MockMvc standalone）。
@@ -42,7 +42,7 @@ import com.yu.tpm.service.ITpmCourseLibraryService;
 class TpmCourseLibraryControllerMockMvcTest {
 
     @Mock
-    private ITpmCourseLibraryService tpmCourseLibraryService;
+    private TpmCourseLibraryServiceImpl tpmCourseLibraryService;
 
     @InjectMocks
     private TpmCourseLibraryController controller;

@@ -12,14 +12,14 @@ import com.yu.aem.domain.AemGradeRecord;
 import com.yu.aem.domain.AemGradeReview;
 import com.yu.aem.mapper.AemGradeRecordMapper;
 import com.yu.aem.mapper.AemGradeReviewMapper;
-import com.yu.aem.service.IAemGradeRecordService;
+import com.yu.aem.service.impl.AemGradeRecordServiceImpl;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.date.DateUtils;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.oa.domain.OaProcessInstance;
 import com.yu.oa.mapper.OaProcessInstanceMapper;
-import com.yu.oa.workflow.service.IOaWorkflowService;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 
 /**
  * 成绩复核流程与成绩回写（A-9：从 {@link AemGradeReviewServiceImpl} 拆出）。
@@ -53,7 +53,7 @@ final class AemGradeReviewFlowSupport
     }
 
     /** 终审通过后回写成绩、置已复核并重算GPA（失败不影响审批落库） */
-    static void writeBackGrade(AemGradeRecordMapper recordMapper, IAemGradeRecordService recordService,
+    static void writeBackGrade(AemGradeRecordMapper recordMapper, AemGradeRecordServiceImpl recordService,
             AemGradeReview review)
     {
         AemGradeRecord gradeRecord = recordMapper.selectAemGradeRecordByGradeId(review.getGradeId());
@@ -77,7 +77,7 @@ final class AemGradeReviewFlowSupport
 
     /** 定位流程实例当前活动任务并完成（以任务实际办理人身份完成，兼容管理员代办） */
     @SuppressWarnings("unchecked")
-    static void completeActiveTask(IOaWorkflowService workflowService, String procInstId, boolean approved,
+    static void completeActiveTask(OaWorkflowServiceImpl workflowService, String procInstId, boolean approved,
             String comment)
     {
         Map<String, Object> detail = workflowService.getProcessInstanceDetail(procInstId);

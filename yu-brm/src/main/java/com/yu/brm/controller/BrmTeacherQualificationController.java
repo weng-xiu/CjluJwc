@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.brm.domain.BrmTeacherQualification;
-import com.yu.brm.service.IBrmTeacherQualificationService;
+import com.yu.brm.service.impl.BrmTeacherQualificationServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -27,7 +27,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class BrmTeacherQualificationController extends BaseController
 {
     @Autowired
-    private IBrmTeacherQualificationService brmTeacherQualificationService;
+    private BrmTeacherQualificationServiceImpl brmTeacherQualificationService;
 
     @PreAuthorize("@ss.hasPermi('brm:qualification:list')")
     @GetMapping("/list")

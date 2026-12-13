@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.brm.mapper.BrmEquipmentMaintenanceMapper;
 import com.yu.brm.domain.BrmEquipmentMaintenance;
-import com.yu.brm.service.IBrmEquipmentMaintenanceService;
 
 /**
  * 设备维护记录Service业务层处理
@@ -16,24 +15,21 @@ import com.yu.brm.service.IBrmEquipmentMaintenanceService;
  * @date 2026-05-08
  */
 @Service
-public class BrmEquipmentMaintenanceServiceImpl implements IBrmEquipmentMaintenanceService 
+public class BrmEquipmentMaintenanceServiceImpl 
 {
     @Autowired
     private BrmEquipmentMaintenanceMapper brmEquipmentMaintenanceMapper;
 
-    @Override
     public BrmEquipmentMaintenance selectBrmEquipmentMaintenanceByMaintenanceId(Long maintenanceId)
     {
         return brmEquipmentMaintenanceMapper.selectBrmEquipmentMaintenanceByMaintenanceId(maintenanceId);
     }
 
-    @Override
     public List<BrmEquipmentMaintenance> selectBrmEquipmentMaintenanceList(BrmEquipmentMaintenance brmEquipmentMaintenance)
     {
         return brmEquipmentMaintenanceMapper.selectBrmEquipmentMaintenanceList(brmEquipmentMaintenance);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmEquipmentMaintenance(BrmEquipmentMaintenance brmEquipmentMaintenance)
     {
@@ -41,7 +37,6 @@ public class BrmEquipmentMaintenanceServiceImpl implements IBrmEquipmentMaintena
         return brmEquipmentMaintenanceMapper.insertBrmEquipmentMaintenance(brmEquipmentMaintenance);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBrmEquipmentMaintenance(BrmEquipmentMaintenance brmEquipmentMaintenance)
     {
@@ -49,14 +44,12 @@ public class BrmEquipmentMaintenanceServiceImpl implements IBrmEquipmentMaintena
         return brmEquipmentMaintenanceMapper.updateBrmEquipmentMaintenance(brmEquipmentMaintenance);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmEquipmentMaintenanceByMaintenanceId(Long maintenanceId)
     {
         return brmEquipmentMaintenanceMapper.deleteBrmEquipmentMaintenanceByMaintenanceId(maintenanceId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmEquipmentMaintenanceByMaintenanceIds(Long[] maintenanceIds)
     {

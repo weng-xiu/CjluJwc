@@ -15,7 +15,7 @@ import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
-import com.yu.portal.service.IPortalAiService;
+import com.yu.portal.service.impl.PortalAiServiceImpl;
 import com.yu.system.ai.AiChatTaskRequest;
 import com.yu.system.service.IAiChatTaskService;
 import com.yu.system.service.IAiLlmClient;
@@ -45,7 +45,7 @@ public class PortalAiController extends BaseController
     private IAiLlmClient aiLlmClient;
 
     @Autowired
-    private IPortalAiService portalAiService;
+    private PortalAiServiceImpl portalAiService;
 
     /** 教务政策智能问答（回答口径与引用依据随答案返回，未命中时如实告知） */
     @PreAuthorize("@ss.hasPermi('portal:ai:ask') and @ss.hasAnyRoles('admin,student,teacher')")

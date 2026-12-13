@@ -13,7 +13,7 @@ import com.yu.generator.mapper.GenTableColumnMapper;
  * @author ruoyi
  */
 @Service
-public class GenTableColumnServiceImpl implements IGenTableColumnService 
+public class GenTableColumnServiceImpl 
 {
 	@Autowired
 	private GenTableColumnMapper genTableColumnMapper;
@@ -24,7 +24,6 @@ public class GenTableColumnServiceImpl implements IGenTableColumnService
      * @param tableId 业务字段编号
      * @return 业务字段集合
      */
-	@Override
 	public List<GenTableColumn> selectGenTableColumnListByTableId(Long tableId)
 	{
 	    return genTableColumnMapper.selectGenTableColumnListByTableId(tableId);
@@ -36,7 +35,6 @@ public class GenTableColumnServiceImpl implements IGenTableColumnService
      * @param genTableColumn 业务字段信息
      * @return 结果
      */
-	@Override
 	public int insertGenTableColumn(GenTableColumn genTableColumn)
 	{
 	    return genTableColumnMapper.insertGenTableColumn(genTableColumn);
@@ -48,7 +46,6 @@ public class GenTableColumnServiceImpl implements IGenTableColumnService
      * @param genTableColumn 业务字段信息
      * @return 结果
      */
-	@Override
 	public int updateGenTableColumn(GenTableColumn genTableColumn)
 	{
 	    return genTableColumnMapper.updateGenTableColumn(genTableColumn);
@@ -60,7 +57,6 @@ public class GenTableColumnServiceImpl implements IGenTableColumnService
      * @param ids 需要删除的数据ID
      * @return 结果
      */
-	@Override
 	public int deleteGenTableColumnByIds(String ids)
 	{
 		return genTableColumnMapper.deleteGenTableColumnByIds(Convert.toLongArray(ids));

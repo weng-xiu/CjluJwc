@@ -1,0 +1,330 @@
+{
+  "updatedAt": "2026-12-13",
+  "note": "A-5 Service 接口层棘轮：只能减少，不允许新增 1:1 接口样板。新代码直接依赖实现类。",
+  "interfaces": [
+    {
+      "fqn": "com.yu.brm.service.IBrmAcademicYearService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmAcademicYearService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmBuildingService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmBuildingService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmCampusService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmCampusService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmClassroomBorrowService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmClassroomBorrowService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmClassroomService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmClassroomService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmClassroomTypeService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmClassroomTypeService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmClassService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmClassService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmDepartmentService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmDepartmentService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmEquipmentMaintenanceService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmEquipmentMaintenanceService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmEquipmentService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmEquipmentService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmMajorService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmMajorService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmResourceStatService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmResourceStatService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmSemesterService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmSemesterService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmTeacherPositionService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmTeacherPositionService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmTeacherQualificationService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmTeacherQualificationService.java"
+    },
+    {
+      "fqn": "com.yu.brm.service.IBrmTeacherService",
+      "file": "yu-brm/src/main/java/com/yu/brm/service/IBrmTeacherService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamCertificateService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamCertificateService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamCertReissueApplyService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamCertReissueApplyService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamDegreeConfigService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamDegreeConfigService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamDegreeReviewService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamDegreeReviewService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamGraduationProcedureService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamGraduationProcedureService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamGraduationReviewService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamGraduationReviewService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamObeAttainmentService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamObeAttainmentService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamObeImprovementService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamObeImprovementService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamProcedureStepService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamProcedureStepService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamProgramQualityService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamProgramQualityService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamRegistrationService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamRegistrationService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamStatusChangeService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamStatusChangeService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamStudentCipherMigrationService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamStudentCipherMigrationService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamStudentInterventionService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamStudentInterventionService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamStudentProfileService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamStudentProfileService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamStudentService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamStudentService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamThesisService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamThesisService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamThesisTopicService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamThesisTopicService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamWarningAssistService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamWarningAssistService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamWarningRuleConfigService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamWarningRuleConfigService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.ISamWarningService",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/ISamWarningService.java"
+    },
+    {
+      "fqn": "com.yu.sam.service.SamStudentImportProgressListener",
+      "file": "yu-sam/src/main/java/com/yu/sam/service/SamStudentImportProgressListener.java"
+    },
+    {
+      "fqn": "com.yu.system.service.IAccountSyncService",
+      "file": "yu-system/src/main/java/com/yu/system/service/IAccountSyncService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.IAiChatTaskService",
+      "file": "yu-system/src/main/java/com/yu/system/service/IAiChatTaskService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.IAiLlmClient",
+      "file": "yu-system/src/main/java/com/yu/system/service/IAiLlmClient.java"
+    },
+    {
+      "fqn": "com.yu.system.service.IDataChangeAuditService",
+      "file": "yu-system/src/main/java/com/yu/system/service/IDataChangeAuditService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysAiChatService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysAiChatService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysAiEvalService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysAiEvalService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysAiKnowledgeService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysAiKnowledgeService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysConfigService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysConfigService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysDataClassService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysDataClassService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysDeptService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysDeptService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysDictDataService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysDictDataService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysDictTypeService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysDictTypeService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysLogininforService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysLogininforService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysMenuService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysMenuService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysMessageService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysMessageService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysNoticeReadService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysNoticeReadService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysNoticeService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysNoticeService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysNotifyService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysNotifyService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysOperLogService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysOperLogService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysPostService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysPostService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysPrintService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysPrintService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysRoleService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysRoleService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysStudentService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysStudentService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysTeacherLinkService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysTeacherLinkService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysTodoService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysTodoService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysUserMfaService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysUserMfaService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysUserOnlineService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysUserOnlineService.java"
+    },
+    {
+      "fqn": "com.yu.system.service.ISysUserService",
+      "file": "yu-system/src/main/java/com/yu/system/service/ISysUserService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.IBrmBorrowFlowService",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/IBrmBorrowFlowService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.IScheduleOptimizationService",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/IScheduleOptimizationService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.ITpmCourseLibraryService",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/ITpmCourseLibraryService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.ITpmCourseOfferingService",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/ITpmCourseOfferingService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.ITpmCreditStructureService",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/ITpmCreditStructureService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.ITpmLotteryTaskService",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/ITpmLotteryTaskService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.ITpmPlanSnapshotService",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/ITpmPlanSnapshotService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.ITpmScheduleAdjustmentService",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/ITpmScheduleAdjustmentService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.ITpmScheduleService",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/ITpmScheduleService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.ITpmSelectionEnrollmentService",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/ITpmSelectionEnrollmentService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.ITpmSelectionRoundService",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/ITpmSelectionRoundService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.ITpmSelectionRuleService",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/ITpmSelectionRuleService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.ITpmTeacherForbiddenService",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/ITpmTeacherForbiddenService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.ITpmTrainingPlanService",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/ITpmTrainingPlanService.java"
+    },
+    {
+      "fqn": "com.yu.tpm.service.LotteryProgressListener",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/LotteryProgressListener.java"
+    }
+  ]
+}

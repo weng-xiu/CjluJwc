@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import com.alibaba.fastjson2.JSON;
 import com.yu.aem.domain.AemGradeImportResult;
 import com.yu.aem.domain.AemGradeRecord;
-import com.yu.aem.service.IAemGradeRecordService;
+import com.yu.aem.service.impl.AemGradeRecordServiceImpl;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.office.OfficeTaskContext;
 import com.yu.common.office.OfficeTaskHandler;
@@ -34,7 +34,7 @@ public class AemGradeImportTaskHandler implements OfficeTaskHandler
     public static final String BIZ_KEY = "grade-record-import";
 
     @Autowired
-    private IAemGradeRecordService aemGradeRecordService;
+    private AemGradeRecordServiceImpl aemGradeRecordService;
 
     @Override
     public String type()

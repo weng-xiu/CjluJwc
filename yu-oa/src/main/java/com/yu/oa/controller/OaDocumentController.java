@@ -21,7 +21,7 @@ import com.yu.common.utils.html.RichTextSanitizer;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.oa.domain.OaDocument;
-import com.yu.oa.service.IOaDocumentService;
+import com.yu.oa.service.impl.OaDocumentServiceImpl;
 
 /**
  * 公文Controller
@@ -34,7 +34,7 @@ import com.yu.oa.service.IOaDocumentService;
 public class OaDocumentController extends BaseController
 {
     @Autowired
-    private IOaDocumentService oaDocumentService;
+    private OaDocumentServiceImpl oaDocumentService;
 
     /**
      * 查询公文列表

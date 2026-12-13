@@ -20,7 +20,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemEvaluationQuestion;
-import com.yu.aem.service.IAemEvaluationQuestionService;
+import com.yu.aem.service.impl.AemEvaluationQuestionServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -35,7 +35,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class AemEvaluationQuestionController extends BaseController
 {
     @Autowired
-    private IAemEvaluationQuestionService aemEvaluationQuestionService;
+    private AemEvaluationQuestionServiceImpl aemEvaluationQuestionService;
 
     @PreAuthorize("@ss.hasPermi('aem:question:list')")
     @GetMapping("/list")

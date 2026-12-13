@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.brm.domain.BrmClassroomBorrow;
-import com.yu.brm.service.IBrmClassroomBorrowService;
+import com.yu.brm.service.impl.BrmClassroomBorrowServiceImpl;
 
 /**
  * 教室借用接口层测试（Q1 第十六批：MockMvc standalone，覆盖 yu-brm 长尾业务控制器）。
@@ -43,7 +43,7 @@ import com.yu.brm.service.IBrmClassroomBorrowService;
 class BrmClassroomBorrowControllerMockMvcTest {
 
     @Mock
-    private IBrmClassroomBorrowService brmClassroomBorrowService;
+    private BrmClassroomBorrowServiceImpl brmClassroomBorrowService;
 
     @InjectMocks
     private BrmClassroomBorrowController controller;

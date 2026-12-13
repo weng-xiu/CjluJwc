@@ -17,7 +17,6 @@ import com.yu.aem.domain.AemExamPlan;
 import com.yu.aem.mapper.AemExamPlanMapper;
 import com.yu.brm.domain.BrmClassroom;
 import com.yu.brm.mapper.BrmClassroomMapper;
-import com.yu.aem.service.IAemExamSeatService;
 
 /**
  * 考场座位编排Service业务层处理
@@ -26,7 +25,7 @@ import com.yu.aem.service.IAemExamSeatService;
  * @date 2026-05-11
  */
 @Service
-public class AemExamSeatServiceImpl implements IAemExamSeatService
+public class AemExamSeatServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(AemExamSeatServiceImpl.class);
 
@@ -39,19 +38,16 @@ public class AemExamSeatServiceImpl implements IAemExamSeatService
     @Autowired
     private BrmClassroomMapper brmClassroomMapper;
 
-    @Override
     public AemExamSeat selectAemExamSeatBySeatId(Long seatId)
     {
         return aemExamSeatMapper.selectAemExamSeatBySeatId(seatId);
     }
 
-    @Override
     public List<AemExamSeat> selectAemExamSeatList(AemExamSeat aemExamSeat)
     {
         return aemExamSeatMapper.selectAemExamSeatList(aemExamSeat);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertAemExamSeat(AemExamSeat aemExamSeat)
     {
@@ -64,7 +60,6 @@ public class AemExamSeatServiceImpl implements IAemExamSeatService
         return aemExamSeatMapper.insertAemExamSeat(aemExamSeat);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateAemExamSeat(AemExamSeat aemExamSeat)
     {
@@ -72,14 +67,12 @@ public class AemExamSeatServiceImpl implements IAemExamSeatService
         return aemExamSeatMapper.updateAemExamSeat(aemExamSeat);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemExamSeatBySeatId(Long seatId)
     {
         return aemExamSeatMapper.deleteAemExamSeatBySeatId(seatId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAemExamSeatBySeatIds(Long[] seatIds)
     {
@@ -90,7 +83,6 @@ public class AemExamSeatServiceImpl implements IAemExamSeatService
      * 自动编排考场座位
      * 算法：按学号排序，蛇形分配座位，每列间隔一个座位（错开相邻座位防作弊）
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> autoArrangeSeats(Long examId, Long classroomId)
     {
@@ -199,7 +191,6 @@ public class AemExamSeatServiceImpl implements IAemExamSeatService
         return result;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int importSeat(List<AemExamSeat> list, String operator)
     {

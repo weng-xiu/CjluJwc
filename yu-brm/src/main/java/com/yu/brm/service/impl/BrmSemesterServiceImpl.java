@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.brm.mapper.BrmSemesterMapper;
 import com.yu.brm.domain.BrmSemester;
-import com.yu.brm.service.IBrmSemesterService;
 
 /**
  * 学期Service业务层处理
@@ -18,24 +17,21 @@ import com.yu.brm.service.IBrmSemesterService;
  * @date 2026-05-08
  */
 @Service
-public class BrmSemesterServiceImpl implements IBrmSemesterService 
+public class BrmSemesterServiceImpl 
 {
     @Autowired
     private BrmSemesterMapper brmSemesterMapper;
 
-    @Override
     public BrmSemester selectBrmSemesterBySemesterId(Long semesterId)
     {
         return brmSemesterMapper.selectBrmSemesterBySemesterId(semesterId);
     }
 
-    @Override
     public List<BrmSemester> selectBrmSemesterList(BrmSemester brmSemester)
     {
         return brmSemesterMapper.selectBrmSemesterList(brmSemester);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = "current_semester", allEntries = true)
     public int insertBrmSemester(BrmSemester brmSemester)
@@ -53,7 +49,6 @@ public class BrmSemesterServiceImpl implements IBrmSemesterService
         return brmSemesterMapper.insertBrmSemester(brmSemester);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = "current_semester", allEntries = true)
     public int updateBrmSemester(BrmSemester brmSemester)
@@ -77,7 +72,6 @@ public class BrmSemesterServiceImpl implements IBrmSemesterService
         return brmSemesterMapper.updateBrmSemester(brmSemester);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = "current_semester", allEntries = true)
     public int deleteBrmSemesterBySemesterId(Long semesterId)
@@ -93,7 +87,6 @@ public class BrmSemesterServiceImpl implements IBrmSemesterService
         return brmSemesterMapper.deleteBrmSemesterBySemesterId(semesterId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = "current_semester", allEntries = true)
     public int deleteBrmSemesterBySemesterIds(Long[] semesterIds)

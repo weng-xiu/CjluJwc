@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.brm.domain.BrmClassroomBorrow;
-import com.yu.brm.service.IBrmClassroomBorrowService;
+import com.yu.brm.service.impl.BrmClassroomBorrowServiceImpl;
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
@@ -20,7 +20,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.security.SecurityUtils;
-import com.yu.tpm.service.IBrmBorrowFlowService;
+import com.yu.tpm.service.impl.BrmBorrowFlowServiceImpl;
 import jakarta.validation.constraints.NotNull;
 
 /**
@@ -36,13 +36,13 @@ import jakarta.validation.constraints.NotNull;
 public class PortalBorrowController extends BaseController
 {
     @Autowired
-    private IBrmClassroomBorrowService brmClassroomBorrowService;
+    private BrmClassroomBorrowServiceImpl brmClassroomBorrowService;
 
     @Autowired
-    private IBrmBorrowFlowService brmBorrowFlowService;
+    private BrmBorrowFlowServiceImpl brmBorrowFlowService;
 
     @Autowired
-    private com.yu.brm.service.IBrmClassroomService brmClassroomService;
+    private com.yu.brm.service.impl.BrmClassroomServiceImpl brmClassroomService;
 
     /** 可选教室列表（正常状态，供申请表单下拉，避免门户直连管理端接口403） */
     @PreAuthorize("@ss.hasPermi('portal:borrow:list') and @ss.hasAnyRoles('admin,teacher')")

@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.tpm.mapper.TpmCreditStructureMapper;
 import com.yu.tpm.domain.TpmCreditStructure;
-import com.yu.tpm.service.ITpmCreditStructureService;
 
 /**
  * 学分结构Service业务层处理
@@ -16,25 +15,22 @@ import com.yu.tpm.service.ITpmCreditStructureService;
  * @date 2026-05-09
  */
 @Service
-public class TpmCreditStructureServiceImpl implements ITpmCreditStructureService 
+public class TpmCreditStructureServiceImpl 
 {
     @Autowired
     private TpmCreditStructureMapper tpmCreditStructureMapper;
 
-    @Override
     public TpmCreditStructure selectTpmCreditStructureByStructId(Long structId)
     {
         return tpmCreditStructureMapper.selectTpmCreditStructureByStructId(structId);
     }
 
-    @Override
     public List<TpmCreditStructure> selectTpmCreditStructureList(TpmCreditStructure tpmCreditStructure)
     {
         return tpmCreditStructureMapper.selectTpmCreditStructureList(tpmCreditStructure);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int insertTpmCreditStructure(TpmCreditStructure tpmCreditStructure)
     {
         tpmCreditStructure.setCreateTime(DateUtils.getNowDate());
@@ -42,7 +38,6 @@ public class TpmCreditStructureServiceImpl implements ITpmCreditStructureService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int updateTpmCreditStructure(TpmCreditStructure tpmCreditStructure)
     {
         tpmCreditStructure.setUpdateTime(DateUtils.getNowDate());
@@ -50,14 +45,12 @@ public class TpmCreditStructureServiceImpl implements ITpmCreditStructureService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmCreditStructureByStructId(Long structId)
     {
         return tpmCreditStructureMapper.deleteTpmCreditStructureByStructId(structId);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteTpmCreditStructureByStructIds(Long[] structIds)
     {
         return tpmCreditStructureMapper.deleteTpmCreditStructureByStructIds(structIds);

@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.tpm.domain.TpmCreditStructure;
-import com.yu.tpm.service.ITpmCreditStructureService;
+import com.yu.tpm.service.impl.TpmCreditStructureServiceImpl;
 
 /**
  * 学分结构接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -40,7 +40,7 @@ import com.yu.tpm.service.ITpmCreditStructureService;
 class TpmCreditStructureControllerMockMvcTest {
 
     @Mock
-    private ITpmCreditStructureService tpmCreditStructureService;
+    private TpmCreditStructureServiceImpl tpmCreditStructureService;
 
     @InjectMocks
     private TpmCreditStructureController controller;

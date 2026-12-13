@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.brm.domain.BrmMajor;
-import com.yu.brm.service.IBrmMajorService;
+import com.yu.brm.service.impl.BrmMajorServiceImpl;
 
 /**
  * 专业接口层测试（Q1 第十六批：MockMvc standalone，覆盖 yu-brm 长尾基础数据控制器）。
@@ -43,7 +43,7 @@ import com.yu.brm.service.IBrmMajorService;
 class BrmMajorControllerMockMvcTest {
 
     @Mock
-    private IBrmMajorService brmMajorService;
+    private BrmMajorServiceImpl brmMajorService;
 
     @InjectMocks
     private BrmMajorController controller;

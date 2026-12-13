@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
-import com.yu.common.core.domain.response.R;
+import com.yu.common.core.domain.response.AjaxResult;
 
 /**
  * 演示用用户接口单元测试（G5 覆盖率爬坡 · V6.44 · yu-admin）。
@@ -23,6 +23,7 @@ import com.yu.common.core.domain.response.R;
  * @author G5
  */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+@SuppressWarnings("unchecked")
 class TestControllerTest
 {
     private final TestController controller = new TestController();
@@ -32,17 +33,19 @@ class TestControllerTest
     @DisplayName("列表与详情：命中返回实体，未命中返回「用户不存在」")
     void listAndGet()
     {
-        R<List<UserEntity>> list = controller.userList();
-        assertNotNull(list.getData());
-        assertEquals(2, list.getData().size());
-        assertEquals("admin", list.getData().get(0).getUsername());
-        assertEquals("15888888888", list.getData().get(0).getMobile());
+        AjaxResult list = controller.userList();
+        List<UserEntity> data = (List<UserEntity>) list.get(AjaxResult.DATA_TAG);
+        assertNotNull(data);
+        assertEquals(2, data.size());
+        assertEquals("admin", data.get(0).getUsername());
+        assertEquals("15888888888", data.get(0).getMobile());
 
-        R<UserEntity> admin = controller.getUser(1);
-        assertEquals(1, admin.getData().getUserId());
-        assertEquals("admin123", admin.getData().getPassword());
+        AjaxResult admin = controller.getUser(1);
+        UserEntity adminUser = (UserEntity) admin.get(AjaxResult.DATA_TAG);
+        assertEquals(1, adminUser.getUserId());
+        assertEquals("admin123", adminUser.getPassword());
 
-        assertEquals("用户不存在", controller.getUser(999).getMsg());
+        assertEquals("用户不存在", controller.getUser(999).get(AjaxResult.MSG_TAG));
     }
 
     @Test
@@ -50,17 +53,18 @@ class TestControllerTest
     @DisplayName("新增：空对象与缺 ID 被拒，带 ID 的记录可查回")
     void save()
     {
-        assertEquals("用户ID不能为空", controller.save(null).getMsg());
-        assertEquals("用户ID不能为空", controller.save(new UserEntity()).getMsg());
+        assertEquals("用户ID不能为空", controller.save(null).get(AjaxResult.MSG_TAG));
+        assertEquals("用户ID不能为空", controller.save(new UserEntity()).get(AjaxResult.MSG_TAG));
 
         UserEntity user = new UserEntity();
         user.setUserId(99);
         user.setUsername("tester");
         user.setPassword("pwd");
         user.setMobile("13900139000");
-        assertEquals(200, controller.save(user).getCode());
+        assertEquals(200, code(controller.save(user)));
 
-        assertEquals("tester", controller.getUser(99).getData().getUsername());
+        UserEntity saved = (UserEntity) controller.getUser(99).get(AjaxResult.DATA_TAG);
+        assertEquals("tester", saved.getUsername());
     }
 
     @Test
@@ -68,18 +72,19 @@ class TestControllerTest
     @DisplayName("更新：空对象/缺 ID/不存在的用户被拒，存在则覆盖")
     void update()
     {
-        assertEquals("用户ID不能为空", controller.update(null).getMsg());
-        assertEquals("用户ID不能为空", controller.update(new UserEntity()).getMsg());
+        assertEquals("用户ID不能为空", controller.update(null).get(AjaxResult.MSG_TAG));
+        assertEquals("用户ID不能为空", controller.update(new UserEntity()).get(AjaxResult.MSG_TAG));
 
         UserEntity unknown = new UserEntity();
         unknown.setUserId(777);
-        assertEquals("用户不存在", controller.update(unknown).getMsg());
+        assertEquals("用户不存在", controller.update(unknown).get(AjaxResult.MSG_TAG));
 
         UserEntity changed = new UserEntity();
         changed.setUserId(99);
         changed.setUsername("tester2");
-        assertEquals(200, controller.update(changed).getCode());
-        assertEquals("tester2", controller.getUser(99).getData().getUsername());
+        assertEquals(200, code(controller.update(changed)));
+        UserEntity updated = (UserEntity) controller.getUser(99).get(AjaxResult.DATA_TAG);
+        assertEquals("tester2", updated.getUsername());
     }
 
     @Test
@@ -87,7 +92,12 @@ class TestControllerTest
     @DisplayName("删除：存在则移除，重复删除返回「用户不存在」")
     void delete()
     {
-        assertEquals(200, controller.delete(99).getCode());
-        assertEquals("用户不存在", controller.delete(99).getMsg());
+        assertEquals(200, code(controller.delete(99)));
+        assertEquals("用户不存在", controller.delete(99).get(AjaxResult.MSG_TAG));
+    }
+
+    private int code(AjaxResult result)
+    {
+        return ((Number) result.get(AjaxResult.CODE_TAG)).intValue();
     }
 }

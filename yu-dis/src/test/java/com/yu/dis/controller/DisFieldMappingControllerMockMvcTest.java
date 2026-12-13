@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.dis.domain.DisFieldMapping;
-import com.yu.dis.service.IDisFieldMappingService;
+import com.yu.dis.service.impl.DisFieldMappingServiceImpl;
 
 /**
  * 字段映射接口层测试（Q1 第十五批：MockMvc standalone，覆盖 yu-dis 字段映射控制器）。
@@ -41,7 +41,7 @@ import com.yu.dis.service.IDisFieldMappingService;
 class DisFieldMappingControllerMockMvcTest {
 
     @Mock
-    private IDisFieldMappingService disFieldMappingService;
+    private DisFieldMappingServiceImpl disFieldMappingService;
 
     @InjectMocks
     private DisFieldMappingController controller;

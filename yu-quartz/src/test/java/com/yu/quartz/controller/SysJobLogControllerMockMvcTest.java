@@ -23,7 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.quartz.domain.SysJobLog;
-import com.yu.quartz.service.ISysJobLogService;
+import com.yu.quartz.service.impl.SysJobLogServiceImpl;
 
 /**
  * 调度日志接口层测试（G5 覆盖率爬坡 · V6.30 · yu-quartz，MockMvc standalone）。
@@ -39,7 +39,7 @@ import com.yu.quartz.service.ISysJobLogService;
 class SysJobLogControllerMockMvcTest
 {
     @Mock
-    private ISysJobLogService jobLogService;
+    private SysJobLogServiceImpl jobLogService;
 
     @InjectMocks
     private SysJobLogController controller;

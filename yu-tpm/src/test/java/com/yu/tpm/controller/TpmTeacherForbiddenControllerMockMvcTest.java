@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.tpm.domain.TpmTeacherForbidden;
-import com.yu.tpm.service.ITpmTeacherForbiddenService;
+import com.yu.tpm.service.impl.TpmTeacherForbiddenServiceImpl;
 
 /**
  * 教师禁排时间片接口层测试（Q1 第十三批：MockMvc standalone，覆盖 F2-1 新增控制器）。
@@ -42,7 +42,7 @@ import com.yu.tpm.service.ITpmTeacherForbiddenService;
 class TpmTeacherForbiddenControllerMockMvcTest {
 
     @Mock
-    private ITpmTeacherForbiddenService tpmTeacherForbiddenService;
+    private TpmTeacherForbiddenServiceImpl tpmTeacherForbiddenService;
 
     @InjectMocks
     private TpmTeacherForbiddenController controller;

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
-import com.yu.aem.service.IAemGradePredictionService;
+import com.yu.aem.service.impl.AemGradePredictionServiceImpl;
 
 /**
  * 成绩与学业预测Controller（F2-3 智能算法深化）。
@@ -25,7 +25,7 @@ import com.yu.aem.service.IAemGradePredictionService;
 public class AemGradePredictionController extends BaseController
 {
     @Autowired
-    private IAemGradePredictionService gradePredictionService;
+    private AemGradePredictionServiceImpl gradePredictionService;
 
     /**
      * 学生学业风险预测（趋势拟合 + 分级 + 建议）

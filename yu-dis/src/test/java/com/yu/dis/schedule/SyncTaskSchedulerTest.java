@@ -19,7 +19,7 @@ import org.mockito.quality.Strictness;
 
 import com.yu.dis.domain.DisSyncTask;
 import com.yu.dis.mapper.DisSyncTaskMapper;
-import com.yu.dis.service.IDisSyncTaskService;
+import com.yu.dis.service.impl.DisSyncTaskServiceImpl;
 
 /**
  * 同步任务到期调度器测试（G5 覆盖率爬坡 · V6.40 · yu-dis）。
@@ -37,7 +37,7 @@ class SyncTaskSchedulerTest
     private DisSyncTaskMapper disSyncTaskMapper;
 
     @Mock
-    private IDisSyncTaskService disSyncTaskService;
+    private DisSyncTaskServiceImpl disSyncTaskService;
 
     @InjectMocks
     private SyncTaskScheduler scheduler;

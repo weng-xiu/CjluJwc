@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.portal.domain.PortalNotice;
-import com.yu.portal.service.IPortalNoticeService;
+import com.yu.portal.service.impl.PortalNoticeServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -33,7 +33,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class PortalNoticeController extends BaseController
 {
     @Autowired
-    private IPortalNoticeService portalNoticeService;
+    private PortalNoticeServiceImpl portalNoticeService;
 
     @PreAuthorize("@ss.hasPermi('portal:noticeManage:list')")
     @GetMapping("/list")

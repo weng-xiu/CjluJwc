@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.portal.mapper.PortalNoticeMapper;
 import com.yu.portal.domain.PortalNotice;
-import com.yu.portal.service.IPortalNoticeService;
 
 /**
  * 教务通知Service业务层处理
@@ -16,25 +15,22 @@ import com.yu.portal.service.IPortalNoticeService;
  * @date 2026-05-20
  */
 @Service
-public class PortalNoticeServiceImpl implements IPortalNoticeService
+public class PortalNoticeServiceImpl
 {
     @Autowired
     private PortalNoticeMapper portalNoticeMapper;
 
-    @Override
     public PortalNotice selectPortalNoticeByNoticeId(Long noticeId)
     {
         return portalNoticeMapper.selectPortalNoticeByNoticeId(noticeId);
     }
 
-    @Override
     public List<PortalNotice> selectPortalNoticeList(PortalNotice portalNotice)
     {
         return portalNoticeMapper.selectPortalNoticeList(portalNotice);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int insertPortalNotice(PortalNotice portalNotice)
     {
         portalNotice.setCreateTime(DateUtils.getNowDate());
@@ -42,7 +38,6 @@ public class PortalNoticeServiceImpl implements IPortalNoticeService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int updatePortalNotice(PortalNotice portalNotice)
     {
         portalNotice.setUpdateTime(DateUtils.getNowDate());
@@ -50,14 +45,12 @@ public class PortalNoticeServiceImpl implements IPortalNoticeService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deletePortalNoticeByNoticeId(Long noticeId)
     {
         return portalNoticeMapper.deletePortalNoticeByNoticeId(noticeId);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deletePortalNoticeByNoticeIds(Long[] noticeIds)
     {
         return portalNoticeMapper.deletePortalNoticeByNoticeIds(noticeIds);

@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.portal.domain.PortalColumn;
-import com.yu.portal.service.IPortalColumnService;
+import com.yu.portal.service.impl.PortalColumnServiceImpl;
 
 /**
  * 门户栏目管理接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -41,7 +41,7 @@ import com.yu.portal.service.IPortalColumnService;
 class PortalColumnManageControllerMockMvcTest {
 
     @Mock
-    private IPortalColumnService portalColumnService;
+    private PortalColumnServiceImpl portalColumnService;
 
     @InjectMocks
     private PortalColumnManageController controller;

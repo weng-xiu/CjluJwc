@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.brm.mapper.BrmClassMapper;
 import com.yu.brm.domain.BrmClass;
-import com.yu.brm.service.IBrmClassService;
 
 /**
  * 班级Service业务层处理
@@ -17,25 +16,22 @@ import com.yu.brm.service.IBrmClassService;
  * @date 2026-05-08
  */
 @Service
-public class BrmClassServiceImpl implements IBrmClassService 
+public class BrmClassServiceImpl 
 {
     @Autowired
     private BrmClassMapper brmClassMapper;
 
-    @Override
     public BrmClass selectBrmClassByClassId(Long classId)
     {
         return brmClassMapper.selectBrmClassByClassId(classId);
     }
 
-    @Override
     @DataScope(deptAlias = "d")
     public List<BrmClass> selectBrmClassList(BrmClass brmClass)
     {
         return brmClassMapper.selectBrmClassList(brmClass);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmClass(BrmClass brmClass)
     {
@@ -43,7 +39,6 @@ public class BrmClassServiceImpl implements IBrmClassService
         return brmClassMapper.insertBrmClass(brmClass);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateBrmClass(BrmClass brmClass)
     {
@@ -51,14 +46,12 @@ public class BrmClassServiceImpl implements IBrmClassService
         return brmClassMapper.updateBrmClass(brmClass);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmClassByClassId(Long classId)
     {
         return brmClassMapper.deleteBrmClassByClassId(classId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteBrmClassByClassIds(Long[] classIds)
     {

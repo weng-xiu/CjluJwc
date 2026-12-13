@@ -27,7 +27,6 @@ import com.yu.tpm.domain.TpmSchedule;
 import com.yu.tpm.domain.dto.BatchOfferingRequest;
 import com.yu.tpm.plan.OfferingGenerationResult;
 import com.yu.tpm.plan.OfferingPlanGenerator;
-import com.yu.tpm.service.ITpmCourseOfferingService;
 
 /**
  * 开课计划Service业务层处理
@@ -36,7 +35,7 @@ import com.yu.tpm.service.ITpmCourseOfferingService;
  * @date 2026-05-09
  */
 @Service
-public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
+public class TpmCourseOfferingServiceImpl
 {
     @Autowired
     private TpmCourseOfferingMapper tpmCourseOfferingMapper;
@@ -57,21 +56,18 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
     @Value("${tpm.schedule.defaultCapacity:30}")
     private int defaultCapacity;
 
-    @Override
     @Cacheable(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, key = "#offeringId", unless = "#result == null")
     public TpmCourseOffering selectTpmCourseOfferingByOfferingId(Long offeringId)
     {
         return tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(offeringId);
     }
 
-    @Override
     @DataScope(deptAlias = "d", userAlias = "t")
     public List<TpmCourseOffering> selectTpmCourseOfferingList(TpmCourseOffering tpmCourseOffering)
     {
         return tpmCourseOfferingMapper.selectTpmCourseOfferingList(tpmCourseOffering);
     }
 
-    @Override
     public List<TpmCourseOffering> selectTpmCourseOfferingListForPortal(TpmCourseOffering tpmCourseOffering)
     {
         // 门户端学生选课不受部门限制，且教师 userAlias 数据范围会让学生（仅本人）永远查空
@@ -80,7 +76,6 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
 
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, allEntries = true)
-    @Override
     public int insertTpmCourseOffering(TpmCourseOffering tpmCourseOffering)
     {
         tpmCourseOffering.setCreateTime(DateUtils.getNowDate());
@@ -89,7 +84,6 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
 
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, allEntries = true)
-    @Override
     public int updateTpmCourseOffering(TpmCourseOffering tpmCourseOffering)
     {
         tpmCourseOffering.setUpdateTime(DateUtils.getNowDate());
@@ -115,7 +109,6 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
 
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, allEntries = true)
-    @Override
     public int deleteTpmCourseOfferingByOfferingId(Long offeringId)
     {
         checkBeforeDelete(offeringId);
@@ -124,7 +117,6 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
 
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, allEntries = true)
-    @Override
     public int deleteTpmCourseOfferingByOfferingIds(Long[] offeringIds)
     {
         if (offeringIds != null)
@@ -139,7 +131,6 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
 
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, allEntries = true)
-    @Override
     public int confirmOffering(Long offeringId)
     {
         TpmCourseOffering offering = new TpmCourseOffering();
@@ -151,7 +142,6 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
 
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, allEntries = true)
-    @Override
     public int cancelOffering(Long offeringId)
     {
         TpmCourseOffering offering = new TpmCourseOffering();
@@ -163,7 +153,6 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
 
     @Transactional(rollbackFor = Exception.class)
     @CacheEvict(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, allEntries = true)
-    @Override
     public Map<String, Object> batchGenerateOfferings(BatchOfferingRequest request)
     {
         Map<String, Object> result = new HashMap<>();

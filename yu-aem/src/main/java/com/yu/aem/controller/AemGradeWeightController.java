@@ -17,7 +17,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemGradeWeight;
-import com.yu.aem.service.IAemGradeWeightService;
+import com.yu.aem.service.impl.AemGradeWeightServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -32,7 +32,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class AemGradeWeightController extends BaseController
 {
     @Autowired
-    private IAemGradeWeightService aemGradeWeightService;
+    private AemGradeWeightServiceImpl aemGradeWeightService;
 
     @PreAuthorize("@ss.hasPermi('aem:gradeWeight:list')")
     @GetMapping("/list")

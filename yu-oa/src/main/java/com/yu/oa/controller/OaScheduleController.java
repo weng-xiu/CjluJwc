@@ -19,7 +19,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.oa.domain.OaSchedule;
-import com.yu.oa.service.IOaScheduleService;
+import com.yu.oa.service.impl.OaScheduleServiceImpl;
 
 /**
  * 日程安排Controller
@@ -32,7 +32,7 @@ import com.yu.oa.service.IOaScheduleService;
 public class OaScheduleController extends BaseController
 {
     @Autowired
-    private IOaScheduleService oaScheduleService;
+    private OaScheduleServiceImpl oaScheduleService;
 
     /**
      * 查询日程安排列表

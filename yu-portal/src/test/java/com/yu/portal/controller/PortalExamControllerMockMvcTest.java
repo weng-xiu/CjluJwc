@@ -31,10 +31,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.aem.domain.AemExamInvigilation;
 import com.yu.aem.domain.AemExamPlan;
-import com.yu.aem.service.IAemExamInvigilationService;
-import com.yu.aem.service.IAemExamPlanService;
+import com.yu.aem.service.impl.AemExamInvigilationServiceImpl;
+import com.yu.aem.service.impl.AemExamPlanServiceImpl;
 import com.yu.brm.domain.BrmClassroom;
-import com.yu.brm.service.IBrmClassroomService;
+import com.yu.brm.service.impl.BrmClassroomServiceImpl;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 
@@ -49,13 +49,13 @@ import com.yu.common.core.domain.model.LoginUser;
 class PortalExamControllerMockMvcTest {
 
     @Mock
-    private IAemExamPlanService aemExamPlanService;
+    private AemExamPlanServiceImpl aemExamPlanService;
 
     @Mock
-    private IAemExamInvigilationService aemExamInvigilationService;
+    private AemExamInvigilationServiceImpl aemExamInvigilationService;
 
     @Mock
-    private IBrmClassroomService brmClassroomService;
+    private BrmClassroomServiceImpl brmClassroomService;
 
     @InjectMocks
     private PortalExamController controller;

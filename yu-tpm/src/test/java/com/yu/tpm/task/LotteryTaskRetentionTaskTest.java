@@ -20,7 +20,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.yu.tpm.service.ITpmLotteryTaskService;
+import com.yu.tpm.service.impl.TpmLotteryTaskServiceImpl;
 
 /** 抽签任务保留清理任务的批次、边界与异常语义。 */
 @ExtendWith(MockitoExtension.class)
@@ -30,7 +30,7 @@ class LotteryTaskRetentionTaskTest
     private static final long DAY_MILLIS = 86400000L;
 
     @Mock
-    private ITpmLotteryTaskService lotteryTaskService;
+    private TpmLotteryTaskServiceImpl lotteryTaskService;
 
     @InjectMocks
     private LotteryTaskRetentionTask task;

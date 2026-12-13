@@ -18,7 +18,6 @@ import com.yu.tpm.domain.TpmLotteryTask;
 import com.yu.tpm.domain.TpmSelectionRound;
 import com.yu.tpm.mapper.TpmLotteryTaskMapper;
 import com.yu.tpm.mapper.TpmSelectionRoundMapper;
-import com.yu.tpm.service.ITpmLotteryTaskService;
 import com.yu.tpm.task.LotteryTaskRunner;
 
 /**
@@ -28,7 +27,7 @@ import com.yu.tpm.task.LotteryTaskRunner;
  * @date 2026-11-01
  */
 @Service
-public class TpmLotteryTaskServiceImpl implements ITpmLotteryTaskService
+public class TpmLotteryTaskServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(TpmLotteryTaskServiceImpl.class);
 
@@ -48,7 +47,6 @@ public class TpmLotteryTaskServiceImpl implements ITpmLotteryTaskService
     @Autowired
     private ObjectProvider<LotteryTaskRunner> lotteryTaskRunner;
 
-    @Override
     public TpmLotteryTask submitLotteryTask(Long roundId, Long seed)
     {
         if (roundId == null)
@@ -105,31 +103,26 @@ public class TpmLotteryTaskServiceImpl implements ITpmLotteryTaskService
         return task;
     }
 
-    @Override
     public TpmLotteryTask selectTpmLotteryTaskByTaskId(Long taskId)
     {
         return tpmLotteryTaskMapper.selectTpmLotteryTaskByTaskId(taskId);
     }
 
-    @Override
     public TpmLotteryTask selectLatestTaskByRoundId(Long roundId)
     {
         return tpmLotteryTaskMapper.selectLatestTaskByRoundId(roundId);
     }
 
-    @Override
     public List<TpmLotteryTask> selectTpmLotteryTaskList(TpmLotteryTask tpmLotteryTask)
     {
         return tpmLotteryTaskMapper.selectTpmLotteryTaskList(tpmLotteryTask);
     }
 
-    @Override
     public boolean markRunning(Long taskId)
     {
         return tpmLotteryTaskMapper.markRunning(taskId, DateUtils.getNowDate()) > 0;
     }
 
-    @Override
     public void markSucceeded(TpmLotteryTask task)
     {
         task.setEndTime(task.getEndTime() == null ? DateUtils.getNowDate() : task.getEndTime());
@@ -141,7 +134,6 @@ public class TpmLotteryTaskServiceImpl implements ITpmLotteryTaskService
         }
     }
 
-    @Override
     public void markFailed(Long taskId, String errorMsg)
     {
         if (taskId == null)
@@ -157,14 +149,12 @@ public class TpmLotteryTaskServiceImpl implements ITpmLotteryTaskService
      * <p>{@code REQUIRES_NEW} 是关键：抽签整轮在单事务内跑，若这里与外层共用事务，
      * 进度就会一直“未提交”，外部查询看到的永远是 0——进度查询形同虚设。</p>
      */
-    @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW, rollbackFor = Exception.class)
     public void updateProgress(Long taskId, int processed, int total, int admitted, int rejected)
     {
         tpmLotteryTaskMapper.updateProgress(taskId, processed, total, admitted, rejected);
     }
 
-    @Override
     public int deleteExpiredTasks(Date endBefore, int limit)
     {
         return tpmLotteryTaskMapper.deleteExpiredTasks(endBefore, limit);

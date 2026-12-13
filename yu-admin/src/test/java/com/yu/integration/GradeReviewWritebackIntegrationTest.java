@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import com.yu.aem.domain.AemGradeReview;
-import com.yu.aem.service.IAemGradeReviewService;
+import com.yu.aem.service.impl.AemGradeReviewServiceImpl;
 
 /**
  * G4 首批集成测试 · 成绩审批回写（V5.0 §7.2 G4 / 债务 D11）。
@@ -31,7 +31,7 @@ class GradeReviewWritebackIntegrationTest extends AbstractIntegrationTest
     private static final long STUDENT_ID = 101L;
 
     @Autowired
-    private IAemGradeReviewService gradeReviewService;
+    private AemGradeReviewServiceImpl gradeReviewService;
 
     @BeforeEach
     @AfterEach

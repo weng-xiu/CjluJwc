@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.aem.domain.AemGradeStatistics;
-import com.yu.aem.service.IAemGradeStatisticsService;
+import com.yu.aem.service.impl.AemGradeStatisticsServiceImpl;
 
 /**
  * 成绩统计分析接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -40,7 +40,7 @@ import com.yu.aem.service.IAemGradeStatisticsService;
 class AemGradeStatisticsControllerMockMvcTest {
 
     @Mock
-    private IAemGradeStatisticsService aemGradeStatisticsService;
+    private AemGradeStatisticsServiceImpl aemGradeStatisticsService;
 
     @InjectMocks
     private AemGradeStatisticsController controller;

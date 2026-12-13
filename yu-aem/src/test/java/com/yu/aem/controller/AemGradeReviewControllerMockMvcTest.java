@@ -34,7 +34,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.aem.domain.AemGradeReview;
-import com.yu.aem.service.IAemGradeReviewService;
+import com.yu.aem.service.impl.AemGradeReviewServiceImpl;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 
@@ -50,7 +50,7 @@ import com.yu.common.core.domain.model.LoginUser;
 class AemGradeReviewControllerMockMvcTest {
 
     @Mock
-    private IAemGradeReviewService aemGradeReviewService;
+    private AemGradeReviewServiceImpl aemGradeReviewService;
 
     @InjectMocks
     private AemGradeReviewController controller;

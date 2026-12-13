@@ -30,9 +30,9 @@ import com.yu.system.service.ISysConfigService;
 import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.TpmSelectionRound;
-import com.yu.tpm.service.ITpmCourseOfferingService;
-import com.yu.tpm.service.ITpmSelectionEnrollmentService;
-import com.yu.tpm.service.ITpmSelectionRoundService;
+import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
+import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
+import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
 
 /**
  * 门户 AI 服务层单元测试。
@@ -45,9 +45,9 @@ import com.yu.tpm.service.ITpmSelectionRoundService;
 class PortalAiServiceImplTest {
 
     @Mock private PortalAiMapper portalAiMapper;
-    @Mock private ITpmSelectionRoundService tpmSelectionRoundService;
-    @Mock private ITpmCourseOfferingService tpmCourseOfferingService;
-    @Mock private ITpmSelectionEnrollmentService tpmSelectionEnrollmentService;
+    @Mock private TpmSelectionRoundServiceImpl tpmSelectionRoundService;
+    @Mock private TpmCourseOfferingServiceImpl tpmCourseOfferingService;
+    @Mock private TpmSelectionEnrollmentServiceImpl tpmSelectionEnrollmentService;
     @Mock private ISysConfigService configService;
 
     @InjectMocks

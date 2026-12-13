@@ -11,7 +11,6 @@ import com.yu.aem.mapper.AemGpaAlgorithmConfigMapper;
 import com.yu.aem.mapper.AemGpaScoreMappingMapper;
 import com.yu.aem.domain.AemGpaAlgorithmConfig;
 import com.yu.aem.domain.AemGpaScoreMapping;
-import com.yu.aem.service.IGpaAlgorithmConfigService;
 import com.yu.aem.strategy.GpaStrategyFactory;
 
 /**
@@ -21,7 +20,7 @@ import com.yu.aem.strategy.GpaStrategyFactory;
  * @date 2026-07-13
  */
 @Service
-public class GpaAlgorithmConfigServiceImpl implements IGpaAlgorithmConfigService
+public class GpaAlgorithmConfigServiceImpl
 {
     @Autowired
     private AemGpaAlgorithmConfigMapper aemGpaAlgorithmConfigMapper;
@@ -32,19 +31,16 @@ public class GpaAlgorithmConfigServiceImpl implements IGpaAlgorithmConfigService
     @Autowired
     private GpaStrategyFactory gpaStrategyFactory;
 
-    @Override
     public List<AemGpaAlgorithmConfig> selectAlgorithmConfigList(AemGpaAlgorithmConfig config)
     {
         return aemGpaAlgorithmConfigMapper.selectAemGpaAlgorithmConfigList(config);
     }
 
-    @Override
     public AemGpaAlgorithmConfig selectAlgorithmConfigById(Long configId)
     {
         return aemGpaAlgorithmConfigMapper.selectAemGpaAlgorithmConfigById(configId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertAlgorithmConfig(AemGpaAlgorithmConfig config)
     {
@@ -62,7 +58,6 @@ public class GpaAlgorithmConfigServiceImpl implements IGpaAlgorithmConfigService
         return result;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateAlgorithmConfig(AemGpaAlgorithmConfig config)
     {
@@ -72,7 +67,6 @@ public class GpaAlgorithmConfigServiceImpl implements IGpaAlgorithmConfigService
         return result;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteAlgorithmConfigByIds(Long[] configIds)
     {
@@ -83,7 +77,6 @@ public class GpaAlgorithmConfigServiceImpl implements IGpaAlgorithmConfigService
         return aemGpaAlgorithmConfigMapper.deleteAemGpaAlgorithmConfigByIds(configIds);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int setDefaultAlgorithm(Long configId)
     {
@@ -95,7 +88,6 @@ public class GpaAlgorithmConfigServiceImpl implements IGpaAlgorithmConfigService
         return aemGpaAlgorithmConfigMapper.updateAemGpaAlgorithmConfig(config);
     }
 
-    @Override
     public String getDefaultAlgorithmCode()
     {
         AemGpaAlgorithmConfig config = aemGpaAlgorithmConfigMapper.selectDefaultAlgorithm();
@@ -106,13 +98,11 @@ public class GpaAlgorithmConfigServiceImpl implements IGpaAlgorithmConfigService
         return "CN_STANDARD";
     }
 
-    @Override
     public List<AemGpaScoreMapping> selectScoreMappings(Long configId)
     {
         return aemGpaScoreMappingMapper.selectByConfigId(configId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int saveScoreMappings(Long configId, List<AemGpaScoreMapping> mappings)
     {

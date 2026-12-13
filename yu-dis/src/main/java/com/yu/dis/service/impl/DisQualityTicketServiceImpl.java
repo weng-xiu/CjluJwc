@@ -12,8 +12,7 @@ import com.yu.common.utils.date.DateUtils;
 import com.yu.dis.domain.DisQualityTicket;
 import com.yu.dis.domain.DisSyncTask;
 import com.yu.dis.mapper.DisQualityTicketMapper;
-import com.yu.dis.service.IDisQualityTicketService;
-import com.yu.dis.service.IDisSyncTaskService;
+import com.yu.dis.service.impl.DisSyncTaskServiceImpl;
 
 /**
  * 数据对接质量异常工单 Service 实现（F5 质量看板异常工单化）。
@@ -24,7 +23,7 @@ import com.yu.dis.service.IDisSyncTaskService;
  * @author F5
  */
 @Service
-public class DisQualityTicketServiceImpl implements IDisQualityTicketService
+public class DisQualityTicketServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(DisQualityTicketServiceImpl.class);
 
@@ -35,21 +34,18 @@ public class DisQualityTicketServiceImpl implements IDisQualityTicketService
     private DisQualityTicketMapper disQualityTicketMapper;
 
     @Autowired
-    private IDisSyncTaskService disSyncTaskService;
+    private DisSyncTaskServiceImpl disSyncTaskService;
 
-    @Override
     public DisQualityTicket selectDisQualityTicketByTicketId(Long ticketId)
     {
         return disQualityTicketMapper.selectDisQualityTicketByTicketId(ticketId);
     }
 
-    @Override
     public List<DisQualityTicket> selectDisQualityTicketList(DisQualityTicket disQualityTicket)
     {
         return disQualityTicketMapper.selectDisQualityTicketList(disQualityTicket);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertDisQualityTicket(DisQualityTicket disQualityTicket)
     {
@@ -65,7 +61,6 @@ public class DisQualityTicketServiceImpl implements IDisQualityTicketService
         return disQualityTicketMapper.insertDisQualityTicket(disQualityTicket);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateDisQualityTicket(DisQualityTicket disQualityTicket)
     {
@@ -78,14 +73,12 @@ public class DisQualityTicketServiceImpl implements IDisQualityTicketService
         return disQualityTicketMapper.updateDisQualityTicket(disQualityTicket);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteDisQualityTicketByTicketIds(Long[] ticketIds)
     {
         return disQualityTicketMapper.deleteDisQualityTicketByTicketIds(ticketIds);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int detectAndGenerate(double threshold, String operator)
     {

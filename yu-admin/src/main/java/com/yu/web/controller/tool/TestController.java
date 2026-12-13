@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.core.controller.BaseController;
-import com.yu.common.core.domain.response.R;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.utils.text.StringUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -41,70 +41,70 @@ public class TestController extends BaseController
     
     @Operation(summary = "获取用户列表")
     @GetMapping("/list")
-    public R<List<UserEntity>> userList()
+    public AjaxResult userList()
     {
         List<UserEntity> userList = new ArrayList<UserEntity>(users.values());
-        return R.ok(userList);
+        return AjaxResult.success(userList);
     }
     
     @Operation(summary = "获取用户详细")
     @GetMapping("/{userId}")
-    public R<UserEntity> getUser(@PathVariable(name = "userId")
+    public AjaxResult getUser(@PathVariable(name = "userId")
     Integer userId)
     {
         if (!users.isEmpty() && users.containsKey(userId))
         {
-            return R.ok(users.get(userId));
+            return AjaxResult.success(users.get(userId));
         }
         else
         {
-            return R.fail("用户不存在");
+            return AjaxResult.error("用户不存在");
         }
     }
     
     @Operation(summary = "新增用户")
     @PostMapping("/save")
-    public R<String> save(UserEntity user)
+    public AjaxResult save(UserEntity user)
     {
         if (StringUtils.isNull(user) || StringUtils.isNull(user.getUserId()))
         {
-            return R.fail("用户ID不能为空");
+            return AjaxResult.error("用户ID不能为空");
         }
         users.put(user.getUserId(), user);
-        return R.ok();
+        return AjaxResult.success();
     }
     
     @Operation(summary = "更新用户")
     @PutMapping("/update")
-    public R<String> update(@RequestBody
+    public AjaxResult update(@RequestBody
     UserEntity user)
     {
         if (StringUtils.isNull(user) || StringUtils.isNull(user.getUserId()))
         {
-            return R.fail("用户ID不能为空");
+            return AjaxResult.error("用户ID不能为空");
         }
         if (users.isEmpty() || !users.containsKey(user.getUserId()))
         {
-            return R.fail("用户不存在");
+            return AjaxResult.error("用户不存在");
         }
         users.remove(user.getUserId());
         users.put(user.getUserId(), user);
-        return R.ok();
+        return AjaxResult.success();
     }
     
     @Operation(summary = "删除用户信息")
     @DeleteMapping("/{userId}")
-    public R<String> delete(@PathVariable(name = "userId")
+    public AjaxResult delete(@PathVariable(name = "userId")
     Integer userId)
     {
         if (!users.isEmpty() && users.containsKey(userId))
         {
             users.remove(userId);
-            return R.ok();
+            return AjaxResult.success();
         }
         else
         {
-            return R.fail("用户不存在");
+            return AjaxResult.error("用户不存在");
         }
     }
 }

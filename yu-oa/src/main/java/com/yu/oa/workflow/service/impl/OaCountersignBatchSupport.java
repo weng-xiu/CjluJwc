@@ -15,7 +15,7 @@ import com.yu.common.utils.text.StringUtils;
 import com.yu.oa.workflow.domain.OaCountersignBatch;
 import com.yu.oa.workflow.domain.OaCountersignItem;
 import com.yu.oa.workflow.mapper.OaCountersignMapper;
-import com.yu.oa.workflow.service.IOaCountersignService;
+import com.yu.oa.workflow.service.impl.OaCountersignServiceImpl;
 import com.yu.system.service.ISysUserService;
 
 /**
@@ -36,7 +36,7 @@ final class OaCountersignBatchSupport
     {
         for (OaCountersignBatch batch : mapper.selectActiveBatchByTaskId(taskId))
         {
-            if (IOaCountersignService.MODE_DELEGATE.equals(batch.getMode()))
+            if (OaCountersignServiceImpl.MODE_DELEGATE.equals(batch.getMode()))
             {
                 throw new ServiceException("该任务已处于委托代办中");
             }
@@ -107,7 +107,7 @@ final class OaCountersignBatchSupport
      */
     private static void assertNoHoldBatchIfDelegate(OaCountersignMapper mapper, String taskId, String mode)
     {
-        if (!IOaCountersignService.MODE_DELEGATE.equals(mode))
+        if (!OaCountersignServiceImpl.MODE_DELEGATE.equals(mode))
         {
             return;
         }
@@ -176,7 +176,7 @@ final class OaCountersignBatchSupport
         int total = batch.getTotalCount() == null ? 0 : batch.getTotalCount();
         int done = batch.getDoneCount() == null ? 0 : batch.getDoneCount();
         int agree = batch.getAgreeCount() == null ? 0 : batch.getAgreeCount();
-        if (IOaCountersignService.RULE_ANY.equals(batch.getRule()))
+        if (OaCountersignServiceImpl.RULE_ANY.equals(batch.getRule()))
         {
             return agree > 0 || done >= total;
         }

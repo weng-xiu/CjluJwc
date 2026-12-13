@@ -34,7 +34,6 @@ import com.yu.dis.domain.DisInterfaceConfig;
 import com.yu.dis.domain.DisExternalSystem;
 import com.yu.dis.domain.DisFieldMapping;
 import com.yu.dis.domain.DisDataExchangeLog;
-import com.yu.dis.service.IDisSyncTaskService;
 import com.yu.dis.sync.SyncResponseParser;
 
 /**
@@ -44,7 +43,7 @@ import com.yu.dis.sync.SyncResponseParser;
  * @date 2026-05-14
  */
 @Service
-public class DisSyncTaskServiceImpl implements IDisSyncTaskService
+public class DisSyncTaskServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(DisSyncTaskServiceImpl.class);
 
@@ -78,20 +77,17 @@ public class DisSyncTaskServiceImpl implements IDisSyncTaskService
 
     private final SyncResponseParser responseParser = new SyncResponseParser();
 
-    @Override
     public DisSyncTask selectDisSyncTaskByTaskId(Long taskId)
     {
         return disSyncTaskMapper.selectDisSyncTaskByTaskId(taskId);
     }
 
-    @Override
     public List<DisSyncTask> selectDisSyncTaskList(DisSyncTask disSyncTask)
     {
         return disSyncTaskMapper.selectDisSyncTaskList(disSyncTask);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int insertDisSyncTask(DisSyncTask disSyncTask)
     {
         disSyncTask.setCreateTime(DateUtils.getNowDate());
@@ -99,7 +95,6 @@ public class DisSyncTaskServiceImpl implements IDisSyncTaskService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int updateDisSyncTask(DisSyncTask disSyncTask)
     {
         disSyncTask.setUpdateTime(DateUtils.getNowDate());
@@ -107,14 +102,12 @@ public class DisSyncTaskServiceImpl implements IDisSyncTaskService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteDisSyncTaskByTaskId(Long taskId)
     {
         return disSyncTaskMapper.deleteDisSyncTaskByTaskId(taskId);
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public int deleteDisSyncTaskByTaskIds(Long[] taskIds)
     {
         return disSyncTaskMapper.deleteDisSyncTaskByTaskIds(taskIds);
@@ -129,7 +122,6 @@ public class DisSyncTaskServiceImpl implements IDisSyncTaskService
      * 5. 仅整体成功时推进增量水位；更新任务执行记录并写入数据交换日志（含批次号/重推标记）
      * 6. 失败时推送 SysMessage 站内告警
      */
-    @Override
     public Map<String, Object> executeSyncTask(Long taskId)
     {
         return executeSyncTaskInternal(taskId, false);
@@ -138,7 +130,6 @@ public class DisSyncTaskServiceImpl implements IDisSyncTaskService
     /**
      * 人工重推（D2）：手动触发一次补偿同步，交换日志标记 retryFlag=1，便于全链路留痕
      */
-    @Override
     public Map<String, Object> rePushTask(Long taskId)
     {
         return executeSyncTaskInternal(taskId, true);
