@@ -3,7 +3,7 @@ package com.yu.system.domain;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import com.yu.common.annotation.Excel;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 
 /**
  * 教务政策AI知识库 sys_ai_knowledge（Phase34 AI应用试点）

@@ -1,6 +1,6 @@
 package com.yu.common.xss;
 
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import java.util.regex.Matcher;

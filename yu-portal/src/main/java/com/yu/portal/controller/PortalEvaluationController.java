@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
-import com.yu.common.core.domain.AjaxResult;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemEvaluationQuestion;
@@ -146,7 +146,7 @@ public class PortalEvaluationController extends BaseController
     @GetMapping("/resultList")
     public TableDataInfo resultList(AemEvaluationResult aemEvaluationResult)
     {
-        if (!com.yu.common.utils.SecurityUtils.isAdmin(getUserId()))
+        if (!com.yu.common.utils.security.SecurityUtils.isAdmin(getUserId()))
         {
             // S-5：此前不绑定登录教师，任何 teacher 可拉全校评教明细（含匿名评语）
             BrmTeacher mine = brmTeacherService.selectBrmTeacherByUserId(getUserId());
@@ -194,7 +194,7 @@ public class PortalEvaluationController extends BaseController
     {
         AemEvaluationResult query = new AemEvaluationResult();
         query.setCourseId(courseId);
-        if (!com.yu.common.utils.SecurityUtils.isAdmin(getUserId()))
+        if (!com.yu.common.utils.security.SecurityUtils.isAdmin(getUserId()))
         {
             // S-5：归属条件与 courseId 同时下推，课程不属于本人时查询结果为空（不外泄他人评语）
             BrmTeacher mine = brmTeacherService.selectBrmTeacherByUserId(getUserId());

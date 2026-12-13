@@ -9,9 +9,9 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
 import com.alibaba.fastjson2.JSON;
 import com.yu.common.constant.HttpStatus;
-import com.yu.common.core.domain.AjaxResult;
-import com.yu.common.utils.ServletUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.core.domain.response.AjaxResult;
+import com.yu.common.utils.web.ServletUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 认证失败处理类 返回未授权

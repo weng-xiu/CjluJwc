@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
-import com.yu.common.core.domain.AjaxResult;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamCertificate;
@@ -103,7 +103,7 @@ public class PortalCredentialController extends BaseController
         // 归属校验：非管理员仅可打开本人凭证（S-5 修正：原实现传入的是凭证接收人，导致 admin 反而被拒）
         Long receiveId = record.getReceiveId();
         boolean self = receiveId != null && receiveId.equals(getUserId());
-        if (!self && !com.yu.common.utils.SecurityUtils.isAdmin(getUserId()))
+        if (!self && !com.yu.common.utils.security.SecurityUtils.isAdmin(getUserId()))
         {
             return error("无权访问该凭证");
         }

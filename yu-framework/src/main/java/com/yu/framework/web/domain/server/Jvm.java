@@ -1,8 +1,8 @@
 package com.yu.framework.web.domain.server;
 
 import java.lang.management.ManagementFactory;
-import com.yu.common.utils.Arith;
-import com.yu.common.utils.DateUtils;
+import com.yu.common.utils.number.Arith;
+import com.yu.common.utils.date.DateUtils;
 
 /**
  * JVM相关信息

@@ -6,7 +6,7 @@ import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import com.yu.common.core.domain.model.LoginUser;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 
 /**
  * 调停课审批人策略（S-5 门户审批角色化）。

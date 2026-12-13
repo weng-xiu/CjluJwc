@@ -44,7 +44,7 @@ import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.oa.domain.OaProcessInstance;
 import com.yu.oa.mapper.OaProcessInstanceMapper;
 import com.yu.oa.workflow.service.IOaWorkflowService;

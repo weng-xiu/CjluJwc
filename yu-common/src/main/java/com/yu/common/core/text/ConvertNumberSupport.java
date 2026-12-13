@@ -2,7 +2,7 @@ package com.yu.common.core.text;
 
 import java.math.BigDecimal;
 
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 数值类型转换（A-9：从 {@link Convert} 拆出）。

@@ -1,7 +1,7 @@
 package com.yu.system.domain;
 
 import com.yu.common.annotation.Excel;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 
 /**
  * 智能体评测逐条结果 sys_ai_eval_result（K4 AI 治理 · 发布前打分留痕明细）

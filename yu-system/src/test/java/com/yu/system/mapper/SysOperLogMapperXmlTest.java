@@ -18,7 +18,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.yu.system.domain.SysOperLog;
+import com.yu.common.core.domain.entity.SysOperLog;
 
 /** 操作日志保留清理 SQL 契约：时间谓词、批量上限与参数绑定。 */
 class SysOperLogMapperXmlTest

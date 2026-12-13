@@ -2,7 +2,7 @@ package com.yu.system.domain;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 
 /**
  * 消息渠道发送留痕对象 sys_notify_log（S6 多渠道通知）

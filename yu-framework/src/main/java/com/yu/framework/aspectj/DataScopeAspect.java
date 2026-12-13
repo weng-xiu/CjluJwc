@@ -9,13 +9,13 @@ import org.springframework.stereotype.Component;
 import com.yu.common.annotation.DataScope;
 import com.yu.common.constant.Constants;
 import com.yu.common.constant.UserConstants;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 import com.yu.common.core.domain.entity.SysRole;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.core.text.Convert;
-import com.yu.common.utils.SecurityUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.security.SecurityUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.framework.security.context.PermissionContextHolder;
 
 /**

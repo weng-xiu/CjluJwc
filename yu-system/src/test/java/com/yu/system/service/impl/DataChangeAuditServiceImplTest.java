@@ -21,8 +21,8 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.slf4j.MDC;
 
-import com.yu.common.utils.MdcUtils;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.log.MdcUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.bean.FieldChange;
 import com.yu.common.utils.ip.IpUtils;
 import com.yu.system.domain.DataChangeAudit;

@@ -1,9 +1,11 @@
 package com.yu.system.service.impl;
 
+import com.yu.common.spi.log.LoginInfoSink;
+
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import com.yu.system.domain.SysLogininfor;
+import com.yu.common.core.domain.entity.SysLogininfor;
 import com.yu.system.mapper.SysLogininforMapper;
 import com.yu.system.service.ISysLogininforService;
 
@@ -13,7 +15,7 @@ import com.yu.system.service.ISysLogininforService;
  * @author ruoyi
  */
 @Service
-public class SysLogininforServiceImpl implements ISysLogininforService
+public class SysLogininforServiceImpl implements ISysLogininforService, LoginInfoSink
 {
 
     @Autowired

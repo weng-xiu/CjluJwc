@@ -4,7 +4,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.yu.common.core.domain.entity.SysDictData;
-import com.yu.common.utils.DictUtils;
+import com.yu.common.utils.dict.DictUtils;
 import com.yu.system.mapper.SysDictDataMapper;
 import com.yu.system.service.ISysDictDataService;
 

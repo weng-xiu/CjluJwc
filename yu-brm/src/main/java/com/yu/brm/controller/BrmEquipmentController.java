@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.validation.annotation.Validated;
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
-import com.yu.common.core.domain.AjaxResult;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.brm.domain.BrmEquipment;
 import com.yu.brm.service.IBrmEquipmentService;

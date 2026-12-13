@@ -1,7 +1,7 @@
 package com.yu.system.domain;
 
 import com.yu.common.annotation.Excel;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 
 /**
  * 教师账号关联对象 sys_teacher_link

@@ -23,7 +23,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import com.yu.common.exception.ServiceException;
-import com.yu.framework.cache.SelectionCacheManager;
+import com.yu.common.core.cache.SelectionCacheManager;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.TpmSelectionRound;
 import com.yu.tpm.domain.TpmSelectionRule;

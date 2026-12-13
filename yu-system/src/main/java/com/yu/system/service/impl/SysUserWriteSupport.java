@@ -12,7 +12,7 @@ import com.yu.brm.domain.BrmTeacher;
 import com.yu.brm.service.IBrmTeacherService;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.redis.RedisCache;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.bean.FieldChange;
 import com.yu.common.utils.bean.FieldDiffUtils;
 import com.yu.system.mapper.SysUserMapper;

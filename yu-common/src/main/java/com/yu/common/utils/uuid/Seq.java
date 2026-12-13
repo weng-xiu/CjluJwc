@@ -1,8 +1,8 @@
 package com.yu.common.utils.uuid;
 
 import java.util.concurrent.atomic.AtomicInteger;
-import com.yu.common.utils.DateUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.date.DateUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * @author ruoyi 序列生成类
@@ -25,16 +25,6 @@ public class Seq
     private static final String machineCode = "A";
 
     /**
-     * 获取通用序列号
-     * 
-     * @return 序列值
-     */
-    public static String getId()
-    {
-        return getId(commSeqType);
-    }
-    
-    /**
      * 默认16位序列号 yyMMddHHmmss + 一位机器标识 + 3长度循环递增字符串
      * 
      * @return 序列值
@@ -56,7 +46,7 @@ public class Seq
      * @param length 数值长度
      * @return 序列值
      */
-    public static String getId(AtomicInteger atomicInt, int length)
+    private static String getId(AtomicInteger atomicInt, int length)
     {
         String result = DateUtils.dateTimeNow();
         result += machineCode;

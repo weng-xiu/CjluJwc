@@ -20,7 +20,7 @@ import org.apache.poi.ss.usermodel.Workbook;
 
 import com.yu.common.annotation.Excel;
 import com.yu.common.annotation.Excel.ColumnType;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * Excel 样式构建工具（A-9：从 {@link ExcelUtil} 拆出的样式逻辑）。

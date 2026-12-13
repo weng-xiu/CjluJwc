@@ -1,6 +1,6 @@
 package com.yu.dis.domain;
 
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 
 /**
  * 数据同步字段映射配置对象 dis_field_mapping

@@ -2,7 +2,7 @@ package com.yu.framework.config;
 
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;
-import com.yu.common.utils.ServletUtils;
+import com.yu.common.utils.web.ServletUtils;
 
 /**
  * 服务相关配置

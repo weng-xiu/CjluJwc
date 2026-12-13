@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
-import com.yu.framework.config.CacheConfig;
+import com.yu.common.constant.CacheConstants;
 import com.yu.web.mapper.DashboardStatMapper;
 
 /**
@@ -26,7 +26,7 @@ public class CurrentSemesterCacheService
     @Autowired
     private DashboardStatMapper dashboardStatMapper;
 
-    @Cacheable(cacheNames = CacheConfig.CACHE_CURRENT_SEMESTER)
+    @Cacheable(cacheNames = CacheConstants.CACHE_CURRENT_SEMESTER)
     public Map<String, Object> getCurrentSemester()
     {
         return dashboardStatMapper.selectCurrentSemester();

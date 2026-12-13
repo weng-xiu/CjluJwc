@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.page.TableDataInfo;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.aem.domain.AemExamPlan;
 import com.yu.aem.domain.AemExamInvigilation;
 import com.yu.aem.service.IAemExamPlanService;

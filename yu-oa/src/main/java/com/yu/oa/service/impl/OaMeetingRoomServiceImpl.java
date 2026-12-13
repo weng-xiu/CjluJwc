@@ -4,7 +4,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.yu.common.utils.DateUtils;
+import com.yu.common.utils.date.DateUtils;
 import com.yu.oa.domain.OaMeetingRoom;
 import com.yu.oa.mapper.OaMeetingRoomMapper;
 import com.yu.oa.service.IOaMeetingRoomService;

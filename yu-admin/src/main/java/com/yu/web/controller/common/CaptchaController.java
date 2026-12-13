@@ -17,7 +17,7 @@ import com.yu.common.annotation.Anonymous;
 import com.yu.common.config.RuoYiConfig;
 import com.yu.common.constant.CacheConstants;
 import com.yu.common.constant.Constants;
-import com.yu.common.core.domain.AjaxResult;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.redis.RedisCache;
 import com.yu.common.utils.sign.Base64;
 import com.yu.common.utils.uuid.IdUtils;

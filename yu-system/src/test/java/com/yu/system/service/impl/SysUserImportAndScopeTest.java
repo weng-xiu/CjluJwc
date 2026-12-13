@@ -29,7 +29,7 @@ import com.yu.common.constant.CacheConstants;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.redis.RedisCache;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.spring.SpringUtils;
 import com.yu.brm.service.IBrmTeacherService;
 import com.yu.system.mapper.SysPostMapper;

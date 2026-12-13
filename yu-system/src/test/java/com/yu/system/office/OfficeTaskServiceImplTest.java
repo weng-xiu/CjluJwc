@@ -34,7 +34,7 @@ import com.yu.common.exception.ServiceException;
 import com.yu.common.office.OfficeTask;
 import com.yu.common.office.OfficeTaskHandlerRegistry;
 import com.yu.common.office.OfficeTaskStore;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.system.mapper.OfficeTaskMapper;
 
 /**

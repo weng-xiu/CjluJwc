@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 
-import com.yu.common.core.domain.R;
+import com.yu.common.core.domain.response.R;
 
 /**
  * 演示用用户接口单元测试（G5 覆盖率爬坡 · V6.44 · yu-admin）。

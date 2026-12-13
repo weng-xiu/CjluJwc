@@ -5,7 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.yu.framework.cache.SelectionCacheManager;
+import com.yu.common.core.cache.SelectionCacheManager;
 import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.mapper.TpmCourseOfferingMapper;

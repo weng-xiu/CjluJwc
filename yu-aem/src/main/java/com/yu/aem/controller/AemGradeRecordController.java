@@ -17,7 +17,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.validation.annotation.Validated;
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
-import com.yu.common.core.domain.AjaxResult;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemGradeImportResult;
 import com.yu.aem.domain.AemGradeRecord;

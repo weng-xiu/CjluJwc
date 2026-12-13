@@ -1,7 +1,7 @@
 package com.yu.aem.domain;
 
 import com.yu.common.annotation.Excel;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 import jakarta.validation.constraints.NotNull;
 
 /**

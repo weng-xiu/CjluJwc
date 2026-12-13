@@ -80,7 +80,7 @@ class GenTableColumnServiceImplTest
     {
         GenTableColumn column = new GenTableColumn();
         column.setColumnName(columnName);
-        column.setJavaField(com.yu.common.utils.StringUtils.toCamelCase(columnName));
+        column.setJavaField(com.yu.common.utils.text.StringUtils.toCamelCase(columnName));
         return column;
     }
 }

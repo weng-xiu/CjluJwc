@@ -4,7 +4,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.LinkedList;
 import java.util.List;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.spring.SpringUtils;
 import com.yu.quartz.domain.SysJob;
 
@@ -68,7 +68,7 @@ public class JobInvokeUtil
      * @param invokeTarget 名称
      * @return true是 false否
      */
-    public static boolean isValidClassName(String invokeTarget)
+    static boolean isValidClassName(String invokeTarget)
     {
         return StringUtils.countMatches(invokeTarget, ".") > 1;
     }
@@ -79,7 +79,7 @@ public class JobInvokeUtil
      * @param invokeTarget 目标字符串
      * @return bean名称
      */
-    public static String getBeanName(String invokeTarget)
+    static String getBeanName(String invokeTarget)
     {
         String beanName = StringUtils.substringBefore(invokeTarget, "(");
         return StringUtils.substringBeforeLast(beanName, ".");
@@ -91,7 +91,7 @@ public class JobInvokeUtil
      * @param invokeTarget 目标字符串
      * @return method方法
      */
-    public static String getMethodName(String invokeTarget)
+    static String getMethodName(String invokeTarget)
     {
         String methodName = StringUtils.substringBefore(invokeTarget, "(");
         return StringUtils.substringAfterLast(methodName, ".");
@@ -103,7 +103,7 @@ public class JobInvokeUtil
      * @param invokeTarget 目标字符串
      * @return method方法相关参数列表
      */
-    public static List<Object[]> getMethodParams(String invokeTarget)
+    static List<Object[]> getMethodParams(String invokeTarget)
     {
         String methodStr = StringUtils.substringBetweenLast(invokeTarget, "(", ")");
         if (StringUtils.isEmpty(methodStr))
@@ -150,7 +150,7 @@ public class JobInvokeUtil
      * @param methodParams 参数相关列表
      * @return 参数类型列表
      */
-    public static Class<?>[] getMethodParamsType(List<Object[]> methodParams)
+    static Class<?>[] getMethodParamsType(List<Object[]> methodParams)
     {
         Class<?>[] classs = new Class<?>[methodParams.size()];
         int index = 0;
@@ -168,7 +168,7 @@ public class JobInvokeUtil
      * @param methodParams 参数相关列表
      * @return 参数值列表
      */
-    public static Object[] getMethodParamsValue(List<Object[]> methodParams)
+    static Object[] getMethodParamsValue(List<Object[]> methodParams)
     {
         Object[] classs = new Object[methodParams.size()];
         int index = 0;

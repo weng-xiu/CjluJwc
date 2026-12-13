@@ -9,9 +9,9 @@ import java.util.stream.Collectors;
 import com.yu.common.constant.Constants;
 import com.yu.common.constant.MenuConstants;
 import com.yu.common.constant.UserConstants;
-import com.yu.common.core.domain.TreeSelect;
+import com.yu.common.core.domain.model.TreeSelect;
 import com.yu.common.core.domain.entity.SysMenu;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.system.domain.vo.MetaVo;
 import com.yu.system.domain.vo.RouterVo;
 

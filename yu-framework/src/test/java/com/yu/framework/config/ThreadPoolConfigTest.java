@@ -18,7 +18,7 @@ import org.slf4j.MDC;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
-import com.yu.common.utils.MdcUtils;
+import com.yu.common.utils.log.MdcUtils;
 import io.micrometer.core.instrument.MeterRegistry;
 
 /**

@@ -3,7 +3,7 @@ package com.yu.common.utils.poi;
 import java.lang.reflect.Field;
 
 import com.yu.common.annotation.Excel;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * Excel 导出取值工具（A-9：从 {@link ExcelUtil} 拆出的属性读取逻辑）。

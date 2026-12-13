@@ -18,16 +18,16 @@ import com.yu.common.exception.user.CaptchaException;
 import com.yu.common.exception.user.CaptchaExpireException;
 import com.yu.common.exception.user.UserNotExistsException;
 import com.yu.common.exception.user.UserPasswordNotMatchException;
-import com.yu.common.utils.DateUtils;
-import com.yu.common.utils.MessageUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.date.DateUtils;
+import com.yu.common.utils.i18n.MessageUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.ip.IpUtils;
 import com.yu.framework.manager.AsyncManager;
 import com.yu.framework.manager.factory.AsyncFactory;
 import com.yu.framework.security.context.AuthenticationContextHolder;
-import com.yu.system.service.ISysConfigService;
-import com.yu.system.service.ISysUserMfaService;
-import com.yu.system.service.ISysUserService;
+import com.yu.common.spi.auth.AuthAccountService;
+import com.yu.common.spi.auth.AuthConfigService;
+import com.yu.common.spi.auth.MfaService;
 
 /**
  * 登录校验方法
@@ -47,16 +47,16 @@ public class SysLoginService
     private RedisCache redisCache;
     
     @Autowired
-    private ISysUserService userService;
+    private AuthAccountService userService;
 
     @Autowired
-    private ISysConfigService configService;
+    private AuthConfigService configService;
 
     @Autowired
     private CaptchaValidator captchaValidator;
 
     @Autowired
-    private ISysUserMfaService mfaService;
+    private MfaService mfaService;
 
     /**
      * 登录验证

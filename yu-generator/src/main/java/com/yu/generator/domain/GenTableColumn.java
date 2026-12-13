@@ -1,8 +1,8 @@
 package com.yu.generator.domain;
 
 import jakarta.validation.constraints.NotBlank;
-import com.yu.common.core.domain.BaseEntity;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.core.domain.base.BaseEntity;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 代码生成业务字段表 gen_table_column

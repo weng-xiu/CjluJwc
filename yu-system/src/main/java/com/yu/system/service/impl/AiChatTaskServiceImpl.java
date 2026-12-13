@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.office.OfficeTask;
 import com.yu.common.office.OfficeTaskService;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.system.ai.AiChatTaskRequest;
 import com.yu.system.service.IAiChatTaskService;
 import com.yu.system.task.AiChatTaskHandler;

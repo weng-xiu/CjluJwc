@@ -131,7 +131,7 @@ public final class HTMLFilter
      * @param conf map containing configuration. keys match field names.
      */
     @SuppressWarnings("unchecked")
-    public HTMLFilter(final Map<String, Object> conf)
+    HTMLFilter(final Map<String, Object> conf)
     {
 
         assert conf.containsKey("vAllowed") : "configuration requires vAllowed";
@@ -163,12 +163,12 @@ public final class HTMLFilter
 
     // ---------------------------------------------------------------
     // my versions of some PHP library functions
-    public static String chr(final int decimal)
+    static String chr(final int decimal)
     {
         return HtmlEscapeSupport.chr(decimal);
     }
 
-    public static String htmlSpecialChars(final String s)
+    static String htmlSpecialChars(final String s)
     {
         return HtmlEscapeSupport.htmlSpecialChars(s);
     }
@@ -204,12 +204,12 @@ public final class HTMLFilter
         return s;
     }
 
-    public boolean isAlwaysMakeTags()
+    boolean isAlwaysMakeTags()
     {
         return alwaysMakeTags;
     }
 
-    public boolean isStripComments()
+    boolean isStripComments()
     {
         return stripComment;
     }

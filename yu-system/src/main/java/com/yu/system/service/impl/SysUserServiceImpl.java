@@ -1,5 +1,7 @@
 package com.yu.system.service.impl;
 
+import com.yu.common.spi.auth.AuthAccountService;
+
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -17,7 +19,7 @@ import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.redis.RedisCache;
 import com.yu.common.enums.UserStatus;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.brm.service.IBrmTeacherService;
 import com.yu.system.domain.SysPost;
 import com.yu.system.mapper.SysPostMapper;
@@ -36,7 +38,7 @@ import com.yu.system.service.ISysUserService;
  * @author ruoyi
  */
 @Service
-public class SysUserServiceImpl implements ISysUserService
+public class SysUserServiceImpl implements ISysUserService, AuthAccountService
 {
     private static final Logger log = LoggerFactory.getLogger(SysUserServiceImpl.class);
 

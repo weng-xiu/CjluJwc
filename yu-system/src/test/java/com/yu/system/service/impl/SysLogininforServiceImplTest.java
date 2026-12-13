@@ -14,7 +14,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.yu.system.domain.SysLogininfor;
+import com.yu.common.core.domain.entity.SysLogininfor;
 import com.yu.system.mapper.SysLogininforMapper;
 
 /**

@@ -24,9 +24,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.yu.common.annotation.Excel;
 import com.yu.common.annotation.Excel.Type;
-import com.yu.common.core.domain.AjaxResult;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.exception.UtilException;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * Excel相关处理

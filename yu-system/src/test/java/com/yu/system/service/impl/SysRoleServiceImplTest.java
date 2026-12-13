@@ -33,7 +33,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.yu.common.core.domain.entity.SysRole;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.spring.SpringUtils;
 import com.yu.system.domain.SysRoleDept;
 import com.yu.system.domain.SysRoleMenu;

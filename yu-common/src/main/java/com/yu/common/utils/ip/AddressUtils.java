@@ -6,7 +6,7 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONObject;
 import com.yu.common.config.RuoYiConfig;
 import com.yu.common.constant.Constants;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.http.HttpUtils;
 
 /**

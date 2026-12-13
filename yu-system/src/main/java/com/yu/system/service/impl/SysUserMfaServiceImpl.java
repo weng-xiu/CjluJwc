@@ -1,11 +1,13 @@
 package com.yu.system.service.impl;
 
+import com.yu.common.spi.auth.MfaService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.DateUtils;
-import com.yu.common.utils.TotpUtils;
+import com.yu.common.utils.date.DateUtils;
+import com.yu.common.utils.sign.TotpUtils;
 import com.yu.system.domain.SysUserMfa;
 import com.yu.system.mapper.SysUserMfaMapper;
 import com.yu.system.service.ISysUserMfaService;
@@ -16,7 +18,7 @@ import com.yu.system.service.ISysUserMfaService;
  * @author cjlu
  */
 @Service
-public class SysUserMfaServiceImpl implements ISysUserMfaService
+public class SysUserMfaServiceImpl implements ISysUserMfaService, MfaService
 {
     @Autowired
     private SysUserMfaMapper sysUserMfaMapper;

@@ -46,7 +46,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-import com.yu.common.utils.DateUtils;
+import com.yu.common.utils.date.DateUtils;
 import com.yu.oa.workflow.domain.vo.ProcessDiagramVo;
 
 /**

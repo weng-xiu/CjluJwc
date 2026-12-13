@@ -38,10 +38,10 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.yu.brm.domain.BrmTeacher;
 import com.yu.brm.mapper.BrmTeacherMapper;
-import com.yu.common.core.domain.AjaxResult;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.monitor.BizMetrics;
-import com.yu.framework.cache.SelectionCacheManager;
+import com.yu.common.core.cache.SelectionCacheManager;
 import com.yu.tpm.domain.TpmCourseLibrary;
 import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSchedule;

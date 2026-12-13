@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 
-import com.yu.framework.config.CacheConfig;
+import com.yu.common.constant.CacheConstants;
 
 /**
  * P3 缓存分层扩展 · 开课 service 缓存注解契约测试。
@@ -51,7 +51,7 @@ class TpmCourseOfferingServiceImplCacheTest
         Cacheable c = m.getAnnotation(Cacheable.class);
         assertNotNull(c, "单条读缺失 @Cacheable");
         assertEquals(1, c.cacheNames().length);
-        assertEquals(CacheConfig.CACHE_COURSE_OFFERING, c.cacheNames()[0]);
+        assertEquals(CacheConstants.CACHE_COURSE_OFFERING, c.cacheNames()[0]);
         assertEquals("#offeringId", c.key());
         assertEquals("#result == null", c.unless(), "应屏蔽 null 结果，防止空对象长期占据");
     }
@@ -73,7 +73,7 @@ class TpmCourseOfferingServiceImplCacheTest
         {
             CacheEvict evict = m.getAnnotation(CacheEvict.class);
             assertNotNull(evict, m.getName() + " 缺失 @CacheEvict");
-            assertEquals(CacheConfig.CACHE_COURSE_OFFERING, evict.cacheNames()[0],
+            assertEquals(CacheConstants.CACHE_COURSE_OFFERING, evict.cacheNames()[0],
                     m.getName() + " 缓存名不匹配");
             assertTrue(evict.allEntries(), m.getName() + " 应 allEntries=true（可能批量生成或多 key 脏化）");
         }
@@ -96,6 +96,6 @@ class TpmCourseOfferingServiceImplCacheTest
     @DisplayName("CacheConfig 已注册 course_offering 缓存名与短 TTL")
     void cacheConfigExposesCourseOfferingName()
     {
-        assertEquals("course_offering", CacheConfig.CACHE_COURSE_OFFERING);
+        assertEquals("course_offering", CacheConstants.CACHE_COURSE_OFFERING);
     }
 }

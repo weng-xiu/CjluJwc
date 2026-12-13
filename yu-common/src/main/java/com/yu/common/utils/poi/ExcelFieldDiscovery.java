@@ -18,7 +18,7 @@ import org.slf4j.LoggerFactory;
 import com.yu.common.annotation.Excel;
 import com.yu.common.annotation.Excel.Type;
 import com.yu.common.annotation.Excels;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * Excel 字段发现与子列表元数据工具（A-9：从 {@link ExcelUtil} 拆出的字段解析逻辑）。

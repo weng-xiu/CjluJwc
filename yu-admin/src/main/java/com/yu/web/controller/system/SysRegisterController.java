@@ -6,9 +6,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.annotation.Anonymous;
 import com.yu.common.core.controller.BaseController;
-import com.yu.common.core.domain.AjaxResult;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.domain.model.RegisterBody;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.framework.web.service.SysRegisterService;
 import com.yu.system.service.ISysConfigService;
 

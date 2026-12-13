@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.sign.SensitiveFieldCipher;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.mapper.SamStudentMapper;

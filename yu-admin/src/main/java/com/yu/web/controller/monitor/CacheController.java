@@ -18,8 +18,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.constant.CacheConstants;
-import com.yu.common.core.domain.AjaxResult;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.core.domain.response.AjaxResult;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.system.domain.SysCache;
 
 /**

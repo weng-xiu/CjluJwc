@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 
 import com.yu.common.annotation.BizMetric;
 import com.yu.common.constant.HttpStatus;
-import com.yu.common.core.domain.AjaxResult;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.monitor.BizMetrics;
 
 /**

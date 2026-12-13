@@ -7,14 +7,14 @@ import com.yu.common.constant.UserConstants;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.RegisterBody;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.DateUtils;
-import com.yu.common.utils.MessageUtils;
-import com.yu.common.utils.SecurityUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.date.DateUtils;
+import com.yu.common.utils.i18n.MessageUtils;
+import com.yu.common.utils.security.SecurityUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.framework.manager.AsyncManager;
 import com.yu.framework.manager.factory.AsyncFactory;
-import com.yu.system.service.ISysConfigService;
-import com.yu.system.service.ISysUserService;
+import com.yu.common.spi.auth.AuthAccountService;
+import com.yu.common.spi.auth.AuthConfigService;
 
 /**
  * 注册校验方法
@@ -25,10 +25,10 @@ import com.yu.system.service.ISysUserService;
 public class SysRegisterService
 {
     @Autowired
-    private ISysUserService userService;
+    private AuthAccountService userService;
 
     @Autowired
-    private ISysConfigService configService;
+    private AuthConfigService configService;
 
     @Autowired
     private CaptchaValidator captchaValidator;

@@ -9,8 +9,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.yu.common.core.domain.AjaxResult;
-import com.yu.framework.cache.SelectionCacheManager;
+import com.yu.common.core.domain.response.AjaxResult;
+import com.yu.common.core.cache.SelectionCacheManager;
 import com.yu.tpm.service.ITpmSelectionEnrollmentService;
 
 /**

@@ -7,8 +7,8 @@ import org.slf4j.LoggerFactory;
 
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.SecurityUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.security.SecurityUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.bean.BeanValidators;
 import com.yu.system.mapper.SysUserMapper;
 import com.yu.system.service.ISysConfigService;

@@ -23,7 +23,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.system.domain.SysOperLog;
+import com.yu.common.core.domain.entity.SysOperLog;
 import com.yu.system.service.ISysOperLogService;
 
 /**

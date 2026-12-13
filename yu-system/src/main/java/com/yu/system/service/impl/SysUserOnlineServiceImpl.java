@@ -2,7 +2,7 @@ package com.yu.system.service.impl;
 
 import org.springframework.stereotype.Service;
 import com.yu.common.core.domain.model.LoginUser;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.system.domain.SysUserOnline;
 import com.yu.system.service.ISysUserOnlineService;
 

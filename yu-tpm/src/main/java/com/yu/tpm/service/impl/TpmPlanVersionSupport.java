@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.tpm.domain.TpmTrainingPlan;
 import com.yu.tpm.mapper.TpmTrainingPlanMapper;
 

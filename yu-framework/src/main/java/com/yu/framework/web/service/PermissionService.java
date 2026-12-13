@@ -6,8 +6,8 @@ import org.springframework.util.CollectionUtils;
 import com.yu.common.constant.Constants;
 import com.yu.common.core.domain.entity.SysRole;
 import com.yu.common.core.domain.model.LoginUser;
-import com.yu.common.utils.SecurityUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.security.SecurityUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.framework.security.context.PermissionContextHolder;
 
 /**

@@ -42,16 +42,17 @@
             <artifactId>yu-sam</artifactId>
         </dependency>
 
-        <!-- 框架核心（Redis缓存等）-->
-        <dependency>
-            <groupId>com.yu</groupId>
-            <artifactId>yu-framework</artifactId>
-        </dependency>
-
         <!-- 单元测试（JUnit5 + Mockito）-->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- 单元测试：MockMvc 依赖 spring-webmvc；A-2 解耦后不再经 yu-framework 传递获得，显式声明 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
             <scope>test</scope>
         </dependency>
 

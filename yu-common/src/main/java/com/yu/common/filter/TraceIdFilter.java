@@ -10,8 +10,8 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import com.yu.common.utils.MdcUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.log.MdcUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 链路追踪过滤器（V4.0 A5 可观测性第一步）

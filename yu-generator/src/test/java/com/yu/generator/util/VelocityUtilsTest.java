@@ -382,7 +382,7 @@ class VelocityUtilsTest
         GenTableColumn column = new GenTableColumn();
         column.setColumnName(columnName);
         column.setJavaType(javaType);
-        column.setJavaField(com.yu.common.utils.StringUtils.toCamelCase(columnName));
+        column.setJavaField(com.yu.common.utils.text.StringUtils.toCamelCase(columnName));
         column.setIsList(isList);
         return column;
     }

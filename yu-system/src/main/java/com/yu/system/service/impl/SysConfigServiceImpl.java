@@ -1,5 +1,7 @@
 package com.yu.system.service.impl;
 
+import com.yu.common.spi.auth.AuthConfigService;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -17,7 +19,7 @@ import com.yu.common.constant.UserConstants;
 import com.yu.common.core.redis.RedisCache;
 import com.yu.common.core.text.Convert;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.bean.FieldChange;
 import com.yu.common.utils.bean.FieldDiffUtils;
 import com.yu.system.domain.SysConfig;
@@ -31,7 +33,7 @@ import com.yu.system.service.ISysConfigService;
  * @author ruoyi
  */
 @Service
-public class SysConfigServiceImpl implements ISysConfigService
+public class SysConfigServiceImpl implements ISysConfigService, AuthConfigService
 {
     @Autowired
     private SysConfigMapper configMapper;

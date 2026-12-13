@@ -34,7 +34,7 @@ import com.yu.common.core.redis.RedisCache;
 import com.yu.common.exception.user.UserPasswordNotMatchException;
 import com.yu.common.exception.user.UserPasswordRetryLimitExceedException;
 import com.yu.framework.security.context.AuthenticationContextHolder;
-import com.yu.system.service.ISysUserService;
+import com.yu.common.spi.auth.AuthAccountService;
 
 /**
  * 登录密码校验测试（G5 覆盖率爬坡 · V6.34 · yu-framework）。
@@ -59,7 +59,7 @@ class SysPasswordServiceTest
     private RedisCache redisCache;
 
     @Mock
-    private ISysUserService userService;
+    private AuthAccountService userService;
 
     @InjectMocks
     private SysPasswordService sysPasswordService;

@@ -21,7 +21,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 import com.yu.common.constant.HttpStatus;
-import com.yu.common.core.domain.AjaxResult;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.exception.DemoModeException;
 import com.yu.common.exception.ServiceException;
 

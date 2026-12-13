@@ -21,7 +21,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import com.yu.common.core.domain.entity.SysRole;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 
 /**
  * 权限表达式服务测试（G5 覆盖率爬坡 · V6.38 · yu-framework）。

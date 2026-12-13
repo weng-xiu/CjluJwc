@@ -3,7 +3,7 @@ package com.yu.common.security;
 import java.util.function.BiConsumer;
 import com.yu.common.constant.HttpStatus;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 
 /**
  * 门户/自助端数据范围集中策略（A4 数据权限体系化）。

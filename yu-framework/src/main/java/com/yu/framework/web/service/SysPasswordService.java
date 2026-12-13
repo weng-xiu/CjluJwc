@@ -11,12 +11,12 @@ import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.redis.RedisCache;
 import com.yu.common.exception.user.UserPasswordNotMatchException;
 import com.yu.common.exception.user.UserPasswordRetryLimitExceedException;
-import com.yu.common.utils.SecurityUtils;
-import com.yu.common.utils.StringUtils;
-import com.yu.common.utils.ServletUtils;
+import com.yu.common.utils.security.SecurityUtils;
+import com.yu.common.utils.text.StringUtils;
+import com.yu.common.utils.web.ServletUtils;
 import com.yu.common.utils.ip.IpUtils;
 import com.yu.framework.security.context.AuthenticationContextHolder;
-import com.yu.system.service.ISysUserService;
+import com.yu.common.spi.auth.AuthAccountService;
 
 /**
  * 登录密码方法
@@ -30,7 +30,7 @@ public class SysPasswordService
     private RedisCache redisCache;
 
     @Autowired
-    private ISysUserService userService;
+    private AuthAccountService userService;
 
     @Value(value = "${user.password.maxRetryCount}")
     private int maxRetryCount;

@@ -7,7 +7,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 
 import com.yu.common.annotation.Excel;
 import com.yu.common.annotation.Excel.ColumnType;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 
 /**
  * 数据分类分级台账 sys_data_class（K1 等保数据新规 · "从查系统转向查数据"核心抓手）

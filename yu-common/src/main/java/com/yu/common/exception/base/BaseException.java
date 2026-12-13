@@ -1,7 +1,7 @@
 package com.yu.common.exception.base;
 
-import com.yu.common.utils.MessageUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.i18n.MessageUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 基础异常

@@ -2,7 +2,7 @@ package com.yu.tpm.service;
 
 import java.util.List;
 import java.util.Map;
-import com.yu.common.core.domain.AjaxResult;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.dto.ConflictWarning;
 import com.yu.tpm.domain.dto.CourseSuggestion;

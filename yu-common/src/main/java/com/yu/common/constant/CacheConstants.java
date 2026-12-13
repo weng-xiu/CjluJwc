@@ -84,4 +84,19 @@ public class CacheConstants
      * 导出件归属登记过期时间（分钟）：覆盖“导出→下载”的正常间隔，同时限定猜名窗口
      */
     public static final int DOWNLOAD_OWNER_EXPIRATION = 120;
+
+    /**
+     * Spring Cache 缓存名：当前学期，全年仅切换约两次，读多写极少
+     */
+    public static final String CACHE_CURRENT_SEMESTER = "current_semester";
+
+    /**
+     * Spring Cache 缓存名：学生课表，门户高频读；受选课/排课/开课三方影响，用短 TTL 自愈
+     */
+    public static final String CACHE_STUDENT_SCHEDULE = "student_schedule";
+
+    /**
+     * Spring Cache 缓存名：开课单条读，选课/抽签/改选反复按 id 命中容量
+     */
+    public static final String CACHE_COURSE_OFFERING = "course_offering";
 }

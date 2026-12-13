@@ -1,7 +1,7 @@
 package com.yu.system.domain;
 
 import com.yu.common.annotation.Excel;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 
 /**
  * 学生信息对象 sys_student

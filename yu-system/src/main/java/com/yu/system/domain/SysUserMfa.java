@@ -3,7 +3,7 @@ package com.yu.system.domain;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 
 /**
  * 用户多因子鉴别（MFA）绑定对象 sys_user_mfa

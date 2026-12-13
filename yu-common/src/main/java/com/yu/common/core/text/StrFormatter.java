@@ -1,6 +1,6 @@
 package com.yu.common.core.text;
 
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 字符串格式化

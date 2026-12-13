@@ -14,7 +14,7 @@ import org.apache.poi.xssf.streaming.SXSSFWorkbook;
 
 import com.yu.common.annotation.Excel;
 import com.yu.common.annotation.Excel.Type;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * Excel 导出生命周期支持（A-9：从 {@link ExcelUtil} 拆出的初始化/标题/分页逻辑）。

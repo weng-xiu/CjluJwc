@@ -1,7 +1,7 @@
 package com.yu.common.utils.sql;
 
 import com.yu.common.exception.UtilException;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import java.util.Collection;
 import java.util.regex.Pattern;
 
@@ -110,7 +110,7 @@ public class SqlUtil
     /**
      * 验证 order by 语法是否符合规范
      */
-    public static boolean isValidOrderBySql(String value)
+    static boolean isValidOrderBySql(String value)
     {
         return value.matches(SQL_PATTERN);
     }

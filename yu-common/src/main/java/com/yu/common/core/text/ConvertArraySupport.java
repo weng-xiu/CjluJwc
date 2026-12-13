@@ -1,6 +1,6 @@
 package com.yu.common.core.text;
 
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 分隔字符串转数组（A-9：从 {@link Convert} 拆出）。

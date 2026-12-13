@@ -10,8 +10,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.DateUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.date.DateUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.system.ai.AiCorpusDesensitizer;
 import com.yu.system.ai.AiKnowledgeHit;
 import com.yu.system.ai.AiTextAnalyzer;

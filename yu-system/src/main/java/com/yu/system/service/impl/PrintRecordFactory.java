@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.system.domain.SysPrintRecord;
 import com.yu.system.domain.SysPrintTemplate;
 import com.yu.system.mapper.SysPrintDataMapper;

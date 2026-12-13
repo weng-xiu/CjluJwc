@@ -24,15 +24,15 @@ import com.yu.common.core.text.Convert;
 import com.yu.common.enums.BusinessStatus;
 import com.yu.common.enums.HttpMethod;
 import com.yu.common.filter.PropertyPreExcludeFilter;
-import com.yu.common.utils.ExceptionUtil;
-import com.yu.common.utils.OperLogRedactor;
-import com.yu.common.utils.SecurityUtils;
-import com.yu.common.utils.ServletUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.log.ExceptionUtil;
+import com.yu.common.utils.log.OperLogRedactor;
+import com.yu.common.utils.security.SecurityUtils;
+import com.yu.common.utils.web.ServletUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.ip.IpUtils;
 import com.yu.framework.manager.AsyncManager;
 import com.yu.framework.manager.factory.AsyncFactory;
-import com.yu.system.domain.SysOperLog;
+import com.yu.common.core.domain.entity.SysOperLog;
 
 /**
  * 操作日志记录处理

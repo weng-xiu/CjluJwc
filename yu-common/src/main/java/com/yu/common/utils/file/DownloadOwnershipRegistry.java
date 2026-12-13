@@ -5,8 +5,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.yu.common.constant.CacheConstants;
 import com.yu.common.core.redis.RedisCache;
-import com.yu.common.utils.SecurityUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.security.SecurityUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.spring.SpringUtils;
 
 /**

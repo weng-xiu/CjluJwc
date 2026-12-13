@@ -14,7 +14,7 @@ import com.yu.common.constant.Constants;
 import com.yu.common.constant.ScheduleConstants;
 import com.yu.common.exception.job.TaskException;
 import com.yu.common.exception.job.TaskException.Code;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.spring.SpringUtils;
 import com.yu.quartz.domain.SysJob;
 
@@ -41,7 +41,7 @@ public class ScheduleUtils
     /**
      * 构建任务触发对象
      */
-    public static TriggerKey getTriggerKey(Long jobId, String jobGroup)
+    static TriggerKey getTriggerKey(Long jobId, String jobGroup)
     {
         return TriggerKey.triggerKey(ScheduleConstants.TASK_CLASS_NAME + jobId, jobGroup);
     }
@@ -100,7 +100,7 @@ public class ScheduleUtils
     /**
      * 设置定时任务策略
      */
-    public static CronScheduleBuilder handleCronScheduleMisfirePolicy(SysJob job, CronScheduleBuilder cb)
+    static CronScheduleBuilder handleCronScheduleMisfirePolicy(SysJob job, CronScheduleBuilder cb)
             throws TaskException
     {
         switch (job.getMisfirePolicy())

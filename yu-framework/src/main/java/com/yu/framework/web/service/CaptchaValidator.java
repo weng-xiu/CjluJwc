@@ -6,7 +6,7 @@ import com.yu.common.constant.CacheConstants;
 import com.yu.common.core.redis.RedisCache;
 import com.yu.common.exception.user.CaptchaException;
 import com.yu.common.exception.user.CaptchaExpireException;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 验证码校验组件

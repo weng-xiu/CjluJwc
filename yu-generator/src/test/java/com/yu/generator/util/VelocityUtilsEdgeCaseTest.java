@@ -90,7 +90,7 @@ class VelocityUtilsEdgeCaseTest
     {
         GenTableColumn column = new GenTableColumn();
         column.setColumnName(columnName);
-        column.setJavaField(com.yu.common.utils.StringUtils.toCamelCase(columnName));
+        column.setJavaField(com.yu.common.utils.text.StringUtils.toCamelCase(columnName));
         column.setJavaType(GenConstants.TYPE_STRING);
         column.setIsList(GenConstants.REQUIRE);
         return column;

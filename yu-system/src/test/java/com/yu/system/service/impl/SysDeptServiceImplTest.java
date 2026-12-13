@@ -24,7 +24,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.yu.brm.service.IBrmDepartmentService;
-import com.yu.common.core.domain.TreeSelect;
+import com.yu.common.core.domain.model.TreeSelect;
 import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.core.domain.entity.SysRole;
 import com.yu.common.exception.ServiceException;

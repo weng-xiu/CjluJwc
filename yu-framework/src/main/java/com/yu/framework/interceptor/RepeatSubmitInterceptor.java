@@ -8,8 +8,8 @@ import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
 import com.alibaba.fastjson2.JSON;
 import com.yu.common.annotation.RepeatSubmit;
-import com.yu.common.core.domain.AjaxResult;
-import com.yu.common.utils.ServletUtils;
+import com.yu.common.core.domain.response.AjaxResult;
+import com.yu.common.utils.web.ServletUtils;
 
 /**
  * 防止重复提交拦截器

@@ -20,7 +20,7 @@ import javax.net.ssl.X509TrustManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.yu.common.constant.Constants;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import org.springframework.http.MediaType;
 
 /**
@@ -38,7 +38,7 @@ public class HttpUtils
      * @param url 发送请求的 URL
      * @return 所代表远程资源的响应结果
      */
-    public static String sendGet(String url)
+    static String sendGet(String url)
     {
         return sendGet(url, StringUtils.EMPTY);
     }
@@ -50,7 +50,7 @@ public class HttpUtils
      * @param param 请求参数，请求参数应该是 name1=value1&name2=value2 的形式。
      * @return 所代表远程资源的响应结果
      */
-    public static String sendGet(String url, String param)
+    static String sendGet(String url, String param)
     {
         return sendGet(url, param, Constants.UTF8);
     }
@@ -125,7 +125,7 @@ public class HttpUtils
      * @param param 请求参数，请求参数应该是 name1=value1&name2=value2 的形式。
      * @return 所代表远程资源的响应结果
      */
-    public static String sendPost(String url, String param)
+    static String sendPost(String url, String param)
     {
         return sendPost(url, param, MediaType.APPLICATION_FORM_URLENCODED_VALUE);
     }
@@ -138,7 +138,7 @@ public class HttpUtils
      * @param contentType 内容类型
      * @return 所代表远程资源的响应结果
      */
-    public static String sendPost(String url, String param, String contentType)
+    static String sendPost(String url, String param, String contentType)
     {
         PrintWriter out = null;
         BufferedReader in = null;
@@ -203,12 +203,12 @@ public class HttpUtils
         return result.toString();
     }
 
-    public static String sendSSLPost(String url, String param)
+    static String sendSSLPost(String url, String param)
     {
         return sendSSLPost(url, param, MediaType.APPLICATION_FORM_URLENCODED_VALUE);
     }
 
-    public static String sendSSLPost(String url, String param, String contentType)
+    static String sendSSLPost(String url, String param, String contentType)
     {
         StringBuilder result = new StringBuilder();
         String urlNameString = url + "?" + param;

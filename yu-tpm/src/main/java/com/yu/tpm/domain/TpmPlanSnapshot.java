@@ -2,7 +2,7 @@ package com.yu.tpm.domain;
 
 import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 
 /**
  * 人才培养方案版本快照对象 tpm_plan_snapshot

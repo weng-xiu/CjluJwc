@@ -1,10 +1,12 @@
 package com.yu.system.service.impl;
 
+import com.yu.common.spi.log.OperLogSink;
+
 import java.util.Date;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import com.yu.system.domain.SysOperLog;
+import com.yu.common.core.domain.entity.SysOperLog;
 import com.yu.system.mapper.SysOperLogMapper;
 import com.yu.system.service.ISysOperLogService;
 
@@ -14,7 +16,7 @@ import com.yu.system.service.ISysOperLogService;
  * @author ruoyi
  */
 @Service
-public class SysOperLogServiceImpl implements ISysOperLogService
+public class SysOperLogServiceImpl implements ISysOperLogService, OperLogSink
 {
     @Autowired
     private SysOperLogMapper operLogMapper;

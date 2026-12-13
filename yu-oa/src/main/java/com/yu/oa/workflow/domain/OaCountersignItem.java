@@ -3,7 +3,7 @@ package com.yu.oa.workflow.domain;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 
 /**
  * 加签/会签/委托明细对象 oa_countersign_item

@@ -33,7 +33,7 @@ import com.yu.common.constant.UserConstants;
 import com.yu.common.core.domain.entity.SysMenu;
 import com.yu.common.core.domain.entity.SysRole;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.system.domain.vo.RouterVo;
 import com.yu.system.mapper.SysMenuMapper;
 import com.yu.system.mapper.SysRoleMapper;
@@ -262,7 +262,7 @@ class SysMenuServiceImplTest
 
         SysMenu root = menu(10L, 0L, "根", "root", UserConstants.TYPE_DIR, null);
         SysMenu child = menu(11L, 10L, "子", "child", UserConstants.TYPE_MENU, "child");
-        List<com.yu.common.core.domain.TreeSelect> tree = menuService.buildMenuTreeSelect(List.of(child, root));
+        List<com.yu.common.core.domain.model.TreeSelect> tree = menuService.buildMenuTreeSelect(List.of(child, root));
         assertEquals(10L, tree.get(0).getId());
         assertEquals(11L, tree.get(0).getChildren().get(0).getId());
     }

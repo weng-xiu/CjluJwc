@@ -27,7 +27,7 @@ import com.alibaba.fastjson2.JSON;
 import com.yu.common.constant.Constants;
 import com.yu.common.core.text.CharsetKit;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.sql.SqlUtil;
 import com.yu.generator.domain.GenTable;
 import com.yu.generator.domain.GenTableColumn;

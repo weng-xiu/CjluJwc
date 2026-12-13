@@ -1,6 +1,6 @@
 package com.yu.common.utils.html;
 
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 转义和反转义工具类
@@ -34,7 +34,7 @@ public class EscapeUtil
      * @param text 被转义的文本
      * @return 转义后的文本
      */
-    public static String escape(String text)
+    static String escape(String text)
     {
         return encode(text);
     }
@@ -45,7 +45,7 @@ public class EscapeUtil
      * @param content 包含转义符的HTML内容
      * @return 转换后的字符串
      */
-    public static String unescape(String content)
+    static String unescape(String content)
     {
         return decode(content);
     }
@@ -108,7 +108,7 @@ public class EscapeUtil
      * @param content 被转义的内容
      * @return 解码后的字符串
      */
-    public static String decode(String content)
+    static String decode(String content)
     {
         if (StringUtils.isEmpty(content))
         {
@@ -151,17 +151,5 @@ public class EscapeUtil
             }
         }
         return tmp.toString();
-    }
-
-    public static void main(String[] args)
-    {
-        String html = "<script>alert(1);</script>";
-        String escape = EscapeUtil.escape(html);
-        // String html = "<scr<script>ipt>alert(\"XSS\")</scr<script>ipt>";
-        // String html = "<123";
-        // String html = "123>";
-        System.out.println("clean: " + EscapeUtil.clean(html));
-        System.out.println("escape: " + escape);
-        System.out.println("unescape: " + EscapeUtil.unescape(escape));
     }
 }

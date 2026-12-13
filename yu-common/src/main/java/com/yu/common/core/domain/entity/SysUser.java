@@ -13,9 +13,9 @@ import com.yu.common.annotation.Excel.ColumnType;
 import com.yu.common.annotation.Excel.Type;
 import com.yu.common.annotation.Excels;
 import com.yu.common.annotation.Sensitive;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 import com.yu.common.enums.DesensitizedType;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.xss.Xss;
 
 /**

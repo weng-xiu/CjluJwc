@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 import com.yu.common.annotation.RateLimiter;
 import com.yu.common.enums.LimitType;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.ip.IpUtils;
 
 /**

@@ -40,7 +40,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const MODULES = ['yu-common', 'yu-framework', 'yu-system', 'yu-brm', 'yu-tpm', 'yu-aem',
   'yu-sam', 'yu-oa', 'yu-dis', 'yu-portal', 'yu-quartz', 'yu-generator', 'yu-admin'];
-const BASE_ENTITY = 'yu-common/src/main/java/com/yu/common/core/domain/BaseEntity.java';
+const BASE_ENTITY = 'yu-common/src/main/java/com/yu/common/core/domain/base/BaseEntity.java';
 const AUDIT_FIELDS = ['createBy', 'createTime', 'updateBy', 'updateTime'];
 
 function takeValues(flag) {

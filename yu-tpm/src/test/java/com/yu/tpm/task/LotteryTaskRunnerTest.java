@@ -25,7 +25,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
-import com.yu.framework.cache.DistributedLock;
+import com.yu.common.core.cache.DistributedLock;
 import com.yu.tpm.domain.TpmLotteryTask;
 import com.yu.tpm.service.ITpmLotteryTaskService;
 import com.yu.tpm.service.ITpmSelectionEnrollmentService;

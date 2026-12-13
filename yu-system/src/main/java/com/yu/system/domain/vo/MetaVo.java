@@ -1,6 +1,6 @@
 package com.yu.system.domain.vo;
 
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 路由显示信息

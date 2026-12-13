@@ -1,7 +1,7 @@
 package com.yu.quartz.task;
 
 import org.springframework.stereotype.Component;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 定时任务调度测试

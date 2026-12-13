@@ -12,7 +12,7 @@ import com.yu.common.annotation.RepeatSubmit;
 import com.yu.common.constant.CacheConstants;
 import com.yu.common.core.redis.RedisCache;
 import com.yu.common.filter.RepeatedlyRequestWrapper;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.http.HttpHelper;
 import com.yu.framework.interceptor.RepeatSubmitInterceptor;
 

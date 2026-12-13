@@ -13,7 +13,7 @@ import com.yu.common.filter.RefererFilter;
 import com.yu.common.filter.RepeatableFilter;
 import com.yu.common.filter.TraceIdFilter;
 import com.yu.common.filter.XssFilter;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * Filter配置

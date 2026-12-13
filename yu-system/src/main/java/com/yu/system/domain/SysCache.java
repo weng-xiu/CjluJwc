@@ -1,6 +1,6 @@
 package com.yu.system.domain;
 
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 缓存信息

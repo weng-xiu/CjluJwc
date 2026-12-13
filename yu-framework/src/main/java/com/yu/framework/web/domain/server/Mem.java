@@ -1,6 +1,6 @@
 package com.yu.framework.web.domain.server;
 
-import com.yu.common.utils.Arith;
+import com.yu.common.utils.number.Arith;
 
 /**
  * 內存相关信息

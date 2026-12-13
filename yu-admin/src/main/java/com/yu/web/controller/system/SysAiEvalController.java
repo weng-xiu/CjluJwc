@@ -18,10 +18,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
-import com.yu.common.core.domain.AjaxResult;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.system.domain.SysAiEvalCase;
 import com.yu.system.domain.SysAiEvalResult;

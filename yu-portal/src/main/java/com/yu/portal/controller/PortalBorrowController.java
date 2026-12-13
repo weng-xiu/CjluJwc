@@ -15,11 +15,11 @@ import com.yu.brm.domain.BrmClassroomBorrow;
 import com.yu.brm.service.IBrmClassroomBorrowService;
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
-import com.yu.common.core.domain.AjaxResult;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.tpm.service.IBrmBorrowFlowService;
 import jakarta.validation.constraints.NotNull;
 

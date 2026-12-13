@@ -1,7 +1,7 @@
 package com.yu.common.enums;
 
 import java.util.function.Function;
-import com.yu.common.utils.DesensitizedUtil;
+import com.yu.common.utils.security.DesensitizedUtil;
 
 /**
  * 脱敏类型

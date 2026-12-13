@@ -7,7 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.yu.common.utils.TotpUtils;
+import com.yu.common.utils.sign.TotpUtils;
 
 /**
  * {@link TotpUtils} 单元测试，使用 RFC 6238 官方测试向量（ASCII 密钥 "12345678901234567890"）验证算法正确性。

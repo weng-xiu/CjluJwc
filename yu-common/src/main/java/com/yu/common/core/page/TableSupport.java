@@ -1,7 +1,7 @@
 package com.yu.common.core.page;
 
 import com.yu.common.core.text.Convert;
-import com.yu.common.utils.ServletUtils;
+import com.yu.common.utils.web.ServletUtils;
 
 /**
  * 表格数据处理

@@ -24,7 +24,7 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.TotpUtils;
+import com.yu.common.utils.sign.TotpUtils;
 import com.yu.system.domain.SysUserMfa;
 import com.yu.system.mapper.SysUserMfaMapper;
 

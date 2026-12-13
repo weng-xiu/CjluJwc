@@ -11,9 +11,9 @@ import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.enums.UserStatus;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.MessageUtils;
-import com.yu.common.utils.StringUtils;
-import com.yu.system.service.ISysUserService;
+import com.yu.common.utils.i18n.MessageUtils;
+import com.yu.common.utils.text.StringUtils;
+import com.yu.common.spi.auth.AuthAccountService;
 
 /**
  * 用户验证处理
@@ -26,7 +26,7 @@ public class UserDetailsServiceImpl implements UserDetailsService
     private static final Logger log = LoggerFactory.getLogger(UserDetailsServiceImpl.class);
 
     @Autowired
-    private ISysUserService userService;
+    private AuthAccountService userService;
     
     @Autowired
     private SysPasswordService passwordService;

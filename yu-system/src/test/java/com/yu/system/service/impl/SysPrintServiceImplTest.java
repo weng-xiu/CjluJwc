@@ -33,7 +33,7 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.system.domain.SysPrintRecord;
 import com.yu.system.domain.SysPrintTemplate;
 import com.yu.system.mapper.SysPrintDataMapper;

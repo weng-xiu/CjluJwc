@@ -4,17 +4,17 @@ import java.util.TimerTask;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.yu.common.constant.Constants;
-import com.yu.common.utils.LogUtils;
-import com.yu.common.utils.ServletUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.log.LogUtils;
+import com.yu.common.utils.web.ServletUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.http.UserAgentUtils;
 import com.yu.common.utils.ip.AddressUtils;
 import com.yu.common.utils.ip.IpUtils;
 import com.yu.common.utils.spring.SpringUtils;
-import com.yu.system.domain.SysLogininfor;
-import com.yu.system.domain.SysOperLog;
-import com.yu.system.service.ISysLogininforService;
-import com.yu.system.service.ISysOperLogService;
+import com.yu.common.core.domain.entity.SysLogininfor;
+import com.yu.common.core.domain.entity.SysOperLog;
+import com.yu.common.spi.log.LoginInfoSink;
+import com.yu.common.spi.log.OperLogSink;
 
 /**
  * 异步工厂（产生任务用）
@@ -75,7 +75,7 @@ public class AsyncFactory
                     logininfor.setStatus(Constants.FAIL);
                 }
                 // 插入数据
-                SpringUtils.getBean(ISysLogininforService.class).insertLogininfor(logininfor);
+                SpringUtils.getBean(LoginInfoSink.class).insertLogininfor(logininfor);
             }
         };
     }
@@ -95,7 +95,7 @@ public class AsyncFactory
             {
                 // 远程查询操作地点
                 operLog.setOperLocation(AddressUtils.getRealAddressByIP(operLog.getOperIp()));
-                SpringUtils.getBean(ISysOperLogService.class).insertOperlog(operLog);
+                SpringUtils.getBean(OperLogSink.class).insertOperlog(operLog);
             }
         };
     }

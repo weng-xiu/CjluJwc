@@ -12,8 +12,8 @@ import org.apache.poi.ss.usermodel.DateUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.yu.common.core.text.Convert;
-import com.yu.common.utils.DateUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.date.DateUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 反射工具类. 提供调用getter/setter方法, 访问私有变量, 调用私有方法, 获取泛型类型Class, 被AOP过的真实类等工具函数.
@@ -36,7 +36,7 @@ public class ReflectUtils
      * 支持多级，如：对象名.对象名.方法
      */
     @SuppressWarnings("unchecked")
-    public static <E> E invokeGetter(Object obj, String propertyName)
+    static <E> E invokeGetter(Object obj, String propertyName)
     {
         Object object = obj;
         for (String name : StringUtils.split(propertyName, "."))
@@ -102,7 +102,7 @@ public class ReflectUtils
     /**
      * 直接设置对象属性值, 无视private/protected修饰符, 不经过setter函数.
      */
-    public static <E> void setFieldValue(final Object obj, final String fieldName, final E value)
+    static <E> void setFieldValue(final Object obj, final String fieldName, final E value)
     {
         // 与 getFieldValue 同理：日志行会取 obj.getClass()，null 目标直接忽略
         if (obj == null)
@@ -162,7 +162,7 @@ public class ReflectUtils
      * 只匹配函数名，如果有多个同名函数调用第一个。
      */
     @SuppressWarnings("unchecked")
-    public static <E> E invokeMethodByName(final Object obj, final String methodName, final Object[] args)
+    static <E> E invokeMethodByName(final Object obj, final String methodName, final Object[] args)
     {
         Method method = getAccessibleMethodByName(obj, methodName, args.length);
         if (method == null)
@@ -233,7 +233,7 @@ public class ReflectUtils
      * 循环向上转型, 获取对象的DeclaredField, 并强制设置为可访问.
      * 如向上转型到Object仍无法找到, 返回null.
      */
-    public static Field getAccessibleField(final Object obj, final String fieldName)
+    static Field getAccessibleField(final Object obj, final String fieldName)
     {
         // 为空不报错。直接返回 null
         if (obj == null)
@@ -264,7 +264,7 @@ public class ReflectUtils
      * 匹配函数名+参数类型。
      * 用于方法需要被多次调用的情况. 先使用本函数先取得Method,然后调用Method.invoke(Object obj, Object... args)
      */
-    public static Method getAccessibleMethod(final Object obj, final String methodName,
+    static Method getAccessibleMethod(final Object obj, final String methodName,
             final Class<?>... parameterTypes)
     {
         // 为空不报错。直接返回 null
@@ -296,7 +296,7 @@ public class ReflectUtils
      * 只匹配函数名。
      * 用于方法需要被多次调用的情况. 先使用本函数先取得Method,然后调用Method.invoke(Object obj, Object... args)
      */
-    public static Method getAccessibleMethodByName(final Object obj, final String methodName, int argsNum)
+    static Method getAccessibleMethodByName(final Object obj, final String methodName, int argsNum)
     {
         // 为空不报错。直接返回 null
         if (obj == null)
@@ -323,7 +323,7 @@ public class ReflectUtils
      * 改变private/protected的方法为public，尽量不调用实际改动的语句，避免JDK的SecurityManager抱怨。
      */
     @SuppressWarnings("deprecation")
-    public static void makeAccessible(Method method)
+    static void makeAccessible(Method method)
     {
         if ((!Modifier.isPublic(method.getModifiers()) || !Modifier.isPublic(method.getDeclaringClass().getModifiers()))
                 && !method.isAccessible())
@@ -336,7 +336,7 @@ public class ReflectUtils
      * 改变private/protected的成员变量为public，尽量不调用实际改动的语句，避免JDK的SecurityManager抱怨。
      */
     @SuppressWarnings("deprecation")
-    public static void makeAccessible(Field field)
+    static void makeAccessible(Field field)
     {
         if ((!Modifier.isPublic(field.getModifiers()) || !Modifier.isPublic(field.getDeclaringClass().getModifiers())
                 || Modifier.isFinal(field.getModifiers())) && !field.isAccessible())
@@ -350,7 +350,7 @@ public class ReflectUtils
      * 如无法找到, 返回Object.class.
      */
     @SuppressWarnings("unchecked")
-    public static <T> Class<T> getClassGenricType(final Class clazz)
+    static <T> Class<T> getClassGenricType(final Class clazz)
     {
         return getClassGenricType(clazz, 0);
     }
@@ -359,7 +359,7 @@ public class ReflectUtils
      * 通过反射, 获得Class定义中声明的父类的泛型参数的类型.
      * 如无法找到, 返回Object.class.
      */
-    public static Class getClassGenricType(final Class clazz, final int index)
+    static Class getClassGenricType(final Class clazz, final int index)
     {
         Type genType = clazz.getGenericSuperclass();
 
@@ -386,7 +386,7 @@ public class ReflectUtils
         return (Class) params[index];
     }
 
-    public static Class<?> getUserClass(Object instance)
+    static Class<?> getUserClass(Object instance)
     {
         if (instance == null)
         {
@@ -408,7 +408,7 @@ public class ReflectUtils
     /**
      * 将反射时的checked exception转换为unchecked exception.
      */
-    public static RuntimeException convertReflectionExceptionToUnchecked(String msg, Exception e)
+    static RuntimeException convertReflectionExceptionToUnchecked(String msg, Exception e)
     {
         if (e instanceof IllegalAccessException || e instanceof IllegalArgumentException
                 || e instanceof NoSuchMethodException)

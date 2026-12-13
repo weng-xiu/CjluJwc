@@ -24,7 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.framework.web.service.SysPasswordService;
-import com.yu.system.domain.SysLogininfor;
+import com.yu.common.core.domain.entity.SysLogininfor;
 import com.yu.system.service.ISysLogininforService;
 
 /**

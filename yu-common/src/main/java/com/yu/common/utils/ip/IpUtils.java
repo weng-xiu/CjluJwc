@@ -3,8 +3,8 @@ package com.yu.common.utils.ip;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import jakarta.servlet.http.HttpServletRequest;
-import com.yu.common.utils.ServletUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.web.ServletUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 获取IP方法
@@ -129,7 +129,7 @@ public class IpUtils
      * @param text IPv4地址
      * @return byte 字节
      */
-    public static byte[] textToNumericFormatV4(String text)
+    static byte[] textToNumericFormatV4(String text)
     {
         // null 与空串同义：都是「给不出地址」，返回 null 由调用方按内网/不匹配处理
         if (text == null || text.length() == 0)
@@ -255,7 +255,7 @@ public class IpUtils
      * @param ip 获得的IP地址
      * @return 第一个非unknown IP地址
      */
-    public static String getMultistageReverseProxyIp(String ip)
+    static String getMultistageReverseProxyIp(String ip)
     {
         // 多级反向代理检测
         if (ip != null && ip.indexOf(",") > 0)
@@ -280,7 +280,7 @@ public class IpUtils
      * @param checkString 被检测的字符串
      * @return 是否未知
      */
-    public static boolean isUnknown(String checkString)
+    static boolean isUnknown(String checkString)
     {
         return StringUtils.isBlank(checkString) || "unknown".equalsIgnoreCase(checkString);
     }
@@ -288,7 +288,7 @@ public class IpUtils
     /**
      * 是否为IP
      */
-    public static boolean isIP(String ip)
+    static boolean isIP(String ip)
     {
         return StringUtils.isNotBlank(ip) && ip.matches(REGX_IP);
     }
@@ -296,7 +296,7 @@ public class IpUtils
     /**
      * 是否为IP，或 *为间隔的通配符地址
      */
-    public static boolean isIpWildCard(String ip)
+    static boolean isIpWildCard(String ip)
     {
         return StringUtils.isNotBlank(ip) && ip.matches(REGX_IP_WILDCARD);
     }
@@ -304,7 +304,7 @@ public class IpUtils
     /**
      * 检测参数是否在ip通配符里
      */
-    public static boolean ipIsInWildCardNoCheck(String ipWildCard, String ip)
+    static boolean ipIsInWildCardNoCheck(String ipWildCard, String ip)
     {
         String[] s1 = ipWildCard.split("\\.");
         String[] s2 = ip.split("\\.");
@@ -324,7 +324,7 @@ public class IpUtils
     /**
      * 是否为特定格式如:“10.10.10.1-10.10.10.99”的ip段字符串
      */
-    public static boolean isIPSegment(String ipSeg)
+    static boolean isIPSegment(String ipSeg)
     {
         return StringUtils.isNotBlank(ipSeg) && ipSeg.matches(REGX_IP_SEG);
     }
@@ -332,7 +332,7 @@ public class IpUtils
     /**
      * 判断ip是否在指定网段中
      */
-    public static boolean ipIsInNetNoCheck(String iparea, String ip)
+    static boolean ipIsInNetNoCheck(String iparea, String ip)
     {
         int idx = iparea.indexOf('-');
         String[] sips = iparea.substring(0, idx).split("\\.");

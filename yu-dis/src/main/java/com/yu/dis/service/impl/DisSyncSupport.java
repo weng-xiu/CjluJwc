@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.dis.domain.DisDataExchangeLog;
 import com.yu.dis.domain.DisSyncTask;
 import com.yu.dis.mapper.DisDataExchangeLogMapper;

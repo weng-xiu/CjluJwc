@@ -12,8 +12,8 @@ import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Service;
 
 import com.yu.common.core.domain.entity.SysUser;
-import com.yu.common.utils.DateUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.date.DateUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysNotifyLog;
 import com.yu.system.mapper.SysNotifyLogMapper;

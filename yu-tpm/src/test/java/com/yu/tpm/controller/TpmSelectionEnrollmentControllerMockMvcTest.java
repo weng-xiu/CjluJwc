@@ -28,8 +28,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.common.core.domain.AjaxResult;
-import com.yu.framework.cache.DistributedLock;
+import com.yu.common.core.domain.response.AjaxResult;
+import com.yu.common.core.cache.DistributedLock;
 import com.yu.tpm.domain.TpmLotteryTask;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.service.ITpmLotteryTaskService;

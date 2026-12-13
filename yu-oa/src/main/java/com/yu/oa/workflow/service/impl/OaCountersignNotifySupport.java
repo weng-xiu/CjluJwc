@@ -6,7 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.oa.workflow.service.IOaCountersignService;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.notify.MessagePushedEvent;

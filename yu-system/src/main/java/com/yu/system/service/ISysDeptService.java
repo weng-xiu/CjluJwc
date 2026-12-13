@@ -1,7 +1,7 @@
 package com.yu.system.service;
 
 import java.util.List;
-import com.yu.common.core.domain.TreeSelect;
+import com.yu.common.core.domain.model.TreeSelect;
 import com.yu.common.core.domain.entity.SysDept;
 
 /**

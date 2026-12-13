@@ -29,7 +29,7 @@ public class CronUtils
      * @param cronExpression Cron表达式
      * @return String 无效时返回表达式错误描述,如果有效返回null
      */
-    public static String getInvalidMessage(String cronExpression)
+    static String getInvalidMessage(String cronExpression)
     {
         try
         {

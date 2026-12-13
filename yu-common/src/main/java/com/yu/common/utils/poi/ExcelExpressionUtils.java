@@ -1,7 +1,7 @@
 package com.yu.common.utils.poi;
 
-import com.yu.common.utils.DictUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.dict.DictUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * Excel 值翻译工具（A-9：从 {@link ExcelUtil} 拆出的无状态转换逻辑）。

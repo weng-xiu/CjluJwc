@@ -40,7 +40,7 @@ import com.yu.common.core.domain.entity.SysRole;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.redis.RedisCache;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.brm.domain.BrmTeacher;
 import com.yu.brm.service.IBrmTeacherService;
 import com.yu.system.domain.SysPost;

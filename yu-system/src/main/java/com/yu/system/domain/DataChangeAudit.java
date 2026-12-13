@@ -5,7 +5,7 @@ import java.util.Date;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.yu.common.annotation.Excel;
 import com.yu.common.annotation.Excel.ColumnType;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 
 /**
  * 字段级数据变更流水对象 data_change_audit（K1 合规③）。

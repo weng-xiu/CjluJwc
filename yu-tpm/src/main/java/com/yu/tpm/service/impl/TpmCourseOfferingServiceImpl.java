@@ -8,9 +8,9 @@ import java.util.Map;
 import java.util.Set;
 import com.yu.common.annotation.DataScope;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.DateUtils;
-import com.yu.common.utils.SecurityUtils;
-import com.yu.framework.config.CacheConfig;
+import com.yu.common.utils.date.DateUtils;
+import com.yu.common.utils.security.SecurityUtils;
+import com.yu.common.constant.CacheConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.annotation.CacheEvict;
@@ -58,7 +58,7 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
     private int defaultCapacity;
 
     @Override
-    @Cacheable(cacheNames = CacheConfig.CACHE_COURSE_OFFERING, key = "#offeringId", unless = "#result == null")
+    @Cacheable(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, key = "#offeringId", unless = "#result == null")
     public TpmCourseOffering selectTpmCourseOfferingByOfferingId(Long offeringId)
     {
         return tpmCourseOfferingMapper.selectTpmCourseOfferingByOfferingId(offeringId);
@@ -79,7 +79,7 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(cacheNames = CacheConfig.CACHE_COURSE_OFFERING, allEntries = true)
+    @CacheEvict(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, allEntries = true)
     @Override
     public int insertTpmCourseOffering(TpmCourseOffering tpmCourseOffering)
     {
@@ -88,7 +88,7 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(cacheNames = CacheConfig.CACHE_COURSE_OFFERING, allEntries = true)
+    @CacheEvict(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, allEntries = true)
     @Override
     public int updateTpmCourseOffering(TpmCourseOffering tpmCourseOffering)
     {
@@ -114,7 +114,7 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(cacheNames = CacheConfig.CACHE_COURSE_OFFERING, allEntries = true)
+    @CacheEvict(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, allEntries = true)
     @Override
     public int deleteTpmCourseOfferingByOfferingId(Long offeringId)
     {
@@ -123,7 +123,7 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(cacheNames = CacheConfig.CACHE_COURSE_OFFERING, allEntries = true)
+    @CacheEvict(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, allEntries = true)
     @Override
     public int deleteTpmCourseOfferingByOfferingIds(Long[] offeringIds)
     {
@@ -138,7 +138,7 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(cacheNames = CacheConfig.CACHE_COURSE_OFFERING, allEntries = true)
+    @CacheEvict(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, allEntries = true)
     @Override
     public int confirmOffering(Long offeringId)
     {
@@ -150,7 +150,7 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(cacheNames = CacheConfig.CACHE_COURSE_OFFERING, allEntries = true)
+    @CacheEvict(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, allEntries = true)
     @Override
     public int cancelOffering(Long offeringId)
     {
@@ -162,7 +162,7 @@ public class TpmCourseOfferingServiceImpl implements ITpmCourseOfferingService
     }
 
     @Transactional(rollbackFor = Exception.class)
-    @CacheEvict(cacheNames = CacheConfig.CACHE_COURSE_OFFERING, allEntries = true)
+    @CacheEvict(cacheNames = CacheConstants.CACHE_COURSE_OFFERING, allEntries = true)
     @Override
     public Map<String, Object> batchGenerateOfferings(BatchOfferingRequest request)
     {

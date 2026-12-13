@@ -28,8 +28,8 @@ import org.slf4j.LoggerFactory;
 import com.yu.common.annotation.Excel;
 import com.yu.common.annotation.Excel.ColumnType;
 import com.yu.common.core.text.Convert;
-import com.yu.common.utils.DictUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.dict.DictUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.file.ImageUtils;
 
 /**

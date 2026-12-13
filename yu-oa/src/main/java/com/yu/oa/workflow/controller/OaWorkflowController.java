@@ -27,10 +27,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
-import com.yu.common.core.domain.AjaxResult;
+import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.oa.workflow.domain.OaCountersignItem;
 import com.yu.oa.workflow.service.IOaCountersignService;
 import com.yu.oa.workflow.service.IOaProcessDiagramService;

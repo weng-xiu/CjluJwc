@@ -32,7 +32,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.yu.common.core.domain.entity.SysDictData;
 import com.yu.common.core.domain.entity.SysDictType;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.DictUtils;
+import com.yu.common.utils.dict.DictUtils;
 import com.yu.system.mapper.SysDictDataMapper;
 import com.yu.system.mapper.SysDictTypeMapper;
 

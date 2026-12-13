@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 
-import com.yu.framework.cache.DistributedLock;
+import com.yu.common.core.cache.DistributedLock;
 import com.yu.tpm.domain.TpmLotteryTask;
 import com.yu.tpm.service.ITpmLotteryTaskService;
 import com.yu.tpm.service.ITpmSelectionEnrollmentService;

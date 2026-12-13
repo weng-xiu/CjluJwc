@@ -143,13 +143,13 @@
       "reason": "内部构造查询对象，无外部输入（params 由本方法 new 出，不来自请求绑定）"
     },
     {
-      "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/TpmSelectionEnrollmentServiceImpl.java",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/SelectionSuggestionSupport.java",
       "method": "getAlternativeCourses",
       "stmt": "selectTpmCourseOfferingList",
       "reason": "内部构造查询对象，无外部输入（params 由本方法 new 出，不来自请求绑定）"
     },
     {
-      "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/TpmTrainingPlanServiceImpl.java",
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/TpmPlanVersionSupport.java",
       "method": "maxVersionOfSiblings",
       "stmt": "selectTpmTrainingPlanList",
       "reason": "内部构造查询对象，无外部输入（params 由本方法 new 出，不来自请求绑定）"

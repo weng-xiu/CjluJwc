@@ -3,7 +3,7 @@ package com.yu.system.mapper;
 import java.util.Date;
 import java.util.List;
 import org.apache.ibatis.annotations.Param;
-import com.yu.system.domain.SysOperLog;
+import com.yu.common.core.domain.entity.SysOperLog;
 
 /**
  * 操作日志 数据层

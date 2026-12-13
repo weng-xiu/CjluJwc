@@ -1,5 +1,7 @@
 package com.yu.system.service.impl;
 
+import com.yu.common.spi.auth.MenuPermissionQuery;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -12,13 +14,13 @@ import org.springframework.transaction.annotation.Transactional;
 import com.yu.common.constant.Constants;
 import com.yu.common.constant.MenuConstants;
 import com.yu.common.constant.UserConstants;
-import com.yu.common.core.domain.TreeSelect;
+import com.yu.common.core.domain.model.TreeSelect;
 import com.yu.common.core.domain.entity.SysMenu;
 import com.yu.common.core.domain.entity.SysRole;
 import com.yu.common.core.text.Convert;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.SecurityUtils;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.security.SecurityUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.system.domain.vo.RouterVo;
 import com.yu.system.mapper.SysMenuMapper;
 import com.yu.system.mapper.SysRoleMapper;
@@ -31,7 +33,7 @@ import com.yu.system.service.ISysMenuService;
  * @author ruoyi
  */
 @Service
-public class SysMenuServiceImpl implements ISysMenuService
+public class SysMenuServiceImpl implements ISysMenuService, MenuPermissionQuery
 {
     private static final Logger log = LoggerFactory.getLogger(SysMenuServiceImpl.class);
 

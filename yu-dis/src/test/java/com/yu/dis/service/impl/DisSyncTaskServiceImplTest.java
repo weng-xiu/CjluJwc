@@ -48,7 +48,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.dis.domain.DisDataExchangeLog;
 import com.yu.dis.domain.DisExternalSystem;
 import com.yu.dis.domain.DisFieldMapping;

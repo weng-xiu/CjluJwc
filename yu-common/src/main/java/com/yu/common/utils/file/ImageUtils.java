@@ -11,7 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import com.yu.common.config.RuoYiConfig;
 import com.yu.common.constant.Constants;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 图片处理工具类
@@ -40,7 +40,7 @@ public class ImageUtils
         }
     }
 
-    public static InputStream getFile(String imagePath)
+    static InputStream getFile(String imagePath)
     {
         try
         {
@@ -61,7 +61,7 @@ public class ImageUtils
      * @param url 地址
      * @return 字节数据
      */
-    public static byte[] readFile(String url)
+    static byte[] readFile(String url)
     {
         InputStream in = null;
         try

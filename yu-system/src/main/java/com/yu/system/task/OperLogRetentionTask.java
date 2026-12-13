@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import com.yu.common.utils.DateUtils;
+import com.yu.common.utils.date.DateUtils;
 import com.yu.system.service.ISysOperLogService;
 
 /**

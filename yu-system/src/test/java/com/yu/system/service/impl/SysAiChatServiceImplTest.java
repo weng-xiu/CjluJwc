@@ -31,7 +31,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.yu.common.core.domain.entity.SysRole;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.system.ai.AiAnswer;
 import com.yu.system.ai.AiContentModerator;
 import com.yu.system.ai.AiKnowledgeHit;

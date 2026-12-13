@@ -38,7 +38,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.github.pagehelper.PageHelper;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.generator.config.GenConfig;
 import com.yu.generator.domain.GenTable;
 import com.yu.generator.domain.GenTableColumn;

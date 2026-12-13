@@ -29,8 +29,8 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.mock.web.MockHttpServletResponse;
 
 import com.yu.common.config.RuoYiConfig;
-import com.yu.common.core.domain.AjaxResult;
-import com.yu.common.utils.DateUtils;
+import com.yu.common.core.domain.response.AjaxResult;
+import com.yu.common.utils.date.DateUtils;
 import com.yu.common.utils.poi.ExcelUtilFixtures.Detail;
 import com.yu.common.utils.poi.ExcelUtilFixtures.ExportVo;
 import com.yu.common.utils.poi.ExcelUtilFixtures.Nested;

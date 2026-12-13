@@ -19,7 +19,7 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.yu.common.core.domain.entity.SysDictData;
-import com.yu.common.utils.DictUtils;
+import com.yu.common.utils.dict.DictUtils;
 import com.yu.system.mapper.SysDictDataMapper;
 
 /**

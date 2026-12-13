@@ -5,8 +5,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import org.apache.commons.lang3.ArrayUtils;
 import com.yu.common.constant.GenConstants;
-import com.yu.common.core.domain.BaseEntity;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.core.domain.base.BaseEntity;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 业务表 gen_table

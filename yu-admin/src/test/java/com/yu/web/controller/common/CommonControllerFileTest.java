@@ -31,8 +31,8 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.yu.common.config.RuoYiConfig;
-import com.yu.common.core.domain.AjaxResult;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.core.domain.response.AjaxResult;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.file.DownloadOwnershipRegistry;
 import com.yu.framework.config.ServerConfig;
 

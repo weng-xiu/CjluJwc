@@ -34,7 +34,7 @@ import com.yu.brm.mapper.BrmClassMapper;
 import com.yu.brm.mapper.BrmTeacherMapper;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.system.domain.SysTeacherLink;
 import com.yu.system.domain.SysUserRole;
 import com.yu.system.mapper.SysStudentMapper;

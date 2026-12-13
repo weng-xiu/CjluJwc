@@ -7,7 +7,7 @@ import org.apache.commons.lang3.builder.ToStringStyle;
 import com.yu.common.annotation.Excel;
 import com.yu.common.annotation.Excel.ColumnType;
 import com.yu.common.constant.UserConstants;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 
 /**
  * 字典数据表 sys_dict_data

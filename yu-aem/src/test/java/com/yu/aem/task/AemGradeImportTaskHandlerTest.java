@@ -33,7 +33,7 @@ import com.yu.aem.service.IAemGradeRecordService;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.office.OfficeTaskContext;
 import com.yu.common.office.OfficeTaskResult;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 
 /**
  * 成绩异步导入处理器测试：复用 Excel 解析和同步 importGrade 事务口径。

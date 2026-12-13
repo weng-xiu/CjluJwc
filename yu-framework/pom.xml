@@ -16,10 +16,12 @@
              下限按「实测 − 2 点」取 0.13；G5/V6.34 补测验证码文本、FastJson2 序列化器、
              选课削峰/选课缓存、三处上下文持有者与登录密码校验后，干净全量实测 26.19%（380/1451），下限上调至 0.24；
              G5/V6.38 补测全局异常兜底、权限表达式、重复提交拦截、验证码/过滤器配置、数据权限切面与限流切面后，
-             干净全量实测 44.45%（645/1451），下限上调至 0.42 -->
-        <jacoco.line.minimum>0.42</jacoco.line.minimum>
-        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 72/468=15.38%，实测减 2 点取 0.13；G5/V6.34 补测后实测 24.57%（115/468），下限上调至 0.22；G5/V6.38 补测后实测 47.22%（221/468），下限上调至 0.45） -->
-        <jacoco.branch.minimum>0.45</jacoco.branch.minimum>
+             干净全量实测 44.45%（645/1451），下限上调至 0.42；A-2/V6.99 三个缓存类（DistributedLock /
+             SelectionCacheManager / SelectionAdmission）下沉 yu-common 后，干净全量实测 40.78%（542/1329），
+             分母随类迁出缩小，下限按「实测 − 2 点」调整为 0.38 -->
+        <jacoco.line.minimum>0.38</jacoco.line.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 72/468=15.38%，实测减 2 点取 0.13；G5/V6.34 补测后实测 24.57%（115/468），下限上调至 0.22；G5/V6.38 补测后实测 47.22%（221/468），下限上调至 0.45；A-2/V6.99 缓存类下沉后实测 44.63%（191/428），下限调整为 0.42） -->
+        <jacoco.branch.minimum>0.42</jacoco.branch.minimum>
     </properties>
 
     <description>
@@ -71,10 +73,10 @@
             <artifactId>oshi-core</artifactId>
         </dependency>
 
-        <!-- 系统模块-->
+        <!-- 公共模块（SPI 与通用能力） -->
         <dependency>
             <groupId>com.yu</groupId>
-            <artifactId>yu-system</artifactId>
+            <artifactId>yu-common</artifactId>
         </dependency>
 
         <!-- 单元测试（JUnit5 + Mockito + spring-test MockHttpServletRequest/MockEnvironment）

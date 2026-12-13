@@ -2,7 +2,7 @@ package com.yu.system.service;
 
 import java.util.Date;
 import java.util.List;
-import com.yu.system.domain.SysOperLog;
+import com.yu.common.core.domain.entity.SysOperLog;
 
 /**
  * 操作日志 服务层

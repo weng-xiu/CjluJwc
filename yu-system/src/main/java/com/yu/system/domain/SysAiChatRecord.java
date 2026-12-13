@@ -1,7 +1,7 @@
 package com.yu.system.domain;
 
 import com.yu.common.annotation.Excel;
-import com.yu.common.core.domain.BaseEntity;
+import com.yu.common.core.domain.base.BaseEntity;
 
 /**
  * AI问答留痕记录 sys_ai_chat_record（Phase34 AI应用试点）

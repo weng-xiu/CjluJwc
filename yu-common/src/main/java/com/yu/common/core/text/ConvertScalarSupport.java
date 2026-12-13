@@ -1,6 +1,6 @@
 package com.yu.common.core.text;
 
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 字符串/字符/布尔/枚举转换（A-9：从 {@link Convert} 拆出）。

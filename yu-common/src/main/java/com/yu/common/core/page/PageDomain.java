@@ -1,6 +1,6 @@
 package com.yu.common.core.page;
 
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 
 /**
  * 分页数据

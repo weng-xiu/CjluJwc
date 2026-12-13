@@ -3,7 +3,7 @@ package com.yu.generator.util;
 import java.util.Arrays;
 import org.apache.commons.lang3.RegExUtils;
 import com.yu.common.constant.GenConstants;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.generator.config.GenConfig;
 import com.yu.generator.domain.GenTable;
 import com.yu.generator.domain.GenTableColumn;
@@ -137,7 +137,7 @@ public class GenUtils
      * @param targetValue 值
      * @return 是否包含
      */
-    public static boolean arraysContains(String[] arr, String targetValue)
+    static boolean arraysContains(String[] arr, String targetValue)
     {
         return Arrays.asList(arr).contains(targetValue);
     }
@@ -148,7 +148,7 @@ public class GenUtils
      * @param packageName 包名
      * @return 模块名
      */
-    public static String getModuleName(String packageName)
+    static String getModuleName(String packageName)
     {
         int lastIndex = packageName.lastIndexOf(".");
         int nameLength = packageName.length();
@@ -161,7 +161,7 @@ public class GenUtils
      * @param tableName 表名
      * @return 业务名
      */
-    public static String getBusinessName(String tableName)
+    static String getBusinessName(String tableName)
     {
         int lastIndex = tableName.lastIndexOf("_");
         int nameLength = tableName.length();
@@ -174,7 +174,7 @@ public class GenUtils
      * @param tableName 表名称
      * @return 类名
      */
-    public static String convertClassName(String tableName)
+    static String convertClassName(String tableName)
     {
         boolean autoRemovePre = GenConfig.getAutoRemovePre();
         String tablePrefix = GenConfig.getTablePrefix();
@@ -193,7 +193,7 @@ public class GenUtils
      * @param searchList 替换列表
      * @return
      */
-    public static String replaceFirst(String replacementm, String[] searchList)
+    static String replaceFirst(String replacementm, String[] searchList)
     {
         String text = replacementm;
         for (String searchString : searchList)
@@ -213,7 +213,7 @@ public class GenUtils
      * @param text 需要被替换的名字
      * @return 替换后的名字
      */
-    public static String replaceText(String text)
+    static String replaceText(String text)
     {
         return RegExUtils.replaceAll(text, "(?:表|若依)", "");
     }
@@ -224,7 +224,7 @@ public class GenUtils
      * @param columnType 列类型
      * @return 截取后的列类型
      */
-    public static String getDbType(String columnType)
+    static String getDbType(String columnType)
     {
         if (StringUtils.indexOf(columnType, "(") > 0)
         {
@@ -247,7 +247,7 @@ public class GenUtils
      * @param columnType 列类型
      * @return 字段长度；无法解析时返回 0
      */
-    public static Integer getColumnLength(String columnType)
+    static Integer getColumnLength(String columnType)
     {
         if (StringUtils.indexOf(columnType, "(") > 0)
         {

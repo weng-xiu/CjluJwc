@@ -10,9 +10,9 @@ import com.yu.common.constant.Constants;
 import com.yu.common.constant.UserConstants;
 import com.yu.common.core.domain.entity.SysRole;
 import com.yu.common.core.domain.entity.SysUser;
-import com.yu.common.utils.StringUtils;
-import com.yu.system.service.ISysMenuService;
-import com.yu.system.service.ISysRoleService;
+import com.yu.common.utils.text.StringUtils;
+import com.yu.common.spi.auth.MenuPermissionQuery;
+import com.yu.common.spi.auth.RolePermissionQuery;
 
 /**
  * 用户权限处理
@@ -23,10 +23,10 @@ import com.yu.system.service.ISysRoleService;
 public class SysPermissionService
 {
     @Autowired
-    private ISysRoleService roleService;
+    private RolePermissionQuery roleService;
 
     @Autowired
-    private ISysMenuService menuService;
+    private MenuPermissionQuery menuService;
 
     /**
      * 获取角色数据权限

@@ -250,7 +250,7 @@ class GenTableServiceImplBranchTest
         column.setTableId(1L);
         column.setColumnName(columnName);
         column.setColumnType(columnType);
-        column.setJavaField(com.yu.common.utils.StringUtils.toCamelCase(columnName));
+        column.setJavaField(com.yu.common.utils.text.StringUtils.toCamelCase(columnName));
         column.setJavaType(GenConstants.TYPE_STRING);
         column.setIsInsert(GenConstants.REQUIRE);
         return column;

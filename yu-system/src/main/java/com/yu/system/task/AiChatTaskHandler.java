@@ -8,7 +8,7 @@ import com.yu.common.exception.ServiceException;
 import com.yu.common.office.OfficeTaskContext;
 import com.yu.common.office.OfficeTaskHandler;
 import com.yu.common.office.OfficeTaskResult;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.system.ai.AiAnswer;
 import com.yu.system.ai.AiChatTaskRequest;
 import com.yu.system.service.ISysAiChatService;

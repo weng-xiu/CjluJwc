@@ -3,7 +3,7 @@ package com.yu.system.service.impl;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import com.yu.common.utils.DateUtils;
+import com.yu.common.utils.date.DateUtils;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.mapper.SysMessageMapper;
 import com.yu.system.service.ISysMessageService;

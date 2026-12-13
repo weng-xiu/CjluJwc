@@ -36,7 +36,7 @@ function arg(name, fallback) {
 const SCAN_ROOT = path.resolve(arg('--paths', ROOT));
 const BASELINE_PATH = path.resolve(arg('--baseline', path.join(ROOT, 'db', 'sql-inject-baseline.json')));
 const BASE_ENTITY_PATH = path.resolve(
-  arg('--base-entity', path.join(SCAN_ROOT, 'yu-common/src/main/java/com/yu/common/core/domain/BaseEntity.java')),
+  arg('--base-entity', path.join(SCAN_ROOT, 'yu-common/src/main/java/com/yu/common/core/domain/base/BaseEntity.java')),
 );
 
 function walk(dir, out) {
@@ -168,7 +168,7 @@ function mapperCallers(stmtNames) {
         let m;
         while ((m = re.exec(src)) !== null) {
           const before = src.slice(0, m.index);
-          const sigs = [...before.matchAll(/(public|private|protected)\s+[\w<>\[\],.\s]+?\s+(\w+)\s*\([^)]*\)\s*(throws [\w,\s.]+)?\s*\{/g)];
+          const sigs = [...before.matchAll(/(?:(?:public|private|protected|static)\s+)+[\w<>\[\],.\s]+?\s+(\w+)\s*\([^)]*\)\s*(throws [\w,\s.]+)?\s*\{/g)];
           const sig = sigs[sigs.length - 1];
           const annoBlock = sig ? annotationBlockBefore(src, sig.index) : '';
           // 本层显式置空（applyDataScope("")）同样算受控：它是可验证的、写死在代码里的，
@@ -177,7 +177,7 @@ function mapperCallers(stmtNames) {
           const explicit = /applyDataScope\s*\(/.test(body);
           rows.push({
             file: rel(file),
-            method: sig ? sig[2] : '?',
+            method: sig ? sig[1] : '?',
             stmt,
             explicit,
             hasScope: /@(?:com\.yu\.common\.annotation\.)?DataScope\b/.test(annoBlock) || explicit,

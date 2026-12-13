@@ -25,7 +25,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.yu.common.utils.DateUtils;
+import com.yu.common.utils.date.DateUtils;
 
 /**
  * G5：{@link ExcelUtil} 里「不碰 IO 也能验证」的那部分契约。

@@ -7,7 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 
 import com.yu.common.core.domain.entity.SysUser;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.sam.domain.SamStatusChange;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;

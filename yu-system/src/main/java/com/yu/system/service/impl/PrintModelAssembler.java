@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.system.mapper.SysPrintDataMapper;
 import com.yu.system.service.ISysConfigService;
 

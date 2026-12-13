@@ -44,7 +44,7 @@ import com.yu.common.office.OfficeTaskHandlerRegistry;
 import com.yu.common.office.OfficeTaskPrincipal;
 import com.yu.common.office.OfficeTaskResult;
 import com.yu.common.office.OfficeTaskStore;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 
 /**
  * 异步任务执行器测试：条件抢占、安全上下文还原、进度与失败终态。

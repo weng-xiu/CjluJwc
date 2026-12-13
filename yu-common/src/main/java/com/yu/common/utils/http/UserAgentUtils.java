@@ -2,7 +2,7 @@ package com.yu.common.utils.http;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import nl.basjes.parse.useragent.UserAgent;
 import nl.basjes.parse.useragent.UserAgentAnalyzer;
 

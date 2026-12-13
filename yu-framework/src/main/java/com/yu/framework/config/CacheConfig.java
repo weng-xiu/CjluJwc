@@ -12,6 +12,8 @@ import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 
+import com.yu.common.constant.CacheConstants;
+
 /**
  * A3：Spring Cache 抽象 + Redis 落地配置。
  *
@@ -32,15 +34,6 @@ public class CacheConfig
     /** 缓存键统一前缀，隔离 Spring Cache 与业务直连 Redis 键，避免误清理 */
     private static final String CACHE_KEY_PREFIX = "cache:";
 
-    /** current_semester：当前学期，全年仅切换约两次，读多写极少，TTL 10 分钟 */
-    public static final String CACHE_CURRENT_SEMESTER = "current_semester";
-
-    /** student_schedule：学生课表，门户高频读；受选课/排课/开课三方影响，用短 TTL 120s 自愈 */
-    public static final String CACHE_STUDENT_SCHEDULE = "student_schedule";
-
-    /** course_offering：开课单条读（选课/抽签/改选反复按 id 命中 maxStudents）；容量下调走 update 会主动失效，叠加短 TTL 120s 自愈 */
-    public static final String CACHE_COURSE_OFFERING = "course_offering";
-
     /** 默认 TTL：未显式登记的缓存名用此值，防止无界缓存 */
     private static final Duration DEFAULT_TTL = Duration.ofMinutes(5);
 
@@ -58,9 +51,9 @@ public class CacheConfig
                 .disableCachingNullValues();
 
         Map<String, RedisCacheConfiguration> perCache = new HashMap<>();
-        perCache.put(CACHE_CURRENT_SEMESTER, base.entryTtl(Duration.ofMinutes(10)));
-        perCache.put(CACHE_STUDENT_SCHEDULE, base.entryTtl(Duration.ofSeconds(120)));
-        perCache.put(CACHE_COURSE_OFFERING, base.entryTtl(Duration.ofSeconds(120)));
+        perCache.put(CacheConstants.CACHE_CURRENT_SEMESTER, base.entryTtl(Duration.ofMinutes(10)));
+        perCache.put(CacheConstants.CACHE_STUDENT_SCHEDULE, base.entryTtl(Duration.ofSeconds(120)));
+        perCache.put(CacheConstants.CACHE_COURSE_OFFERING, base.entryTtl(Duration.ofSeconds(120)));
 
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(base)

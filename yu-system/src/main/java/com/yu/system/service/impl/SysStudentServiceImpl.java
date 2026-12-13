@@ -13,7 +13,7 @@ import com.yu.common.constant.UserConstants;
 import com.yu.common.core.redis.RedisCache;
 import com.yu.common.enums.StudentStatus;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.StringUtils;
+import com.yu.common.utils.text.StringUtils;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.system.domain.SysStudent;
 import com.yu.system.mapper.SysStudentMapper;

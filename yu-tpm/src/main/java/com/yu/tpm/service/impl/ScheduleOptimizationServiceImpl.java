@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.yu.brm.mapper.BrmClassroomMapper;
 import com.yu.common.exception.ServiceException;
-import com.yu.common.utils.DateUtils;
+import com.yu.common.utils.date.DateUtils;
 import com.yu.tpm.domain.TpmSchedule;
 import com.yu.tpm.domain.dto.AvailableClassroom;
 import com.yu.tpm.domain.dto.ScheduleConflict;

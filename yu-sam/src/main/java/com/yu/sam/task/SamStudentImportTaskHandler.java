@@ -14,7 +14,7 @@ import com.yu.common.exception.ServiceException;
 import com.yu.common.office.OfficeTaskContext;
 import com.yu.common.office.OfficeTaskHandler;
 import com.yu.common.office.OfficeTaskResult;
-import com.yu.common.utils.SecurityUtils;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.domain.SamStudentImportResult;
