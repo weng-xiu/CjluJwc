@@ -6,8 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
-import com.yu.system.service.ISysMessageService;
-import com.yu.system.service.ISysTodoService;
+import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.service.impl.SysTodoServiceImpl;
 
 /**
  * 通知事件处理器（A2 事件驱动最小版）。
@@ -28,10 +28,10 @@ public class NotificationEventHandler
     private static final Logger log = LoggerFactory.getLogger(NotificationEventHandler.class);
 
     @Autowired
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @Autowired
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onTodoPushed(TodoPushedEvent event)

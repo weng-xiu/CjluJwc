@@ -36,7 +36,7 @@ import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.sam.domain.SamWarningAssist;
 import com.yu.sam.domain.SamWarningAssistRecord;
-import com.yu.sam.service.ISamWarningAssistService;
+import com.yu.sam.service.impl.SamWarningAssistServiceImpl;
 
 /**
  * 预警帮扶任务接口层测试（Q1 第十六批：MockMvc standalone，覆盖 yu-sam S6 帮扶闭环控制器）。
@@ -51,7 +51,7 @@ import com.yu.sam.service.ISamWarningAssistService;
 class SamWarningAssistControllerMockMvcTest {
 
     @Mock
-    private ISamWarningAssistService samWarningAssistService;
+    private SamWarningAssistServiceImpl samWarningAssistService;
 
     @InjectMocks
     private SamWarningAssistController controller;

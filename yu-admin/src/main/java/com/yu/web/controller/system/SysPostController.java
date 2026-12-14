@@ -20,7 +20,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.system.domain.SysPost;
-import com.yu.system.service.ISysPostService;
+import com.yu.system.service.impl.SysPostServiceImpl;
 
 /**
  * 岗位信息操作处理
@@ -32,7 +32,7 @@ import com.yu.system.service.ISysPostService;
 public class SysPostController extends BaseController
 {
     @Autowired
-    private ISysPostService postService;
+    private SysPostServiceImpl postService;
 
     /**
      * 获取岗位列表

@@ -17,10 +17,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.yu.sam.mapper.SamGraduationReviewMapper;
 import com.yu.sam.mapper.SamWarningDataMapper;
 import com.yu.sam.domain.SamGraduationReview;
-import com.yu.sam.service.ISamGraduationReviewService;
 
 @Service
-public class SamGraduationReviewServiceImpl implements ISamGraduationReviewService
+public class SamGraduationReviewServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SamGraduationReviewServiceImpl.class);
 
@@ -37,20 +36,14 @@ public class SamGraduationReviewServiceImpl implements ISamGraduationReviewServi
     @Value("${sam.review.usePlanCredit:false}")
     private boolean usePlanCredit;
 
-    @Override
     public SamGraduationReview selectSamGraduationReviewByReviewId(Long reviewId) { return samGraduationReviewMapper.selectSamGraduationReviewByReviewId(reviewId); }
-    @Override
     public List<SamGraduationReview> selectSamGraduationReviewList(SamGraduationReview samGraduationReview) { return samGraduationReviewMapper.selectSamGraduationReviewList(samGraduationReview); }
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSamGraduationReview(SamGraduationReview samGraduationReview) { samGraduationReview.setCreateTime(DateUtils.getNowDate()); return samGraduationReviewMapper.insertSamGraduationReview(samGraduationReview); }
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSamGraduationReview(SamGraduationReview samGraduationReview) { samGraduationReview.setUpdateTime(DateUtils.getNowDate()); return samGraduationReviewMapper.updateSamGraduationReview(samGraduationReview); }
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamGraduationReviewByReviewId(Long reviewId) { return samGraduationReviewMapper.deleteSamGraduationReviewByReviewId(reviewId); }
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamGraduationReviewByReviewIds(Long[] reviewIds) { return samGraduationReviewMapper.deleteSamGraduationReviewByReviewIds(reviewIds); }
 
@@ -65,7 +58,6 @@ public class SamGraduationReviewServiceImpl implements ISamGraduationReviewServi
      *   <li>英语/体育采用课程属性标记（course_category=FOREIGN_LANGUAGE/PE）判定，属性未完成治理时降级为课程名关键字，两者均无该门课程时视为无该项要求（合格）。</li>
      * </ul>
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public SamGraduationReview autoReview(Long studentId)
     {
@@ -161,7 +153,6 @@ public class SamGraduationReviewServiceImpl implements ISamGraduationReviewServi
      * @param snapshotId 方案版本快照ID
      * @return 审核结果（已落库）
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public SamGraduationReview autoReviewBySnapshot(Long studentId, Long snapshotId)
     {
@@ -255,7 +246,6 @@ public class SamGraduationReviewServiceImpl implements ISamGraduationReviewServi
     /**
      * F2 按版复核联动：委托跨模块查询，返回学生所属已发布方案的历史版本快照清单。
      */
-    @Override
     public List<Map<String, Object>> planSnapshotsForStudent(Long studentId)
     {
         List<Map<String, Object>> list = samWarningDataMapper.selectSnapshotsByStudent(studentId);
@@ -269,7 +259,6 @@ public class SamGraduationReviewServiceImpl implements ISamGraduationReviewServi
      * @param studentIds 学生ID列表
      * @return 汇总结果（total/passed/rejected/failList）
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> batchAutoReview(List<Long> studentIds)
     {
@@ -369,7 +358,6 @@ public class SamGraduationReviewServiceImpl implements ISamGraduationReviewServi
      * 复用 S1/S2 的判定口径，但产出结构化的分项达成明细、差距清单与预计结论，
      * 供学生门户「毕业预审」页展示；不写入 sam_graduation_review。
      */
-    @Override
     public Map<String, Object> preReview(Long studentId)
     {
         Map<String, Object> result = new LinkedHashMap<>();

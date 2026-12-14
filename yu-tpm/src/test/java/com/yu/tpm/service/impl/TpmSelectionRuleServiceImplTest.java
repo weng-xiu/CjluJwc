@@ -24,7 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.yu.common.exception.ServiceException;
 import com.yu.sam.domain.SamStudent;
-import com.yu.sam.mapper.SamStudentMapper;
+import com.yu.sam.service.impl.SamStudentServiceImpl;
 import com.yu.tpm.domain.TpmSelectionRule;
 import com.yu.tpm.mapper.TpmSelectionEnrollmentMapper;
 import com.yu.tpm.mapper.TpmSelectionRuleMapper;
@@ -40,7 +40,7 @@ import com.yu.tpm.mapper.TpmSelectionRuleMapper;
 class TpmSelectionRuleServiceImplTest {
 
     @Mock private TpmSelectionRuleMapper tpmSelectionRuleMapper;
-    @Mock private SamStudentMapper samStudentMapper;
+    @Mock private SamStudentServiceImpl samStudentService;
     @Mock private TpmSelectionEnrollmentMapper tpmSelectionEnrollmentMapper;
 
     @InjectMocks
@@ -74,7 +74,7 @@ class TpmSelectionRuleServiceImplTest {
         List<String> v = service.validate(1L, 101L, 20L);
 
         assertTrue(v.isEmpty());
-        verify(samStudentMapper, never()).selectSamStudentByStudentId(anyLong());
+        verify(samStudentService, never()).selectSamStudentByStudentId(anyLong());
     }
 
     @Test
@@ -82,7 +82,7 @@ class TpmSelectionRuleServiceImplTest {
     void validate_blankRestrictValue_skipped() {
         when(tpmSelectionRuleMapper.selectTpmSelectionRuleList(any()))
                 .thenReturn(Arrays.asList(rule("1", "  "), rule("2", null)));
-        when(samStudentMapper.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
+        when(samStudentService.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
 
         assertTrue(service.validate(1L, 101L, 20L).isEmpty());
     }
@@ -94,7 +94,7 @@ class TpmSelectionRuleServiceImplTest {
     void validate_majorMatched() {
         when(tpmSelectionRuleMapper.selectTpmSelectionRuleList(any()))
                 .thenReturn(Arrays.asList(rule("1", "4, 5 ,6")));
-        when(samStudentMapper.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
+        when(samStudentService.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
 
         assertTrue(service.validate(1L, 101L, 20L).isEmpty());
     }
@@ -104,7 +104,7 @@ class TpmSelectionRuleServiceImplTest {
     void validate_majorNotMatched() {
         when(tpmSelectionRuleMapper.selectTpmSelectionRuleList(any()))
                 .thenReturn(Arrays.asList(rule("1", "4,6")));
-        when(samStudentMapper.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
+        when(samStudentService.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
 
         List<String> v = service.validate(1L, 101L, 20L);
 
@@ -117,7 +117,7 @@ class TpmSelectionRuleServiceImplTest {
     void validate_studentNull_violatesRestrictedRules() {
         when(tpmSelectionRuleMapper.selectTpmSelectionRuleList(any()))
                 .thenReturn(Arrays.asList(rule("1", "4,6"), rule("2", "2023"), rule("3", "3")));
-        when(samStudentMapper.selectSamStudentByStudentId(101L)).thenReturn(null);
+        when(samStudentService.selectSamStudentByStudentId(101L)).thenReturn(null);
 
         assertEquals(3, service.validate(1L, 101L, 20L).size());
     }
@@ -129,10 +129,10 @@ class TpmSelectionRuleServiceImplTest {
     void validate_grade() {
         when(tpmSelectionRuleMapper.selectTpmSelectionRuleList(any()))
                 .thenReturn(Arrays.asList(rule("2", "2023")));
-        when(samStudentMapper.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
+        when(samStudentService.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
         assertTrue(service.validate(1L, 101L, 20L).isEmpty());
 
-        when(samStudentMapper.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2022"));
+        when(samStudentService.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2022"));
         List<String> v = service.validate(1L, 101L, 20L);
         assertEquals(1, v.size());
         assertTrue(v.get(0).contains("2023级"));
@@ -145,7 +145,7 @@ class TpmSelectionRuleServiceImplTest {
     void validate_deptNotMatched() {
         when(tpmSelectionRuleMapper.selectTpmSelectionRuleList(any()))
                 .thenReturn(Arrays.asList(rule("3", "7,8")));
-        when(samStudentMapper.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
+        when(samStudentService.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
 
         List<String> v = service.validate(1L, 101L, 20L);
 
@@ -160,7 +160,7 @@ class TpmSelectionRuleServiceImplTest {
     void validate_capacity() {
         when(tpmSelectionRuleMapper.selectTpmSelectionRuleList(any()))
                 .thenReturn(Arrays.asList(rule("4", "50")));
-        when(samStudentMapper.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
+        when(samStudentService.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
         // 旧口径（报名行 != '3'）会把落选/候补也算进来：若实现读它，49 人就会变 99 人被误判超限
         lenient().when(tpmSelectionEnrollmentMapper.selectCountByOffering(20L)).thenReturn(99);
 
@@ -179,7 +179,7 @@ class TpmSelectionRuleServiceImplTest {
     void validate_capacityInvalidNumber_skipped() {
         when(tpmSelectionRuleMapper.selectTpmSelectionRuleList(any()))
                 .thenReturn(Arrays.asList(rule("4", "abc")));
-        when(samStudentMapper.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
+        when(samStudentService.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
 
         assertTrue(service.validate(1L, 101L, 20L).isEmpty());
         verify(tpmSelectionEnrollmentMapper, never()).countEnrolledByOffering(anyLong());
@@ -192,7 +192,7 @@ class TpmSelectionRuleServiceImplTest {
     void validate_prerequisite() {
         when(tpmSelectionRuleMapper.selectTpmSelectionRuleList(any()))
                 .thenReturn(Arrays.asList(rule("5", "100,200")));
-        when(samStudentMapper.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
+        when(samStudentService.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
 
         when(tpmSelectionEnrollmentMapper.countCompletedCourses(anyLong(), anyList())).thenReturn(2);
         assertTrue(service.validate(1L, 101L, 20L).isEmpty());
@@ -208,7 +208,7 @@ class TpmSelectionRuleServiceImplTest {
     void validate_prerequisiteInvalidId_failsClosed() {
         when(tpmSelectionRuleMapper.selectTpmSelectionRuleList(any()))
                 .thenReturn(Arrays.asList(rule("5", "100,abc")));
-        when(samStudentMapper.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
+        when(samStudentService.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
 
         ServiceException ex = assertThrows(ServiceException.class,
                 () -> service.validate(1L, 101L, 20L));
@@ -225,7 +225,7 @@ class TpmSelectionRuleServiceImplTest {
                 rule("1", "4,6"),      // 专业不符
                 rule("2", "2021"),     // 年级不符
                 rule("4", "10")));     // 容量已满
-        when(samStudentMapper.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
+        when(samStudentService.selectSamStudentByStudentId(101L)).thenReturn(student(5L, 3L, "2023"));
         when(tpmSelectionEnrollmentMapper.countEnrolledByOffering(20L)).thenReturn(10);
 
         assertEquals(3, service.validate(1L, 101L, 20L).size());

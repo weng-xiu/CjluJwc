@@ -18,7 +18,6 @@ import com.yu.common.core.domain.entity.SysUser;
 import com.yu.system.domain.SysStudent;
 import com.yu.system.mapper.SysStudentMapper;
 import com.yu.system.mapper.SysUserMapper;
-import com.yu.system.service.ISysStudentService;
 
 /**
  * 学生信息 业务层处理
@@ -26,7 +25,7 @@ import com.yu.system.service.ISysStudentService;
  * @author yu
  */
 @Service
-public class SysStudentServiceImpl implements ISysStudentService
+public class SysStudentServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SysStudentServiceImpl.class);
 
@@ -45,7 +44,6 @@ public class SysStudentServiceImpl implements ISysStudentService
      * @param student 学生信息
      * @return 学生信息集合
      */
-    @Override
     @DataScope(deptAlias = "d", userAlias = "u")
     public List<SysStudent> selectStudentList(SysStudent student)
     {
@@ -58,7 +56,6 @@ public class SysStudentServiceImpl implements ISysStudentService
      * @param studentId 学生ID
      * @return 学生对象信息
      */
-    @Override
     public SysStudent selectStudentById(Long studentId)
     {
         return studentMapper.selectStudentById(studentId);
@@ -70,7 +67,6 @@ public class SysStudentServiceImpl implements ISysStudentService
      * @param userId 用户ID
      * @return 学生对象信息
      */
-    @Override
     public SysStudent selectStudentByUserId(Long userId)
     {
         return studentMapper.selectStudentByUserId(userId);
@@ -82,7 +78,6 @@ public class SysStudentServiceImpl implements ISysStudentService
      * @param studentCode 学号
      * @return 学生对象信息
      */
-    @Override
     public SysStudent selectStudentByCode(String studentCode)
     {
         return studentMapper.selectStudentByCode(studentCode);
@@ -94,7 +89,6 @@ public class SysStudentServiceImpl implements ISysStudentService
      * @param student 学生信息
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertStudent(SysStudent student)
     {
@@ -114,7 +108,6 @@ public class SysStudentServiceImpl implements ISysStudentService
      * @param student 学生信息
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateStudent(SysStudent student)
     {
@@ -138,7 +131,6 @@ public class SysStudentServiceImpl implements ISysStudentService
      * @param studentIds 需要删除的学生ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteStudentByIds(Long[] studentIds)
     {
@@ -170,7 +162,6 @@ public class SysStudentServiceImpl implements ISysStudentService
      * @param student 学生信息
      * @return 结果
      */
-    @Override
     public boolean checkStudentCodeUnique(SysStudent student)
     {
         Long studentId = StringUtils.isNull(student.getStudentId()) ? -1L : student.getStudentId();
@@ -190,7 +181,6 @@ public class SysStudentServiceImpl implements ISysStudentService
      * @param remark 备注
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int changeStudentStatus(Long studentId, String newStatus, String remark)
     {

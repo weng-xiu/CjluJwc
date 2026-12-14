@@ -18,11 +18,10 @@ import com.yu.sam.mapper.SamWarningDataMapper;
 import com.yu.sam.domain.SamDegreeReview;
 import com.yu.sam.domain.SamDegreeConfig;
 import com.yu.sam.domain.SamThesis;
-import com.yu.sam.service.ISamDegreeReviewService;
-import com.yu.sam.service.ISamDegreeConfigService;
+import com.yu.sam.service.impl.SamDegreeConfigServiceImpl;
 
 @Service
-public class SamDegreeReviewServiceImpl implements ISamDegreeReviewService
+public class SamDegreeReviewServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SamDegreeReviewServiceImpl.class);
 
@@ -38,22 +37,16 @@ public class SamDegreeReviewServiceImpl implements ISamDegreeReviewService
 
     /** S3：学位授予条件后台可配置服务（GPA、学位课程、外语、论文、学术成果）。 */
     @Autowired
-    private ISamDegreeConfigService samDegreeConfigService;
+    private SamDegreeConfigServiceImpl samDegreeConfigService;
 
-    @Override
     public SamDegreeReview selectSamDegreeReviewByReviewId(Long reviewId) { return samDegreeReviewMapper.selectSamDegreeReviewByReviewId(reviewId); }
-    @Override
     public List<SamDegreeReview> selectSamDegreeReviewList(SamDegreeReview samDegreeReview) { return samDegreeReviewMapper.selectSamDegreeReviewList(samDegreeReview); }
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSamDegreeReview(SamDegreeReview samDegreeReview) { samDegreeReview.setCreateTime(DateUtils.getNowDate()); return samDegreeReviewMapper.insertSamDegreeReview(samDegreeReview); }
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSamDegreeReview(SamDegreeReview samDegreeReview) { samDegreeReview.setUpdateTime(DateUtils.getNowDate()); return samDegreeReviewMapper.updateSamDegreeReview(samDegreeReview); }
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamDegreeReviewByReviewId(Long reviewId) { return samDegreeReviewMapper.deleteSamDegreeReviewByReviewId(reviewId); }
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamDegreeReviewByReviewIds(Long[] reviewIds) { return samDegreeReviewMapper.deleteSamDegreeReviewByReviewIds(reviewIds); }
 
@@ -62,7 +55,6 @@ public class SamDegreeReviewServiceImpl implements ISamDegreeReviewService
      * 校验条件：GPA达标、学位课程（必修）合格要求、外语课程合格要求、论文、学术成果。
      * 数据来源：跨模块查询 aem_grade_record + tpm_course_library；论文取 sam_thesis 归档结论。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public SamDegreeReview autoReview(Long studentId)
     {
@@ -72,7 +64,6 @@ public class SamDegreeReviewServiceImpl implements ISamDegreeReviewService
     /**
      * 试算学位审核结果（不落库），供学生端预审与论文模块查看分项差距使用。
      */
-    @Override
     public SamDegreeReview simulateReview(Long studentId)
     {
         return doReview(studentId, false);
@@ -174,7 +165,6 @@ public class SamDegreeReviewServiceImpl implements ISamDegreeReviewService
     /**
      * 批量自动审核学位资格（S1）。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> batchAutoReview(List<Long> studentIds)
     {

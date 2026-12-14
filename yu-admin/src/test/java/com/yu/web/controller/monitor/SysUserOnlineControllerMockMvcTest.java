@@ -31,7 +31,7 @@ import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.core.redis.RedisCache;
 import com.yu.framework.web.service.TokenService;
 import com.yu.system.domain.SysUserOnline;
-import com.yu.system.service.ISysUserOnlineService;
+import com.yu.system.service.impl.SysUserOnlineServiceImpl;
 
 /**
  * 在线用户监控接口层测试（Q1 第六批：MockMvc standalone）。
@@ -44,7 +44,7 @@ import com.yu.system.service.ISysUserOnlineService;
 class SysUserOnlineControllerMockMvcTest {
 
     @Mock
-    private ISysUserOnlineService userOnlineService;
+    private SysUserOnlineServiceImpl userOnlineService;
 
     @Mock
     private RedisCache redisCache;

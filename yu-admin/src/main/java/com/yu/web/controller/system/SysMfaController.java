@@ -21,7 +21,7 @@ import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.sign.TotpUtils;
 import com.yu.system.domain.SysUserMfa;
-import com.yu.system.service.ISysUserMfaService;
+import com.yu.system.service.impl.SysUserMfaServiceImpl;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.EncodeHintType;
 import com.google.zxing.common.BitMatrix;
@@ -46,7 +46,7 @@ public class SysMfaController
     private static final String ISSUER = "CJLU-JWC";
 
     @Autowired
-    private ISysUserMfaService mfaService;
+    private SysUserMfaServiceImpl mfaService;
 
     /**
      * 查询当前用户 MFA 状态。

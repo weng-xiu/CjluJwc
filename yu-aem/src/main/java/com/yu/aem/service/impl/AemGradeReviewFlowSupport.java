@@ -18,7 +18,7 @@ import com.yu.common.utils.date.DateUtils;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.oa.domain.OaProcessInstance;
-import com.yu.oa.mapper.OaProcessInstanceMapper;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 
 /**
@@ -134,7 +134,7 @@ final class AemGradeReviewFlowSupport
         return StringUtils.isNotEmpty(deptApproverConfig) ? deptApproverConfig : "admin";
     }
 
-    static void updateProcessInstanceStatus(OaProcessInstanceMapper mapper, String procInstId, String status)
+    static void updateProcessInstanceStatus(OaWorkflowServiceImpl workflowService, String procInstId, String status)
     {
         if (procInstId == null)
         {
@@ -142,14 +142,14 @@ final class AemGradeReviewFlowSupport
         }
         OaProcessInstance query = new OaProcessInstance();
         query.setProcInstId(procInstId);
-        List<OaProcessInstance> list = mapper.selectOaProcessInstanceList(query);
+        List<OaProcessInstance> list = workflowService.selectProcessInstanceList(query);
         if (!list.isEmpty())
         {
             OaProcessInstance instance = list.get(0);
             instance.setProcessStatus(status);
             instance.setEndTime(DateUtils.getNowDate());
             instance.setUpdateTime(DateUtils.getNowDate());
-            mapper.updateOaProcessInstance(instance);
+            workflowService.updateProcessInstance(instance);
         }
     }
 }

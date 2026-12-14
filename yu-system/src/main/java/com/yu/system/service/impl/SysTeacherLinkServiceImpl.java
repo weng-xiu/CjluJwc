@@ -16,7 +16,6 @@ import com.yu.common.utils.text.StringUtils;
 import com.yu.system.domain.SysTeacherLink;
 import com.yu.system.mapper.SysTeacherLinkMapper;
 import com.yu.system.mapper.SysUserMapper;
-import com.yu.system.service.ISysTeacherLinkService;
 
 /**
  * 教师账号关联 业务层处理
@@ -24,7 +23,7 @@ import com.yu.system.service.ISysTeacherLinkService;
  * @author yu
  */
 @Service
-public class SysTeacherLinkServiceImpl implements ISysTeacherLinkService
+public class SysTeacherLinkServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SysTeacherLinkServiceImpl.class);
 
@@ -48,7 +47,6 @@ public class SysTeacherLinkServiceImpl implements ISysTeacherLinkService
      * @param link 教师关联信息
      * @return 教师关联信息集合
      */
-    @Override
     @DataScope(deptAlias = "d")
     public List<SysTeacherLink> selectTeacherLinkList(SysTeacherLink link)
     {
@@ -61,7 +59,6 @@ public class SysTeacherLinkServiceImpl implements ISysTeacherLinkService
      * @param linkId 关联ID
      * @return 教师关联对象信息
      */
-    @Override
     public SysTeacherLink selectTeacherLinkById(Long linkId)
     {
         return teacherLinkMapper.selectTeacherLinkById(linkId);
@@ -73,7 +70,6 @@ public class SysTeacherLinkServiceImpl implements ISysTeacherLinkService
      * @param userId 用户ID
      * @return 教师关联对象信息
      */
-    @Override
     public SysTeacherLink selectTeacherLinkByUserId(Long userId)
     {
         return teacherLinkMapper.selectTeacherLinkByUserId(userId);
@@ -85,7 +81,6 @@ public class SysTeacherLinkServiceImpl implements ISysTeacherLinkService
      * @param link 教师关联信息
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertTeacherLink(SysTeacherLink link)
     {
@@ -116,7 +111,6 @@ public class SysTeacherLinkServiceImpl implements ISysTeacherLinkService
      * @param link 教师关联信息
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateTeacherLink(SysTeacherLink link)
     {
@@ -140,7 +134,6 @@ public class SysTeacherLinkServiceImpl implements ISysTeacherLinkService
      * @param linkId 关联ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteTeacherLinkById(Long linkId)
     {
@@ -170,7 +163,6 @@ public class SysTeacherLinkServiceImpl implements ISysTeacherLinkService
      * @param link 教师关联信息
      * @return 结果
      */
-    @Override
     public boolean checkUserTeacherUnique(SysTeacherLink link)
     {
         Long userId = StringUtils.isNull(link.getUserId()) ? -1L : link.getUserId();

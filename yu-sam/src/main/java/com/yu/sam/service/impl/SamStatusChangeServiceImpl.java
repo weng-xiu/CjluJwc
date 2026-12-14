@@ -14,28 +14,27 @@ import com.yu.common.annotation.BizMetric;
 import com.yu.common.utils.date.DateUtils;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.oa.domain.OaProcessInstance;
-import com.yu.oa.mapper.OaProcessInstanceMapper;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.sam.domain.SamStatusChange;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.mapper.SamLinkageMapper;
 import com.yu.sam.mapper.SamStatusChangeMapper;
 import com.yu.sam.mapper.SamStudentMapper;
-import com.yu.sam.service.ISamStatusChangeService;
 import com.yu.sam.workflow.StatusChangeApprovalHandler;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.ISysMessageService;
-import com.yu.system.service.ISysTodoService;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.service.impl.SysTodoServiceImpl;
+import com.yu.system.service.impl.SysUserServiceImpl;
 import org.springframework.context.ApplicationEventPublisher;
 
 /**
  * 学籍异动Service实现（接入Flowable多级审批+回写联动）
  */
 @Service
-public class SamStatusChangeServiceImpl implements ISamStatusChangeService
+public class SamStatusChangeServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SamStatusChangeServiceImpl.class);
 
@@ -55,37 +54,34 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
     private OaWorkflowServiceImpl oaWorkflowService;
 
     @Autowired
-    private OaProcessInstanceMapper oaProcessInstanceMapper;
+    private OaWorkflowServiceImpl oaWorkflowService;
 
     @Autowired
-    private com.yu.system.service.ISysDeptService sysDeptService;
+    private com.yu.system.service.impl.SysDeptServiceImpl sysDeptService;
 
     @Autowired
-    private ISysUserService sysUserService;
+    private SysUserServiceImpl sysUserService;
 
     @Autowired
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Autowired
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
-    @Override
     public SamStatusChange selectSamStatusChangeByChangeId(Long changeId)
     {
         return samStatusChangeMapper.selectSamStatusChangeByChangeId(changeId);
     }
 
-    @Override
     @com.yu.common.annotation.DataScope(deptAlias = "d", userAlias = "s")
     public List<SamStatusChange> selectSamStatusChangeList(SamStatusChange samStatusChange)
     {
         return samStatusChangeMapper.selectSamStatusChangeList(samStatusChange);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSamStatusChange(SamStatusChange samStatusChange)
     {
@@ -111,7 +107,6 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
         return samStatusChangeMapper.insertSamStatusChange(samStatusChange);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSamStatusChange(SamStatusChange samStatusChange)
     {
@@ -124,21 +119,18 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
         return samStatusChangeMapper.updateSamStatusChange(samStatusChange);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamStatusChangeByChangeId(Long changeId)
     {
         return samStatusChangeMapper.deleteSamStatusChangeByChangeId(changeId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamStatusChangeByChangeIds(Long[] changeIds)
     {
         return samStatusChangeMapper.deleteSamStatusChangeByChangeIds(changeIds);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int submitForApproval(Long changeId)
     {
@@ -181,7 +173,7 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
         instance.setProcessStatus("0");
         instance.setStartTime(DateUtils.getNowDate());
         instance.setCreateTime(DateUtils.getNowDate());
-        oaProcessInstanceMapper.insertOaProcessInstance(instance);
+        oaWorkflowService.insertProcessInstance(instance);
 
         // 更新异动记录
         SamStatusChange update = new SamStatusChange();
@@ -195,7 +187,6 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     @BizMetric("approval")
     public int approveChange(Long changeId, String taskId, String comment)
@@ -244,7 +235,7 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
             samStatusChangeMapper.updateSamStatusChange(update);
 
             // 更新流程实例状态
-            SamStatusChangeFlowSupport.updateProcessInstanceStatus(oaProcessInstanceMapper, change.getProcInstId(), "1");
+            SamStatusChangeFlowSupport.updateProcessInstanceStatus(oaWorkflowService, change.getProcInstId(), "1");
             // P1：审批完成通知申请并办结相关待办
             SamStatusChangeNotifySupport.notifyApplicant(sysUserService, eventPublisher, change, "学籍异动申请已通过", "您的学籍异动申请（编号" + changeId + "）已审批通过，学籍状态已联动更新。");
             SamStatusChangeNotifySupport.completeStatusChangeTodos(sysTodoService, changeId);
@@ -252,7 +243,6 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
         return 1;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int rejectChange(Long changeId, String taskId, String comment)
     {
@@ -275,20 +265,18 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
         samStatusChangeMapper.updateSamStatusChange(update);
 
         // 更新流程实例状态
-        SamStatusChangeFlowSupport.updateProcessInstanceStatus(oaProcessInstanceMapper, change.getProcInstId(), "2");
+        SamStatusChangeFlowSupport.updateProcessInstanceStatus(oaWorkflowService, change.getProcInstId(), "2");
         // P1：驳回通知申请并办结相关待办
         SamStatusChangeNotifySupport.notifyApplicant(sysUserService, eventPublisher, change, "学籍异动申请被驳回", "您的学籍异动申请（编号" + changeId + "）已被驳回。意见：" + (comment != null ? comment : "无"));
         SamStatusChangeNotifySupport.completeStatusChangeTodos(sysTodoService, changeId);
         return 1;
     }
 
-    @Override
     public List<SamStatusChange> selectMyStatusChangeList(SamStatusChange samStatusChange)
     {
         return samStatusChangeMapper.selectMyStatusChangeList(samStatusChange);
     }
 
-    @Override
     public boolean hasPendingChange(Long studentId)
     {
         SamStatusChange query = new SamStatusChange();
@@ -298,7 +286,6 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
         return pending != null && !pending.isEmpty();
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int cancelByApplicant(Long changeId, String operator)
     {
@@ -322,7 +309,7 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
             {
                 log.warn("撤销流程实例失败（changeId={}）：{}", changeId, e.getMessage());
             }
-            SamStatusChangeFlowSupport.updateProcessInstanceStatus(oaProcessInstanceMapper, change.getProcInstId(), "3");
+            SamStatusChangeFlowSupport.updateProcessInstanceStatus(oaWorkflowService, change.getProcInstId(), "3");
         }
         SamStatusChange update = new SamStatusChange();
         update.setChangeId(changeId);
@@ -336,7 +323,6 @@ public class SamStatusChangeServiceImpl implements ISamStatusChangeService
         return rows;
     }
 
-    @Override
     public Map<String, Object> traceChange(Long changeId)
     {
         SamStatusChange change = samStatusChangeMapper.selectSamStatusChangeByChangeId(changeId);

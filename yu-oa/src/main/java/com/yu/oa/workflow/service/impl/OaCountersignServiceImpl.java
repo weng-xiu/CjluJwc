@@ -20,10 +20,10 @@ import com.yu.oa.workflow.domain.OaCountersignItem;
 import com.yu.oa.workflow.mapper.OaCountersignMapper;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.ISysMessageService;
-import com.yu.system.service.ISysTodoService;
+import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.service.impl.SysTodoServiceImpl;
 import org.springframework.context.ApplicationEventPublisher;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 通用工作流协同服务实现（加签 / 会签 / 委托）
@@ -67,13 +67,13 @@ public class OaCountersignServiceImpl
     private HistoryService historyService;
 
     @Autowired
-    private ISysUserService sysUserService;
+    private SysUserServiceImpl sysUserService;
 
     @Autowired
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Autowired
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;

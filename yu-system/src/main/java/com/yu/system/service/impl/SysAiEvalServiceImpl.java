@@ -22,14 +22,13 @@ import com.yu.system.domain.SysAiEvalResult;
 import com.yu.system.domain.SysAiEvalRun;
 import com.yu.system.mapper.SysAiEvalCaseMapper;
 import com.yu.system.mapper.SysAiEvalRunMapper;
-import com.yu.system.service.ISysAiChatService;
-import com.yu.system.service.ISysAiEvalService;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysAiChatServiceImpl;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 智能体发布前评测 服务实现（K4 AI 治理 · 评测集存档 + 发布门禁）
  *
- * 逐条以启用用例驱动问答助手（复用生产链路 {@link ISysAiChatService#ask}，含内容治理），
+ * 逐条以启用用例驱动问答助手（复用生产链路 {@link SysAiChatServiceImpl#ask}，含内容治理），
  * 按「期望命中知识ID / 期望关键词 / 检索置信度」三档口径判定通过，汇总通过率与阈值比较得出门禁结果，
  * 批次与明细落库留痕。评测问答以 scene=eval 记入问答留痕，便于与真实提问区分。
  *
@@ -37,7 +36,7 @@ import com.yu.system.service.ISysConfigService;
  * @date 2026-10-12
  */
 @Service
-public class SysAiEvalServiceImpl implements ISysAiEvalService
+public class SysAiEvalServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SysAiEvalServiceImpl.class);
 
@@ -57,47 +56,41 @@ public class SysAiEvalServiceImpl implements ISysAiEvalService
     private SysAiEvalRunMapper evalRunMapper;
 
     @Autowired
-    private ISysAiChatService chatService;
+    private SysAiChatServiceImpl chatService;
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @Autowired
     private TransactionTemplate transactionTemplate;
 
-    @Override
     public List<SysAiEvalCase> selectEvalCaseList(SysAiEvalCase evalCase)
     {
         return evalCaseMapper.selectEvalCaseList(evalCase);
     }
 
-    @Override
     public SysAiEvalCase selectEvalCaseById(Long caseId)
     {
         return evalCaseMapper.selectEvalCaseById(caseId);
     }
 
-    @Override
     public int insertEvalCase(SysAiEvalCase evalCase)
     {
         evalCase.setCreateTime(DateUtils.getNowDate());
         return evalCaseMapper.insertEvalCase(evalCase);
     }
 
-    @Override
     public int updateEvalCase(SysAiEvalCase evalCase)
     {
         evalCase.setUpdateTime(DateUtils.getNowDate());
         return evalCaseMapper.updateEvalCase(evalCase);
     }
 
-    @Override
     public int deleteEvalCaseByIds(Long[] caseIds)
     {
         return evalCaseMapper.deleteEvalCaseByIds(caseIds);
     }
 
-    @Override
     public SysAiEvalRun evaluate(String triggerType, String operator)
     {
         List<SysAiEvalCase> cases = evalCaseMapper.selectEnabledList();
@@ -240,19 +233,16 @@ public class SysAiEvalServiceImpl implements ISysAiEvalService
         return set;
     }
 
-    @Override
     public List<SysAiEvalRun> selectEvalRunList(SysAiEvalRun run)
     {
         return evalRunMapper.selectEvalRunList(run);
     }
 
-    @Override
     public SysAiEvalRun selectEvalRunById(Long runId)
     {
         return evalRunMapper.selectEvalRunById(runId);
     }
 
-    @Override
     public List<SysAiEvalResult> selectResultsByRunId(Long runId)
     {
         return evalRunMapper.selectResultsByRunId(runId);

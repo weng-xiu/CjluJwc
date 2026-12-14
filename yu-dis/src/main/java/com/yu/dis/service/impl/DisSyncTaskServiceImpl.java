@@ -21,7 +21,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.system.domain.SysMessage;
-import com.yu.system.service.ISysMessageService;
+import com.yu.system.service.impl.SysMessageServiceImpl;
 import org.springframework.context.ApplicationEventPublisher;
 import com.yu.dis.mapper.DisSyncTaskMapper;
 import com.yu.dis.mapper.DisInterfaceConfigMapper;
@@ -66,7 +66,7 @@ public class DisSyncTaskServiceImpl
     private SyncPersistenceMapper syncPersistenceMapper;
 
     @Autowired
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;

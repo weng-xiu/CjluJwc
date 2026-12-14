@@ -13,8 +13,8 @@ import org.springframework.stereotype.Component;
 
 import com.yu.common.utils.text.StringUtils;
 import com.yu.system.domain.SysNotice;
-import com.yu.system.service.ISysConfigService;
-import com.yu.system.service.ISysNoticeService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.service.impl.SysNoticeServiceImpl;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
@@ -62,10 +62,10 @@ public class MetricsAlertService
     private MeterRegistry meterRegistry;
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @Autowired
-    private ISysNoticeService noticeService;
+    private SysNoticeServiceImpl noticeService;
 
     /** 各指标最近一次告警时间戳（毫秒），用于冷却去重 */
     private final Map<String, Long> lastAlertAt = new ConcurrentHashMap<>();

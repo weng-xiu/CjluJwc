@@ -41,7 +41,7 @@ import com.yu.aem.service.impl.AemGradeWeightServiceImpl;
 import com.yu.aem.strategy.ChinaStandardGpaStrategy;
 import com.yu.aem.strategy.GpaStrategyFactory;
 import com.yu.common.exception.ServiceException;
-import com.yu.system.service.IDataChangeAuditService;
+import com.yu.system.service.impl.DataChangeAuditServiceImpl;
 
 /**
  * 成绩记录服务测试（G5 覆盖率爬坡 · V6.36 · yu-aem）。
@@ -79,7 +79,7 @@ class AemGradeRecordServiceImplTest
     private AemGradeWeightServiceImpl aemGradeWeightService;
 
     @Mock
-    private IDataChangeAuditService dataChangeAuditService;
+    private DataChangeAuditServiceImpl dataChangeAuditService;
 
     @InjectMocks
     private AemGradeRecordServiceImpl service;

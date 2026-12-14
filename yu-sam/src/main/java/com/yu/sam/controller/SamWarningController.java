@@ -21,7 +21,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamWarning;
-import com.yu.sam.service.ISamWarningService;
+import com.yu.sam.service.impl.SamWarningServiceImpl;
 import com.yu.sam.service.impl.AcademicWarningEngine;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -31,7 +31,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class SamWarningController extends BaseController
 {
     @Autowired
-    private ISamWarningService samWarningService;
+    private SamWarningServiceImpl samWarningService;
 
     @Autowired
     private AcademicWarningEngine academicWarningEngine;

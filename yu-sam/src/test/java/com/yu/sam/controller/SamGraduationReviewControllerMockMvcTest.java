@@ -31,7 +31,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.sam.domain.SamGraduationReview;
-import com.yu.sam.service.ISamGraduationReviewService;
+import com.yu.sam.service.impl.SamGraduationReviewServiceImpl;
 
 /**
  * 毕业审核接口层测试（Q1 第十五批：MockMvc standalone，覆盖 yu-sam S1 毕业审核域）。
@@ -44,7 +44,7 @@ import com.yu.sam.service.ISamGraduationReviewService;
 class SamGraduationReviewControllerMockMvcTest {
 
     @Mock
-    private ISamGraduationReviewService samGraduationReviewService;
+    private SamGraduationReviewServiceImpl samGraduationReviewService;
 
     @InjectMocks
     private SamGraduationReviewController controller;

@@ -36,7 +36,7 @@ import com.yu.common.exception.ServiceException;
 import com.yu.common.office.OfficeTask;
 import com.yu.common.office.OfficeTaskService;
 import com.yu.sam.domain.SamStudent;
-import com.yu.sam.service.ISamStudentService;
+import com.yu.sam.service.impl.SamStudentServiceImpl;
 import com.yu.sam.task.SamStudentImportTaskHandler;
 
 /**
@@ -50,7 +50,7 @@ import com.yu.sam.task.SamStudentImportTaskHandler;
 class SamStudentControllerMockMvcTest {
 
     @Mock
-    private ISamStudentService samStudentService;
+    private SamStudentServiceImpl samStudentService;
 
     @Mock
     private OfficeTaskService officeTaskService;

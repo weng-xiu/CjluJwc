@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.sam.domain.SamStatusChange;
-import com.yu.sam.service.ISamStatusChangeService;
+import com.yu.sam.service.impl.SamStatusChangeServiceImpl;
 
 /**
  * 学籍异动接口层测试（Q1 第十四批：MockMvc standalone）。
@@ -43,7 +43,7 @@ import com.yu.sam.service.ISamStatusChangeService;
 class SamStatusChangeControllerMockMvcTest {
 
     @Mock
-    private ISamStatusChangeService samStatusChangeService;
+    private SamStatusChangeServiceImpl samStatusChangeService;
 
     @InjectMocks
     private SamStatusChangeController controller;

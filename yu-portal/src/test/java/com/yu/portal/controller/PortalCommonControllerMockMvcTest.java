@@ -24,7 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.brm.domain.BrmSemester;
-import com.yu.brm.service.impl.BrmSemesterServiceImpl;
+import com.yu.brm.facade.BrmCollaborationFacade;
 
 /**
  * 门户公共字典接口层测试（Q1 覆盖率爬坡：MockMvc standalone，补齐 PortalCommonController 缺口）。
@@ -38,7 +38,7 @@ import com.yu.brm.service.impl.BrmSemesterServiceImpl;
 class PortalCommonControllerMockMvcTest {
 
     @Mock
-    private BrmSemesterServiceImpl brmSemesterService;
+    private BrmCollaborationFacade brmSemesterService;
 
     @InjectMocks
     private PortalCommonController controller;

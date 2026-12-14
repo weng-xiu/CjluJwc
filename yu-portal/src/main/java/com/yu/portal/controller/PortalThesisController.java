@@ -19,10 +19,10 @@ import com.yu.common.utils.security.SecurityUtils;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.domain.SamThesis;
 import com.yu.sam.domain.SamThesisTopic;
-import com.yu.sam.service.ISamDegreeReviewService;
-import com.yu.sam.service.ISamStudentService;
-import com.yu.sam.service.ISamThesisService;
-import com.yu.sam.service.ISamThesisTopicService;
+import com.yu.sam.service.impl.SamDegreeReviewServiceImpl;
+import com.yu.sam.service.impl.SamStudentServiceImpl;
+import com.yu.sam.service.impl.SamThesisServiceImpl;
+import com.yu.sam.service.impl.SamThesisTopicServiceImpl;
 
 /**
  * 毕业论文（设计）门户Controller
@@ -39,16 +39,16 @@ import com.yu.sam.service.ISamThesisTopicService;
 public class PortalThesisController extends BaseController
 {
     @Autowired
-    private ISamThesisService samThesisService;
+    private SamThesisServiceImpl samThesisService;
 
     @Autowired
-    private ISamThesisTopicService samThesisTopicService;
+    private SamThesisTopicServiceImpl samThesisTopicService;
 
     @Autowired
-    private ISamStudentService samStudentService;
+    private SamStudentServiceImpl samStudentService;
 
     @Autowired
-    private ISamDegreeReviewService samDegreeReviewService;
+    private SamDegreeReviewServiceImpl samDegreeReviewService;
 
     /** 可选题题目列表（仅返回可选题状态） */
     @PreAuthorize("@ss.hasPermi('portal:thesis:list')")

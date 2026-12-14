@@ -16,7 +16,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.sam.domain.dto.ProgramQualityExportVo;
-import com.yu.sam.service.ISamProgramQualityService;
+import com.yu.sam.service.impl.SamProgramQualityServiceImpl;
 
 /**
  * F3 专业质量档案一页纸控制器（跨模块只读聚合）。
@@ -28,7 +28,7 @@ import com.yu.sam.service.ISamProgramQualityService;
 public class SamProgramQualityController extends BaseController
 {
     @Autowired
-    private ISamProgramQualityService programQualityService;
+    private SamProgramQualityServiceImpl programQualityService;
 
     /** 可选专业清单（档案页专业下拉）。 */
     @PreAuthorize("@ss.hasPermi('sam:programQuality:list')")

@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import com.yu.system.domain.SysNotice;
 import com.yu.system.domain.SysNoticeRead;
 import com.yu.system.mapper.SysNoticeReadMapper;
-import com.yu.system.service.ISysNoticeReadService;
 
 /**
  * 公告已读记录 服务层实现
@@ -16,7 +15,7 @@ import com.yu.system.service.ISysNoticeReadService;
  * @author ruoyi
  */
 @Service
-public class SysNoticeReadServiceImpl implements ISysNoticeReadService
+public class SysNoticeReadServiceImpl
 {
     @Autowired
     private SysNoticeReadMapper noticeReadMapper;
@@ -24,7 +23,6 @@ public class SysNoticeReadServiceImpl implements ISysNoticeReadService
     /**
      * 标记已读
      */
-    @Override
     public void markRead(Long noticeId, Long userId)
     {
         SysNoticeRead record = new SysNoticeRead();
@@ -36,7 +34,6 @@ public class SysNoticeReadServiceImpl implements ISysNoticeReadService
     /**
      * 查询某用户未读公告数量
      */
-    @Override
     public int selectUnreadCount(Long userId)
     {
         return noticeReadMapper.selectUnreadCount(userId);
@@ -45,7 +42,6 @@ public class SysNoticeReadServiceImpl implements ISysNoticeReadService
     /**
      * 查询公告列表并标记当前用户已读状态
      */
-    @Override
     public List<SysNotice> selectNoticeListWithReadStatus(Long userId, int limit)
     {
         PageHelper.clearPage();
@@ -55,7 +51,6 @@ public class SysNoticeReadServiceImpl implements ISysNoticeReadService
     /**
      * 批量标记已读
      */
-    @Override
     public void markReadBatch(Long userId, Long[] noticeIds)
     {
         if (noticeIds == null || noticeIds.length == 0)
@@ -68,7 +63,6 @@ public class SysNoticeReadServiceImpl implements ISysNoticeReadService
     /**
      * 查询已阅读某公告的用户列表
      */
-    @Override
     public List<Map<String, Object>> selectReadUsersByNoticeId(Long noticeId, String searchValue)
     {
         return noticeReadMapper.selectReadUsersByNoticeId(noticeId, searchValue);
@@ -77,7 +71,6 @@ public class SysNoticeReadServiceImpl implements ISysNoticeReadService
     /**
      * 删除公告时清理对应已读记录
      */
-    @Override
     public void deleteByNoticeIds(Long[] noticeIds)
     {
         noticeReadMapper.deleteByNoticeIds(noticeIds);

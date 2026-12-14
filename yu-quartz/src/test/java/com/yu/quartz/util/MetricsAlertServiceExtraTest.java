@@ -26,8 +26,8 @@ import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.yu.system.domain.SysNotice;
-import com.yu.system.service.ISysConfigService;
-import com.yu.system.service.ISysNoticeService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.service.impl.SysNoticeServiceImpl;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
@@ -55,10 +55,10 @@ class MetricsAlertServiceExtraTest
     private MeterRegistry meterRegistry;
 
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @Mock
-    private ISysNoticeService noticeService;
+    private SysNoticeServiceImpl noticeService;
 
     @InjectMocks
     private MetricsAlertService service;

@@ -16,7 +16,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.yu.brm.mapper.BrmClassroomMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.tpm.domain.TpmSchedule;
 import com.yu.tpm.domain.dto.ScheduleConflict;
 import com.yu.tpm.domain.dto.StudentScheduleSlot;
@@ -33,7 +33,7 @@ class ScheduleOptimizationServiceImplTest {
     private TpmScheduleMapper scheduleMapper;
 
     @Mock
-    private BrmClassroomMapper classroomMapper;
+    private BrmCollaborationFacade classroomMapper;
 
     @InjectMocks
     private ScheduleOptimizationServiceImpl service;

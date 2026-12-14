@@ -36,7 +36,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.sam.domain.SamRegistration;
-import com.yu.sam.service.ISamRegistrationService;
+import com.yu.sam.service.impl.SamRegistrationServiceImpl;
 
 /**
  * 学期注册接口层测试（Q1 第十六批：MockMvc standalone，覆盖 yu-sam S8 学期注册控制器）。
@@ -52,7 +52,7 @@ import com.yu.sam.service.ISamRegistrationService;
 class SamRegistrationControllerMockMvcTest {
 
     @Mock
-    private ISamRegistrationService samRegistrationService;
+    private SamRegistrationServiceImpl samRegistrationService;
 
     @InjectMocks
     private SamRegistrationController controller;

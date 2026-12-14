@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.yu.common.core.domain.entity.SysOperLog;
 import com.yu.system.mapper.SysOperLogMapper;
-import com.yu.system.service.ISysOperLogService;
 
 /**
  * 操作日志 服务层处理
@@ -16,7 +15,7 @@ import com.yu.system.service.ISysOperLogService;
  * @author ruoyi
  */
 @Service
-public class SysOperLogServiceImpl implements ISysOperLogService, OperLogSink
+public class SysOperLogServiceImpl implements OperLogSink
 {
     @Autowired
     private SysOperLogMapper operLogMapper;
@@ -26,7 +25,6 @@ public class SysOperLogServiceImpl implements ISysOperLogService, OperLogSink
      * 
      * @param operLog 操作日志对象
      */
-    @Override
     public void insertOperlog(SysOperLog operLog)
     {
         operLogMapper.insertOperlog(operLog);
@@ -38,7 +36,6 @@ public class SysOperLogServiceImpl implements ISysOperLogService, OperLogSink
      * @param operLog 操作日志对象
      * @return 操作日志集合
      */
-    @Override
     public List<SysOperLog> selectOperLogList(SysOperLog operLog)
     {
         return operLogMapper.selectOperLogList(operLog);
@@ -50,7 +47,6 @@ public class SysOperLogServiceImpl implements ISysOperLogService, OperLogSink
      * @param operIds 需要删除的操作日志ID
      * @return 结果
      */
-    @Override
     public int deleteOperLogByIds(Long[] operIds)
     {
         return operLogMapper.deleteOperLogByIds(operIds);
@@ -62,7 +58,6 @@ public class SysOperLogServiceImpl implements ISysOperLogService, OperLogSink
      * @param operId 操作ID
      * @return 操作日志对象
      */
-    @Override
     public SysOperLog selectOperLogById(Long operId)
     {
         return operLogMapper.selectOperLogById(operId);
@@ -71,13 +66,11 @@ public class SysOperLogServiceImpl implements ISysOperLogService, OperLogSink
     /**
      * 清空操作日志
      */
-    @Override
     public void cleanOperLog()
     {
         operLogMapper.cleanOperLog();
     }
 
-    @Override
     public int deleteExpired(Date operBefore, int limit)
     {
         return operLogMapper.deleteExpired(operBefore, limit);

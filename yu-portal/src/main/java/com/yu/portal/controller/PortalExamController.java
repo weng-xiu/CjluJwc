@@ -16,7 +16,7 @@ import com.yu.aem.domain.AemExamInvigilation;
 import com.yu.aem.service.impl.AemExamPlanServiceImpl;
 import com.yu.aem.service.impl.AemExamInvigilationServiceImpl;
 import com.yu.brm.domain.BrmClassroom;
-import com.yu.brm.service.impl.BrmClassroomServiceImpl;
+import com.yu.brm.facade.BrmCollaborationFacade;
 
 /**
  * 考试安排与监考安排门户Controller
@@ -35,7 +35,7 @@ public class PortalExamController extends BaseController
     private AemExamInvigilationServiceImpl aemExamInvigilationService;
 
     @Autowired
-    private BrmClassroomServiceImpl brmClassroomService;
+    private BrmCollaborationFacade brmClassroomService;
 
     /** 学生端：考试安排查询（门户专用，不套用部门数据范围） */
     @PreAuthorize("@ss.hasPermi('portal:exam:list')")

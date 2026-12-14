@@ -11,7 +11,7 @@ import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
-import com.yu.system.service.IAccountSyncService;
+import com.yu.system.service.impl.AccountSyncServiceImpl;
 
 /**
  * 账号同步管理Controller
@@ -21,7 +21,7 @@ import com.yu.system.service.IAccountSyncService;
 public class AccountSyncController extends BaseController
 {
     @Autowired
-    private IAccountSyncService accountSyncService;
+    private AccountSyncServiceImpl accountSyncService;
 
     /**
      * 从BRM同步教师账号

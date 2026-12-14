@@ -39,8 +39,8 @@ import com.yu.system.domain.SysAiEvalRun;
 import com.yu.system.domain.SysAiKnowledge;
 import com.yu.system.mapper.SysAiEvalCaseMapper;
 import com.yu.system.mapper.SysAiEvalRunMapper;
-import com.yu.system.service.ISysAiChatService;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysAiChatServiceImpl;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 智能体评测服务测试（G5 覆盖率爬坡 · yu-system）。
@@ -60,10 +60,10 @@ class SysAiEvalServiceImplTest
     private SysAiEvalRunMapper evalRunMapper;
 
     @Mock
-    private ISysAiChatService chatService;
+    private SysAiChatServiceImpl chatService;
 
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @Mock
     private TransactionTemplate transactionTemplate;

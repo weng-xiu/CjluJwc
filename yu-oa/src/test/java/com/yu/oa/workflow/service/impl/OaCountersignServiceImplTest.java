@@ -46,9 +46,9 @@ import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.notify.MessagePushedEvent;
 import com.yu.system.notify.TodoPushedEvent;
-import com.yu.system.service.ISysMessageService;
-import com.yu.system.service.ISysTodoService;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.service.impl.SysTodoServiceImpl;
+import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 通用工作流协同服务测试（G5 覆盖率爬坡 · V6.31 · yu-oa）。
@@ -83,13 +83,13 @@ class OaCountersignServiceImplTest
     private HistoryService historyService;
 
     @Mock
-    private ISysUserService sysUserService;
+    private SysUserServiceImpl sysUserService;
 
     @Mock
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Mock
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;

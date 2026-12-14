@@ -19,7 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.system.servicedesk.IServiceDeskService;
+import com.yu.system.servicedesk.ServiceDeskServiceImpl;
 import com.yu.system.servicedesk.ServiceDashboardVo;
 
 /**
@@ -31,7 +31,7 @@ import com.yu.system.servicedesk.ServiceDashboardVo;
 class ServiceDeskControllerMockMvcTest
 {
     @Mock
-    private IServiceDeskService serviceDeskService;
+    private ServiceDeskServiceImpl serviceDeskService;
 
     @InjectMocks
     private ServiceDeskController controller;

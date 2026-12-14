@@ -37,7 +37,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.sam.domain.SamWarning;
-import com.yu.sam.service.ISamWarningService;
+import com.yu.sam.service.impl.SamWarningServiceImpl;
 import com.yu.sam.service.impl.AcademicWarningEngine;
 
 /**
@@ -54,7 +54,7 @@ import com.yu.sam.service.impl.AcademicWarningEngine;
 class SamWarningControllerMockMvcTest {
 
     @Mock
-    private ISamWarningService samWarningService;
+    private SamWarningServiceImpl samWarningService;
 
     @Mock
     private AcademicWarningEngine academicWarningEngine;

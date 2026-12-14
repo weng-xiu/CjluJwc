@@ -24,8 +24,7 @@ import com.yu.common.utils.bean.FieldChange;
 import com.yu.common.utils.bean.FieldDiffUtils;
 import com.yu.system.domain.SysConfig;
 import com.yu.system.mapper.SysConfigMapper;
-import com.yu.system.service.IDataChangeAuditService;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.DataChangeAuditServiceImpl;
 
 /**
  * 参数配置 服务层实现
@@ -33,7 +32,7 @@ import com.yu.system.service.ISysConfigService;
  * @author ruoyi
  */
 @Service
-public class SysConfigServiceImpl implements ISysConfigService, AuthConfigService
+public class SysConfigServiceImpl implements AuthConfigService
 {
     @Autowired
     private SysConfigMapper configMapper;
@@ -43,7 +42,7 @@ public class SysConfigServiceImpl implements ISysConfigService, AuthConfigServic
 
     /** A4/K1 配置项级审计：参数变更须「可追溯、可核查」，复用字段级流水基建 sys_config 接入 data_change_audit */
     @Autowired
-    private IDataChangeAuditService dataChangeAuditService;
+    private DataChangeAuditServiceImpl dataChangeAuditService;
 
     /** 参数变更留痕跟踪字段：仅比对这些业务列（remark/createBy 等审计列已被 FieldDiffUtils 默认排除） */
     private static final Set<String> CONFIG_TRACKED_FIELDS = new HashSet<>(Arrays.asList(
@@ -67,7 +66,6 @@ public class SysConfigServiceImpl implements ISysConfigService, AuthConfigServic
      * @param configId 参数配置ID
      * @return 参数配置信息
      */
-    @Override
     public SysConfig selectConfigById(Long configId)
     {
         SysConfig config = new SysConfig();
@@ -81,7 +79,6 @@ public class SysConfigServiceImpl implements ISysConfigService, AuthConfigServic
      * @param configKey 参数key
      * @return 参数键值
      */
-    @Override
     public String selectConfigByKey(String configKey)
     {
         String configValue = Convert.toStr(redisCache.getCacheObject(getCacheKey(configKey)));
@@ -105,7 +102,6 @@ public class SysConfigServiceImpl implements ISysConfigService, AuthConfigServic
      * 
      * @return true开启，false关闭
      */
-    @Override
     public boolean selectCaptchaEnabled()
     {
         String captchaEnabled = selectConfigByKey("sys.account.captchaEnabled");
@@ -122,7 +118,6 @@ public class SysConfigServiceImpl implements ISysConfigService, AuthConfigServic
      * @param config 参数配置信息
      * @return 参数配置集合
      */
-    @Override
     public List<SysConfig> selectConfigList(SysConfig config)
     {
         return configMapper.selectConfigList(config);
@@ -134,7 +129,6 @@ public class SysConfigServiceImpl implements ISysConfigService, AuthConfigServic
      * @param config 参数配置信息
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertConfig(SysConfig config)
     {
@@ -156,7 +150,6 @@ public class SysConfigServiceImpl implements ISysConfigService, AuthConfigServic
      * @param config 参数配置信息
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateConfig(SysConfig config)
     {
@@ -186,7 +179,6 @@ public class SysConfigServiceImpl implements ISysConfigService, AuthConfigServic
      * 
      * @param configIds 需要删除的参数ID
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteConfigByIds(Long[] configIds)
     {
@@ -209,7 +201,6 @@ public class SysConfigServiceImpl implements ISysConfigService, AuthConfigServic
     /**
      * 加载参数缓存数据
      */
-    @Override
     public void loadingConfigCache()
     {
         List<SysConfig> configsList = configMapper.selectConfigList(new SysConfig());
@@ -222,7 +213,6 @@ public class SysConfigServiceImpl implements ISysConfigService, AuthConfigServic
     /**
      * 清空参数缓存数据
      */
-    @Override
     public void clearConfigCache()
     {
         Collection<String> keys = redisCache.keys(CacheConstants.SYS_CONFIG_KEY + "*");
@@ -232,7 +222,6 @@ public class SysConfigServiceImpl implements ISysConfigService, AuthConfigServic
     /**
      * 重置参数缓存数据
      */
-    @Override
     public void resetConfigCache()
     {
         clearConfigCache();
@@ -245,7 +234,6 @@ public class SysConfigServiceImpl implements ISysConfigService, AuthConfigServic
      * @param config 参数配置信息
      * @return 结果
      */
-    @Override
     public boolean checkConfigKeyUnique(SysConfig config)
     {
         Long configId = StringUtils.isNull(config.getConfigId()) ? -1L : config.getConfigId();

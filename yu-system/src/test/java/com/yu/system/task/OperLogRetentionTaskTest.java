@@ -20,7 +20,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.yu.system.service.ISysOperLogService;
+import com.yu.system.service.impl.SysOperLogServiceImpl;
 
 /** 操作日志保留清理任务的批次、边界与异常语义。 */
 @ExtendWith(MockitoExtension.class)
@@ -30,7 +30,7 @@ class OperLogRetentionTaskTest
     private static final long DAY_MILLIS = 86400000L;
 
     @Mock
-    private ISysOperLogService operLogService;
+    private SysOperLogServiceImpl operLogService;
 
     @InjectMocks
     private OperLogRetentionTask task;

@@ -26,7 +26,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import com.sun.net.httpserver.HttpServer;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 大模型 HTTP 网关测试：使用本地 OpenAI 兼容端点验证请求装配、熔断短路、目标切换与超时。
@@ -36,7 +36,7 @@ import com.yu.system.service.ISysConfigService;
 class AiLlmClientImplTest
 {
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @InjectMocks
     private AiLlmClientImpl client;

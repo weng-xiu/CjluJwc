@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.annotation.Anonymous;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
-import com.yu.system.service.ISysPrintService;
+import com.yu.system.service.impl.SysPrintServiceImpl;
 
 /**
  * 电子凭证公开验真Controller（P4，匿名访问）
@@ -22,7 +22,7 @@ import com.yu.system.service.ISysPrintService;
 public class SysPrintVerifyController extends BaseController
 {
     @Autowired
-    private ISysPrintService sysPrintService;
+    private SysPrintServiceImpl sysPrintService;
 
     /**
      * 凭证验真：按凭证编号 + 验证码校验真伪（返回脱敏信息）

@@ -18,7 +18,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.framework.web.service.SysPasswordService;
 import com.yu.common.core.domain.entity.SysLogininfor;
-import com.yu.system.service.ISysLogininforService;
+import com.yu.system.service.impl.SysLogininforServiceImpl;
 
 /**
  * 系统访问记录
@@ -30,7 +30,7 @@ import com.yu.system.service.ISysLogininforService;
 public class SysLogininforController extends BaseController
 {
     @Autowired
-    private ISysLogininforService logininforService;
+    private SysLogininforServiceImpl logininforService;
 
     @Autowired
     private SysPasswordService passwordService;

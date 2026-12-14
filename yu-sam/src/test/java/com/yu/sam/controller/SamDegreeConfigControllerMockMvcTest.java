@@ -35,7 +35,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.sam.domain.SamDegreeConfig;
-import com.yu.sam.service.ISamDegreeConfigService;
+import com.yu.sam.service.impl.SamDegreeConfigServiceImpl;
 
 /**
  * 学位授予条件配置接口层测试（Q1 第十六批：MockMvc standalone，覆盖 yu-sam S3 学位配置控制器）。
@@ -49,7 +49,7 @@ import com.yu.sam.service.ISamDegreeConfigService;
 class SamDegreeConfigControllerMockMvcTest {
 
     @Mock
-    private ISamDegreeConfigService samDegreeConfigService;
+    private SamDegreeConfigServiceImpl samDegreeConfigService;
 
     @InjectMocks
     private SamDegreeConfigController controller;

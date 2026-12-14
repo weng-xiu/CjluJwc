@@ -13,7 +13,6 @@ import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.sign.SensitiveFieldCipher;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.mapper.SamStudentMapper;
-import com.yu.sam.service.ISamStudentCipherMigrationService;
 
 /**
  * 身份证号列加密灰度迁移服务实现（V4.1 §6.2 K1 合规②）。
@@ -24,7 +23,7 @@ import com.yu.sam.service.ISamStudentCipherMigrationService;
  * @author yu
  */
 @Service
-public class SamStudentCipherMigrationServiceImpl implements ISamStudentCipherMigrationService
+public class SamStudentCipherMigrationServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SamStudentCipherMigrationServiceImpl.class);
 
@@ -39,13 +38,11 @@ public class SamStudentCipherMigrationServiceImpl implements ISamStudentCipherMi
     @Value("${data.encrypt.key:}")
     private String key;
 
-    @Override
     public boolean isEnabled()
     {
         return enabled;
     }
 
-    @Override
     public int backfill(int limit)
     {
         if (!enabled)
@@ -75,7 +72,6 @@ public class SamStudentCipherMigrationServiceImpl implements ISamStudentCipherMi
         return migrated;
     }
 
-    @Override
     public String resolveIdCard(Long studentId)
     {
         // 明文列读取走原有查询（resultMap 不含密文列，存量库无该列亦安全）

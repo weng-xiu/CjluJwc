@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.yu.brm.domain.BrmClassroom;
-import com.yu.brm.mapper.BrmClassroomMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.utils.schedule.TimeSlotUtils;
 import com.yu.tpm.domain.TpmSchedule;
 import com.yu.tpm.domain.dto.AvailableClassroom;
@@ -59,11 +59,11 @@ final class ScheduleClassroomSupport
      * 3. 返回可用教室列表
      */
     static List<AvailableClassroom> findAvailableClassrooms(TpmScheduleMapper scheduleMapper,
-            BrmClassroomMapper classroomMapper, Integer minCapacity, Integer weekDay, Integer startPeriod,
+            BrmCollaborationFacade classroomService, Integer minCapacity, Integer weekDay, Integer startPeriod,
             Integer endPeriod, Integer startWeek, Integer endWeek)
     {
         // 查询满足容量的教室（按容量升序，便于最佳适配）
-        List<BrmClassroom> classrooms = classroomMapper.selectByMinCapacity(minCapacity);
+        List<BrmClassroom> classrooms = classroomService.selectClassroomsByMinCapacity(minCapacity);
         List<AvailableClassroom> available = new ArrayList<>();
         for (BrmClassroom cr : classrooms)
         {
@@ -91,7 +91,7 @@ final class ScheduleClassroomSupport
      * 5. 返回分配结果统计（成功数/失败数/失败原因）
      */
     static Map<String, Object> autoAssignClassrooms(TpmScheduleMapper scheduleMapper,
-            BrmClassroomMapper classroomMapper, Long semesterId, int defaultCapacity)
+            BrmCollaborationFacade classroomService, Long semesterId, int defaultCapacity)
     {
         Map<String, Object> result = new HashMap<>();
         List<String> failReasons = new ArrayList<>();
@@ -116,7 +116,7 @@ final class ScheduleClassroomSupport
             int requiredCapacity = (schedule.getMaxStudents() != null) ? schedule.getMaxStudents() : defaultCapacity;
 
             // 查找满足容量且时间可用的教室
-            List<AvailableClassroom> available = findAvailableClassrooms(scheduleMapper, classroomMapper,
+            List<AvailableClassroom> available = findAvailableClassrooms(scheduleMapper, classroomService,
                     requiredCapacity,
                     schedule.getWeekDay(), schedule.getStartPeriod(), schedule.getEndPeriod(),
                     schedule.getStartWeek(), schedule.getEndWeek());

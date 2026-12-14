@@ -38,8 +38,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.system.domain.SysNotice;
-import com.yu.system.service.ISysNoticeReadService;
-import com.yu.system.service.ISysNoticeService;
+import com.yu.system.service.impl.SysNoticeReadServiceImpl;
+import com.yu.system.service.impl.SysNoticeServiceImpl;
 
 /**
  * 公告接口层测试（Q1 第七批：MockMvc standalone）。
@@ -53,10 +53,10 @@ import com.yu.system.service.ISysNoticeService;
 class SysNoticeControllerMockMvcTest {
 
     @Mock
-    private ISysNoticeService noticeService;
+    private SysNoticeServiceImpl noticeService;
 
     @Mock
-    private ISysNoticeReadService noticeReadService;
+    private SysNoticeReadServiceImpl noticeReadService;
 
     @InjectMocks
     private SysNoticeController controller;

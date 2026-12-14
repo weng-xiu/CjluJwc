@@ -17,14 +17,14 @@ import com.yu.common.utils.date.DateUtils;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.oa.domain.OaProcessInstance;
-import com.yu.oa.mapper.OaProcessInstanceMapper;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.ISysMessageService;
-import com.yu.system.service.ISysTodoService;
+import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.service.impl.SysTodoServiceImpl;
 import org.springframework.context.ApplicationEventPublisher;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysUserServiceImpl;
 import com.yu.aem.mapper.AemGradeReviewMapper;
 import com.yu.aem.domain.AemGradeReview;
 import com.yu.aem.domain.AemGradeRecord;
@@ -69,19 +69,19 @@ public class AemGradeReviewServiceImpl
     private OaWorkflowServiceImpl oaWorkflowService;
 
     @Autowired
-    private OaProcessInstanceMapper oaProcessInstanceMapper;
+    private OaWorkflowServiceImpl oaWorkflowService;
 
     @Autowired
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Autowired
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
     @Autowired
-    private ISysUserService sysUserService;
+    private SysUserServiceImpl sysUserService;
 
     /** 课程负责人初审人兑底（可配置，默认 admin） */
     @Value("${aem.review.deptApprover:admin}")
@@ -242,7 +242,7 @@ public class AemGradeReviewServiceImpl
         instance.setProcessStatus("0");
         instance.setStartTime(DateUtils.getNowDate());
         instance.setCreateTime(DateUtils.getNowDate());
-        oaProcessInstanceMapper.insertOaProcessInstance(instance);
+        oaWorkflowService.insertProcessInstance(instance);
 
         AemGradeReview update = new AemGradeReview();
         update.setReviewId(reviewId);
@@ -313,7 +313,7 @@ public class AemGradeReviewServiceImpl
             {
                 update.setApproveStatus(ST_REJECTED);
                 aemGradeReviewMapper.updateAemGradeReview(update);
-                AemGradeReviewFlowSupport.updateProcessInstanceStatus(oaProcessInstanceMapper,
+                AemGradeReviewFlowSupport.updateProcessInstanceStatus(oaWorkflowService,
                         review.getProcInstId(), "2");
                 AemGradeReviewNotifySupport.notifyResult(sysUserService, eventPublisher, aemGradeReviewMapper, review,
                         "成绩变更申请被驳回",
@@ -336,7 +336,7 @@ public class AemGradeReviewServiceImpl
                 {
                     AemGradeReviewFlowSupport.writeBackGrade(aemGradeRecordMapper, aemGradeRecordService, review);
                 }
-                AemGradeReviewFlowSupport.updateProcessInstanceStatus(oaProcessInstanceMapper,
+                AemGradeReviewFlowSupport.updateProcessInstanceStatus(oaWorkflowService,
                         review.getProcInstId(), "1");
                 AemGradeReviewNotifySupport.notifyResult(sysUserService, eventPublisher, aemGradeReviewMapper, review,
                         "成绩变更申请已通过",
@@ -349,7 +349,7 @@ public class AemGradeReviewServiceImpl
             {
                 update.setApproveStatus(ST_REJECTED);
                 aemGradeReviewMapper.updateAemGradeReview(update);
-                AemGradeReviewFlowSupport.updateProcessInstanceStatus(oaProcessInstanceMapper,
+                AemGradeReviewFlowSupport.updateProcessInstanceStatus(oaWorkflowService,
                         review.getProcInstId(), "2");
                 AemGradeReviewNotifySupport.notifyResult(sysUserService, eventPublisher, aemGradeReviewMapper, review,
                         "成绩变更申请被驳回",
@@ -390,7 +390,7 @@ public class AemGradeReviewServiceImpl
             {
                 log.warn("撤销流程实例失败（reviewId={}）：{}", reviewId, e.getMessage());
             }
-            AemGradeReviewFlowSupport.updateProcessInstanceStatus(oaProcessInstanceMapper,
+            AemGradeReviewFlowSupport.updateProcessInstanceStatus(oaWorkflowService,
                     review.getProcInstId(), "3");
         }
         AemGradeReview update = new AemGradeReview();

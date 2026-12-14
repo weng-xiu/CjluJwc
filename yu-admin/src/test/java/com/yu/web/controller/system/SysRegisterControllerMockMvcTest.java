@@ -23,7 +23,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.common.core.domain.model.RegisterBody;
 import com.yu.framework.web.service.SysRegisterService;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 注册接口层测试（Q1 第十二批：MockMvc standalone）。
@@ -39,7 +39,7 @@ class SysRegisterControllerMockMvcTest {
     private SysRegisterService registerService;
 
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @InjectMocks
     private SysRegisterController controller;

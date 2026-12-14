@@ -16,7 +16,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.sam.domain.dto.StudentProfileExportVo;
-import com.yu.sam.service.ISamStudentProfileService;
+import com.yu.sam.service.impl.SamStudentProfileServiceImpl;
 
 /**
  * N6 学生数字档案全息画像控制器（只读聚合）。
@@ -28,7 +28,7 @@ import com.yu.sam.service.ISamStudentProfileService;
 public class SamStudentProfileController extends BaseController
 {
     @Autowired
-    private ISamStudentProfileService studentProfileService;
+    private SamStudentProfileServiceImpl studentProfileService;
 
     /** 生成指定学生的全息数字档案。 */
     @PreAuthorize("@ss.hasPermi('sam:studentProfile:query')")

@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.mapper.BrmTeacherMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.utils.schedule.TimeSlotUtils;
 import com.yu.tpm.domain.TpmCourseLibrary;
 import com.yu.tpm.domain.TpmCourseOffering;
@@ -39,7 +39,7 @@ final class SelectionSuggestionSupport
      */
     static List<CourseSuggestion> getAlternativeCourses(TpmSelectionEnrollmentMapper enrollmentMapper,
             TpmScheduleMapper scheduleMapper, TpmCourseOfferingMapper offeringMapper,
-            TpmCourseLibraryMapper libraryMapper, BrmTeacherMapper teacherMapper, Long studentId, Long courseOfferingId,
+            TpmCourseLibraryMapper libraryMapper, BrmCollaborationFacade teacherService, Long studentId, Long courseOfferingId,
             Long roundId)
     {
         List<CourseSuggestion> suggestions = new ArrayList<>();
@@ -136,7 +136,7 @@ final class SelectionSuggestionSupport
             // 获取教师名称
             if (alt.getTeacherId() != null)
             {
-                BrmTeacher teacher = teacherMapper.selectBrmTeacherByTeacherId(alt.getTeacherId());
+                BrmTeacher teacher = teacherService.selectBrmTeacherByTeacherId(alt.getTeacherId());
                 if (teacher != null)
                 {
                     suggestion.setTeacherName(teacher.getTeacherName());

@@ -36,8 +36,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.brm.domain.BrmClassroom;
 import com.yu.brm.domain.BrmClassroomBorrow;
-import com.yu.brm.service.impl.BrmClassroomBorrowServiceImpl;
-import com.yu.brm.service.impl.BrmClassroomServiceImpl;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
@@ -56,13 +55,13 @@ import com.yu.tpm.service.impl.BrmBorrowFlowServiceImpl;
 class PortalBorrowControllerMockMvcTest {
 
     @Mock
-    private BrmClassroomBorrowServiceImpl brmClassroomBorrowService;
+    private BrmCollaborationFacade brmClassroomBorrowService;
 
     @Mock
     private BrmBorrowFlowServiceImpl brmBorrowFlowService;
 
     @Mock
-    private BrmClassroomServiceImpl brmClassroomService;
+    private BrmCollaborationFacade brmClassroomService;
 
     @InjectMocks
     private PortalBorrowController controller;

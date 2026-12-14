@@ -39,7 +39,7 @@ import com.yu.aem.mapper.AemExamInvigilationMapper;
 import com.yu.aem.mapper.AemExamPlanMapper;
 import com.yu.aem.mapper.AemExamSeatMapper;
 import com.yu.brm.domain.BrmClassroom;
-import com.yu.brm.mapper.BrmClassroomMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.exception.ServiceException;
 
 /**
@@ -71,7 +71,7 @@ class AemExamPlanServiceImplArrangeTest
     private AemExamInvigilationMapper aemExamInvigilationMapper;
 
     @Mock
-    private BrmClassroomMapper brmClassroomMapper;
+    private BrmCollaborationFacade brmClassroomService;
 
     @InjectMocks
     private AemExamPlanServiceImpl service;
@@ -202,7 +202,7 @@ class AemExamPlanServiceImplArrangeTest
                     .thenReturn(new ArrayList<>(Collections.singletonList(1L)));
             when(aemExamSeatMapper.selectOccupiedClassroomIds(any(), any(), any(), any()))
                     .thenReturn(Collections.singletonList(10L));
-            when(brmClassroomMapper.selectBrmClassroomList(any())).thenReturn(Arrays.asList(
+            when(brmClassroomService.selectBrmClassroomList(any())).thenReturn(Arrays.asList(
                     room(10L, 50), room(11L, null), room(12L, 0)));
 
             assertTrue(String.valueOf(service.autoArrangeExam(EXAM_ID).get("message")).contains("无可用教室"));
@@ -215,7 +215,7 @@ class AemExamPlanServiceImplArrangeTest
             when(aemExamPlanMapper.selectAemExamPlanByExamId(EXAM_ID)).thenReturn(plan());
             when(aemExamSeatMapper.selectStudentIdsByCourseAndSemester(COURSE_ID, SEMESTER_ID))
                     .thenReturn(students(3));
-            when(brmClassroomMapper.selectBrmClassroomList(any()))
+            when(brmClassroomService.selectBrmClassroomList(any()))
                     .thenReturn(Collections.singletonList(room(10L, 2)));
 
             String message = String.valueOf(service.autoArrangeExam(EXAM_ID).get("message"));
@@ -233,7 +233,7 @@ class AemExamPlanServiceImplArrangeTest
                     .thenReturn(students(13));
             when(aemExamSeatMapper.selectOccupiedClassroomIds(any(), any(), any(), any()))
                     .thenReturn(Collections.singletonList(20L));
-            when(brmClassroomMapper.selectBrmClassroomList(any())).thenReturn(Arrays.asList(
+            when(brmClassroomService.selectBrmClassroomList(any())).thenReturn(Arrays.asList(
                     room(10L, 10), room(20L, 10), room(30L, 5)));
 
             Map<String, Object> result = service.autoArrangeExam(EXAM_ID);

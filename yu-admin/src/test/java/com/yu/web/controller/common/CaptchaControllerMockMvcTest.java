@@ -31,7 +31,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.google.code.kaptcha.Producer;
 import com.yu.common.config.RuoYiConfig;
 import com.yu.common.core.redis.RedisCache;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 验证码控制器契约测试（G5 长尾控制器补测）。
@@ -55,7 +55,7 @@ class CaptchaControllerMockMvcTest
     private RedisCache redisCache;
 
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @InjectMocks
     private CaptchaController controller;

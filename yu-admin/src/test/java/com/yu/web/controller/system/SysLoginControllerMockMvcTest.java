@@ -37,8 +37,8 @@ import com.yu.common.core.domain.model.LoginUser;
 import com.yu.framework.web.service.SysLoginService;
 import com.yu.framework.web.service.SysPermissionService;
 import com.yu.framework.web.service.TokenService;
-import com.yu.system.service.ISysConfigService;
-import com.yu.system.service.ISysMenuService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.service.impl.SysMenuServiceImpl;
 
 /**
  * 登录验证接口层测试（Q1 第十一批：MockMvc standalone）。
@@ -56,7 +56,7 @@ class SysLoginControllerMockMvcTest {
     private SysLoginService loginService;
 
     @Mock
-    private ISysMenuService menuService;
+    private SysMenuServiceImpl menuService;
 
     @Mock
     private SysPermissionService permissionService;
@@ -65,7 +65,7 @@ class SysLoginControllerMockMvcTest {
     private TokenService tokenService;
 
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @InjectMocks
     private SysLoginController controller;

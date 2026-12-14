@@ -1,0 +1,543 @@
+{
+  "updatedAt": "2026-12-14",
+  "note": "A-2 模块边界基线：跨模块 mapper/controller 导入必须为零；service.impl 导入只减不增（A-2 逐批收敛目标）。",
+  "mapperExemptions": [],
+  "serviceImplImports": [
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/common/CaptchaController.java",
+      "import": "com.yu.system.service.impl.SysConfigServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/monitor/DataChangeAuditController.java",
+      "import": "com.yu.system.service.impl.DataChangeAuditServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/monitor/SysLogininforController.java",
+      "import": "com.yu.system.service.impl.SysLogininforServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/monitor/SysOperlogController.java",
+      "import": "com.yu.system.service.impl.SysOperLogServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/monitor/SysUserOnlineController.java",
+      "import": "com.yu.system.service.impl.SysUserOnlineServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/AccountSyncController.java",
+      "import": "com.yu.system.service.impl.AccountSyncServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysAiChatController.java",
+      "import": "com.yu.system.service.impl.SysAiChatServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysAiEvalController.java",
+      "import": "com.yu.system.service.impl.SysAiEvalServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysAiEvalController.java",
+      "import": "com.yu.system.service.impl.SysConfigServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysAiKnowledgeController.java",
+      "import": "com.yu.system.service.impl.AiChatTaskServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysAiKnowledgeController.java",
+      "import": "com.yu.system.service.impl.AiLlmClientImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysAiKnowledgeController.java",
+      "import": "com.yu.system.service.impl.SysAiChatServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysAiKnowledgeController.java",
+      "import": "com.yu.system.service.impl.SysAiKnowledgeServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysConfigController.java",
+      "import": "com.yu.system.service.impl.SysConfigServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysCredentialController.java",
+      "import": "com.yu.system.service.impl.SysPrintServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysDataClassController.java",
+      "import": "com.yu.system.service.impl.SysDataClassServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysDeptController.java",
+      "import": "com.yu.system.service.impl.SysDeptServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysDictDataController.java",
+      "import": "com.yu.system.service.impl.SysDictDataServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysDictDataController.java",
+      "import": "com.yu.system.service.impl.SysDictTypeServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysDictTypeController.java",
+      "import": "com.yu.system.service.impl.SysDictTypeServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysIndexController.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysLoginController.java",
+      "import": "com.yu.system.service.impl.SysConfigServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysLoginController.java",
+      "import": "com.yu.system.service.impl.SysMenuServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysMenuController.java",
+      "import": "com.yu.system.service.impl.SysMenuServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysMfaController.java",
+      "import": "com.yu.system.service.impl.SysUserMfaServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysMsgCenterController.java",
+      "import": "com.yu.system.service.impl.SysMessageServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysMsgCenterController.java",
+      "import": "com.yu.system.service.impl.SysTodoServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysNoticeController.java",
+      "import": "com.yu.system.service.impl.SysNoticeReadServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysNoticeController.java",
+      "import": "com.yu.system.service.impl.SysNoticeServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysPostController.java",
+      "import": "com.yu.system.service.impl.SysPostServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysPrintTemplateController.java",
+      "import": "com.yu.system.service.impl.SysPrintServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysPrintVerifyController.java",
+      "import": "com.yu.system.service.impl.SysPrintServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysProfileController.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysRegisterController.java",
+      "import": "com.yu.system.service.impl.SysConfigServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysRoleController.java",
+      "import": "com.yu.system.service.impl.SysDeptServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysRoleController.java",
+      "import": "com.yu.system.service.impl.SysRoleServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysRoleController.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysStudentController.java",
+      "import": "com.yu.system.service.impl.SysStudentServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysUserController.java",
+      "import": "com.yu.system.service.impl.SysDeptServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysUserController.java",
+      "import": "com.yu.system.service.impl.SysPostServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysUserController.java",
+      "import": "com.yu.system.service.impl.SysRoleServiceImpl"
+    },
+    {
+      "file": "yu-admin/src/main/java/com/yu/web/controller/system/SysUserController.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-aem/src/main/java/com/yu/aem/service/impl/AemGradeRecordServiceImpl.java",
+      "import": "com.yu.system.service.impl.DataChangeAuditServiceImpl"
+    },
+    {
+      "file": "yu-aem/src/main/java/com/yu/aem/service/impl/AemGradeReviewNotifySupport.java",
+      "import": "com.yu.system.service.impl.SysTodoServiceImpl"
+    },
+    {
+      "file": "yu-aem/src/main/java/com/yu/aem/service/impl/AemGradeReviewNotifySupport.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-aem/src/main/java/com/yu/aem/service/impl/AemGradeReviewServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysMessageServiceImpl"
+    },
+    {
+      "file": "yu-aem/src/main/java/com/yu/aem/service/impl/AemGradeReviewServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysTodoServiceImpl"
+    },
+    {
+      "file": "yu-aem/src/main/java/com/yu/aem/service/impl/AemGradeReviewServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-dis/src/main/java/com/yu/dis/service/impl/DisSyncTaskServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysMessageServiceImpl"
+    },
+    {
+      "file": "yu-oa/src/main/java/com/yu/oa/workflow/service/impl/OaCountersignBatchSupport.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-oa/src/main/java/com/yu/oa/workflow/service/impl/OaCountersignNotifySupport.java",
+      "import": "com.yu.system.service.impl.SysTodoServiceImpl"
+    },
+    {
+      "file": "yu-oa/src/main/java/com/yu/oa/workflow/service/impl/OaCountersignNotifySupport.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-oa/src/main/java/com/yu/oa/workflow/service/impl/OaCountersignServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysMessageServiceImpl"
+    },
+    {
+      "file": "yu-oa/src/main/java/com/yu/oa/workflow/service/impl/OaCountersignServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysTodoServiceImpl"
+    },
+    {
+      "file": "yu-oa/src/main/java/com/yu/oa/workflow/service/impl/OaCountersignServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalAdjustmentController.java",
+      "import": "com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalAdjustmentController.java",
+      "import": "com.yu.tpm.service.impl.TpmScheduleAdjustmentServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalAdjustmentController.java",
+      "import": "com.yu.tpm.service.impl.TpmScheduleServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalAiController.java",
+      "import": "com.yu.system.service.impl.AiChatTaskServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalAiController.java",
+      "import": "com.yu.system.service.impl.AiLlmClientImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalAiController.java",
+      "import": "com.yu.system.service.impl.SysAiChatServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalBorrowController.java",
+      "import": "com.yu.tpm.service.impl.BrmBorrowFlowServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalCredentialController.java",
+      "import": "com.yu.sam.service.impl.SamCertificateServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalCredentialController.java",
+      "import": "com.yu.system.service.impl.SysPrintServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalEvaluationController.java",
+      "import": "com.yu.aem.service.impl.AemEvaluationQuestionServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalEvaluationController.java",
+      "import": "com.yu.aem.service.impl.AemEvaluationQuestionnaireServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalEvaluationController.java",
+      "import": "com.yu.aem.service.impl.AemEvaluationResultServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalEvaluationController.java",
+      "import": "com.yu.aem.service.impl.AemEvaluationStatServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalExamController.java",
+      "import": "com.yu.aem.service.impl.AemExamPlanServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalExamController.java",
+      "import": "com.yu.aem.service.impl.AemExamInvigilationServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalGradeController.java",
+      "import": "com.yu.aem.service.impl.AemGradeRecordServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalGradeController.java",
+      "import": "com.yu.aem.service.impl.AemGradeStatisticsServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalGraduationController.java",
+      "import": "com.yu.sam.service.impl.SamGraduationReviewServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalMsgController.java",
+      "import": "com.yu.system.service.impl.SysMessageServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalMsgController.java",
+      "import": "com.yu.system.service.impl.SysTodoServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalScheduleController.java",
+      "import": "com.yu.tpm.service.impl.TpmScheduleServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalSelectionController.java",
+      "import": "com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalSelectionController.java",
+      "import": "com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalSelectionController.java",
+      "import": "com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalStudentStatusController.java",
+      "import": "com.yu.sam.service.impl.SamStatusChangeServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalStudentStatusController.java",
+      "import": "com.yu.sam.service.impl.SamStudentServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalTeachingTaskController.java",
+      "import": "com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalThesisController.java",
+      "import": "com.yu.sam.service.impl.SamDegreeReviewServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalThesisController.java",
+      "import": "com.yu.sam.service.impl.SamStudentServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalThesisController.java",
+      "import": "com.yu.sam.service.impl.SamThesisServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalThesisController.java",
+      "import": "com.yu.sam.service.impl.SamThesisTopicServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/controller/PortalWarningController.java",
+      "import": "com.yu.sam.service.impl.SamWarningServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/service/impl/PortalAiProfileSupport.java",
+      "import": "com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/service/impl/PortalAiProfileSupport.java",
+      "import": "com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/service/impl/PortalAiRecommendSupport.java",
+      "import": "com.yu.system.service.impl.SysConfigServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/service/impl/PortalAiRecommendSupport.java",
+      "import": "com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/service/impl/PortalAiRecommendSupport.java",
+      "import": "com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/service/impl/PortalAiRecommendSupport.java",
+      "import": "com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/service/impl/PortalAiServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysConfigServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/service/impl/PortalAiServiceImpl.java",
+      "import": "com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/service/impl/PortalAiServiceImpl.java",
+      "import": "com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/service/impl/PortalAiServiceImpl.java",
+      "import": "com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/service/impl/PortalAiSupport.java",
+      "import": "com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/service/impl/PortalAiSupport.java",
+      "import": "com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl"
+    },
+    {
+      "file": "yu-portal/src/main/java/com/yu/portal/service/impl/PortalAiValueUtils.java",
+      "import": "com.yu.system.service.impl.SysConfigServiceImpl"
+    },
+    {
+      "file": "yu-quartz/src/main/java/com/yu/quartz/task/AcademicWarningTask.java",
+      "import": "com.yu.sam.service.impl.AcademicWarningEngine"
+    },
+    {
+      "file": "yu-quartz/src/main/java/com/yu/quartz/util/JobFailureAlertService.java",
+      "import": "com.yu.system.service.impl.SysNoticeServiceImpl"
+    },
+    {
+      "file": "yu-quartz/src/main/java/com/yu/quartz/util/MetricsAlertService.java",
+      "import": "com.yu.system.service.impl.SysConfigServiceImpl"
+    },
+    {
+      "file": "yu-quartz/src/main/java/com/yu/quartz/util/MetricsAlertService.java",
+      "import": "com.yu.system.service.impl.SysNoticeServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/AcademicWarningEngine.java",
+      "import": "com.yu.system.service.impl.SysNotifyServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamCertReissueApplyServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysMessageServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamGraduationProcedureServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysMessageServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamStatusChangeFlowSupport.java",
+      "import": "com.yu.system.service.impl.SysDeptServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamStatusChangeNotifySupport.java",
+      "import": "com.yu.system.service.impl.SysTodoServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamStatusChangeNotifySupport.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamStatusChangeServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysMessageServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamStatusChangeServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysTodoServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamStatusChangeServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamStudentServiceImpl.java",
+      "import": "com.yu.system.service.impl.DataChangeAuditServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamThesisNotifySupport.java",
+      "import": "com.yu.system.service.impl.SysTodoServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamThesisNotifySupport.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamThesisServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysMessageServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamThesisServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysTodoServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamThesisServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamThesisStageSupport.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamThesisTopicServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamWarningAssistServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysConfigServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamWarningAssistServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysNotifyServiceImpl"
+    },
+    {
+      "file": "yu-sam/src/main/java/com/yu/sam/service/impl/SamWarningAssistServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysTodoServiceImpl"
+    },
+    {
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/BrmBorrowFlowServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysDeptServiceImpl"
+    },
+    {
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/BrmBorrowFlowServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysMessageServiceImpl"
+    },
+    {
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/BrmBorrowFlowServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysTodoServiceImpl"
+    },
+    {
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/BrmBorrowFlowServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/TpmScheduleAdjustmentServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysMessageServiceImpl"
+    },
+    {
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/TpmScheduleAdjustmentServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysTodoServiceImpl"
+    },
+    {
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/TpmScheduleAdjustmentServiceImpl.java",
+      "import": "com.yu.system.service.impl.SysUserServiceImpl"
+    },
+    {
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/TpmSelectionRuleServiceImpl.java",
+      "import": "com.yu.sam.service.impl.SamStudentServiceImpl"
+    },
+    {
+      "file": "yu-tpm/src/main/java/com/yu/tpm/task/SelectionCapacityTask.java",
+      "import": "com.yu.system.service.impl.SysConfigServiceImpl"
+    },
+    {
+      "file": "yu-tpm/src/main/java/com/yu/tpm/task/SelectionCapacityTask.java",
+      "import": "com.yu.system.service.impl.SysNoticeServiceImpl"
+    }
+  ]
+}

@@ -20,17 +20,16 @@ import com.yu.common.core.redis.RedisCache;
 import com.yu.common.enums.UserStatus;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.text.StringUtils;
-import com.yu.brm.service.impl.BrmTeacherServiceImpl;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.system.domain.SysPost;
 import com.yu.system.mapper.SysPostMapper;
 import com.yu.system.mapper.SysRoleMapper;
 import com.yu.system.mapper.SysUserMapper;
 import com.yu.system.mapper.SysUserPostMapper;
 import com.yu.system.mapper.SysUserRoleMapper;
-import com.yu.system.service.IDataChangeAuditService;
-import com.yu.system.service.ISysConfigService;
-import com.yu.system.service.ISysDeptService;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.DataChangeAuditServiceImpl;
+import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.service.impl.SysDeptServiceImpl;
 
 /**
  * 用户 业务层处理
@@ -38,7 +37,7 @@ import com.yu.system.service.ISysUserService;
  * @author ruoyi
  */
 @Service
-public class SysUserServiceImpl implements ISysUserService, AuthAccountService
+public class SysUserServiceImpl implements AuthAccountService
 {
     private static final Logger log = LoggerFactory.getLogger(SysUserServiceImpl.class);
 
@@ -58,10 +57,10 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
     private SysUserPostMapper userPostMapper;
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @Autowired
-    private ISysDeptService deptService;
+    private SysDeptServiceImpl deptService;
 
     @Autowired
     protected Validator validator;
@@ -70,11 +69,11 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
     private RedisCache redisCache;
 
     @Autowired
-    private BrmTeacherServiceImpl brmTeacherService;
+    private BrmCollaborationFacade brmTeacherService;
 
     /** K1 合规③：字段级数据变更留痕服务（系统用户含教师，手机号/邮箱等个人信息修改须可追溯） */
     @Autowired
-    private IDataChangeAuditService dataChangeAuditService;
+    private DataChangeAuditServiceImpl dataChangeAuditService;
 
     /**
      * 根据条件分页查询用户列表
@@ -82,7 +81,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param user 用户信息
      * @return 用户信息集合信息
      */
-    @Override
     @DataScope(deptAlias = "d", userAlias = "u")
     public List<SysUser> selectUserList(SysUser user)
     {
@@ -95,7 +93,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param user 用户信息
      * @return 用户信息集合信息
      */
-    @Override
     @DataScope(deptAlias = "d", userAlias = "u")
     public List<SysUser> selectAllocatedList(SysUser user)
     {
@@ -108,7 +105,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param user 用户信息
      * @return 用户信息集合信息
      */
-    @Override
     @DataScope(deptAlias = "d", userAlias = "u")
     public List<SysUser> selectUnallocatedList(SysUser user)
     {
@@ -121,7 +117,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param userName 用户名
      * @return 用户对象信息
      */
-    @Override
     public SysUser selectUserByUserName(String userName)
     {
         return SysUserQuerySupport.selectByUserName(redisCache, userMapper, userName);
@@ -133,7 +128,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param userName 用户名
      * @return 用户对象信息
      */
-    @Override
     public SysUser selectUserByUserNameWithoutCache(String userName)
     {
         return userMapper.selectUserByUserName(userName);
@@ -145,7 +139,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param userId 用户ID
      * @return 用户对象信息
      */
-    @Override
     public SysUser selectUserById(Long userId)
     {
         return SysUserQuerySupport.selectById(redisCache, userMapper, userId);
@@ -157,7 +150,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param userName 用户名
      * @return 结果
      */
-    @Override
     public String selectUserRoleGroup(String userName)
     {
         List<SysRole> list = roleMapper.selectRolesByUserName(userName);
@@ -174,7 +166,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param userName 用户名
      * @return 结果
      */
-    @Override
     public String selectUserPostGroup(String userName)
     {
         List<SysPost> list = postMapper.selectPostsByUserName(userName);
@@ -191,7 +182,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param user 用户信息
      * @return 结果
      */
-    @Override
     public boolean checkUserNameUnique(SysUser user)
     {
         return SysUserValidationSupport.checkUserNameUnique(userMapper, user);
@@ -203,7 +193,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param user 用户信息
      * @return
      */
-    @Override
     public boolean checkPhoneUnique(SysUser user)
     {
         return SysUserValidationSupport.checkPhoneUnique(userMapper, user);
@@ -215,7 +204,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param user 用户信息
      * @return
      */
-    @Override
     public boolean checkEmailUnique(SysUser user)
     {
         return SysUserValidationSupport.checkEmailUnique(userMapper, user);
@@ -226,7 +214,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * 
      * @param user 用户信息
      */
-    @Override
     public void checkUserAllowed(SysUser user)
     {
         SysUserValidationSupport.checkUserAllowed(user);
@@ -237,7 +224,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * 
      * @param userId 用户id
      */
-    @Override
     public void checkUserDataScope(Long userId)
     {
         SysUserValidationSupport.checkUserDataScope(this, userId);
@@ -249,7 +235,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param user 用户信息
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertUser(SysUser user)
     {
@@ -262,7 +247,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param user 用户信息
      * @return 结果
      */
-    @Override
     public boolean registerUser(SysUser user)
     {
         return userMapper.insertUser(user) > 0;
@@ -274,7 +258,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param user 用户信息
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateUser(SysUser user)
     {
@@ -288,7 +271,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param userId 用户ID
      * @param roleIds 角色组
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void insertUserAuth(Long userId, Long[] roleIds)
     {
@@ -301,7 +283,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param user 用户信息
      * @return 结果
      */
-    @Override
     public int updateUserStatus(SysUser user)
     {
         boolean validStatus = Arrays.stream(UserStatus.values())
@@ -325,7 +306,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param user 用户信息
      * @return 结果
      */
-    @Override
     public int updateUserProfile(SysUser user)
     {
         return userMapper.updateUser(user);
@@ -338,7 +318,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param avatar 头像地址
      * @return 结果
      */
-    @Override
     public boolean updateUserAvatar(Long userId, String avatar)
     {
         return userMapper.updateUserAvatar(userId, avatar) > 0;
@@ -363,7 +342,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param user 用户信息
      * @return 结果
      */
-    @Override
     public int resetPwd(SysUser user)
     {
         int rows = userMapper.resetUserPwd(user.getUserId(), user.getPassword());
@@ -381,7 +359,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param password 密码
      * @return 结果
      */
-    @Override
     public int resetUserPwd(Long userId, String password)
     {
         return userMapper.resetUserPwd(userId, password);
@@ -424,7 +401,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param userId 用户ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteUserById(Long userId)
     {
@@ -438,7 +414,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param userIds 需要删除的用户ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteUserByIds(Long[] userIds)
     {
@@ -454,7 +429,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param operName 操作用户
      * @return 结果
      */
-    @Override
     public String importUser(List<SysUser> userList, Boolean isUpdateSupport, String operName)
     {
         return SysUserImportSupport.importUser(this, userMapper, configService, deptService, validator, userList,
@@ -476,7 +450,6 @@ public class SysUserServiceImpl implements ISysUserService, AuthAccountService
      * @param newStatus 新状态
      * @return 结果
      */
-    @Override
     public int changeLifecycleStatus(Long userId, String newStatus)
     {
         return SysUserLifecycleSupport.changeLifecycleStatus(this, userMapper, redisCache, userId, newStatus);

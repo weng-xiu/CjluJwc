@@ -41,7 +41,7 @@ import com.yu.aem.service.impl.AemEvaluationQuestionnaireServiceImpl;
 import com.yu.aem.service.impl.AemEvaluationResultServiceImpl;
 import com.yu.aem.service.impl.AemEvaluationStatServiceImpl;
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.service.impl.BrmTeacherServiceImpl;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 
@@ -70,7 +70,7 @@ class PortalEvaluationControllerMockMvcTest {
     private AemEvaluationStatServiceImpl aemEvaluationStatService;
 
     @Mock
-    private BrmTeacherServiceImpl brmTeacherService;
+    private BrmCollaborationFacade brmTeacherService;
 
     @InjectMocks
     private PortalEvaluationController controller;

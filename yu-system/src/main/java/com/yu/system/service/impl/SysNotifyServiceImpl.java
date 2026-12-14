@@ -19,9 +19,8 @@ import com.yu.system.domain.SysNotifyLog;
 import com.yu.system.mapper.SysNotifyLogMapper;
 import com.yu.system.mapper.SysUserMapper;
 import com.yu.system.notify.SmsSender;
-import com.yu.system.service.ISysConfigService;
-import com.yu.system.service.ISysMessageService;
-import com.yu.system.service.ISysNotifyService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.service.impl.SysMessageServiceImpl;
 
 /**
  * 多渠道统一通知服务实现（S6）。
@@ -29,7 +28,7 @@ import com.yu.system.service.ISysNotifyService;
  * 短信经 SmsSender 抽象（默认仅留痕，网关待对接）。任一渠道失败均不影响主流程与其它渠道。
  */
 @Service
-public class SysNotifyServiceImpl implements ISysNotifyService
+public class SysNotifyServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SysNotifyServiceImpl.class);
 
@@ -44,13 +43,13 @@ public class SysNotifyServiceImpl implements ISysNotifyService
     private static final String ST_SKIP = "2";
 
     @Autowired
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Autowired
     private SysUserMapper sysUserMapper;
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @Autowired
     private SmsSender smsSender;
@@ -58,14 +57,12 @@ public class SysNotifyServiceImpl implements ISysNotifyService
     @Autowired
     private SysNotifyLogMapper sysNotifyLogMapper;
 
-    @Override
     public void notifyUserSite(Long receiverUserId, String msgType, String title, String content,
                                String businessType, Long businessId)
     {
         notifyUser(receiverUserId, msgType, title, content, businessType, businessId, false, false);
     }
 
-    @Override
     public void notifyUser(Long receiverUserId, String msgType, String title, String content,
                            String businessType, Long businessId, boolean mail, boolean sms)
     {
@@ -106,7 +103,6 @@ public class SysNotifyServiceImpl implements ISysNotifyService
         }
     }
 
-    @Override
     public List<SysNotifyLog> selectNotifyLogList(SysNotifyLog query)
     {
         return sysNotifyLogMapper.selectSysNotifyLogList(query);

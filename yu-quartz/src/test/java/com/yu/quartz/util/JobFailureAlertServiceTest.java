@@ -21,7 +21,7 @@ import org.mockito.quality.Strictness;
 
 import com.yu.quartz.domain.SysJob;
 import com.yu.system.domain.SysNotice;
-import com.yu.system.service.ISysNoticeService;
+import com.yu.system.service.impl.SysNoticeServiceImpl;
 
 /**
  * 定时任务失败告警服务测试（G5 覆盖率爬坡 · V6.28 · yu-quartz）。
@@ -37,7 +37,7 @@ import com.yu.system.service.ISysNoticeService;
 class JobFailureAlertServiceTest
 {
     @Mock
-    private ISysNoticeService noticeService;
+    private SysNoticeServiceImpl noticeService;
 
     @InjectMocks
     private JobFailureAlertService alertService;

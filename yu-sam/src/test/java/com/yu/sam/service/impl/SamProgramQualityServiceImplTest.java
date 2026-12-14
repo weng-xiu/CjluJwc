@@ -27,7 +27,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import com.yu.sam.mapper.SamProgramQualityMapper;
-import com.yu.sam.service.ISamObeAttainmentService;
+import com.yu.sam.service.impl.SamObeAttainmentServiceImpl;
 
 /**
  * F3 专业质量档案一页纸服务单测（只 mock 聚合 Mapper 与 OBE 服务）。
@@ -42,7 +42,7 @@ class SamProgramQualityServiceImplTest
     private SamProgramQualityMapper programQualityMapper;
 
     @Mock
-    private ISamObeAttainmentService obeAttainmentService;
+    private SamObeAttainmentServiceImpl obeAttainmentService;
 
     @InjectMocks
     private SamProgramQualityServiceImpl service;

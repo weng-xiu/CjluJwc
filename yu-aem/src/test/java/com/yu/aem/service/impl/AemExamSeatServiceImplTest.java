@@ -32,7 +32,7 @@ import com.yu.aem.domain.AemExamSeat;
 import com.yu.aem.mapper.AemExamPlanMapper;
 import com.yu.aem.mapper.AemExamSeatMapper;
 import com.yu.brm.domain.BrmClassroom;
-import com.yu.brm.mapper.BrmClassroomMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.exception.ServiceException;
 
 /**
@@ -60,7 +60,7 @@ class AemExamSeatServiceImplTest
     private AemExamPlanMapper aemExamPlanMapper;
 
     @Mock
-    private BrmClassroomMapper brmClassroomMapper;
+    private BrmCollaborationFacade brmClassroomService;
 
     @InjectMocks
     private AemExamSeatServiceImpl service;
@@ -110,7 +110,7 @@ class AemExamSeatServiceImplTest
             Map<String, Object> result = service.autoArrangeSeats(EXAM_ID, CLASSROOM_ID);
 
             assertEquals("考试不存在", result.get("message"));
-            verify(brmClassroomMapper, never()).selectBrmClassroomByClassroomId(anyLong());
+            verify(brmClassroomService, never()).selectBrmClassroomByClassroomId(anyLong());
         }
 
         @Test
@@ -118,7 +118,7 @@ class AemExamSeatServiceImplTest
         void returnsWhenClassroomMissing()
         {
             when(aemExamPlanMapper.selectAemExamPlanByExamId(EXAM_ID)).thenReturn(examPlan(100L, 2L));
-            when(brmClassroomMapper.selectBrmClassroomByClassroomId(CLASSROOM_ID)).thenReturn(null);
+            when(brmClassroomService.selectBrmClassroomByClassroomId(CLASSROOM_ID)).thenReturn(null);
 
             assertEquals("教室不存在", service.autoArrangeSeats(EXAM_ID, CLASSROOM_ID).get("message"));
         }
@@ -128,10 +128,10 @@ class AemExamSeatServiceImplTest
         void returnsWhenCapacityInvalid()
         {
             when(aemExamPlanMapper.selectAemExamPlanByExamId(EXAM_ID)).thenReturn(examPlan(100L, 2L));
-            when(brmClassroomMapper.selectBrmClassroomByClassroomId(CLASSROOM_ID)).thenReturn(classroom(null));
+            when(brmClassroomService.selectBrmClassroomByClassroomId(CLASSROOM_ID)).thenReturn(classroom(null));
             assertEquals("教室容量无效", service.autoArrangeSeats(EXAM_ID, CLASSROOM_ID).get("message"));
 
-            when(brmClassroomMapper.selectBrmClassroomByClassroomId(CLASSROOM_ID)).thenReturn(classroom(0));
+            when(brmClassroomService.selectBrmClassroomByClassroomId(CLASSROOM_ID)).thenReturn(classroom(0));
             assertEquals("教室容量无效", service.autoArrangeSeats(EXAM_ID, CLASSROOM_ID).get("message"));
         }
 
@@ -140,7 +140,7 @@ class AemExamSeatServiceImplTest
         void returnsWhenNoStudents()
         {
             when(aemExamPlanMapper.selectAemExamPlanByExamId(EXAM_ID)).thenReturn(examPlan(100L, 2L));
-            when(brmClassroomMapper.selectBrmClassroomByClassroomId(CLASSROOM_ID)).thenReturn(classroom(50));
+            when(brmClassroomService.selectBrmClassroomByClassroomId(CLASSROOM_ID)).thenReturn(classroom(50));
             when(aemExamSeatMapper.selectStudentIdsByCourseAndSemester(100L, 2L)).thenReturn(new ArrayList<>());
 
             assertEquals("无考生名单", service.autoArrangeSeats(EXAM_ID, CLASSROOM_ID).get("message"));
@@ -152,7 +152,7 @@ class AemExamSeatServiceImplTest
         void returnsWhenStudentsExceedCapacity()
         {
             when(aemExamPlanMapper.selectAemExamPlanByExamId(EXAM_ID)).thenReturn(examPlan(100L, 2L));
-            when(brmClassroomMapper.selectBrmClassroomByClassroomId(CLASSROOM_ID)).thenReturn(classroom(2));
+            when(brmClassroomService.selectBrmClassroomByClassroomId(CLASSROOM_ID)).thenReturn(classroom(2));
             when(aemExamSeatMapper.selectStudentIdsByCourseAndSemester(100L, 2L))
                     .thenReturn(new ArrayList<>(Arrays.asList(1L, 2L, 3L)));
 
@@ -167,7 +167,7 @@ class AemExamSeatServiceImplTest
         void arrangesSingleRowWithOddColumns()
         {
             when(aemExamPlanMapper.selectAemExamPlanByExamId(EXAM_ID)).thenReturn(examPlan(100L, 2L));
-            when(brmClassroomMapper.selectBrmClassroomByClassroomId(CLASSROOM_ID)).thenReturn(classroom(49));
+            when(brmClassroomService.selectBrmClassroomByClassroomId(CLASSROOM_ID)).thenReturn(classroom(49));
             when(aemExamSeatMapper.selectStudentIdsByCourseAndSemester(100L, 2L))
                     .thenReturn(new ArrayList<>(Arrays.asList(30L, 10L, 20L)));
 
@@ -198,7 +198,7 @@ class AemExamSeatServiceImplTest
         void arrangesSnakeAcrossRows()
         {
             when(aemExamPlanMapper.selectAemExamPlanByExamId(EXAM_ID)).thenReturn(examPlan(100L, 2L));
-            when(brmClassroomMapper.selectBrmClassroomByClassroomId(CLASSROOM_ID)).thenReturn(classroom(100));
+            when(brmClassroomService.selectBrmClassroomByClassroomId(CLASSROOM_ID)).thenReturn(classroom(100));
             List<Long> students = new ArrayList<>();
             for (long i = 1; i <= 13; i++)
             {

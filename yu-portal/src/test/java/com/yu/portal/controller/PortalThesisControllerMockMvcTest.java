@@ -40,10 +40,10 @@ import com.yu.sam.domain.SamDegreeReview;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.domain.SamThesis;
 import com.yu.sam.domain.SamThesisTopic;
-import com.yu.sam.service.ISamDegreeReviewService;
-import com.yu.sam.service.ISamStudentService;
-import com.yu.sam.service.ISamThesisService;
-import com.yu.sam.service.ISamThesisTopicService;
+import com.yu.sam.service.impl.SamDegreeReviewServiceImpl;
+import com.yu.sam.service.impl.SamStudentServiceImpl;
+import com.yu.sam.service.impl.SamThesisServiceImpl;
+import com.yu.sam.service.impl.SamThesisTopicServiceImpl;
 
 /**
  * 毕业论文门户接口层测试（Q1 第四批：MockMvc standalone）。
@@ -58,16 +58,16 @@ import com.yu.sam.service.ISamThesisTopicService;
 class PortalThesisControllerMockMvcTest {
 
     @Mock
-    private ISamThesisService samThesisService;
+    private SamThesisServiceImpl samThesisService;
 
     @Mock
-    private ISamThesisTopicService samThesisTopicService;
+    private SamThesisTopicServiceImpl samThesisTopicService;
 
     @Mock
-    private ISamStudentService samStudentService;
+    private SamStudentServiceImpl samStudentService;
 
     @Mock
-    private ISamDegreeReviewService samDegreeReviewService;
+    private SamDegreeReviewServiceImpl samDegreeReviewService;
 
     @InjectMocks
     private PortalThesisController controller;

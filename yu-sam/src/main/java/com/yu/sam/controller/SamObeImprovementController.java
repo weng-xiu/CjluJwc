@@ -21,7 +21,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.sam.domain.SamObeImprovement;
-import com.yu.sam.service.ISamObeImprovementService;
+import com.yu.sam.service.impl.SamObeImprovementServiceImpl;
 
 /**
  * N1 OBE 持续改进台账控制器（F3 评价-反馈-改进闭环）。
@@ -33,7 +33,7 @@ import com.yu.sam.service.ISamObeImprovementService;
 public class SamObeImprovementController extends BaseController
 {
     @Autowired
-    private ISamObeImprovementService improvementService;
+    private SamObeImprovementServiceImpl improvementService;
 
     @PreAuthorize("@ss.hasPermi('sam:obeImprovement:list')")
     @GetMapping("/list")

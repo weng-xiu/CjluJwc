@@ -39,7 +39,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.yu.brm.domain.BrmClassroomBorrow;
-import com.yu.brm.service.impl.BrmClassroomBorrowServiceImpl;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
@@ -48,10 +48,10 @@ import com.yu.oa.domain.OaProcessInstance;
 import com.yu.oa.mapper.OaProcessInstanceMapper;
 import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.ISysDeptService;
-import com.yu.system.service.ISysMessageService;
-import com.yu.system.service.ISysTodoService;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysDeptServiceImpl;
+import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.service.impl.SysTodoServiceImpl;
+import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 教室借用审批流程服务单元测试（G5 覆盖率爬坡 · V6.61）。
@@ -67,7 +67,7 @@ class BrmBorrowFlowServiceImplTest {
     private static final String PROC_INST_ID = "proc-1";
 
     @Mock
-    private BrmClassroomBorrowServiceImpl brmClassroomBorrowService;
+    private BrmCollaborationFacade brmClassroomBorrowService;
 
     @Mock
     private OaWorkflowServiceImpl oaWorkflowService;
@@ -76,19 +76,19 @@ class BrmBorrowFlowServiceImplTest {
     private OaProcessInstanceMapper oaProcessInstanceMapper;
 
     @Mock
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Mock
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;
 
     @Mock
-    private ISysUserService sysUserService;
+    private SysUserServiceImpl sysUserService;
 
     @Mock
-    private ISysDeptService sysDeptService;
+    private SysDeptServiceImpl sysDeptService;
 
     @Mock
     private ProcessInstance processInstance;

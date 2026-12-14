@@ -22,7 +22,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.sam.domain.SamStudentIntervention;
-import com.yu.sam.service.ISamStudentInterventionService;
+import com.yu.sam.service.impl.SamStudentInterventionServiceImpl;
 
 /**
  * 学生干预闭环控制器（F4 预警-帮扶-效果回收）。
@@ -34,7 +34,7 @@ import com.yu.sam.service.ISamStudentInterventionService;
 public class SamStudentInterventionController extends BaseController
 {
     @Autowired
-    private ISamStudentInterventionService interventionService;
+    private SamStudentInterventionServiceImpl interventionService;
 
     @PreAuthorize("@ss.hasPermi('sam:intervention:list')")
     @GetMapping("/list")

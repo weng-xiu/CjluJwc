@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.yu.common.utils.text.StringUtils;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * AI 内容治理审核器（K4 AI 治理 · 输入/输出审核与算法留痕）
@@ -68,7 +68,7 @@ public class AiContentModerator
     };
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     /**
      * 输入审核：判定提问是否可安全进入作答链路。

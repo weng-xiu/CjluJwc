@@ -11,21 +11,19 @@ import com.yu.common.office.OfficeTask;
 import com.yu.common.office.OfficeTaskService;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.system.ai.AiChatTaskRequest;
-import com.yu.system.service.IAiChatTaskService;
 import com.yu.system.task.AiChatTaskHandler;
 
 /**
  * AI 问答任务提交实现：复用统一任务表、身份快照、状态机和有界队列。
  */
 @Service
-public class AiChatTaskServiceImpl implements IAiChatTaskService
+public class AiChatTaskServiceImpl
 {
     private static final int MAX_QUESTION_LENGTH = 200;
 
     @Autowired
     private OfficeTaskService officeTaskService;
 
-    @Override
     public OfficeTask submit(String question, String scene)
     {
         String q = StringUtils.trimToEmpty(question);

@@ -26,7 +26,7 @@ import com.yu.sam.domain.SamThesis;
 import com.yu.sam.mapper.SamDegreeReviewMapper;
 import com.yu.sam.mapper.SamThesisMapper;
 import com.yu.sam.mapper.SamWarningDataMapper;
-import com.yu.sam.service.ISamDegreeConfigService;
+import com.yu.sam.service.impl.SamDegreeConfigServiceImpl;
 
 /**
  * 学位资格审核单元测试（S3：审核条件全部来自后台可配置的学位授予条件配置）。
@@ -44,7 +44,7 @@ class SamDegreeReviewServiceImplTest {
     private SamThesisMapper samThesisMapper;
 
     @Mock
-    private ISamDegreeConfigService samDegreeConfigService;
+    private SamDegreeConfigServiceImpl samDegreeConfigService;
 
     @InjectMocks
     private SamDegreeReviewServiceImpl service;

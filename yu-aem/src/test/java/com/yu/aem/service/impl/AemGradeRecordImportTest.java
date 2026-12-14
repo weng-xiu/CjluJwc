@@ -35,7 +35,7 @@ import com.yu.aem.service.impl.AemGradeWeightServiceImpl;
 import com.yu.aem.strategy.GpaStrategyFactory;
 import com.yu.aem.strategy.IGpaCalculationStrategy;
 import com.yu.common.exception.ServiceException;
-import com.yu.system.service.IDataChangeAuditService;
+import com.yu.system.service.impl.DataChangeAuditServiceImpl;
 
 /**
  * E 档：Excel 成绩重复导入的「跳过已定稿」服务层测试。
@@ -63,7 +63,7 @@ class AemGradeRecordImportTest
     @Mock
     private AemGradeWeightServiceImpl aemGradeWeightService;
     @Mock
-    private IDataChangeAuditService dataChangeAuditService;
+    private DataChangeAuditServiceImpl dataChangeAuditService;
     @Mock
     private IGpaCalculationStrategy gpaStrategy;
 

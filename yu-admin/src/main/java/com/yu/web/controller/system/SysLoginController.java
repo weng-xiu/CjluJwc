@@ -23,8 +23,8 @@ import com.yu.common.utils.text.StringUtils;
 import com.yu.framework.web.service.SysLoginService;
 import com.yu.framework.web.service.SysPermissionService;
 import com.yu.framework.web.service.TokenService;
-import com.yu.system.service.ISysConfigService;
-import com.yu.system.service.ISysMenuService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.service.impl.SysMenuServiceImpl;
 
 /**
  * 登录验证
@@ -38,7 +38,7 @@ public class SysLoginController
     private SysLoginService loginService;
 
     @Autowired
-    private ISysMenuService menuService;
+    private SysMenuServiceImpl menuService;
 
     @Autowired
     private SysPermissionService permissionService;
@@ -47,7 +47,7 @@ public class SysLoginController
     private TokenService tokenService;
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     /**
      * 登录方法

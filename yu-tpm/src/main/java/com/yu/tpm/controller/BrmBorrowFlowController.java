@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import com.yu.brm.service.impl.BrmClassroomBorrowServiceImpl;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
@@ -37,7 +37,7 @@ public class BrmBorrowFlowController extends BaseController
     private BrmBorrowFlowServiceImpl brmBorrowFlowService;
 
     @Autowired
-    private BrmClassroomBorrowServiceImpl brmClassroomBorrowService;
+    private BrmCollaborationFacade brmClassroomBorrowService;
 
     /** 提交借用申请，启动院系->教务处两级审批流程 */
     @PreAuthorize("@ss.hasPermi('brm:borrow:submit')")

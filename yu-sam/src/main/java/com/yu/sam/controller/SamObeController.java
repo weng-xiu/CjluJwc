@@ -21,7 +21,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamObeCourseSupport;
 import com.yu.sam.domain.SamObeGraduationRequirement;
 import com.yu.sam.domain.SamObeIndicatorPoint;
-import com.yu.sam.service.ISamObeAttainmentService;
+import com.yu.sam.service.impl.SamObeAttainmentServiceImpl;
 
 /**
  * N1 OBE 毕业要求达成度控制器。
@@ -33,7 +33,7 @@ import com.yu.sam.service.ISamObeAttainmentService;
 public class SamObeController extends BaseController
 {
     @Autowired
-    private ISamObeAttainmentService obeService;
+    private SamObeAttainmentServiceImpl obeService;
 
     // ---------- 毕业要求 ----------
     @PreAuthorize("@ss.hasPermi('sam:obeRequirement:list')")

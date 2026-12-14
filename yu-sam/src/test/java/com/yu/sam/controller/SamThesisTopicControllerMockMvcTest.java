@@ -36,7 +36,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.sam.domain.SamThesisTopic;
-import com.yu.sam.service.ISamThesisTopicService;
+import com.yu.sam.service.impl.SamThesisTopicServiceImpl;
 
 /**
  * 毕业论文选题库接口层测试（Q1 第十五批：MockMvc standalone，覆盖 yu-sam S9 选题域控制器）。
@@ -50,7 +50,7 @@ import com.yu.sam.service.ISamThesisTopicService;
 class SamThesisTopicControllerMockMvcTest {
 
     @Mock
-    private ISamThesisTopicService samThesisTopicService;
+    private SamThesisTopicServiceImpl samThesisTopicService;
 
     @InjectMocks
     private SamThesisTopicController controller;

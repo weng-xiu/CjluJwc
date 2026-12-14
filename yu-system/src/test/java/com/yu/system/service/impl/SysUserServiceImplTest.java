@@ -42,7 +42,7 @@ import com.yu.common.core.redis.RedisCache;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.service.impl.BrmTeacherServiceImpl;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.system.domain.SysPost;
 import com.yu.system.domain.SysUserPost;
 import com.yu.system.domain.SysUserRole;
@@ -51,9 +51,9 @@ import com.yu.system.mapper.SysRoleMapper;
 import com.yu.system.mapper.SysUserMapper;
 import com.yu.system.mapper.SysUserPostMapper;
 import com.yu.system.mapper.SysUserRoleMapper;
-import com.yu.system.service.IDataChangeAuditService;
-import com.yu.system.service.ISysConfigService;
-import com.yu.system.service.ISysDeptService;
+import com.yu.system.service.impl.DataChangeAuditServiceImpl;
+import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.service.impl.SysDeptServiceImpl;
 
 import jakarta.validation.Validator;
 
@@ -90,10 +90,10 @@ class SysUserServiceImplTest
     private SysUserPostMapper userPostMapper;
 
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @Mock
-    private ISysDeptService deptService;
+    private SysDeptServiceImpl deptService;
 
     @Mock
     private Validator validator;
@@ -102,10 +102,10 @@ class SysUserServiceImplTest
     private RedisCache redisCache;
 
     @Mock
-    private BrmTeacherServiceImpl brmTeacherService;
+    private BrmCollaborationFacade brmTeacherService;
 
     @Mock
-    private IDataChangeAuditService dataChangeAuditService;
+    private DataChangeAuditServiceImpl dataChangeAuditService;
 
     @InjectMocks
     private SysUserServiceImpl userService;

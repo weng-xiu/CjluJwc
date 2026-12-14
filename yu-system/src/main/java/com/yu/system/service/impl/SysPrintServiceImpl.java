@@ -17,8 +17,7 @@ import com.yu.system.domain.SysPrintTemplate;
 import com.yu.system.mapper.SysPrintDataMapper;
 import com.yu.system.mapper.SysPrintRecordMapper;
 import com.yu.system.mapper.SysPrintTemplateMapper;
-import com.yu.system.service.ISysPrintService;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 打印与电子凭证Service实现（P4）
@@ -30,7 +29,7 @@ import com.yu.system.service.ISysConfigService;
  * @date 2026-09-25
  */
 @Service
-public class SysPrintServiceImpl implements ISysPrintService
+public class SysPrintServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SysPrintServiceImpl.class);
 
@@ -53,43 +52,37 @@ public class SysPrintServiceImpl implements ISysPrintService
     private SysPrintDataMapper sysPrintDataMapper;
 
     @Autowired
-    private ISysConfigService sysConfigService;
+    private SysConfigServiceImpl sysConfigService;
 
     // ================= 模板管理 =================
 
-    @Override
     public SysPrintTemplate selectTemplateById(Long templateId)
     {
         return sysPrintTemplateMapper.selectSysPrintTemplateByTemplateId(templateId);
     }
 
-    @Override
     public List<SysPrintTemplate> selectTemplateList(SysPrintTemplate sysPrintTemplate)
     {
         return sysPrintTemplateMapper.selectSysPrintTemplateList(sysPrintTemplate);
     }
 
-    @Override
     public int insertTemplate(SysPrintTemplate sysPrintTemplate)
     {
         sysPrintTemplate.setCreateTime(new Date());
         return sysPrintTemplateMapper.insertSysPrintTemplate(sysPrintTemplate);
     }
 
-    @Override
     public int updateTemplate(SysPrintTemplate sysPrintTemplate)
     {
         sysPrintTemplate.setUpdateTime(new Date());
         return sysPrintTemplateMapper.updateSysPrintTemplate(sysPrintTemplate);
     }
 
-    @Override
     public int deleteTemplateByIds(Long[] templateIds)
     {
         return sysPrintTemplateMapper.deleteSysPrintTemplateByTemplateIds(templateIds);
     }
 
-    @Override
     public String previewTemplate(Long templateId)
     {
         SysPrintTemplate template = sysPrintTemplateMapper.selectSysPrintTemplateByTemplateId(templateId);
@@ -103,13 +96,11 @@ public class SysPrintServiceImpl implements ISysPrintService
 
     // ================= 凭证渲染与发放 =================
 
-    @Override
     public String render(String bizType, Long bizId, Long semesterId)
     {
         return render(bizType, bizId, semesterId, false);
     }
 
-    @Override
     public String render(String bizType, Long bizId, Long semesterId, boolean enforceOwner)
     {
         checkOwner(enforceOwner, bizType, bizId);
@@ -119,13 +110,11 @@ public class SysPrintServiceImpl implements ISysPrintService
         return doRender(template, model);
     }
 
-    @Override
     public String issue(String bizType, Long bizId, Long semesterId, String channel)
     {
         return issue(bizType, bizId, semesterId, channel, false);
     }
 
-    @Override
     public String issue(String bizType, Long bizId, Long semesterId, String channel, boolean enforceOwner)
     {
         checkOwner(enforceOwner, bizType, bizId);
@@ -146,7 +135,6 @@ public class SysPrintServiceImpl implements ISysPrintService
         return html;
     }
 
-    @Override
     public Map<String, Object> batchIssue(String bizType, Long scopeId)
     {
         if (!BIZ_GRADE.equals(bizType) && !BIZ_EXAM_TICKET.equals(bizType))
@@ -180,19 +168,16 @@ public class SysPrintServiceImpl implements ISysPrintService
         return result;
     }
 
-    @Override
     public List<SysPrintRecord> selectRecordList(SysPrintRecord sysPrintRecord)
     {
         return sysPrintRecordMapper.selectSysPrintRecordList(sysPrintRecord);
     }
 
-    @Override
     public SysPrintRecord selectRecordById(Long recordId)
     {
         return sysPrintRecordMapper.selectSysPrintRecordByRecordId(recordId);
     }
 
-    @Override
     public String renderByRecord(Long recordId)
     {
         SysPrintRecord record = sysPrintRecordMapper.selectSysPrintRecordByRecordId(recordId);
@@ -222,13 +207,11 @@ public class SysPrintServiceImpl implements ISysPrintService
         return PrintRenderUtils.renderHtml(template.getContent(), ctx);
     }
 
-    @Override
     public int revokeRecord(Long recordId)
     {
         return sysPrintRecordMapper.revokeByRecordId(recordId);
     }
 
-    @Override
     public Map<String, Object> verify(String serialNo, String verifyCode)
     {
         Map<String, Object> result = new HashMap<>();
@@ -264,19 +247,16 @@ public class SysPrintServiceImpl implements ISysPrintService
         return result;
     }
 
-    @Override
     public Long selectStudentIdByUserId(Long userId)
     {
         return sysPrintDataMapper.selectStudentIdByUserId(userId);
     }
 
-    @Override
     public List<Map<String, Object>> selectMySeats(Long userId)
     {
         return sysPrintDataMapper.selectStudentSeatList(userId);
     }
 
-    @Override
     public List<Map<String, Object>> selectMyInvigilations(Long userId)
     {
         return sysPrintDataMapper.selectTeacherInvigilationList(userId);

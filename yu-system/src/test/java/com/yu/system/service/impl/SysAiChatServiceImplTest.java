@@ -38,9 +38,9 @@ import com.yu.system.ai.AiKnowledgeHit;
 import com.yu.system.domain.SysAiChatRecord;
 import com.yu.system.domain.SysAiKnowledge;
 import com.yu.system.mapper.SysAiChatRecordMapper;
-import com.yu.system.service.IAiLlmClient;
-import com.yu.system.service.ISysAiKnowledgeService;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.AiLlmClientImpl;
+import com.yu.system.service.impl.SysAiKnowledgeServiceImpl;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * AI 问答编排测试（G5 覆盖率爬坡 · yu-system）。
@@ -55,16 +55,16 @@ import com.yu.system.service.ISysConfigService;
 class SysAiChatServiceImplTest
 {
     @Mock
-    private ISysAiKnowledgeService knowledgeService;
+    private SysAiKnowledgeServiceImpl knowledgeService;
 
     @Mock
-    private IAiLlmClient aiLlmClient;
+    private AiLlmClientImpl aiLlmClient;
 
     @Mock
     private SysAiChatRecordMapper recordMapper;
 
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @Mock
     private AiContentModerator contentModerator;

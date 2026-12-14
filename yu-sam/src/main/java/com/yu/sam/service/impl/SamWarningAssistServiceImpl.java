@@ -15,12 +15,11 @@ import com.yu.sam.domain.SamWarningAssist;
 import com.yu.sam.domain.SamWarningAssistRecord;
 import com.yu.sam.mapper.SamWarningAssistMapper;
 import com.yu.sam.mapper.SamWarningAssistRecordMapper;
-import com.yu.sam.service.ISamWarningAssistService;
-import com.yu.sam.service.ISamWarningService;
+import com.yu.sam.service.impl.SamWarningServiceImpl;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.ISysConfigService;
-import com.yu.system.service.ISysNotifyService;
-import com.yu.system.service.ISysTodoService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.service.impl.SysNotifyServiceImpl;
+import com.yu.system.service.impl.SysTodoServiceImpl;
 import com.yu.system.notify.TodoPushedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 
@@ -29,7 +28,7 @@ import org.springframework.context.ApplicationEventPublisher;
  * 派发/自动派发时向帮扶人推送站内通知并生成待办；跟踪记录可追溯；完结可联动解除预警。
  */
 @Service
-public class SamWarningAssistServiceImpl implements ISamWarningAssistService
+public class SamWarningAssistServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SamWarningAssistServiceImpl.class);
 
@@ -46,21 +45,20 @@ public class SamWarningAssistServiceImpl implements ISamWarningAssistService
     private SamWarningAssistRecordMapper recordMapper;
 
     @Autowired
-    private ISamWarningService samWarningService;
+    private SamWarningServiceImpl samWarningService;
 
     @Autowired
-    private ISysNotifyService sysNotifyService;
+    private SysNotifyServiceImpl sysNotifyService;
 
     @Autowired
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
-    @Override
     public SamWarningAssist selectSamWarningAssistByAssistId(Long assistId)
     {
         SamWarningAssist assist = assistMapper.selectSamWarningAssistByAssistId(assistId);
@@ -71,13 +69,11 @@ public class SamWarningAssistServiceImpl implements ISamWarningAssistService
         return assist;
     }
 
-    @Override
     public List<SamWarningAssist> selectSamWarningAssistList(SamWarningAssist query)
     {
         return assistMapper.selectSamWarningAssistList(query);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int dispatch(SamWarningAssist assist)
     {
@@ -95,7 +91,6 @@ public class SamWarningAssistServiceImpl implements ISamWarningAssistService
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public SamWarningAssist autoDispatch(SamWarning warning, String studentName, String studentNo)
     {
@@ -145,7 +140,6 @@ public class SamWarningAssistServiceImpl implements ISamWarningAssistService
         return assist;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int claim(Long assistId, Long helperUserId, String helperName)
     {
@@ -171,7 +165,6 @@ public class SamWarningAssistServiceImpl implements ISamWarningAssistService
         return assistMapper.updateSamWarningAssist(upd);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int follow(Long assistId, SamWarningAssistRecord record)
     {
@@ -206,7 +199,6 @@ public class SamWarningAssistServiceImpl implements ISamWarningAssistService
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int finish(Long assistId, String finishRemark, boolean resolveWarning)
     {
@@ -238,7 +230,6 @@ public class SamWarningAssistServiceImpl implements ISamWarningAssistService
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int closeAssist(Long assistId, String finishRemark)
     {
@@ -258,7 +249,6 @@ public class SamWarningAssistServiceImpl implements ISamWarningAssistService
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamWarningAssistByAssistIds(Long[] assistIds)
     {

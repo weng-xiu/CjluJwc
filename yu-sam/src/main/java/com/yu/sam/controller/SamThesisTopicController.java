@@ -19,7 +19,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamThesisTopic;
-import com.yu.sam.service.ISamThesisTopicService;
+import com.yu.sam.service.impl.SamThesisTopicServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -34,7 +34,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class SamThesisTopicController extends BaseController
 {
     @Autowired
-    private ISamThesisTopicService samThesisTopicService;
+    private SamThesisTopicServiceImpl samThesisTopicService;
 
     @PreAuthorize("@ss.hasPermi('sam:thesisTopic:list')")
     @GetMapping("/list")

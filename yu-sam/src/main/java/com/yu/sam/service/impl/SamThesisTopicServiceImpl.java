@@ -13,8 +13,7 @@ import com.yu.common.utils.text.StringUtils;
 import com.yu.sam.domain.SamThesisTopic;
 import com.yu.sam.mapper.SamThesisMapper;
 import com.yu.sam.mapper.SamThesisTopicMapper;
-import com.yu.sam.service.ISamThesisTopicService;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 毕业论文选题库Service实现
@@ -23,7 +22,7 @@ import com.yu.system.service.ISysUserService;
  * @date 2026-09-26
  */
 @Service
-public class SamThesisTopicServiceImpl implements ISamThesisTopicService
+public class SamThesisTopicServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SamThesisTopicServiceImpl.class);
 
@@ -34,15 +33,13 @@ public class SamThesisTopicServiceImpl implements ISamThesisTopicService
     private SamThesisMapper samThesisMapper;
 
     @Autowired
-    private ISysUserService sysUserService;
+    private SysUserServiceImpl sysUserService;
 
-    @Override
     public SamThesisTopic selectSamThesisTopicByTopicId(Long topicId)
     {
         return samThesisTopicMapper.selectSamThesisTopicByTopicId(topicId);
     }
 
-    @Override
     public List<SamThesisTopic> selectSamThesisTopicList(SamThesisTopic samThesisTopic)
     {
         return samThesisTopicMapper.selectSamThesisTopicList(samThesisTopic);
@@ -51,7 +48,6 @@ public class SamThesisTopicServiceImpl implements ISamThesisTopicService
     /**
      * 新增题目：教师自助申报进入待审核，管理员/教务新增直接可用。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSamThesisTopic(SamThesisTopic samThesisTopic)
     {
@@ -76,7 +72,6 @@ public class SamThesisTopicServiceImpl implements ISamThesisTopicService
     /**
      * 修改题目：已被选用的题目不允许改小容量到已选人数以下。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSamThesisTopic(SamThesisTopic samThesisTopic)
     {
@@ -97,7 +92,6 @@ public class SamThesisTopicServiceImpl implements ISamThesisTopicService
     /**
      * 删除题目：已被选用的题目禁止删除，避免论文档案失去来源。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamThesisTopicByTopicIds(Long[] topicIds)
     {
@@ -117,7 +111,6 @@ public class SamThesisTopicServiceImpl implements ISamThesisTopicService
         return samThesisTopicMapper.deleteSamThesisTopicByTopicIds(topicIds);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int auditTopic(Long topicId, boolean pass, String opinion, String operator)
     {
@@ -141,7 +134,6 @@ public class SamThesisTopicServiceImpl implements ISamThesisTopicService
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int changeStatus(Long topicId, String status, String operator)
     {

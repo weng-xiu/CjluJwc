@@ -33,8 +33,8 @@ import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.ISysMessageService;
-import com.yu.system.service.ISysTodoService;
+import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.service.impl.SysTodoServiceImpl;
 
 /**
  * 统一消息与待办中心接口层测试（Q1 第十二批：MockMvc standalone）。
@@ -48,10 +48,10 @@ import com.yu.system.service.ISysTodoService;
 class SysMsgCenterControllerMockMvcTest {
 
     @Mock
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Mock
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @InjectMocks
     private SysMsgCenterController controller;

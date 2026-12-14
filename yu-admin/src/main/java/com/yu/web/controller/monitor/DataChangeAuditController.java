@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.system.domain.DataChangeAudit;
-import com.yu.system.service.IDataChangeAuditService;
+import com.yu.system.service.impl.DataChangeAuditServiceImpl;
 
 /**
  * 字段级数据变更流水 查询（K1 合规③：只读审计视图）
@@ -27,7 +27,7 @@ import com.yu.system.service.IDataChangeAuditService;
 public class DataChangeAuditController extends BaseController
 {
     @Autowired
-    private IDataChangeAuditService dataChangeAuditService;
+    private DataChangeAuditServiceImpl dataChangeAuditService;
 
     /**
      * 分页查询变更流水列表（按实体类型/业务主键/字段/操作人/时间范围过滤）。

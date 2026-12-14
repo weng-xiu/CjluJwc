@@ -26,7 +26,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import com.yu.portal.mapper.PortalAiMapper;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.TpmSelectionRound;
@@ -48,7 +48,7 @@ class PortalAiServiceImplTest {
     @Mock private TpmSelectionRoundServiceImpl tpmSelectionRoundService;
     @Mock private TpmCourseOfferingServiceImpl tpmCourseOfferingService;
     @Mock private TpmSelectionEnrollmentServiceImpl tpmSelectionEnrollmentService;
-    @Mock private ISysConfigService configService;
+    @Mock private SysConfigServiceImpl configService;
 
     @InjectMocks
     private PortalAiServiceImpl service;

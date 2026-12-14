@@ -30,7 +30,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.sam.domain.SamObeGraduationRequirement;
 import com.yu.sam.domain.dto.ObeAttainmentVo;
-import com.yu.sam.service.ISamObeAttainmentService;
+import com.yu.sam.service.impl.SamObeAttainmentServiceImpl;
 
 /**
  * OBE 达成度接口层测试（N1，MockMvc standalone）。
@@ -43,7 +43,7 @@ import com.yu.sam.service.ISamObeAttainmentService;
 class SamObeControllerMockMvcTest
 {
     @Mock
-    private ISamObeAttainmentService obeService;
+    private SamObeAttainmentServiceImpl obeService;
 
     @InjectMocks
     private SamObeController controller;

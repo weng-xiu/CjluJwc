@@ -9,12 +9,12 @@ import com.yu.common.utils.schedule.TimeSlotUtils;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.ISysMessageService;
-import com.yu.system.service.ISysTodoService;
+import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.service.impl.SysTodoServiceImpl;
 import com.yu.system.notify.MessagePushedEvent;
 import com.yu.system.notify.TodoPushedEvent;
 import org.springframework.context.ApplicationEventPublisher;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysUserServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,16 +44,16 @@ public class TpmScheduleAdjustmentServiceImpl
     private TpmScheduleMapper tpmScheduleMapper;
 
     @Autowired
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Autowired
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
     @Autowired
-    private ISysUserService sysUserService;
+    private SysUserServiceImpl sysUserService;
 
     /** 调停课审批人（可配置，默认 admin） */
     @Value("${tpm.adjust.approver:admin}")

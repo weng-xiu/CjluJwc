@@ -37,7 +37,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.sam.domain.SamCertificate;
-import com.yu.sam.service.ISamCertificateService;
+import com.yu.sam.service.impl.SamCertificateServiceImpl;
 
 /**
  * 证书管理接口层测试（Q1 第十五批：MockMvc standalone，覆盖 yu-sam S7 证书域控制器）。
@@ -51,7 +51,7 @@ import com.yu.sam.service.ISamCertificateService;
 class SamCertificateControllerMockMvcTest {
 
     @Mock
-    private ISamCertificateService samCertificateService;
+    private SamCertificateServiceImpl samCertificateService;
 
     @InjectMocks
     private SamCertificateController controller;

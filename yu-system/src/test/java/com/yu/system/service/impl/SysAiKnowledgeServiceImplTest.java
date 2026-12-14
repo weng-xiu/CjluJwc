@@ -30,7 +30,7 @@ import com.yu.system.ai.AiCorpusDesensitizer;
 import com.yu.system.ai.AiKnowledgeHit;
 import com.yu.system.domain.SysAiKnowledge;
 import com.yu.system.mapper.SysAiKnowledgeMapper;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * AI 知识库服务测试（G5 覆盖率爬坡 · yu-system）。
@@ -53,7 +53,7 @@ class SysAiKnowledgeServiceImplTest
     private SysAiKnowledgeMapper sysAiKnowledgeMapper;
 
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @Mock
     private AiCorpusDesensitizer corpusDesensitizer;

@@ -14,8 +14,7 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
 import com.yu.brm.domain.BrmClass;
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.mapper.BrmClassMapper;
-import com.yu.brm.mapper.BrmTeacherMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.security.SecurityUtils;
@@ -27,8 +26,7 @@ import com.yu.system.mapper.SysStudentMapper;
 import com.yu.system.mapper.SysTeacherLinkMapper;
 import com.yu.system.mapper.SysUserMapper;
 import com.yu.system.mapper.SysUserRoleMapper;
-import com.yu.system.service.IAccountSyncService;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 账号同步 业务层处理
@@ -36,7 +34,7 @@ import com.yu.system.service.ISysConfigService;
  * @author yu
  */
 @Service
-public class AccountSyncServiceImpl implements IAccountSyncService
+public class AccountSyncServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(AccountSyncServiceImpl.class);
 
@@ -47,10 +45,10 @@ public class AccountSyncServiceImpl implements IAccountSyncService
     private static final Long STUDENT_ROLE_ID = 7L;
 
     @Autowired
-    private BrmTeacherMapper brmTeacherMapper;
+    private BrmCollaborationFacade brmTeacherService;
 
     @Autowired
-    private BrmClassMapper brmClassMapper;
+    private BrmCollaborationFacade brmClassService;
 
     @Autowired
     private SysUserMapper userMapper;
@@ -65,7 +63,7 @@ public class AccountSyncServiceImpl implements IAccountSyncService
     private SysUserRoleMapper userRoleMapper;
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     private final TransactionTemplate teacherTransactionTemplate;
 
@@ -82,7 +80,6 @@ public class AccountSyncServiceImpl implements IAccountSyncService
      * @param deptId 院系ID，null则同步全部
      * @return 结果统计 {created: x, skipped: x, failed: x}
      */
-    @Override
     public Map<String, Integer> syncTeacherAccounts(Long deptId)
     {
         int created = 0;
@@ -95,7 +92,7 @@ public class AccountSyncServiceImpl implements IAccountSyncService
         {
             query.setDeptId(deptId);
         }
-        List<BrmTeacher> teacherList = brmTeacherMapper.selectBrmTeacherList(query);
+        List<BrmTeacher> teacherList = brmTeacherService.selectBrmTeacherListWithoutScope(query);
 
         // 获取默认密码
         String initPassword = configService.selectConfigByKey("sys.user.initPassword");
@@ -203,7 +200,6 @@ public class AccountSyncServiceImpl implements IAccountSyncService
      * @param classId 班级ID，null则同步全部
      * @return 结果统计
      */
-    @Override
     public Map<String, Integer> syncStudentAccounts(Long classId)
     {
         int created = 0;
@@ -213,7 +209,7 @@ public class AccountSyncServiceImpl implements IAccountSyncService
         // 如果传入 classId，读取 brm_class 获取班级信息
         if (classId != null)
         {
-            BrmClass brmClass = brmClassMapper.selectBrmClassByClassId(classId);
+            BrmClass brmClass = brmClassService.selectBrmClassByClassId(classId);
             if (StringUtils.isNull(brmClass))
             {
                 throw new ServiceException("班级不存在，classId=" + classId);

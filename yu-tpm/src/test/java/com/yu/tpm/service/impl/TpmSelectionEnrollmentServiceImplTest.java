@@ -37,7 +37,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.mapper.BrmTeacherMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.monitor.BizMetrics;
@@ -87,7 +87,7 @@ class TpmSelectionEnrollmentServiceImplTest {
     private TpmSelectionRoundMapper tpmSelectionRoundMapper;
 
     @Mock
-    private BrmTeacherMapper brmTeacherMapper;
+    private BrmCollaborationFacade brmTeacherService;
 
     @Mock
     private SelectionCacheManager selectionCacheManager;
@@ -325,7 +325,7 @@ class TpmSelectionEnrollmentServiceImplTest {
         ok.setTeacherId(5L);
         BrmTeacher teacher = new BrmTeacher();
         teacher.setTeacherName("李老师");
-        when(brmTeacherMapper.selectBrmTeacherByTeacherId(5L)).thenReturn(teacher);
+        when(brmTeacherService.selectBrmTeacherByTeacherId(5L)).thenReturn(teacher);
 
         List<CourseSuggestion> suggestions = service.getAlternativeCourses(STUDENT_ID, TARGET_OFFERING, ROUND_ID);
 

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-01",
+  "updatedAt": "2026-12-13",
   "note": "S-7 动态 SQL 拼接面基线：SQL 类 ${} 位置 + 允许的无 @DataScope mapper 调用点 + 动态标识符的本层断言落点。新增未登记即 FAIL。",
   "sqlSites": [
     {
@@ -113,12 +113,6 @@
   ],
   "dataScopeCallers": [
     {
-      "file": "yu-system/src/main/java/com/yu/system/service/impl/AccountSyncServiceImpl.java",
-      "method": "syncTeacherAccounts",
-      "stmt": "selectBrmTeacherList",
-      "reason": "内部构造查询对象，无外部输入（params 由本方法 new 出，不来自请求绑定）"
-    },
-    {
       "file": "yu-brm/src/main/java/com/yu/brm/service/impl/BrmMajorServiceImpl.java",
       "method": "deleteBrmMajorByMajorId",
       "stmt": "selectBrmClassList",
@@ -128,6 +122,12 @@
       "file": "yu-brm/src/main/java/com/yu/brm/service/impl/BrmMajorServiceImpl.java",
       "method": "deleteBrmMajorByMajorIds",
       "stmt": "selectBrmClassList",
+      "reason": "内部构造查询对象，无外部输入（params 由本方法 new 出，不来自请求绑定）"
+    },
+    {
+      "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/SelectionSuggestionSupport.java",
+      "method": "getAlternativeCourses",
+      "stmt": "selectTpmCourseOfferingList",
       "reason": "内部构造查询对象，无外部输入（params 由本方法 new 出，不来自请求绑定）"
     },
     {
@@ -143,21 +143,9 @@
       "reason": "内部构造查询对象，无外部输入（params 由本方法 new 出，不来自请求绑定）"
     },
     {
-      "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/SelectionSuggestionSupport.java",
-      "method": "getAlternativeCourses",
-      "stmt": "selectTpmCourseOfferingList",
-      "reason": "内部构造查询对象，无外部输入（params 由本方法 new 出，不来自请求绑定）"
-    },
-    {
       "file": "yu-tpm/src/main/java/com/yu/tpm/service/impl/TpmPlanVersionSupport.java",
       "method": "maxVersionOfSiblings",
       "stmt": "selectTpmTrainingPlanList",
-      "reason": "内部构造查询对象，无外部输入（params 由本方法 new 出，不来自请求绑定）"
-    },
-    {
-      "file": "yu-aem/src/main/java/com/yu/aem/service/impl/AemExamInvigilationServiceImpl.java",
-      "method": "autoDispatchInvigilators",
-      "stmt": "selectBrmTeacherList",
       "reason": "内部构造查询对象，无外部输入（params 由本方法 new 出，不来自请求绑定）"
     },
     {

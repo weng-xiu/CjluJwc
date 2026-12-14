@@ -8,7 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.yu.common.utils.text.StringUtils;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 门户 AI 数值与配置读取、视图构造工具（A-9：从 {@link PortalAiServiceImpl} 拆出）。
@@ -116,12 +116,12 @@ final class PortalAiValueUtils
         return String.valueOf(round2(v));
     }
 
-    static int intConfig(ISysConfigService configService, String key, int defaultValue)
+    static int intConfig(SysConfigServiceImpl configService, String key, int defaultValue)
     {
         return parseConfig(configService.selectConfigByKey(key), defaultValue);
     }
 
-    static double doubleConfig(ISysConfigService configService, String key, double defaultValue)
+    static double doubleConfig(SysConfigServiceImpl configService, String key, double defaultValue)
     {
         String v = configService.selectConfigByKey(key);
         if (StringUtils.isEmpty(v))

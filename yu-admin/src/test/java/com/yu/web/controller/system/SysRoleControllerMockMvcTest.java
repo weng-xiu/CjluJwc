@@ -40,9 +40,9 @@ import com.yu.common.core.domain.model.LoginUser;
 import com.yu.framework.web.service.SysPermissionService;
 import com.yu.framework.web.service.TokenService;
 import com.yu.system.domain.SysUserRole;
-import com.yu.system.service.ISysDeptService;
-import com.yu.system.service.ISysRoleService;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysDeptServiceImpl;
+import com.yu.system.service.impl.SysRoleServiceImpl;
+import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 角色管理接口层测试（Q1 第九批：MockMvc standalone）。
@@ -57,7 +57,7 @@ import com.yu.system.service.ISysUserService;
 class SysRoleControllerMockMvcTest {
 
     @Mock
-    private ISysRoleService roleService;
+    private SysRoleServiceImpl roleService;
 
     @Mock
     private TokenService tokenService;
@@ -66,10 +66,10 @@ class SysRoleControllerMockMvcTest {
     private SysPermissionService permissionService;
 
     @Mock
-    private ISysUserService userService;
+    private SysUserServiceImpl userService;
 
     @Mock
-    private ISysDeptService deptService;
+    private SysDeptServiceImpl deptService;
 
     @InjectMocks
     private SysRoleController controller;

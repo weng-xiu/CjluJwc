@@ -16,7 +16,7 @@ import com.yu.oa.workflow.domain.OaCountersignBatch;
 import com.yu.oa.workflow.domain.OaCountersignItem;
 import com.yu.oa.workflow.mapper.OaCountersignMapper;
 import com.yu.oa.workflow.service.impl.OaCountersignServiceImpl;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 协同批次与明细的创建、计数、关闭逻辑（A-9：从 {@link OaCountersignServiceImpl} 拆出）。
@@ -46,7 +46,7 @@ final class OaCountersignBatchSupport
     /**
      * 去空、去重、剔除本人，并校验用户存在。
      */
-    static List<String> normalizeHandlers(ISysUserService sysUserService, List<String> handlers, String operator)
+    static List<String> normalizeHandlers(SysUserServiceImpl sysUserService, List<String> handlers, String operator)
     {
         if (handlers == null || handlers.isEmpty())
         {
@@ -114,7 +114,7 @@ final class OaCountersignBatchSupport
         assertNoHoldBatch(mapper, taskId);
     }
 
-    static void createItems(OaCountersignMapper mapper, ISysUserService sysUserService, OaCountersignBatch batch,
+    static void createItems(OaCountersignMapper mapper, SysUserServiceImpl sysUserService, OaCountersignBatch batch,
             List<String> users, String reason, String operator)
     {
         for (String user : users)

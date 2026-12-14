@@ -50,6 +50,22 @@ public class BrmTeacherServiceImpl
         return brmTeacherMapper.selectBrmTeacherList(brmTeacher);
     }
 
+    /**
+     * 按条件查询教师列表（<b>不套用数据权限</b>）。
+     *
+     * <p>A-2 门面：监考安排、账号同步等跨模块内部编排需要全量教师，
+     * 不能套用当前登录人的部门/数据范围，故与 {@link #selectBrmTeacherList} 分开暴露。</p>
+     *
+     * @param brmTeacher 教师查询条件
+     * @return 教师列表
+     */
+    public List<BrmTeacher> selectBrmTeacherListWithoutScope(BrmTeacher brmTeacher)
+    {
+        // S-7：本入口明确不套用数据权限，显式置空可信片段，避免客户端自带 params.dataScope 被拼入 WHERE
+        brmTeacher.applyDataScope("");
+        return brmTeacherMapper.selectBrmTeacherList(brmTeacher);
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmTeacher(BrmTeacher brmTeacher)
     {

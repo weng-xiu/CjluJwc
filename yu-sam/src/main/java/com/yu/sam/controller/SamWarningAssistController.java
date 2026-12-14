@@ -22,7 +22,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.sam.domain.SamWarningAssist;
 import com.yu.sam.domain.SamWarningAssistRecord;
-import com.yu.sam.service.ISamWarningAssistService;
+import com.yu.sam.service.impl.SamWarningAssistServiceImpl;
 
 /**
  * 学业预警帮扶任务 Controller（S6 帮扶闭环）
@@ -32,7 +32,7 @@ import com.yu.sam.service.ISamWarningAssistService;
 public class SamWarningAssistController extends BaseController
 {
     @Autowired
-    private ISamWarningAssistService samWarningAssistService;
+    private SamWarningAssistServiceImpl samWarningAssistService;
 
     @PreAuthorize("@ss.hasPermi('sam:warningAssist:list')")
     @GetMapping("/list")

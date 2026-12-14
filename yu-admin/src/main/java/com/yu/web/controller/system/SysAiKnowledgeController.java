@@ -26,10 +26,10 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.system.ai.AiChatTaskRequest;
 import com.yu.system.domain.SysAiKnowledge;
-import com.yu.system.service.IAiChatTaskService;
-import com.yu.system.service.IAiLlmClient;
-import com.yu.system.service.ISysAiChatService;
-import com.yu.system.service.ISysAiKnowledgeService;
+import com.yu.system.service.impl.AiChatTaskServiceImpl;
+import com.yu.system.service.impl.AiLlmClientImpl;
+import com.yu.system.service.impl.SysAiChatServiceImpl;
+import com.yu.system.service.impl.SysAiKnowledgeServiceImpl;
 
 /**
  * 教务政策AI知识库Controller（Phase34 AI应用试点）
@@ -45,16 +45,16 @@ import com.yu.system.service.ISysAiKnowledgeService;
 public class SysAiKnowledgeController extends BaseController
 {
     @Autowired
-    private ISysAiKnowledgeService sysAiKnowledgeService;
+    private SysAiKnowledgeServiceImpl sysAiKnowledgeService;
 
     @Autowired
-    private ISysAiChatService sysAiChatService;
+    private SysAiChatServiceImpl sysAiChatService;
 
     @Autowired
-    private IAiChatTaskService aiChatTaskService;
+    private AiChatTaskServiceImpl aiChatTaskService;
 
     @Autowired
-    private IAiLlmClient aiLlmClient;
+    private AiLlmClientImpl aiLlmClient;
 
     /**
      * 查询知识条目列表

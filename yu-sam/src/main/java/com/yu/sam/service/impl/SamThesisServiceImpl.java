@@ -21,13 +21,12 @@ import com.yu.sam.mapper.SamStudentMapper;
 import com.yu.sam.mapper.SamThesisMapper;
 import com.yu.sam.mapper.SamThesisProcessMapper;
 import com.yu.sam.mapper.SamThesisTopicMapper;
-import com.yu.sam.service.ISamThesisService;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.ISysMessageService;
-import com.yu.system.service.ISysTodoService;
+import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.service.impl.SysTodoServiceImpl;
 import org.springframework.context.ApplicationEventPublisher;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 毕业论文（设计）全过程Service实现
@@ -40,8 +39,38 @@ import com.yu.system.service.ISysUserService;
  * @date 2026-09-26
  */
 @Service
-public class SamThesisServiceImpl implements ISamThesisService
+public class SamThesisServiceImpl
 {
+    /** 论文阶段：选题 */
+    public static final String STAGE_TOPIC = "1";
+
+    /** 论文阶段：开题 */
+    public static final String STAGE_PROPOSAL = "2";
+
+    /** 论文阶段：中期检查 */
+    public static final String STAGE_MIDTERM = "3";
+
+    /** 论文阶段：查重 */
+    public static final String STAGE_CHECK = "4";
+
+    /** 论文阶段：答辩 */
+    public static final String STAGE_DEFENSE = "5";
+
+    /** 论文阶段：成绩归档 */
+    public static final String STAGE_ARCHIVE = "6";
+
+    /** 阶段状态：待处理 */
+    public static final String ST_PENDING = "0";
+
+    /** 阶段状态：审核中 */
+    public static final String ST_AUDITING = "1";
+
+    /** 阶段状态：通过 */
+    public static final String ST_PASSED = "2";
+
+    /** 阶段状态：驳回 */
+    public static final String ST_REJECTED = "3";
+
     private static final Logger log = LoggerFactory.getLogger(SamThesisServiceImpl.class);
 
     @Autowired
@@ -57,34 +86,31 @@ public class SamThesisServiceImpl implements ISamThesisService
     private SamStudentMapper samStudentMapper;
 
     @Autowired
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Autowired
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
     @Autowired
-    private ISysUserService sysUserService;
+    private SysUserServiceImpl sysUserService;
 
     /** 查重达标阈值（重复率不高于该值视为达标） */
     @Value("${sam.thesis.check-rate-limit:30}")
     private double checkRateLimit;
 
-    @Override
     public SamThesis selectSamThesisByThesisId(Long thesisId)
     {
         return samThesisMapper.selectSamThesisByThesisId(thesisId);
     }
 
-    @Override
     public List<SamThesis> selectSamThesisList(SamThesis samThesis)
     {
         return samThesisMapper.selectSamThesisList(samThesis);
     }
 
-    @Override
     public SamThesis selectDetailWithProcess(Long thesisId)
     {
         SamThesis thesis = samThesisMapper.selectSamThesisByThesisId(thesisId);
@@ -95,19 +121,16 @@ public class SamThesisServiceImpl implements ISamThesisService
         return thesis;
     }
 
-    @Override
     public SamThesis selectByStudentAndYear(Long studentId, String planYear)
     {
         return samThesisMapper.selectByStudentAndYear(studentId, planYear);
     }
 
-    @Override
     public SamThesis selectLatestByStudentId(Long studentId)
     {
         return samThesisMapper.selectLatestByStudentId(studentId);
     }
 
-    @Override
     public List<SamThesisProcess> selectProcessByThesisId(Long thesisId)
     {
         return samThesisProcessMapper.selectByThesisId(thesisId);
@@ -116,7 +139,6 @@ public class SamThesisServiceImpl implements ISamThesisService
     /**
      * 管理员代建论文档案（允许自拟题目，不走选题库名额时也保留题目快照）。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSamThesis(SamThesis samThesis)
     {
@@ -162,7 +184,6 @@ public class SamThesisServiceImpl implements ISamThesisService
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSamThesis(SamThesis samThesis)
     {
@@ -175,7 +196,6 @@ public class SamThesisServiceImpl implements ISamThesisService
         return samThesisMapper.updateSamThesis(samThesis);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamThesisByThesisIds(Long[] thesisIds)
     {
@@ -198,7 +218,6 @@ public class SamThesisServiceImpl implements ISamThesisService
     /**
      * 学生选题：题目须处于可选题状态且名额未满，成功后进入开题环节。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public SamThesis chooseTopic(Long studentId, Long topicId, String operator)
     {
@@ -253,7 +272,6 @@ public class SamThesisServiceImpl implements ISamThesisService
     /**
      * 学生提交环节材料，提交后进入待审核状态并给指导教师推送待办。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int submitStage(Long thesisId, String stage, String title, String content, String attachment, String operator)
     {
@@ -290,7 +308,6 @@ public class SamThesisServiceImpl implements ISamThesisService
     /**
      * 环节审核：通过推进到下一环节，不通过置为已退回并由学生重新提交。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int auditStage(Long thesisId, String stage, boolean pass, Double score, String opinion, String operator)
     {
@@ -339,7 +356,6 @@ public class SamThesisServiceImpl implements ISamThesisService
     /**
      * 查重登记：重复率不高于阈值判达标并进入答辩环节，否则退回修改。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int recordCheck(Long thesisId, Double checkRate, String attachment, String opinion, String operator)
     {
@@ -376,7 +392,6 @@ public class SamThesisServiceImpl implements ISamThesisService
     /**
      * 成绩归档：折算等级并给出合格结论（总评≥60 且查重达标），供学位审核论文分项使用。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int archiveGrade(Long thesisId, Double totalScore, Double defenseScore, String opinion, String operator)
     {
@@ -422,7 +437,6 @@ public class SamThesisServiceImpl implements ISamThesisService
     /**
      * 抽检状态维护：回填抽检不合格时同步撤回合格结论。
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int markSample(Long thesisId, String sampleStatus, String opinion, String operator)
     {
@@ -447,7 +461,6 @@ public class SamThesisServiceImpl implements ISamThesisService
         return rows;
     }
 
-    @Override
     public Map<String, Object> statSummary(SamThesis samThesis)
     {
         Map<String, Object> result = new LinkedHashMap<>();

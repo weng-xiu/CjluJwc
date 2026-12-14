@@ -38,7 +38,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.sam.domain.SamStudentIntervention;
-import com.yu.sam.service.ISamStudentInterventionService;
+import com.yu.sam.service.impl.SamStudentInterventionServiceImpl;
 
 /**
  * 学生干预闭环接口层测试（F4，MockMvc standalone）。
@@ -53,7 +53,7 @@ import com.yu.sam.service.ISamStudentInterventionService;
 class SamStudentInterventionControllerMockMvcTest
 {
     @Mock
-    private ISamStudentInterventionService interventionService;
+    private SamStudentInterventionServiceImpl interventionService;
 
     @InjectMocks
     private SamStudentInterventionController controller;

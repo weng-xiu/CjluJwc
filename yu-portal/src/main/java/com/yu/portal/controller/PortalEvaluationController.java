@@ -27,7 +27,7 @@ import com.yu.aem.service.impl.AemEvaluationQuestionnaireServiceImpl;
 import com.yu.aem.service.impl.AemEvaluationResultServiceImpl;
 import com.yu.aem.service.impl.AemEvaluationStatServiceImpl;
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.service.impl.BrmTeacherServiceImpl;
+import com.yu.brm.facade.BrmCollaborationFacade;
 
 /**
  * 评教门户Controller（学生评教入口 + 教师评教结果查询）
@@ -52,7 +52,7 @@ public class PortalEvaluationController extends BaseController
     private AemEvaluationStatServiceImpl aemEvaluationStatService;
 
     @Autowired
-    private BrmTeacherServiceImpl brmTeacherService;
+    private BrmCollaborationFacade brmTeacherService;
 
     /** 学生端：待评教问卷列表（附带当前用户 completed 标记） */
     @PreAuthorize("@ss.hasPermi('portal:evaluation:list')")

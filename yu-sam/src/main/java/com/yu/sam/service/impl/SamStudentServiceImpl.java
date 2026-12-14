@@ -10,7 +10,7 @@ import com.yu.common.utils.date.DateUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.bean.FieldChange;
 import com.yu.common.utils.bean.FieldDiffUtils;
-import com.yu.system.service.IDataChangeAuditService;
+import com.yu.system.service.impl.DataChangeAuditServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,7 +23,6 @@ import com.yu.sam.domain.SamStudent;
 import com.yu.sam.domain.SamStudentImportResult;
 import com.yu.sam.domain.SamStatusChange;
 import com.yu.sam.domain.SamCertificate;
-import com.yu.sam.service.ISamStudentService;
 import com.yu.sam.service.SamStudentImportProgressListener;
 
 /**
@@ -33,7 +32,7 @@ import com.yu.sam.service.SamStudentImportProgressListener;
  * @date 2026-05-13
  */
 @Service
-public class SamStudentServiceImpl implements ISamStudentService 
+public class SamStudentServiceImpl 
 {
     private static final Logger log = LoggerFactory.getLogger(SamStudentServiceImpl.class);
 
@@ -48,7 +47,7 @@ public class SamStudentServiceImpl implements ISamStudentService
 
     /** K1 合规③：字段级数据变更留痕服务（学籍含身份证等个人敏感信息，修改须可追溯旧值/新值/操作人） */
     @Autowired
-    private IDataChangeAuditService dataChangeAuditService;
+    private DataChangeAuditServiceImpl dataChangeAuditService;
 
     /** 学籍留痕跟踪字段：仅比对这些业务列，忽略关联展示字段与技术字段 */
     private static final Set<String> STUDENT_TRACKED_FIELDS = new HashSet<>(Arrays.asList(
@@ -61,26 +60,22 @@ public class SamStudentServiceImpl implements ISamStudentService
     /** 学籍变更流水的实体类型标识（与表名一致，供审计查询归类） */
     private static final String STUDENT_ENTITY_TYPE = "sam_student";
 
-    @Override
     public SamStudent selectSamStudentByStudentId(Long studentId)
     {
         return samStudentMapper.selectSamStudentByStudentId(studentId);
     }
 
-    @Override
     public SamStudent selectSamStudentByUserId(Long userId)
     {
         return samStudentMapper.selectSamStudentByUserId(userId);
     }
 
-    @Override
     @DataScope(deptAlias = "d", userAlias = "s")
     public List<SamStudent> selectSamStudentList(SamStudent samStudent)
     {
         return samStudentMapper.selectSamStudentList(samStudent);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSamStudent(SamStudent samStudent)
     {
@@ -96,7 +91,6 @@ public class SamStudentServiceImpl implements ISamStudentService
         return samStudentMapper.insertSamStudent(samStudent);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSamStudent(SamStudent samStudent)
     {
@@ -118,7 +112,6 @@ public class SamStudentServiceImpl implements ISamStudentService
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamStudentByStudentId(Long studentId)
     {
@@ -143,7 +136,6 @@ public class SamStudentServiceImpl implements ISamStudentService
         return samStudentMapper.deleteSamStudentByStudentId(studentId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamStudentByStudentIds(Long[] studentIds)
     {
@@ -175,7 +167,6 @@ public class SamStudentServiceImpl implements ISamStudentService
      * P7：批量导入学籍，逐行校验（学号/姓名必填、专业/院系/班级存在、身份证唯一、学号唯一）并生成校验报告。
      */
     @Transactional(rollbackFor = Exception.class)
-    @Override
     public String importStudent(List<SamStudent> studentList, String operName, boolean updateSupport)
     {
         SamStudentImportResult result = importStudent(studentList, operName, updateSupport,
@@ -187,7 +178,6 @@ public class SamStudentServiceImpl implements ISamStudentService
         return result.summaryMessage();
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public SamStudentImportResult importStudent(List<SamStudent> studentList, String operName,
             boolean updateSupport, SamStudentImportProgressListener listener)

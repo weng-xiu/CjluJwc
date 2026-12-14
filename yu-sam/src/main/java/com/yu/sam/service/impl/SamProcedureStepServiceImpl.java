@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.sam.mapper.SamProcedureStepMapper;
 import com.yu.sam.domain.SamProcedureStep;
-import com.yu.sam.service.ISamProcedureStepService;
 
 /**
  * 离校环节配置Service业务层处理（S7c）
@@ -17,18 +16,15 @@ import com.yu.sam.service.ISamProcedureStepService;
  * @date 2026-09-24
  */
 @Service
-public class SamProcedureStepServiceImpl implements ISamProcedureStepService
+public class SamProcedureStepServiceImpl
 {
     @Autowired
     private SamProcedureStepMapper samProcedureStepMapper;
 
-    @Override
     public SamProcedureStep selectSamProcedureStepByStepId(Long stepId) { return samProcedureStepMapper.selectSamProcedureStepByStepId(stepId); }
 
-    @Override
     public List<SamProcedureStep> selectSamProcedureStepList(SamProcedureStep samProcedureStep) { return samProcedureStepMapper.selectSamProcedureStepList(samProcedureStep); }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSamProcedureStep(SamProcedureStep samProcedureStep)
     {
@@ -43,7 +39,6 @@ public class SamProcedureStepServiceImpl implements ISamProcedureStepService
         return samProcedureStepMapper.insertSamProcedureStep(samProcedureStep);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSamProcedureStep(SamProcedureStep samProcedureStep)
     {
@@ -56,7 +51,6 @@ public class SamProcedureStepServiceImpl implements ISamProcedureStepService
         return samProcedureStepMapper.updateSamProcedureStep(samProcedureStep);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamProcedureStepByStepIds(Long[] stepIds) { return samProcedureStepMapper.deleteSamProcedureStepByStepIds(stepIds); }
 }

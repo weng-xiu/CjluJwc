@@ -26,8 +26,8 @@ import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.system.domain.SysAiEvalCase;
 import com.yu.system.domain.SysAiEvalResult;
 import com.yu.system.domain.SysAiEvalRun;
-import com.yu.system.service.ISysAiEvalService;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysAiEvalServiceImpl;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 智能体发布前评测 信息操作处理（K4 AI 治理 · 评测集存档 + 发布门禁）
@@ -46,10 +46,10 @@ public class SysAiEvalController extends BaseController
     private static final String CFG_PUBLISH_ENABLED = "ai.eval.publish.enabled";
 
     @Autowired
-    private ISysAiEvalService evalService;
+    private SysAiEvalServiceImpl evalService;
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     // ===================== 评测用例（golden set） =====================
 

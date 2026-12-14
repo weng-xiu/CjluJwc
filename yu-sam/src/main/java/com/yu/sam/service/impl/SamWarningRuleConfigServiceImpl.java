@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.sam.mapper.SamWarningRuleConfigMapper;
 import com.yu.sam.domain.SamWarningRuleConfig;
-import com.yu.sam.service.ISamWarningRuleConfigService;
 
 /**
  * 预警规则配置Service业务层处理
@@ -16,36 +15,31 @@ import com.yu.sam.service.ISamWarningRuleConfigService;
  * @date 2026-07-13
  */
 @Service
-public class SamWarningRuleConfigServiceImpl implements ISamWarningRuleConfigService 
+public class SamWarningRuleConfigServiceImpl 
 {
     @Autowired
     private SamWarningRuleConfigMapper samWarningRuleConfigMapper;
 
-    @Override
     public SamWarningRuleConfig selectSamWarningRuleConfigById(Long ruleId) 
     {
         return samWarningRuleConfigMapper.selectSamWarningRuleConfigById(ruleId);
     }
 
-    @Override
     public List<SamWarningRuleConfig> selectSamWarningRuleConfigList(SamWarningRuleConfig samWarningRuleConfig) 
     {
         return samWarningRuleConfigMapper.selectSamWarningRuleConfigList(samWarningRuleConfig);
     }
 
-    @Override
     public List<SamWarningRuleConfig> selectEnabledRules() 
     {
         return samWarningRuleConfigMapper.selectEnabledRules();
     }
 
-    @Override
     public SamWarningRuleConfig selectByRuleCode(String ruleCode) 
     {
         return samWarningRuleConfigMapper.selectByRuleCode(ruleCode);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSamWarningRuleConfig(SamWarningRuleConfig samWarningRuleConfig) 
     {
@@ -53,7 +47,6 @@ public class SamWarningRuleConfigServiceImpl implements ISamWarningRuleConfigSer
         return samWarningRuleConfigMapper.insertSamWarningRuleConfig(samWarningRuleConfig);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSamWarningRuleConfig(SamWarningRuleConfig samWarningRuleConfig) 
     {
@@ -61,14 +54,12 @@ public class SamWarningRuleConfigServiceImpl implements ISamWarningRuleConfigSer
         return samWarningRuleConfigMapper.updateSamWarningRuleConfig(samWarningRuleConfig);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamWarningRuleConfigById(Long ruleId) 
     {
         return samWarningRuleConfigMapper.deleteSamWarningRuleConfigById(ruleId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamWarningRuleConfigByIds(Long[] ruleIds) 
     {

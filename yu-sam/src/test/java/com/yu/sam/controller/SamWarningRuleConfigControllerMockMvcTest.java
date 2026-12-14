@@ -29,7 +29,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.sam.domain.SamWarningRuleConfig;
-import com.yu.sam.service.ISamWarningRuleConfigService;
+import com.yu.sam.service.impl.SamWarningRuleConfigServiceImpl;
 
 /**
  * 预警规则配置接口层测试（Q1 第十六批：MockMvc standalone，覆盖 yu-sam S6 预警规则控制器）。
@@ -43,7 +43,7 @@ import com.yu.sam.service.ISamWarningRuleConfigService;
 class SamWarningRuleConfigControllerMockMvcTest {
 
     @Mock
-    private ISamWarningRuleConfigService samWarningRuleConfigService;
+    private SamWarningRuleConfigServiceImpl samWarningRuleConfigService;
 
     @InjectMocks
     private SamWarningRuleConfigController controller;

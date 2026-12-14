@@ -25,10 +25,9 @@ import com.yu.system.ai.AiTextAnalyzer;
 import com.yu.system.domain.SysAiChatRecord;
 import com.yu.system.domain.SysAiKnowledge;
 import com.yu.system.mapper.SysAiChatRecordMapper;
-import com.yu.system.service.IAiLlmClient;
-import com.yu.system.service.ISysAiChatService;
-import com.yu.system.service.ISysAiKnowledgeService;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.AiLlmClientImpl;
+import com.yu.system.service.impl.SysAiKnowledgeServiceImpl;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * AI 智能问答 服务实现（Phase34 AI应用试点）
@@ -43,7 +42,7 @@ import com.yu.system.service.ISysConfigService;
  * @date 2026-09-26
  */
 @Service
-public class SysAiChatServiceImpl implements ISysAiChatService
+public class SysAiChatServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SysAiChatServiceImpl.class);
 
@@ -57,21 +56,20 @@ public class SysAiChatServiceImpl implements ISysAiChatService
             + "用简体中文回答，先给结论再分点说明，篇幅控制在 300 字以内，末尾以「依据：」列出所引用条目的来源。";
 
     @Autowired
-    private ISysAiKnowledgeService knowledgeService;
+    private SysAiKnowledgeServiceImpl knowledgeService;
 
     @Autowired
-    private IAiLlmClient aiLlmClient;
+    private AiLlmClientImpl aiLlmClient;
 
     @Autowired
     private SysAiChatRecordMapper sysAiChatRecordMapper;
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @Autowired
     private AiContentModerator contentModerator;
 
-    @Override
     public AiAnswer ask(String question, int topK, String scene, Long userId, String userName, String userRole)
     {
         long start = System.currentTimeMillis();
@@ -153,7 +151,6 @@ public class SysAiChatServiceImpl implements ISysAiChatService
         return answer;
     }
 
-    @Override
     public AiAnswer ask(String question, int topK, String scene)
     {
         LoginUser loginUser = SecurityUtils.getLoginUser();
@@ -180,19 +177,16 @@ public class SysAiChatServiceImpl implements ISysAiChatService
         return StringUtils.substring(String.join(",", keys), 0, 60);
     }
 
-    @Override
     public List<SysAiChatRecord> selectSysAiChatRecordList(SysAiChatRecord sysAiChatRecord)
     {
         return sysAiChatRecordMapper.selectSysAiChatRecordList(sysAiChatRecord);
     }
 
-    @Override
     public SysAiChatRecord selectSysAiChatRecordByRecordId(Long recordId)
     {
         return sysAiChatRecordMapper.selectSysAiChatRecordByRecordId(recordId);
     }
 
-    @Override
     public Map<String, Object> selectChatStat(SysAiChatRecord sysAiChatRecord, int trendDays, int unmatchedLimit)
     {
         Map<String, Object> stat = new LinkedHashMap<>();
@@ -206,7 +200,6 @@ public class SysAiChatServiceImpl implements ISysAiChatService
         return stat;
     }
 
-    @Override
     public List<String> suggestQuestions(int limit)
     {
         List<String> questions = new ArrayList<>();

@@ -21,7 +21,6 @@ import com.yu.sam.mapper.SamObeDataMapper;
 import com.yu.sam.mapper.SamObeGraduationRequirementMapper;
 import com.yu.sam.mapper.SamObeIndicatorPointMapper;
 import com.yu.sam.obe.ObeAttainmentCalculator;
-import com.yu.sam.service.ISamObeAttainmentService;
 
 /**
  * N1 OBE 达成度服务实现。
@@ -29,7 +28,7 @@ import com.yu.sam.service.ISamObeAttainmentService;
  * @author N1
  */
 @Service
-public class SamObeAttainmentServiceImpl implements ISamObeAttainmentService
+public class SamObeAttainmentServiceImpl
 {
     @Autowired
     private SamObeGraduationRequirementMapper requirementMapper;
@@ -47,19 +46,16 @@ public class SamObeAttainmentServiceImpl implements ISamObeAttainmentService
     private final ObeAttainmentCalculator calculator = new ObeAttainmentCalculator();
 
     // ---------- 毕业要求 ----------
-    @Override
     public List<SamObeGraduationRequirement> selectRequirementList(SamObeGraduationRequirement query)
     {
         return requirementMapper.selectSamObeGraduationRequirementList(query);
     }
 
-    @Override
     public SamObeGraduationRequirement selectRequirementByGrId(Long grId)
     {
         return requirementMapper.selectSamObeGraduationRequirementByGrId(grId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertRequirement(SamObeGraduationRequirement record)
     {
@@ -67,7 +63,6 @@ public class SamObeAttainmentServiceImpl implements ISamObeAttainmentService
         return requirementMapper.insertSamObeGraduationRequirement(record);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateRequirement(SamObeGraduationRequirement record)
     {
@@ -75,7 +70,6 @@ public class SamObeAttainmentServiceImpl implements ISamObeAttainmentService
         return requirementMapper.updateSamObeGraduationRequirement(record);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteRequirementByGrIds(Long[] grIds)
     {
@@ -101,19 +95,16 @@ public class SamObeAttainmentServiceImpl implements ISamObeAttainmentService
     }
 
     // ---------- 指标点 ----------
-    @Override
     public List<SamObeIndicatorPoint> selectIndicatorList(SamObeIndicatorPoint query)
     {
         return indicatorMapper.selectSamObeIndicatorPointList(query);
     }
 
-    @Override
     public SamObeIndicatorPoint selectIndicatorByIpId(Long ipId)
     {
         return indicatorMapper.selectSamObeIndicatorPointByIpId(ipId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertIndicator(SamObeIndicatorPoint record)
     {
@@ -129,7 +120,6 @@ public class SamObeAttainmentServiceImpl implements ISamObeAttainmentService
         return indicatorMapper.insertSamObeIndicatorPoint(record);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateIndicator(SamObeIndicatorPoint record)
     {
@@ -137,7 +127,6 @@ public class SamObeAttainmentServiceImpl implements ISamObeAttainmentService
         return indicatorMapper.updateSamObeIndicatorPoint(record);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteIndicatorByIpIds(Long[] ipIds)
     {
@@ -150,19 +139,16 @@ public class SamObeAttainmentServiceImpl implements ISamObeAttainmentService
     }
 
     // ---------- 课程支撑矩阵 ----------
-    @Override
     public List<SamObeCourseSupport> selectSupportList(SamObeCourseSupport query)
     {
         return supportMapper.selectSamObeCourseSupportList(query);
     }
 
-    @Override
     public SamObeCourseSupport selectSupportBySupportId(Long supportId)
     {
         return supportMapper.selectSamObeCourseSupportBySupportId(supportId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSupport(SamObeCourseSupport record)
     {
@@ -178,7 +164,6 @@ public class SamObeAttainmentServiceImpl implements ISamObeAttainmentService
         return supportMapper.insertSamObeCourseSupport(record);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSupport(SamObeCourseSupport record)
     {
@@ -186,7 +171,6 @@ public class SamObeAttainmentServiceImpl implements ISamObeAttainmentService
         return supportMapper.updateSamObeCourseSupport(record);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSupportBySupportIds(Long[] supportIds)
     {
@@ -198,21 +182,18 @@ public class SamObeAttainmentServiceImpl implements ISamObeAttainmentService
     }
 
     // ---------- 达成度计算 ----------
-    @Override
     public List<ObeAttainmentVo> calculateByStudent(Long planId, Long studentId)
     {
         Map<Long, Double> scoreMap = buildScoreMap(dataMapper.selectStudentCourseScores(studentId));
         return compute(planId, scoreMap, "student", studentId);
     }
 
-    @Override
     public List<ObeAttainmentVo> calculateCohort(Long planId, Long semesterId)
     {
         Map<Long, Double> scoreMap = buildScoreMap(dataMapper.selectCourseAverageScores(semesterId));
         return compute(planId, scoreMap, "cohort", null);
     }
 
-    @Override
     public Map<String, Object> dashboard(Long planId, Long semesterId)
     {
         List<ObeAttainmentVo> list = calculateCohort(planId, semesterId);

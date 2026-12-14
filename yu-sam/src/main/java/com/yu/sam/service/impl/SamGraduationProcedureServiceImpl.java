@@ -17,7 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.system.domain.SysMessage;
-import com.yu.system.service.ISysMessageService;
+import com.yu.system.service.impl.SysMessageServiceImpl;
 import com.yu.system.notify.MessagePushedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import com.yu.sam.mapper.SamGraduationProcedureMapper;
@@ -26,7 +26,6 @@ import com.yu.sam.mapper.SamProcedureStepMapper;
 import com.yu.sam.domain.SamGraduationProcedure;
 import com.yu.sam.domain.SamProcedureItem;
 import com.yu.sam.domain.SamProcedureStep;
-import com.yu.sam.service.ISamGraduationProcedureService;
 
 /**
  * 毕业离校手续Service业务层处理
@@ -37,7 +36,7 @@ import com.yu.sam.service.ISamGraduationProcedureService;
  * @date 2026-09-24
  */
 @Service
-public class SamGraduationProcedureServiceImpl implements ISamGraduationProcedureService
+public class SamGraduationProcedureServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SamGraduationProcedureServiceImpl.class);
 
@@ -60,30 +59,23 @@ public class SamGraduationProcedureServiceImpl implements ISamGraduationProcedur
     private SamProcedureItemMapper samProcedureItemMapper;
 
     @Autowired
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
-    @Override
     public SamGraduationProcedure selectSamGraduationProcedureByProcedureId(Long procedureId) { return samGraduationProcedureMapper.selectSamGraduationProcedureByProcedureId(procedureId); }
-    @Override
     public List<SamGraduationProcedure> selectSamGraduationProcedureList(SamGraduationProcedure samGraduationProcedure) { return samGraduationProcedureMapper.selectSamGraduationProcedureList(samGraduationProcedure); }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSamGraduationProcedure(SamGraduationProcedure samGraduationProcedure) { samGraduationProcedure.setCreateTime(DateUtils.getNowDate()); return samGraduationProcedureMapper.insertSamGraduationProcedure(samGraduationProcedure); }
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSamGraduationProcedure(SamGraduationProcedure samGraduationProcedure) { samGraduationProcedure.setUpdateTime(DateUtils.getNowDate()); return samGraduationProcedureMapper.updateSamGraduationProcedure(samGraduationProcedure); }
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamGraduationProcedureByProcedureId(Long procedureId) { return samGraduationProcedureMapper.deleteSamGraduationProcedureByProcedureId(procedureId); }
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamGraduationProcedureByProcedureIds(Long[] procedureIds) { return samGraduationProcedureMapper.deleteSamGraduationProcedureByProcedureIds(procedureIds); }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int initProcedures(Long studentId, String operator)
     {
@@ -93,13 +85,11 @@ public class SamGraduationProcedureServiceImpl implements ISamGraduationProcedur
         return created;
     }
 
-    @Override
     public List<SamProcedureItem> listItems(Long procedureId)
     {
         return samProcedureItemMapper.selectItemsByProcedureId(procedureId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int toggleItem(Long procedureId, Long stepId, boolean done, String operator)
     {
@@ -131,7 +121,6 @@ public class SamGraduationProcedureServiceImpl implements ISamGraduationProcedur
         return 1;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int autoCheck(Long studentId, String operator)
     {
@@ -176,7 +165,6 @@ public class SamGraduationProcedureServiceImpl implements ISamGraduationProcedur
         return affected.size();
     }
 
-    @Override
     public Map<String, Object> statOverview()
     {
         Map<String, Object> result = new LinkedHashMap<>();

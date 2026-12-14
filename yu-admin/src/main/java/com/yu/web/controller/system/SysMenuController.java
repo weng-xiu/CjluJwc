@@ -21,7 +21,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.domain.entity.SysMenu;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.text.StringUtils;
-import com.yu.system.service.ISysMenuService;
+import com.yu.system.service.impl.SysMenuServiceImpl;
 
 /**
  * 菜单信息
@@ -33,7 +33,7 @@ import com.yu.system.service.ISysMenuService;
 public class SysMenuController extends BaseController
 {
     @Autowired
-    private ISysMenuService menuService;
+    private SysMenuServiceImpl menuService;
 
     /**
      * 获取菜单列表

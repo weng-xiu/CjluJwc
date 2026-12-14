@@ -35,7 +35,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.sam.domain.SamObeImprovement;
-import com.yu.sam.service.ISamObeImprovementService;
+import com.yu.sam.service.impl.SamObeImprovementServiceImpl;
 
 /**
  * OBE 持续改进台账接口层测试（F3 整改闭环，MockMvc standalone）。
@@ -50,7 +50,7 @@ import com.yu.sam.service.ISamObeImprovementService;
 class SamObeImprovementControllerMockMvcTest
 {
     @Mock
-    private ISamObeImprovementService improvementService;
+    private SamObeImprovementServiceImpl improvementService;
 
     @InjectMocks
     private SamObeImprovementController controller;

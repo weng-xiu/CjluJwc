@@ -10,7 +10,7 @@ import java.util.Map;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.system.mapper.SysPrintDataMapper;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 打印凭证数据模型装配器（A-9：从 {@link SysPrintServiceImpl} 拆出的数据装配逻辑）。
@@ -30,7 +30,7 @@ final class PrintModelAssembler
     /**
      * 按业务类型装配渲染数据模型（未转义原值）。
      */
-    static Map<String, Object> assemble(SysPrintDataMapper mapper, ISysConfigService configService, String bizType,
+    static Map<String, Object> assemble(SysPrintDataMapper mapper, SysConfigServiceImpl configService, String bizType,
             Long bizId, Long semesterId)
     {
         if (bizId == null)
@@ -217,7 +217,7 @@ final class PrintModelAssembler
         return valid.size() == 1 ? valid.get(0) : "共" + valid.size() + "个学期";
     }
 
-    static String schoolName(ISysConfigService configService)
+    static String schoolName(SysConfigServiceImpl configService)
     {
         String name = configService.selectConfigByKey("sys.school.name");
         return StringUtils.isNotEmpty(name) ? name : DEFAULT_SCHOOL;

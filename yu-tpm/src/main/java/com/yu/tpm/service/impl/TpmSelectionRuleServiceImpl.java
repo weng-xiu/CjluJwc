@@ -5,7 +5,7 @@ import java.util.List;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.date.DateUtils;
 import com.yu.sam.domain.SamStudent;
-import com.yu.sam.mapper.SamStudentMapper;
+import com.yu.sam.service.impl.SamStudentServiceImpl;
 import com.yu.tpm.domain.TpmSelectionRule;
 import com.yu.tpm.mapper.TpmSelectionEnrollmentMapper;
 import org.slf4j.Logger;
@@ -41,7 +41,7 @@ public class TpmSelectionRuleServiceImpl
     private TpmSelectionRuleMapper tpmSelectionRuleMapper;
 
     @Autowired
-    private SamStudentMapper samStudentMapper;
+    private SamStudentServiceImpl samStudentService;
 
     @Autowired
     private TpmSelectionEnrollmentMapper tpmSelectionEnrollmentMapper;
@@ -101,7 +101,7 @@ public class TpmSelectionRuleServiceImpl
         }
 
         // 获取学生信息
-        SamStudent student = samStudentMapper.selectSamStudentByStudentId(studentId);
+        SamStudent student = samStudentService.selectSamStudentByStudentId(studentId);
 
         for (TpmSelectionRule rule : rules)
         {

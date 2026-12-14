@@ -19,8 +19,7 @@ import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.spring.SpringUtils;
 import com.yu.system.mapper.SysDeptMapper;
 import com.yu.system.mapper.SysRoleMapper;
-import com.yu.system.service.ISysDeptService;
-import com.yu.brm.service.impl.BrmDepartmentServiceImpl;
+import com.yu.brm.facade.BrmCollaborationFacade;
 
 /**
  * 部门管理 服务实现
@@ -28,7 +27,7 @@ import com.yu.brm.service.impl.BrmDepartmentServiceImpl;
  * @author ruoyi
  */
 @Service
-public class SysDeptServiceImpl implements ISysDeptService
+public class SysDeptServiceImpl
 {
     @Autowired
     private SysDeptMapper deptMapper;
@@ -37,7 +36,7 @@ public class SysDeptServiceImpl implements ISysDeptService
     private SysRoleMapper roleMapper;
 
     @Autowired
-    private BrmDepartmentServiceImpl brmDepartmentService;
+    private BrmCollaborationFacade brmDepartmentService;
 
     /**
      * 查询部门管理数据
@@ -45,7 +44,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * @param dept 部门信息
      * @return 部门信息集合
      */
-    @Override
     @DataScope(deptAlias = "d")
     public List<SysDept> selectDeptList(SysDept dept)
     {
@@ -58,7 +56,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * @param dept 部门信息
      * @return 部门树信息集合
      */
-    @Override
     public List<TreeSelect> selectDeptTreeList(SysDept dept)
     {
         List<SysDept> depts = SpringUtils.getAopProxy(this).selectDeptList(dept);
@@ -71,7 +68,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * @param depts 部门列表
      * @return 树结构列表
      */
-    @Override
     public List<SysDept> buildDeptTree(List<SysDept> depts)
     {
         List<SysDept> returnList = new ArrayList<SysDept>();
@@ -98,7 +94,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * @param depts 部门列表
      * @return 下拉树结构列表
      */
-    @Override
     public List<TreeSelect> buildDeptTreeSelect(List<SysDept> depts)
     {
         List<SysDept> deptTrees = buildDeptTree(depts);
@@ -111,7 +106,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * @param roleId 角色ID
      * @return 选中部门列表
      */
-    @Override
     public List<Long> selectDeptListByRoleId(Long roleId)
     {
         SysRole role = roleMapper.selectRoleById(roleId);
@@ -124,7 +118,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * @param deptId 部门ID
      * @return 部门信息
      */
-    @Override
     public SysDept selectDeptById(Long deptId)
     {
         return deptMapper.selectDeptById(deptId);
@@ -136,7 +129,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * @param deptId 部门ID
      * @return 子部门数
      */
-    @Override
     public int selectNormalChildrenDeptById(Long deptId)
     {
         return deptMapper.selectNormalChildrenDeptById(deptId);
@@ -148,7 +140,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * @param deptId 部门ID
      * @return 结果
      */
-    @Override
     public boolean hasChildByDeptId(Long deptId)
     {
         int result = deptMapper.hasChildByDeptId(deptId);
@@ -161,7 +152,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * @param deptId 部门ID
      * @return 结果 true 存在 false 不存在
      */
-    @Override
     public boolean checkDeptExistUser(Long deptId)
     {
         int result = deptMapper.checkDeptExistUser(deptId);
@@ -174,7 +164,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * @param dept 部门信息
      * @return 结果
      */
-    @Override
     public boolean checkDeptNameUnique(SysDept dept)
     {
         Long deptId = StringUtils.isNull(dept.getDeptId()) ? -1L : dept.getDeptId();
@@ -191,7 +180,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * 
      * @param deptId 部门id
      */
-    @Override
     public void checkDeptDataScope(Long deptId)
     {
         if (!SecurityUtils.isAdmin() && StringUtils.isNotNull(deptId))
@@ -212,7 +200,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * @param dept 部门信息
      * @return 结果
      */
-    @Override
     public int insertDept(SysDept dept)
     {
         SysDept info = deptMapper.selectDeptById(dept.getParentId());
@@ -234,7 +221,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * @param dept 部门信息
      * @return 结果
      */
-    @Override
     public int updateDept(SysDept dept)
     {
         SysDept newParentDept = deptMapper.selectDeptById(dept.getParentId());
@@ -296,7 +282,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * @param deptIds 部门ID数组
      * @param orderNums 排序数组
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateDeptSort(String[] deptIds, String[] orderNums)
     {
@@ -322,7 +307,6 @@ public class SysDeptServiceImpl implements ISysDeptService
      * @param deptId 部门ID
      * @return 结果
      */
-    @Override
     public int deleteDeptById(Long deptId)
     {
         int rows = deptMapper.deleteDeptById(deptId);

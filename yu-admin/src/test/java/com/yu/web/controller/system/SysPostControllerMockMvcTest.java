@@ -36,7 +36,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.system.domain.SysPost;
-import com.yu.system.service.ISysPostService;
+import com.yu.system.service.impl.SysPostServiceImpl;
 
 /**
  * 岗位信息接口层测试（Q1 第十批：MockMvc standalone）。
@@ -52,7 +52,7 @@ import com.yu.system.service.ISysPostService;
 class SysPostControllerMockMvcTest {
 
     @Mock
-    private ISysPostService postService;
+    private SysPostServiceImpl postService;
 
     @InjectMocks
     private SysPostController controller;

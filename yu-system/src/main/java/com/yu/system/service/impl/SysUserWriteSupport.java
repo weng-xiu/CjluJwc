@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.service.impl.BrmTeacherServiceImpl;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.redis.RedisCache;
 import com.yu.common.utils.text.StringUtils;
@@ -18,7 +18,7 @@ import com.yu.common.utils.bean.FieldDiffUtils;
 import com.yu.system.mapper.SysUserMapper;
 import com.yu.system.mapper.SysUserPostMapper;
 import com.yu.system.mapper.SysUserRoleMapper;
-import com.yu.system.service.IDataChangeAuditService;
+import com.yu.system.service.impl.DataChangeAuditServiceImpl;
 
 /**
  * 用户新增/修改/删除编排：角色岗位关联、教师档案同步与字段级留痕
@@ -49,7 +49,7 @@ final class SysUserWriteSupport
 
     /** 新增用户：主表 → 岗位/角色关联 → 教师档案同步并回写 identity_id */
     static int insertUser(SysUserMapper userMapper, SysUserRoleMapper userRoleMapper,
-            SysUserPostMapper userPostMapper, BrmTeacherServiceImpl brmTeacherService, SysUser user)
+            SysUserPostMapper userPostMapper, BrmCollaborationFacade brmTeacherService, SysUser user)
     {
         int rows = userMapper.insertUser(user);
         // 新增用户岗位关联
@@ -73,8 +73,8 @@ final class SysUserWriteSupport
 
     /** 修改用户：重建关联 → 教师档案同步/清理 → 主表更新 → 清缓存并写字段级留痕 */
     static int updateUser(SysUserMapper userMapper, SysUserRoleMapper userRoleMapper,
-            SysUserPostMapper userPostMapper, BrmTeacherServiceImpl brmTeacherService, RedisCache redisCache,
-            IDataChangeAuditService dataChangeAuditService, SysUser user)
+            SysUserPostMapper userPostMapper, BrmCollaborationFacade brmTeacherService, RedisCache redisCache,
+            DataChangeAuditServiceImpl dataChangeAuditService, SysUser user)
     {
         Long userId = user.getUserId();
         // 删除用户与角色关联
@@ -124,7 +124,7 @@ final class SysUserWriteSupport
 
     /** 删除单个用户：先清理教师档案，再删关联与主表 */
     static int deleteUserById(SysUserMapper userMapper, SysUserRoleMapper userRoleMapper,
-            SysUserPostMapper userPostMapper, BrmTeacherServiceImpl brmTeacherService, Long userId)
+            SysUserPostMapper userPostMapper, BrmCollaborationFacade brmTeacherService, Long userId)
     {
         deleteTeacherIfAny(brmTeacherService, userMapper.selectUserById(userId));
         // 删除用户与角色关联
@@ -136,7 +136,7 @@ final class SysUserWriteSupport
 
     /** 批量删除用户：逐条鉴权与教师档案清理，再批量删关联与主表，最后清缓存 */
     static int deleteUserByIds(SysUserServiceImpl service, SysUserMapper userMapper, SysUserRoleMapper userRoleMapper,
-            SysUserPostMapper userPostMapper, BrmTeacherServiceImpl brmTeacherService, RedisCache redisCache,
+            SysUserPostMapper userPostMapper, BrmCollaborationFacade brmTeacherService, RedisCache redisCache,
             Long[] userIds)
     {
         for (Long userId : userIds)
@@ -166,7 +166,7 @@ final class SysUserWriteSupport
         return CATEGORY_TEACHER.equals(user.getUserCategory());
     }
 
-    private static void deleteTeacherIfAny(BrmTeacherServiceImpl brmTeacherService, SysUser user)
+    private static void deleteTeacherIfAny(BrmCollaborationFacade brmTeacherService, SysUser user)
     {
         if (user != null && isTeacher(user) && user.getIdentityId() != null)
         {

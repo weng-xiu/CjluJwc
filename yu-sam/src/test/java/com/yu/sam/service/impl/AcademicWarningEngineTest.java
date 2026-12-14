@@ -37,10 +37,10 @@ import com.yu.sam.domain.SamWarning;
 import com.yu.sam.domain.SamWarningRuleConfig;
 import com.yu.sam.mapper.SamWarningDataMapper;
 import com.yu.sam.mapper.SamWarningMapper;
-import com.yu.sam.service.ISamWarningAssistService;
-import com.yu.sam.service.ISamWarningRuleConfigService;
-import com.yu.sam.service.ISamWarningService;
-import com.yu.system.service.ISysNotifyService;
+import com.yu.sam.service.impl.SamWarningAssistServiceImpl;
+import com.yu.sam.service.impl.SamWarningRuleConfigServiceImpl;
+import com.yu.sam.service.impl.SamWarningServiceImpl;
+import com.yu.system.service.impl.SysNotifyServiceImpl;
 
 /**
  * 学业预警生成引擎单元测试（G5 覆盖率爬坡 · V6.50）。
@@ -56,10 +56,10 @@ class AcademicWarningEngineTest {
     private static final Long SEMESTER_ID = 7L;
 
     @Mock
-    private ISamWarningService samWarningService;
+    private SamWarningServiceImpl samWarningService;
 
     @Mock
-    private ISamWarningRuleConfigService warningRuleConfigService;
+    private SamWarningRuleConfigServiceImpl warningRuleConfigService;
 
     @Mock
     private SamWarningDataMapper samWarningDataMapper;
@@ -68,13 +68,13 @@ class AcademicWarningEngineTest {
     private SamWarningMapper samWarningMapper;
 
     @Mock
-    private ISysNotifyService sysNotifyService;
+    private SysNotifyServiceImpl sysNotifyService;
 
     @Mock
     private BizMetrics bizMetrics;
 
     @Mock
-    private ISamWarningAssistService samWarningAssistService;
+    private SamWarningAssistServiceImpl samWarningAssistService;
 
     @InjectMocks
     private AcademicWarningEngine engine;

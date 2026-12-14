@@ -27,7 +27,7 @@ import org.mockito.quality.Strictness;
 
 import com.yu.sam.domain.dto.ObeAttainmentVo;
 import com.yu.sam.mapper.SamStudentProfileMapper;
-import com.yu.sam.service.ISamObeAttainmentService;
+import com.yu.sam.service.impl.SamObeAttainmentServiceImpl;
 
 /**
  * N6 学生数字档案全息画像服务单测（只 mock 聚合 Mapper 与 OBE 服务）。
@@ -42,7 +42,7 @@ class SamStudentProfileServiceImplTest
     private SamStudentProfileMapper profileMapper;
 
     @Mock
-    private ISamObeAttainmentService obeAttainmentService;
+    private SamObeAttainmentServiceImpl obeAttainmentService;
 
     @InjectMocks
     private SamStudentProfileServiceImpl service;

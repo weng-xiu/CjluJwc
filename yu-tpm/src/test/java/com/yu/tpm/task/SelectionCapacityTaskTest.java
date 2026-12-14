@@ -23,8 +23,8 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import com.yu.system.domain.SysNotice;
-import com.yu.system.service.ISysConfigService;
-import com.yu.system.service.ISysNoticeService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.service.impl.SysNoticeServiceImpl;
 import com.yu.tpm.domain.TpmSelectionRound;
 import com.yu.tpm.domain.dto.OfferingCapacityStat;
 import com.yu.tpm.mapper.TpmCourseOfferingMapper;
@@ -47,10 +47,10 @@ class SelectionCapacityTaskTest
     private TpmCourseOfferingMapper tpmCourseOfferingMapper;
 
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @Mock
-    private ISysNoticeService noticeService;
+    private SysNoticeServiceImpl noticeService;
 
     @InjectMocks
     private SelectionCapacityTask task;

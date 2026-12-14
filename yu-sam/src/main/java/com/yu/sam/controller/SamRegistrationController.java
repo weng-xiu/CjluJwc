@@ -21,7 +21,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamRegistration;
-import com.yu.sam.service.ISamRegistrationService;
+import com.yu.sam.service.impl.SamRegistrationServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -36,7 +36,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class SamRegistrationController extends BaseController
 {
     @Autowired
-    private ISamRegistrationService samRegistrationService;
+    private SamRegistrationServiceImpl samRegistrationService;
 
     @PreAuthorize("@ss.hasPermi('sam:registration:list')")
     @GetMapping("/list")

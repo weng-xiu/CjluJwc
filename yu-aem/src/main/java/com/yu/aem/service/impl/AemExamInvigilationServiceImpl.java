@@ -22,7 +22,7 @@ import com.yu.aem.domain.AemExamSeat;
 import com.yu.aem.mapper.AemExamPlanMapper;
 import com.yu.aem.mapper.AemExamSeatMapper;
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.mapper.BrmTeacherMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 
 /**
  * 监考教师分配Service业务层处理
@@ -45,7 +45,7 @@ public class AemExamInvigilationServiceImpl
     private AemExamSeatMapper aemExamSeatMapper;
 
     @Autowired
-    private BrmTeacherMapper brmTeacherMapper;
+    private BrmCollaborationFacade brmTeacherService;
 
     /** A3：单教师本学期监考工作量上限（历史+本轮），<=0 表示不限制。 */
     @Value("${aem.invigilation.maxPerTeacher:6}")
@@ -140,7 +140,7 @@ public class AemExamInvigilationServiceImpl
         // 3. 获取可用教师列表
         BrmTeacher teacherQuery = new BrmTeacher();
         teacherQuery.setStatus("0");
-        List<BrmTeacher> teachers = brmTeacherMapper.selectBrmTeacherList(teacherQuery);
+        List<BrmTeacher> teachers = brmTeacherService.selectBrmTeacherListWithoutScope(teacherQuery);
         if (teachers == null || teachers.isEmpty())
         {
             result.put("message", "无可用教师");

@@ -90,6 +90,16 @@ class BrmTeacherServiceImplTest
     }
 
     @Test
+    @DisplayName("A-2 门面：无数据权限的教师列表查询原样透传")
+    void selectBrmTeacherListWithoutScope_delegates()
+    {
+        BrmTeacher one = teacher(1L);
+        when(brmTeacherMapper.selectBrmTeacherList(any())).thenReturn(Collections.singletonList(one));
+
+        assertEquals(1, teacherService.selectBrmTeacherListWithoutScope(new BrmTeacher()).size());
+    }
+
+    @Test
     @DisplayName("新增：补创建时间，并级联批量插入任职与资格子表（teacherId 回填）")
     void insert_cascadesPositionAndQualification()
     {

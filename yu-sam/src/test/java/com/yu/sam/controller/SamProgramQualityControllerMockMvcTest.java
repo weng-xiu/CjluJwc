@@ -24,7 +24,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.sam.service.ISamProgramQualityService;
+import com.yu.sam.service.impl.SamProgramQualityServiceImpl;
 
 /**
  * F3 专业质量档案接口层测试（MockMvc standalone）。
@@ -36,7 +36,7 @@ import com.yu.sam.service.ISamProgramQualityService;
 class SamProgramQualityControllerMockMvcTest
 {
     @Mock
-    private ISamProgramQualityService programQualityService;
+    private SamProgramQualityServiceImpl programQualityService;
 
     @InjectMocks
     private SamProgramQualityController controller;

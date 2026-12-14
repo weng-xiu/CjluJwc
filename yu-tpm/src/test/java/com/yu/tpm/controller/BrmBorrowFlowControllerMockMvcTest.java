@@ -26,7 +26,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.brm.service.impl.BrmClassroomBorrowServiceImpl;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.tpm.service.impl.BrmBorrowFlowServiceImpl;
 
 /**
@@ -44,7 +44,7 @@ class BrmBorrowFlowControllerMockMvcTest {
     private BrmBorrowFlowServiceImpl brmBorrowFlowService;
 
     @Mock
-    private BrmClassroomBorrowServiceImpl brmClassroomBorrowService;
+    private BrmCollaborationFacade brmClassroomBorrowService;
 
     @InjectMocks
     private BrmBorrowFlowController controller;

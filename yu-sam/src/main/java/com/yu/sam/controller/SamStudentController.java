@@ -23,7 +23,7 @@ import com.yu.common.exception.ServiceException;
 import com.yu.common.office.OfficeTask;
 import com.yu.common.office.OfficeTaskService;
 import com.yu.sam.domain.SamStudent;
-import com.yu.sam.service.ISamStudentService;
+import com.yu.sam.service.impl.SamStudentServiceImpl;
 import com.yu.sam.task.SamStudentImportTaskHandler;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -39,7 +39,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class SamStudentController extends BaseController
 {
     @Autowired
-    private ISamStudentService samStudentService;
+    private SamStudentServiceImpl samStudentService;
 
     @Autowired
     private OfficeTaskService officeTaskService;

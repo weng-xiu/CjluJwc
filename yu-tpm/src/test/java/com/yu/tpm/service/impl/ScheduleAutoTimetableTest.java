@@ -21,7 +21,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.yu.brm.mapper.BrmClassroomMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.tpm.domain.dto.AutoScheduleItem;
 import com.yu.tpm.domain.dto.SchedulableClassroom;
 import com.yu.tpm.domain.dto.ScheduleCandidate;
@@ -38,7 +38,7 @@ import com.yu.tpm.mapper.TpmScheduleMapper;
 class ScheduleAutoTimetableTest {
 
     @Mock private TpmScheduleMapper scheduleMapper;
-    @Mock private BrmClassroomMapper classroomMapper;
+    @Mock private BrmCollaborationFacade classroomMapper;
     @Mock private TpmCourseOfferingMapper courseOfferingMapper;
 
     @InjectMocks

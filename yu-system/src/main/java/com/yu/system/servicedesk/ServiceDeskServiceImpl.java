@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.notify.MessagePushedEvent;
-import com.yu.system.service.ISysTodoService;
+import com.yu.system.service.impl.SysTodoServiceImpl;
 
 /**
  * 一站式服务大厅实现（N3）。
@@ -22,7 +22,7 @@ import com.yu.system.service.ISysTodoService;
  * @author N3
  */
 @Service
-public class ServiceDeskServiceImpl implements IServiceDeskService
+public class ServiceDeskServiceImpl
 {
     /** 待办状态：0 待办 */
     private static final String STATUS_PENDING = "0";
@@ -34,7 +34,7 @@ public class ServiceDeskServiceImpl implements IServiceDeskService
     private static final long HOUR_MILLIS = 3600_000L;
 
     @Autowired
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @Autowired
     private ServiceItemCatalog catalog;
@@ -42,19 +42,16 @@ public class ServiceDeskServiceImpl implements IServiceDeskService
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
-    @Override
     public Collection<ServiceItemDef> catalog()
     {
         return catalog.list();
     }
 
-    @Override
     public ServiceDashboardVo dashboard()
     {
         return computeDashboard(loadPending(), System.currentTimeMillis());
     }
 
-    @Override
     public int urgeOverdue()
     {
         long now = System.currentTimeMillis();

@@ -39,7 +39,7 @@ import com.yu.aem.mapper.AemExamInvigilationMapper;
 import com.yu.aem.mapper.AemExamPlanMapper;
 import com.yu.aem.mapper.AemExamSeatMapper;
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.mapper.BrmTeacherMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.exception.ServiceException;
 
 /**
@@ -74,7 +74,7 @@ class AemExamInvigilationServiceImplTest
     private AemExamSeatMapper aemExamSeatMapper;
 
     @Mock
-    private BrmTeacherMapper brmTeacherMapper;
+    private BrmCollaborationFacade brmTeacherService;
 
     @InjectMocks
     private AemExamInvigilationServiceImpl service;
@@ -150,7 +150,7 @@ class AemExamInvigilationServiceImplTest
         {
             when(aemExamPlanMapper.selectAemExamPlanByExamId(EXAM_ID)).thenReturn(examPlan());
             when(aemExamSeatMapper.selectAemExamSeatList(any())).thenReturn(seats(10L));
-            when(brmTeacherMapper.selectBrmTeacherList(any())).thenReturn(new ArrayList<>());
+            when(brmTeacherService.selectBrmTeacherListWithoutScope(any())).thenReturn(new ArrayList<>());
 
             assertEquals("无可用教师", service.autoDispatchInvigilators(EXAM_ID).get("message"));
         }
@@ -351,7 +351,7 @@ class AemExamInvigilationServiceImplTest
     {
         when(aemExamPlanMapper.selectAemExamPlanByExamId(EXAM_ID)).thenReturn(examPlan());
         when(aemExamSeatMapper.selectAemExamSeatList(any())).thenReturn(seats);
-        when(brmTeacherMapper.selectBrmTeacherList(any())).thenReturn(teachers);
+        when(brmTeacherService.selectBrmTeacherListWithoutScope(any())).thenReturn(teachers);
         when(aemExamInvigilationMapper.batchInsert(any())).thenReturn(1);
     }
 

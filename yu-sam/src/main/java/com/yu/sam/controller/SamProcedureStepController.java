@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamProcedureStep;
-import com.yu.sam.service.ISamProcedureStepService;
+import com.yu.sam.service.impl.SamProcedureStepServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -33,7 +33,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class SamProcedureStepController extends BaseController
 {
     @Autowired
-    private ISamProcedureStepService samProcedureStepService;
+    private SamProcedureStepServiceImpl samProcedureStepService;
 
     @PreAuthorize("@ss.hasPermi('sam:procedureStep:list')")
     @GetMapping("/list")

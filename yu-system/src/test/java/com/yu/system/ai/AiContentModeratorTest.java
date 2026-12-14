@@ -17,7 +17,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import com.yu.system.ai.AiContentModerator.Verdict;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * AI 内容治理审核器测试（K4 AI 治理 · 输入/输出审核）。
@@ -31,7 +31,7 @@ import com.yu.system.service.ISysConfigService;
 class AiContentModeratorTest {
 
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @InjectMocks
     private AiContentModerator moderator;

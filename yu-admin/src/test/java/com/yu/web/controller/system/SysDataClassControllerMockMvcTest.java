@@ -33,7 +33,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.system.domain.SysDataClass;
-import com.yu.system.service.ISysDataClassService;
+import com.yu.system.service.impl.SysDataClassServiceImpl;
 
 import java.util.Collections;
 
@@ -48,7 +48,7 @@ import java.util.Collections;
 class SysDataClassControllerMockMvcTest
 {
     @Mock
-    private ISysDataClassService dataClassService;
+    private SysDataClassServiceImpl dataClassService;
 
     @InjectMocks
     private SysDataClassController controller;

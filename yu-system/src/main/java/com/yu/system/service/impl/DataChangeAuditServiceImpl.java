@@ -17,7 +17,6 @@ import com.yu.common.utils.bean.FieldChange;
 import com.yu.common.utils.ip.IpUtils;
 import com.yu.system.domain.DataChangeAudit;
 import com.yu.system.mapper.DataChangeAuditMapper;
-import com.yu.system.service.IDataChangeAuditService;
 
 /**
  * 字段级数据变更流水 服务实现（K1 合规③）
@@ -25,7 +24,7 @@ import com.yu.system.service.IDataChangeAuditService;
  * @author yu
  */
 @Service
-public class DataChangeAuditServiceImpl implements IDataChangeAuditService
+public class DataChangeAuditServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(DataChangeAuditServiceImpl.class);
 
@@ -35,7 +34,6 @@ public class DataChangeAuditServiceImpl implements IDataChangeAuditService
     @Autowired
     private DataChangeAuditMapper dataChangeAuditMapper;
 
-    @Override
     public void recordDiff(String entityType, String entityTypeLabel, String bizId, List<FieldChange> changes)
     {
         if (changes == null || changes.isEmpty())
@@ -66,13 +64,11 @@ public class DataChangeAuditServiceImpl implements IDataChangeAuditService
         dataChangeAuditMapper.batchInsertDataChangeAudit(rows);
     }
 
-    @Override
     public List<DataChangeAudit> selectDataChangeAuditList(DataChangeAudit dataChangeAudit)
     {
         return dataChangeAuditMapper.selectDataChangeAuditList(dataChangeAudit);
     }
 
-    @Override
     public List<DataChangeAudit> selectByBiz(String entityType, String bizId)
     {
         return dataChangeAuditMapper.selectByBiz(entityType, bizId);

@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.sam.mapper.SamRegistrationMapper;
 import com.yu.sam.domain.SamRegistration;
-import com.yu.sam.service.ISamRegistrationService;
 
 /**
  * 学期注册记录Service业务层处理（S8）
@@ -24,26 +23,23 @@ import com.yu.sam.service.ISamRegistrationService;
  * @date 2026-09-23
  */
 @Service
-public class SamRegistrationServiceImpl implements ISamRegistrationService
+public class SamRegistrationServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SamRegistrationServiceImpl.class);
 
     @Autowired
     private SamRegistrationMapper samRegistrationMapper;
 
-    @Override
     public SamRegistration selectSamRegistrationByRegistrationId(Long registrationId)
     {
         return samRegistrationMapper.selectSamRegistrationByRegistrationId(registrationId);
     }
 
-    @Override
     public List<SamRegistration> selectSamRegistrationList(SamRegistration samRegistration)
     {
         return samRegistrationMapper.selectSamRegistrationList(samRegistration);
     }
 
-    @Override
     public int insertSamRegistration(SamRegistration samRegistration)
     {
         samRegistration.setCreateBy(samRegistration.getRegisterBy());
@@ -51,20 +47,17 @@ public class SamRegistrationServiceImpl implements ISamRegistrationService
         return samRegistrationMapper.insertSamRegistration(samRegistration);
     }
 
-    @Override
     public int updateSamRegistration(SamRegistration samRegistration)
     {
         samRegistration.setUpdateTime(DateUtils.getNowDate());
         return samRegistrationMapper.updateSamRegistration(samRegistration);
     }
 
-    @Override
     public int deleteSamRegistrationByRegistrationIds(Long[] registrationIds)
     {
         return samRegistrationMapper.deleteSamRegistrationByRegistrationIds(registrationIds);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int initRegistration(Long semesterId, String operator)
     {
@@ -76,7 +69,6 @@ public class SamRegistrationServiceImpl implements ISamRegistrationService
         return samRegistrationMapper.initRegistrationForSemester(sid, operator);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int batchRegister(Long[] registrationIds, String status, String deferReason, String operator)
     {
@@ -124,7 +116,6 @@ public class SamRegistrationServiceImpl implements ISamRegistrationService
         return count;
     }
 
-    @Override
     public Map<String, Object> statOverview(Long semesterId)
     {
         Long sid = semesterId != null ? semesterId : samRegistrationMapper.selectCurrentSemesterId();
@@ -142,7 +133,6 @@ public class SamRegistrationServiceImpl implements ISamRegistrationService
         return stat;
     }
 
-    @Override
     public List<Map<String, Object>> statByDept(Long semesterId)
     {
         Long sid = semesterId != null ? semesterId : samRegistrationMapper.selectCurrentSemesterId();
@@ -153,7 +143,6 @@ public class SamRegistrationServiceImpl implements ISamRegistrationService
         return samRegistrationMapper.statByDept(sid);
     }
 
-    @Override
     public Long getCurrentSemesterId()
     {
         return samRegistrationMapper.selectCurrentSemesterId();

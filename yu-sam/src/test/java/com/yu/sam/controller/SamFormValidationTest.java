@@ -31,7 +31,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
-import com.yu.sam.service.ISamThesisService;
+import com.yu.sam.service.impl.SamThesisServiceImpl;
 
 /**
  * S-6：请求体表单类的必填约束契约。
@@ -134,7 +134,7 @@ class SamFormValidationTest
     @DisplayName("控制器链路：/sam/thesis/stage/audit 缺 thesisId 返回 400 且不落 Service")
     void thesisAuditRejectsMissingThesisId() throws Exception
     {
-        ISamThesisService service = org.mockito.Mockito.mock(ISamThesisService.class);
+        SamThesisServiceImpl service = org.mockito.Mockito.mock(SamThesisServiceImpl.class);
         when(service.markSample(anyLong(), any(), any(), any())).thenReturn(1);
         when(service.auditStage(anyLong(), any(), any(Boolean.class), any(), any(), any())).thenReturn(1);
         SamThesisController controller = new SamThesisController();

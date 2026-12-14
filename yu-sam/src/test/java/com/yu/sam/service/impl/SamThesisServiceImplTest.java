@@ -42,14 +42,14 @@ import com.yu.sam.mapper.SamStudentMapper;
 import com.yu.sam.mapper.SamThesisMapper;
 import com.yu.sam.mapper.SamThesisProcessMapper;
 import com.yu.sam.mapper.SamThesisTopicMapper;
-import com.yu.sam.service.ISamThesisService;
+import com.yu.sam.service.impl.SamThesisServiceImpl;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.notify.MessagePushedEvent;
 import com.yu.system.notify.TodoPushedEvent;
-import com.yu.system.service.ISysMessageService;
-import com.yu.system.service.ISysTodoService;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.service.impl.SysTodoServiceImpl;
+import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 毕业论文全过程服务单元测试（G5 覆盖率爬坡）。
@@ -78,16 +78,16 @@ class SamThesisServiceImplTest {
     private SamStudentMapper samStudentMapper;
 
     @Mock
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Mock
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;
 
     @Mock
-    private ISysUserService sysUserService;
+    private SysUserServiceImpl sysUserService;
 
     @InjectMocks
     private SamThesisServiceImpl service;
@@ -225,8 +225,8 @@ class SamThesisServiceImplTest {
         assertEquals("题目A", saved.getTopicName());
         assertEquals("t1", saved.getAdvisor());
         assertEquals("教师一", saved.getAdvisorName());
-        assertEquals(ISamThesisService.STAGE_PROPOSAL, saved.getCurrentStage());
-        assertEquals(ISamThesisService.ST_PENDING, saved.getStageStatus());
+        assertEquals(SamThesisServiceImpl.STAGE_PROPOSAL, saved.getCurrentStage());
+        assertEquals(SamThesisServiceImpl.ST_PENDING, saved.getStageStatus());
         assertEquals("0", saved.getIsQualified());
         assertEquals("0", saved.getSampleStatus());
         assertEquals("0", saved.getStatus());
@@ -307,7 +307,7 @@ class SamThesisServiceImplTest {
         SamThesis result = service.chooseTopic(STUDENT_ID, 5L, "student1");
 
         assertEquals("题目A", result.getTopicName());
-        assertEquals(ISamThesisService.STAGE_PROPOSAL, result.getCurrentStage());
+        assertEquals(SamThesisServiceImpl.STAGE_PROPOSAL, result.getCurrentStage());
         assertEquals("0", result.getIsQualified());
         verify(samThesisMapper).insertSamThesis(result);
         ArgumentCaptor<SamThesisProcess> processCaptor = ArgumentCaptor.forClass(SamThesisProcess.class);
@@ -352,7 +352,7 @@ class SamThesisServiceImplTest {
         assertEquals(1, rows);
         ArgumentCaptor<SamThesis> updateCaptor = ArgumentCaptor.forClass(SamThesis.class);
         verify(samThesisMapper).updateSamThesis(updateCaptor.capture());
-        assertEquals(ISamThesisService.ST_AUDITING, updateCaptor.getValue().getStageStatus());
+        assertEquals(SamThesisServiceImpl.ST_AUDITING, updateCaptor.getValue().getStageStatus());
 
         ArgumentCaptor<SamThesisProcess> processCaptor = ArgumentCaptor.forClass(SamThesisProcess.class);
         verify(samThesisProcessMapper).insertSamThesisProcess(processCaptor.capture());
@@ -418,8 +418,8 @@ class SamThesisServiceImplTest {
         assertEquals(1, rows);
         ArgumentCaptor<SamThesis> updateCaptor = ArgumentCaptor.forClass(SamThesis.class);
         verify(samThesisMapper).updateSamThesis(updateCaptor.capture());
-        assertEquals(ISamThesisService.STAGE_MIDTERM, updateCaptor.getValue().getCurrentStage());
-        assertEquals(ISamThesisService.ST_PENDING, updateCaptor.getValue().getStageStatus());
+        assertEquals(SamThesisServiceImpl.STAGE_MIDTERM, updateCaptor.getValue().getCurrentStage());
+        assertEquals(SamThesisServiceImpl.ST_PENDING, updateCaptor.getValue().getStageStatus());
         verify(sysTodoService).completeTodo(7L, RECEIVER_ID);
         verify(sysTodoService, never()).completeTodo(eq(8L), anyLong());
         verify(eventPublisher).publishEvent(any(MessagePushedEvent.class));
@@ -433,13 +433,13 @@ class SamThesisServiceImplTest {
         ArgumentCaptor<SamThesis> defenseCaptor = ArgumentCaptor.forClass(SamThesis.class);
         verify(samThesisMapper).updateSamThesis(defenseCaptor.capture());
         assertEquals(88.5, defenseCaptor.getValue().getDefenseScore());
-        assertEquals(ISamThesisService.STAGE_ARCHIVE, defenseCaptor.getValue().getCurrentStage());
+        assertEquals(SamThesisServiceImpl.STAGE_ARCHIVE, defenseCaptor.getValue().getCurrentStage());
 
         when(samThesisMapper.selectSamThesisByThesisId(THESIS_ID)).thenReturn(thesis("x", "1"));
         service.auditStage(THESIS_ID, "x", true, null, null, "teacher1");
         ArgumentCaptor<SamThesis> unknownCaptor = ArgumentCaptor.forClass(SamThesis.class);
         verify(samThesisMapper, times(2)).updateSamThesis(unknownCaptor.capture());
-        assertEquals(ISamThesisService.STAGE_ARCHIVE, unknownCaptor.getAllValues().get(1).getCurrentStage());
+        assertEquals(SamThesisServiceImpl.STAGE_ARCHIVE, unknownCaptor.getAllValues().get(1).getCurrentStage());
     }
 
     @Test
@@ -453,7 +453,7 @@ class SamThesisServiceImplTest {
         assertEquals(1, rows);
         ArgumentCaptor<SamThesis> updateCaptor = ArgumentCaptor.forClass(SamThesis.class);
         verify(samThesisMapper).updateSamThesis(updateCaptor.capture());
-        assertEquals(ISamThesisService.ST_REJECTED, updateCaptor.getValue().getStageStatus());
+        assertEquals(SamThesisServiceImpl.ST_REJECTED, updateCaptor.getValue().getStageStatus());
         assertNull(updateCaptor.getValue().getCurrentStage());
         ArgumentCaptor<MessagePushedEvent> eventCaptor = ArgumentCaptor.forClass(MessagePushedEvent.class);
         verify(eventPublisher).publishEvent(eventCaptor.capture());
@@ -487,8 +487,8 @@ class SamThesisServiceImplTest {
         ArgumentCaptor<SamThesis> captor = ArgumentCaptor.forClass(SamThesis.class);
         verify(samThesisMapper).updateSamThesis(captor.capture());
         assertEquals("1", captor.getValue().getCheckPass());
-        assertEquals(ISamThesisService.STAGE_DEFENSE, captor.getValue().getCurrentStage());
-        assertEquals(ISamThesisService.ST_PENDING, captor.getValue().getStageStatus());
+        assertEquals(SamThesisServiceImpl.STAGE_DEFENSE, captor.getValue().getCurrentStage());
+        assertEquals(SamThesisServiceImpl.ST_PENDING, captor.getValue().getStageStatus());
         verify(eventPublisher, times(2)).publishEvent(any(MessagePushedEvent.class));
     }
 
@@ -502,8 +502,8 @@ class SamThesisServiceImplTest {
         ArgumentCaptor<SamThesis> captor = ArgumentCaptor.forClass(SamThesis.class);
         verify(samThesisMapper).updateSamThesis(captor.capture());
         assertEquals("0", captor.getValue().getCheckPass());
-        assertEquals(ISamThesisService.STAGE_CHECK, captor.getValue().getCurrentStage());
-        assertEquals(ISamThesisService.ST_REJECTED, captor.getValue().getStageStatus());
+        assertEquals(SamThesisServiceImpl.STAGE_CHECK, captor.getValue().getCurrentStage());
+        assertEquals(SamThesisServiceImpl.ST_REJECTED, captor.getValue().getStageStatus());
     }
 
     @Test
@@ -535,7 +535,7 @@ class SamThesisServiceImplTest {
             SamThesis update = captor.getAllValues().get(i);
             assertEquals(levels[i], update.getGradeLevel());
             assertEquals(scores[i] >= 60 ? "1" : "0", update.getIsQualified());
-            assertEquals(ISamThesisService.ST_PASSED, update.getStageStatus());
+            assertEquals(SamThesisServiceImpl.ST_PASSED, update.getStageStatus());
             assertNotNull(update.getArchiveTime());
         }
 

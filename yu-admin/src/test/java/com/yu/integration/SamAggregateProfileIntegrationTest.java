@@ -12,8 +12,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.yu.sam.service.ISamProgramQualityService;
-import com.yu.sam.service.ISamStudentProfileService;
+import com.yu.sam.service.impl.SamProgramQualityServiceImpl;
+import com.yu.sam.service.impl.SamStudentProfileServiceImpl;
 
 /**
  * G4 集成测试扩面 · 跨模块只读聚合（V5.13）。
@@ -36,10 +36,10 @@ class SamAggregateProfileIntegrationTest extends AbstractIntegrationTest
     private static final long MAJOR_ID = 1L;
 
     @Autowired
-    private ISamStudentProfileService studentProfileService;
+    private SamStudentProfileServiceImpl studentProfileService;
 
     @Autowired
-    private ISamProgramQualityService programQualityService;
+    private SamProgramQualityServiceImpl programQualityService;
 
     @Test
     @DisplayName("学生数字档案：聚合可用，近期成绩含课程名与学分（锁 cl.credit join）")

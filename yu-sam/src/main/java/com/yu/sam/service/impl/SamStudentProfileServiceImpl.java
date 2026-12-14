@@ -13,8 +13,7 @@ import com.yu.sam.domain.dto.ObeAttainmentVo;
 import com.yu.sam.domain.dto.StudentProfileExportVo;
 import com.yu.sam.exporter.SamStudentProfileExporter;
 import com.yu.sam.mapper.SamStudentProfileMapper;
-import com.yu.sam.service.ISamObeAttainmentService;
-import com.yu.sam.service.ISamStudentProfileService;
+import com.yu.sam.service.impl.SamObeAttainmentServiceImpl;
 
 /**
  * N6 学生数字档案全息画像服务实现（只读聚合，不写库）。
@@ -22,7 +21,7 @@ import com.yu.sam.service.ISamStudentProfileService;
  * @author N6
  */
 @Service
-public class SamStudentProfileServiceImpl implements ISamStudentProfileService
+public class SamStudentProfileServiceImpl
 {
     private static final int RECENT_GRADE_LIMIT = 20;
 
@@ -30,18 +29,16 @@ public class SamStudentProfileServiceImpl implements ISamStudentProfileService
     private SamStudentProfileMapper profileMapper;
 
     @Autowired
-    private ISamObeAttainmentService obeAttainmentService;
+    private SamObeAttainmentServiceImpl obeAttainmentService;
 
     @Autowired
     private SamStudentProfileExporter profileExporter;
 
-    @Override
     public List<StudentProfileExportVo> buildProfileExport(Long studentId)
     {
         return profileExporter.flatten(buildProfile(studentId));
     }
 
-    @Override
     public Map<String, Object> buildProfile(Long studentId)
     {
         Map<String, Object> result = new LinkedHashMap<>();

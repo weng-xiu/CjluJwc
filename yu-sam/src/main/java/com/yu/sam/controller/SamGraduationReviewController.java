@@ -19,7 +19,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamGraduationReview;
-import com.yu.sam.service.ISamGraduationReviewService;
+import com.yu.sam.service.impl.SamGraduationReviewServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -28,7 +28,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class SamGraduationReviewController extends BaseController
 {
     @Autowired
-    private ISamGraduationReviewService samGraduationReviewService;
+    private SamGraduationReviewServiceImpl samGraduationReviewService;
 
     @PreAuthorize("@ss.hasPermi('sam:graduationReview:list')")
     @GetMapping("/list")

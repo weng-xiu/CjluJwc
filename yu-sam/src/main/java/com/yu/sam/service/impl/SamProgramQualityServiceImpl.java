@@ -13,8 +13,7 @@ import org.springframework.stereotype.Service;
 import com.yu.sam.exporter.SamProgramQualityExporter;
 import com.yu.sam.domain.dto.ProgramQualityExportVo;
 import com.yu.sam.mapper.SamProgramQualityMapper;
-import com.yu.sam.service.ISamObeAttainmentService;
-import com.yu.sam.service.ISamProgramQualityService;
+import com.yu.sam.service.impl.SamObeAttainmentServiceImpl;
 
 /**
  * F3 专业质量档案一页纸 Service 实现（跨模块只读聚合，镜像 N6 学生数字档案范式）。
@@ -26,7 +25,7 @@ import com.yu.sam.service.ISamProgramQualityService;
  * @author F3
  */
 @Service
-public class SamProgramQualityServiceImpl implements ISamProgramQualityService
+public class SamProgramQualityServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SamProgramQualityServiceImpl.class);
 
@@ -34,18 +33,16 @@ public class SamProgramQualityServiceImpl implements ISamProgramQualityService
     private SamProgramQualityMapper programQualityMapper;
 
     @Autowired
-    private ISamObeAttainmentService obeAttainmentService;
+    private SamObeAttainmentServiceImpl obeAttainmentService;
 
     @Autowired
     private SamProgramQualityExporter profileExporter;
 
-    @Override
     public List<Map<String, Object>> listMajors()
     {
         return programQualityMapper.selectMajorOptions();
     }
 
-    @Override
     public Map<String, Object> buildProfile(Long majorId)
     {
         Map<String, Object> result = new LinkedHashMap<>();
@@ -111,7 +108,6 @@ public class SamProgramQualityServiceImpl implements ISamProgramQualityService
         return result;
     }
 
-    @Override
     public List<ProgramQualityExportVo> buildProfileExport(Long majorId)
     {
         return profileExporter.flatten(buildProfile(majorId));

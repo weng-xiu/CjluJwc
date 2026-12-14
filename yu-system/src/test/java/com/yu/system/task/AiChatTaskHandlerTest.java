@@ -20,7 +20,7 @@ import com.yu.common.office.OfficeTaskHandler;
 import com.yu.common.office.OfficeTaskResult;
 import com.yu.system.ai.AiAnswer;
 import com.yu.system.ai.AiChatTaskRequest;
-import com.yu.system.service.ISysAiChatService;
+import com.yu.system.service.impl.SysAiChatServiceImpl;
 
 /**
  * AI 问答异步处理器测试：固定走 AI 执行池，沿用原问答编排并返回可轮询的 JSON 结果。
@@ -29,7 +29,7 @@ import com.yu.system.service.ISysAiChatService;
 class AiChatTaskHandlerTest
 {
     @Mock
-    private ISysAiChatService sysAiChatService;
+    private SysAiChatServiceImpl sysAiChatService;
 
     @Mock
     private OfficeTaskContext context;

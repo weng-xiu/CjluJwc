@@ -19,7 +19,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamStatusChange;
 import com.yu.sam.domain.dto.StatusChangeApprovalRequest;
-import com.yu.sam.service.ISamStatusChangeService;
+import com.yu.sam.service.impl.SamStatusChangeServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -28,7 +28,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class SamStatusChangeController extends BaseController
 {
     @Autowired
-    private ISamStatusChangeService samStatusChangeService;
+    private SamStatusChangeServiceImpl samStatusChangeService;
 
     @PreAuthorize("@ss.hasPermi('sam:statusChange:list')")
     @GetMapping("/list")

@@ -16,7 +16,7 @@ import com.yu.aem.domain.AemExamSeat;
 import com.yu.aem.domain.AemExamPlan;
 import com.yu.aem.mapper.AemExamPlanMapper;
 import com.yu.brm.domain.BrmClassroom;
-import com.yu.brm.mapper.BrmClassroomMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 
 /**
  * 考场座位编排Service业务层处理
@@ -36,7 +36,7 @@ public class AemExamSeatServiceImpl
     private AemExamPlanMapper aemExamPlanMapper;
 
     @Autowired
-    private BrmClassroomMapper brmClassroomMapper;
+    private BrmCollaborationFacade brmClassroomService;
 
     public AemExamSeat selectAemExamSeatBySeatId(Long seatId)
     {
@@ -95,7 +95,7 @@ public class AemExamSeatServiceImpl
             return result;
         }
         // 2. 获取教室信息
-        BrmClassroom classroom = brmClassroomMapper.selectBrmClassroomByClassroomId(classroomId);
+        BrmClassroom classroom = brmClassroomService.selectBrmClassroomByClassroomId(classroomId);
         if (classroom == null)
         {
             result.put("message", "教室不存在");

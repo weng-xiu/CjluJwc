@@ -25,7 +25,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.system.domain.SysAiChatRecord;
-import com.yu.system.service.ISysAiChatService;
+import com.yu.system.service.impl.SysAiChatServiceImpl;
 
 /**
  * AI 问答留痕与效果统计接口层测试（Q1 第十二批：MockMvc standalone）。
@@ -39,7 +39,7 @@ import com.yu.system.service.ISysAiChatService;
 class SysAiChatControllerMockMvcTest {
 
     @Mock
-    private ISysAiChatService sysAiChatService;
+    private SysAiChatServiceImpl sysAiChatService;
 
     @InjectMocks
     private SysAiChatController controller;

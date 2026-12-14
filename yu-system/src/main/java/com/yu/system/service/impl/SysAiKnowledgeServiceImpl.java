@@ -17,8 +17,7 @@ import com.yu.system.ai.AiKnowledgeHit;
 import com.yu.system.ai.AiTextAnalyzer;
 import com.yu.system.domain.SysAiKnowledge;
 import com.yu.system.mapper.SysAiKnowledgeMapper;
-import com.yu.system.service.ISysAiKnowledgeService;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 教务政策AI知识库 服务实现
@@ -30,7 +29,7 @@ import com.yu.system.service.ISysConfigService;
  * @date 2026-09-26
  */
 @Service
-public class SysAiKnowledgeServiceImpl implements ISysAiKnowledgeService
+public class SysAiKnowledgeServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SysAiKnowledgeServiceImpl.class);
 
@@ -44,31 +43,27 @@ public class SysAiKnowledgeServiceImpl implements ISysAiKnowledgeService
     private SysAiKnowledgeMapper sysAiKnowledgeMapper;
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     /** K4 垂直语料脱敏口径：知识库是 RAG 唯一事实来源，入库前对正文内嵌个人信息去标识化 */
     @Autowired
     private AiCorpusDesensitizer corpusDesensitizer;
 
-    @Override
     public SysAiKnowledge selectSysAiKnowledgeByKnowledgeId(Long knowledgeId)
     {
         return sysAiKnowledgeMapper.selectSysAiKnowledgeByKnowledgeId(knowledgeId);
     }
 
-    @Override
     public List<SysAiKnowledge> selectSysAiKnowledgeList(SysAiKnowledge sysAiKnowledge)
     {
         return sysAiKnowledgeMapper.selectSysAiKnowledgeList(sysAiKnowledge);
     }
 
-    @Override
     public List<SysAiKnowledge> listEnabled()
     {
         return sysAiKnowledgeMapper.selectEnabledList();
     }
 
-    @Override
     public List<AiKnowledgeHit> retrieve(String question, int topK)
     {
         List<AiKnowledgeHit> result = new ArrayList<>();
@@ -95,7 +90,6 @@ public class SysAiKnowledgeServiceImpl implements ISysAiKnowledgeService
         return result;
     }
 
-    @Override
     public double minScore()
     {
         String v = configService.selectConfigByKey(CFG_MIN_SCORE);
@@ -110,7 +104,6 @@ public class SysAiKnowledgeServiceImpl implements ISysAiKnowledgeService
         }
     }
 
-    @Override
     public int insertSysAiKnowledge(SysAiKnowledge sysAiKnowledge)
     {
         // 与 applyCorpusDesensitize 的 null 短路保持同一契约：实体缺失按无操作处理，
@@ -127,7 +120,6 @@ public class SysAiKnowledgeServiceImpl implements ISysAiKnowledgeService
         return sysAiKnowledgeMapper.insertSysAiKnowledge(sysAiKnowledge);
     }
 
-    @Override
     public int updateSysAiKnowledge(SysAiKnowledge sysAiKnowledge)
     {
         if (sysAiKnowledge == null)
@@ -163,13 +155,11 @@ public class SysAiKnowledgeServiceImpl implements ISysAiKnowledgeService
         log.warn("AI知识库条目[{}]入库时自动脱敏命中个人信息{}，已按 MASK 口径掩码", knowledge.getTitle(), hits.keySet());
     }
 
-    @Override
     public int deleteSysAiKnowledgeByKnowledgeIds(Long[] knowledgeIds)
     {
         return sysAiKnowledgeMapper.deleteSysAiKnowledgeByKnowledgeIds(knowledgeIds);
     }
 
-    @Override
     public void markHit(List<Long> knowledgeIds)
     {
         if (knowledgeIds == null || knowledgeIds.isEmpty())
@@ -187,13 +177,11 @@ public class SysAiKnowledgeServiceImpl implements ISysAiKnowledgeService
         }
     }
 
-    @Override
     public List<Map<String, Object>> selectCategoryStat()
     {
         return sysAiKnowledgeMapper.selectCategoryStat();
     }
 
-    @Override
     public List<Map<String, Object>> selectHotKnowledge(int limit)
     {
         return sysAiKnowledgeMapper.selectHotKnowledge(limit > 0 ? limit : 10);

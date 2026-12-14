@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
-import com.yu.system.servicedesk.IServiceDeskService;
+import com.yu.system.servicedesk.ServiceDeskServiceImpl;
 
 /**
  * 一站式服务大厅 Controller（N3）。
@@ -22,7 +22,7 @@ import com.yu.system.servicedesk.IServiceDeskService;
 public class ServiceDeskController extends BaseController
 {
     @Autowired
-    private IServiceDeskService serviceDeskService;
+    private ServiceDeskServiceImpl serviceDeskService;
 
     /** 事项目录 */
     @PreAuthorize("@ss.hasPermi('system:serviceDesk:view')")

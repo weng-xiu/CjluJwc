@@ -35,10 +35,10 @@ import com.yu.sam.domain.SamCertificate;
 import com.yu.sam.mapper.SamCertReissueApplyMapper;
 import com.yu.sam.mapper.SamCertificateMapper;
 import com.yu.sam.mapper.SamWarningDataMapper;
-import com.yu.sam.service.ISamCertificateService;
+import com.yu.sam.service.impl.SamCertificateServiceImpl;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.notify.MessagePushedEvent;
-import com.yu.system.service.ISysMessageService;
+import com.yu.system.service.impl.SysMessageServiceImpl;
 
 /**
  * 证书补办申请服务单元测试（G5 覆盖率爬坡 · V6.52）。
@@ -65,10 +65,10 @@ class SamCertReissueApplyServiceImplTest {
     private SamWarningDataMapper samWarningDataMapper;
 
     @Mock
-    private ISamCertificateService samCertificateService;
+    private SamCertificateServiceImpl samCertificateService;
 
     @Mock
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;

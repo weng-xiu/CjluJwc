@@ -36,7 +36,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysDictType;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
-import com.yu.system.service.ISysDictTypeService;
+import com.yu.system.service.impl.SysDictTypeServiceImpl;
 
 /**
  * 字典类型接口层测试（Q1 第十批：MockMvc standalone）。
@@ -52,7 +52,7 @@ import com.yu.system.service.ISysDictTypeService;
 class SysDictTypeControllerMockMvcTest {
 
     @Mock
-    private ISysDictTypeService dictTypeService;
+    private SysDictTypeServiceImpl dictTypeService;
 
     @InjectMocks
     private SysDictTypeController controller;

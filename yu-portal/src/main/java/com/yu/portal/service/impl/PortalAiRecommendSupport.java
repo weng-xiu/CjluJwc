@@ -9,7 +9,7 @@ import java.util.Set;
 
 import com.yu.common.utils.text.StringUtils;
 import com.yu.portal.mapper.PortalAiMapper;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.TpmSelectionRound;
@@ -51,7 +51,7 @@ final class PortalAiRecommendSupport
 
     static Map<String, Object> recommend(PortalAiMapper portalAiMapper, TpmSelectionRoundServiceImpl roundService,
             TpmCourseOfferingServiceImpl offeringService, TpmSelectionEnrollmentServiceImpl enrollmentService,
-            ISysConfigService configService, Long studentId)
+            SysConfigServiceImpl configService, Long studentId)
     {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("studentId", studentId);

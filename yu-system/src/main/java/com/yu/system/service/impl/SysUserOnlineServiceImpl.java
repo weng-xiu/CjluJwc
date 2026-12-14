@@ -4,7 +4,6 @@ import org.springframework.stereotype.Service;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.system.domain.SysUserOnline;
-import com.yu.system.service.ISysUserOnlineService;
 
 /**
  * 在线用户 服务层处理
@@ -12,7 +11,7 @@ import com.yu.system.service.ISysUserOnlineService;
  * @author ruoyi
  */
 @Service
-public class SysUserOnlineServiceImpl implements ISysUserOnlineService
+public class SysUserOnlineServiceImpl
 {
     /**
      * 通过登录地址查询信息
@@ -21,7 +20,6 @@ public class SysUserOnlineServiceImpl implements ISysUserOnlineService
      * @param user 用户信息
      * @return 在线用户信息
      */
-    @Override
     public SysUserOnline selectOnlineByIpaddr(String ipaddr, LoginUser user)
     {
         if (StringUtils.equals(ipaddr, user.getIpaddr()))
@@ -38,7 +36,6 @@ public class SysUserOnlineServiceImpl implements ISysUserOnlineService
      * @param user 用户信息
      * @return 在线用户信息
      */
-    @Override
     public SysUserOnline selectOnlineByUserName(String userName, LoginUser user)
     {
         if (StringUtils.equals(userName, user.getUsername()))
@@ -56,7 +53,6 @@ public class SysUserOnlineServiceImpl implements ISysUserOnlineService
      * @param user 用户信息
      * @return 在线用户信息
      */
-    @Override
     public SysUserOnline selectOnlineByInfo(String ipaddr, String userName, LoginUser user)
     {
         if (StringUtils.equals(ipaddr, user.getIpaddr()) && StringUtils.equals(userName, user.getUsername()))
@@ -72,7 +68,6 @@ public class SysUserOnlineServiceImpl implements ISysUserOnlineService
      * @param user 用户信息
      * @return 在线用户
      */
-    @Override
     public SysUserOnline loginUserToUserOnline(LoginUser user)
     {
         if (StringUtils.isNull(user) || StringUtils.isNull(user.getUser()))

@@ -9,7 +9,6 @@ import com.yu.common.utils.date.DateUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.system.domain.SysDataClass;
 import com.yu.system.mapper.SysDataClassMapper;
-import com.yu.system.service.ISysDataClassService;
 
 /**
  * 数据分类分级台账 服务实现
@@ -18,18 +17,16 @@ import com.yu.system.service.ISysDataClassService;
  * @date 2026-10-07
  */
 @Service
-public class SysDataClassServiceImpl implements ISysDataClassService
+public class SysDataClassServiceImpl
 {
     @Autowired
     private SysDataClassMapper dataClassMapper;
 
-    @Override
     public List<SysDataClass> selectDataClassList(SysDataClass dataClass)
     {
         return dataClassMapper.selectDataClassList(dataClass);
     }
 
-    @Override
     public SysDataClass selectDataClassById(Long classId)
     {
         return dataClassMapper.selectDataClassById(classId);
@@ -38,7 +35,6 @@ public class SysDataClassServiceImpl implements ISysDataClassService
     /**
      * 校验同一「表名 + 字段名」是否唯一：命中既有登记且非自身则视为不唯一（返回 false）。
      */
-    @Override
     public boolean checkColumnUnique(SysDataClass dataClass)
     {
         Long classId = StringUtils.isNull(dataClass.getClassId()) ? -1L : dataClass.getClassId();
@@ -46,21 +42,18 @@ public class SysDataClassServiceImpl implements ISysDataClassService
         return !(StringUtils.isNotNull(info) && info.getClassId().longValue() != classId.longValue());
     }
 
-    @Override
     public int insertDataClass(SysDataClass dataClass)
     {
         dataClass.setCreateTime(DateUtils.getNowDate());
         return dataClassMapper.insertDataClass(dataClass);
     }
 
-    @Override
     public int updateDataClass(SysDataClass dataClass)
     {
         dataClass.setUpdateTime(DateUtils.getNowDate());
         return dataClassMapper.updateDataClass(dataClass);
     }
 
-    @Override
     public int deleteDataClassByIds(Long[] classIds)
     {
         return dataClassMapper.deleteDataClassByIds(classIds);

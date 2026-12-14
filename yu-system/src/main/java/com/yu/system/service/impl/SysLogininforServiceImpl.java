@@ -7,7 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import com.yu.common.core.domain.entity.SysLogininfor;
 import com.yu.system.mapper.SysLogininforMapper;
-import com.yu.system.service.ISysLogininforService;
 
 /**
  * 系统访问日志情况信息 服务层处理
@@ -15,7 +14,7 @@ import com.yu.system.service.ISysLogininforService;
  * @author ruoyi
  */
 @Service
-public class SysLogininforServiceImpl implements ISysLogininforService, LoginInfoSink
+public class SysLogininforServiceImpl implements LoginInfoSink
 {
 
     @Autowired
@@ -26,7 +25,6 @@ public class SysLogininforServiceImpl implements ISysLogininforService, LoginInf
      * 
      * @param logininfor 访问日志对象
      */
-    @Override
     public void insertLogininfor(SysLogininfor logininfor)
     {
         logininforMapper.insertLogininfor(logininfor);
@@ -38,7 +36,6 @@ public class SysLogininforServiceImpl implements ISysLogininforService, LoginInf
      * @param logininfor 访问日志对象
      * @return 登录记录集合
      */
-    @Override
     public List<SysLogininfor> selectLogininforList(SysLogininfor logininfor)
     {
         return logininforMapper.selectLogininforList(logininfor);
@@ -50,7 +47,6 @@ public class SysLogininforServiceImpl implements ISysLogininforService, LoginInf
      * @param infoIds 需要删除的登录日志ID
      * @return 结果
      */
-    @Override
     public int deleteLogininforByIds(Long[] infoIds)
     {
         return logininforMapper.deleteLogininforByIds(infoIds);
@@ -59,7 +55,6 @@ public class SysLogininforServiceImpl implements ISysLogininforService, LoginInf
     /**
      * 清空系统登录日志
      */
-    @Override
     public void cleanLogininfor()
     {
         logininforMapper.cleanLogininfor();

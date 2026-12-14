@@ -7,7 +7,7 @@ import java.util.regex.Pattern;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import com.yu.common.utils.text.StringUtils;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 垂直语料脱敏器（K4 AI 治理 · 知识库入库前的敏感信息去标识化口径）。
@@ -56,7 +56,7 @@ public class AiCorpusDesensitizer
     private static final Pattern EMAIL = Pattern.compile("(\\b[A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*(@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}\\b)");
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     /** 是否启用语料脱敏（未显式配置时默认开启） */
     public boolean isEnabled()

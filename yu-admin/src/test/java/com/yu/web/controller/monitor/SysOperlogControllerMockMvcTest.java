@@ -24,7 +24,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.common.core.domain.entity.SysOperLog;
-import com.yu.system.service.ISysOperLogService;
+import com.yu.system.service.impl.SysOperLogServiceImpl;
 
 /**
  * 操作日志接口层测试（Q1 第六批：MockMvc standalone）。
@@ -36,7 +36,7 @@ import com.yu.system.service.ISysOperLogService;
 class SysOperlogControllerMockMvcTest {
 
     @Mock
-    private ISysOperLogService operLogService;
+    private SysOperLogServiceImpl operLogService;
 
     @InjectMocks
     private SysOperlogController controller;

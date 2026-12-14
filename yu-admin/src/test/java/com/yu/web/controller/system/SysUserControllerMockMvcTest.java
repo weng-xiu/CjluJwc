@@ -35,16 +35,16 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.service.impl.BrmTeacherServiceImpl;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.core.domain.model.TreeSelect;
 import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.core.domain.entity.SysRole;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
-import com.yu.system.service.ISysDeptService;
-import com.yu.system.service.ISysPostService;
-import com.yu.system.service.ISysRoleService;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysDeptServiceImpl;
+import com.yu.system.service.impl.SysPostServiceImpl;
+import com.yu.system.service.impl.SysRoleServiceImpl;
+import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 用户管理接口层测试（Q1 第七批：MockMvc standalone）。
@@ -58,19 +58,19 @@ import com.yu.system.service.ISysUserService;
 class SysUserControllerMockMvcTest {
 
     @Mock
-    private ISysUserService userService;
+    private SysUserServiceImpl userService;
 
     @Mock
-    private ISysRoleService roleService;
+    private SysRoleServiceImpl roleService;
 
     @Mock
-    private ISysDeptService deptService;
+    private SysDeptServiceImpl deptService;
 
     @Mock
-    private ISysPostService postService;
+    private SysPostServiceImpl postService;
 
     @Mock
-    private BrmTeacherServiceImpl brmTeacherService;
+    private BrmCollaborationFacade brmTeacherService;
 
     @InjectMocks
     private SysUserController controller;

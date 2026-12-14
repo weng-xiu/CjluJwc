@@ -6,8 +6,8 @@ import com.yu.sam.domain.SamStudent;
 import com.yu.sam.domain.SamThesis;
 import com.yu.sam.mapper.SamStudentMapper;
 import com.yu.sam.mapper.SamThesisMapper;
-import com.yu.sam.service.ISamThesisService;
-import com.yu.system.service.ISysUserService;
+import com.yu.sam.service.impl.SamThesisServiceImpl;
+import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 论文环节状态与等级换算（A-9：从 {@link SamThesisServiceImpl} 拆出的纯状态逻辑）。
@@ -34,21 +34,21 @@ final class SamThesisStageSupport
     /** 下一环节；答辩之后为成绩归档，归档无后继 */
     static String nextStage(String stage)
     {
-        if (ISamThesisService.STAGE_TOPIC.equals(stage)) return ISamThesisService.STAGE_PROPOSAL;
-        if (ISamThesisService.STAGE_PROPOSAL.equals(stage)) return ISamThesisService.STAGE_MIDTERM;
-        if (ISamThesisService.STAGE_MIDTERM.equals(stage)) return ISamThesisService.STAGE_CHECK;
-        if (ISamThesisService.STAGE_CHECK.equals(stage)) return ISamThesisService.STAGE_DEFENSE;
-        return ISamThesisService.STAGE_ARCHIVE;
+        if (SamThesisServiceImpl.STAGE_TOPIC.equals(stage)) return SamThesisServiceImpl.STAGE_PROPOSAL;
+        if (SamThesisServiceImpl.STAGE_PROPOSAL.equals(stage)) return SamThesisServiceImpl.STAGE_MIDTERM;
+        if (SamThesisServiceImpl.STAGE_MIDTERM.equals(stage)) return SamThesisServiceImpl.STAGE_CHECK;
+        if (SamThesisServiceImpl.STAGE_CHECK.equals(stage)) return SamThesisServiceImpl.STAGE_DEFENSE;
+        return SamThesisServiceImpl.STAGE_ARCHIVE;
     }
 
     static String stageName(String stage)
     {
-        if (ISamThesisService.STAGE_TOPIC.equals(stage)) return "选题";
-        if (ISamThesisService.STAGE_PROPOSAL.equals(stage)) return "开题";
-        if (ISamThesisService.STAGE_MIDTERM.equals(stage)) return "中期检查";
-        if (ISamThesisService.STAGE_CHECK.equals(stage)) return "查重";
-        if (ISamThesisService.STAGE_DEFENSE.equals(stage)) return "答辩";
-        if (ISamThesisService.STAGE_ARCHIVE.equals(stage)) return "成绩归档";
+        if (SamThesisServiceImpl.STAGE_TOPIC.equals(stage)) return "选题";
+        if (SamThesisServiceImpl.STAGE_PROPOSAL.equals(stage)) return "开题";
+        if (SamThesisServiceImpl.STAGE_MIDTERM.equals(stage)) return "中期检查";
+        if (SamThesisServiceImpl.STAGE_CHECK.equals(stage)) return "查重";
+        if (SamThesisServiceImpl.STAGE_DEFENSE.equals(stage)) return "答辩";
+        if (SamThesisServiceImpl.STAGE_ARCHIVE.equals(stage)) return "成绩归档";
         return "环节" + stage;
     }
 
@@ -72,7 +72,7 @@ final class SamThesisStageSupport
     }
 
     /** 论文所属学生的登录名（优先 user_id 关联，兼底学号即账号） */
-    static String studentLoginName(SamStudentMapper studentMapper, ISysUserService sysUserService, SamThesis thesis)
+    static String studentLoginName(SamStudentMapper studentMapper, SysUserServiceImpl sysUserService, SamThesis thesis)
     {
         SamStudent student = thesis.getStudentId() == null ? null
                 : studentMapper.selectSamStudentByStudentId(thesis.getStudentId());

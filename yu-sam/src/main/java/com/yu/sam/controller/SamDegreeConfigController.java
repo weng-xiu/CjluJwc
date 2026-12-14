@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamDegreeConfig;
-import com.yu.sam.service.ISamDegreeConfigService;
+import com.yu.sam.service.impl.SamDegreeConfigServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -33,7 +33,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class SamDegreeConfigController extends BaseController
 {
     @Autowired
-    private ISamDegreeConfigService samDegreeConfigService;
+    private SamDegreeConfigServiceImpl samDegreeConfigService;
 
     @PreAuthorize("@ss.hasPermi('sam:degreeConfig:list')")
     @GetMapping("/list")

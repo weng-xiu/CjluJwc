@@ -35,21 +35,21 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.system.domain.SysPrintTemplate;
-import com.yu.system.service.ISysPrintService;
+import com.yu.system.service.impl.SysPrintServiceImpl;
 
 /**
  * 打印凭证模板接口层测试（Q1 第十二批：MockMvc standalone）。
  * 校验 list 表格结构、getInfo 路径变量绑定 templateId、add/edit 回填 createBy/updateBy（SecurityContext 登录用户）、
  * 影响行数 0 经 toAjax 降级 500、remove 逗号路径变量绑定 Long[]、preview 走 previewTemplate 并把 HTML 落 data；
  * 同时钉住 {@code /list}、{@code /preview/{templateId}} 等字面量段优先于 {@code /{templateId}} 的消歧契约。
- * 模板解析渲染逻辑由 ISysPrintService 覆盖。
+ * 模板解析渲染逻辑由 SysPrintServiceImpl 覆盖。
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class SysPrintTemplateControllerMockMvcTest {
 
     @Mock
-    private ISysPrintService sysPrintService;
+    private SysPrintServiceImpl sysPrintService;
 
     @InjectMocks
     private SysPrintTemplateController controller;

@@ -53,7 +53,7 @@ public class OaDocumentServiceImpl
     private OaWorkflowServiceImpl oaWorkflowService;
 
     @Autowired
-    private com.yu.system.service.ISysDeptService sysDeptService;
+    private com.yu.system.service.impl.SysDeptServiceImpl sysDeptService;
 
     public OaDocument selectOaDocumentByDocumentId(Long documentId)
     {

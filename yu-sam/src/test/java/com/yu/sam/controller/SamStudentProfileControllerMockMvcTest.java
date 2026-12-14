@@ -22,7 +22,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.sam.service.ISamStudentProfileService;
+import com.yu.sam.service.impl.SamStudentProfileServiceImpl;
 
 /**
  * N6 学生数字档案接口层测试（MockMvc standalone）。
@@ -34,7 +34,7 @@ import com.yu.sam.service.ISamStudentProfileService;
 class SamStudentProfileControllerMockMvcTest
 {
     @Mock
-    private ISamStudentProfileService studentProfileService;
+    private SamStudentProfileServiceImpl studentProfileService;
 
     @InjectMocks
     private SamStudentProfileController controller;

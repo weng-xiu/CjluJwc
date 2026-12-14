@@ -20,7 +20,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamCertificate;
-import com.yu.sam.service.ISamCertificateService;
+import com.yu.sam.service.impl.SamCertificateServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -29,7 +29,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class SamCertificateController extends BaseController
 {
     @Autowired
-    private ISamCertificateService samCertificateService;
+    private SamCertificateServiceImpl samCertificateService;
 
     @PreAuthorize("@ss.hasPermi('sam:certificate:list')")
     @GetMapping("/list")

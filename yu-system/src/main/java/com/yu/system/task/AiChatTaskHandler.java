@@ -11,7 +11,7 @@ import com.yu.common.office.OfficeTaskResult;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.system.ai.AiAnswer;
 import com.yu.system.ai.AiChatTaskRequest;
-import com.yu.system.service.ISysAiChatService;
+import com.yu.system.service.impl.SysAiChatServiceImpl;
 
 /**
  * AI 问答任务处理器：沿用现有作答编排与本地抽取式降级，只负责异步边界。
@@ -22,7 +22,7 @@ public class AiChatTaskHandler implements OfficeTaskHandler
     public static final String TYPE = "ai-chat";
 
     @Autowired
-    private ISysAiChatService sysAiChatService;
+    private SysAiChatServiceImpl sysAiChatService;
 
     @Override
     public String type()

@@ -38,7 +38,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
-import com.yu.system.service.ISysDeptService;
+import com.yu.system.service.impl.SysDeptServiceImpl;
 
 /**
  * 部门管理接口层测试（Q1 第九批：MockMvc standalone）。
@@ -54,7 +54,7 @@ import com.yu.system.service.ISysDeptService;
 class SysDeptControllerMockMvcTest {
 
     @Mock
-    private ISysDeptService deptService;
+    private SysDeptServiceImpl deptService;
 
     @InjectMocks
     private SysDeptController controller;

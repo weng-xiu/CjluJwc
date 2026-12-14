@@ -11,24 +11,24 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.brm.domain.BrmClassroomBorrow;
-import com.yu.brm.service.impl.BrmClassroomBorrowServiceImpl;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.date.DateUtils;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.oa.domain.OaProcessInstance;
-import com.yu.oa.mapper.OaProcessInstanceMapper;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.ISysDeptService;
-import com.yu.system.service.ISysMessageService;
-import com.yu.system.service.ISysTodoService;
+import com.yu.system.service.impl.SysDeptServiceImpl;
+import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.service.impl.SysTodoServiceImpl;
 import com.yu.system.notify.MessagePushedEvent;
 import com.yu.system.notify.TodoPushedEvent;
 import org.springframework.context.ApplicationEventPublisher;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 教室借用审批流程Service实现（B1）
@@ -53,28 +53,25 @@ public class BrmBorrowFlowServiceImpl
     private static final String ST_CANCELLED = "4";
 
     @Autowired
-    private BrmClassroomBorrowServiceImpl brmClassroomBorrowService;
+    private BrmCollaborationFacade brmClassroomBorrowService;
 
     @Autowired
     private OaWorkflowServiceImpl oaWorkflowService;
 
     @Autowired
-    private OaProcessInstanceMapper oaProcessInstanceMapper;
+    private SysMessageServiceImpl sysMessageService;
 
     @Autowired
-    private ISysMessageService sysMessageService;
-
-    @Autowired
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
     @Autowired
-    private ISysUserService sysUserService;
+    private SysUserServiceImpl sysUserService;
 
     @Autowired
-    private ISysDeptService sysDeptService;
+    private SysDeptServiceImpl sysDeptService;
 
     /** 教务处终审人（可配置，默认 admin） */
     @Value("${brm.borrow.aaApprover:admin}")
@@ -123,7 +120,7 @@ public class BrmBorrowFlowServiceImpl
         instance.setProcessStatus("0");
         instance.setStartTime(DateUtils.getNowDate());
         instance.setCreateTime(DateUtils.getNowDate());
-        oaProcessInstanceMapper.insertOaProcessInstance(instance);
+        oaWorkflowService.insertProcessInstance(instance);
 
         BrmClassroomBorrow update = new BrmClassroomBorrow();
         update.setBorrowId(borrowId);
@@ -454,14 +451,14 @@ public class BrmBorrowFlowServiceImpl
         }
         OaProcessInstance query = new OaProcessInstance();
         query.setProcInstId(procInstId);
-        List<OaProcessInstance> list = oaProcessInstanceMapper.selectOaProcessInstanceList(query);
+        List<OaProcessInstance> list = oaWorkflowService.selectProcessInstanceList(query);
         if (!list.isEmpty())
         {
             OaProcessInstance instance = list.get(0);
             instance.setProcessStatus(status);
             instance.setEndTime(DateUtils.getNowDate());
             instance.setUpdateTime(DateUtils.getNowDate());
-            oaProcessInstanceMapper.updateOaProcessInstance(instance);
+            oaWorkflowService.updateProcessInstance(instance);
         }
     }
 }

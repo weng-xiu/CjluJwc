@@ -33,7 +33,7 @@ import com.yu.common.office.OfficeTaskResult;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.domain.SamStudentImportResult;
-import com.yu.sam.service.ISamStudentService;
+import com.yu.sam.service.impl.SamStudentServiceImpl;
 import com.yu.sam.service.SamStudentImportProgressListener;
 
 /**
@@ -43,7 +43,7 @@ import com.yu.sam.service.SamStudentImportProgressListener;
 class SamStudentImportTaskHandlerTest
 {
     @Mock
-    private ISamStudentService samStudentService;
+    private SamStudentServiceImpl samStudentService;
 
     @InjectMocks
     private SamStudentImportTaskHandler handler;

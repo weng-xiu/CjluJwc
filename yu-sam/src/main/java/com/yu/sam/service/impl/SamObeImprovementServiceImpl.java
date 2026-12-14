@@ -7,7 +7,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.yu.common.utils.date.DateUtils;
 import com.yu.sam.domain.SamObeImprovement;
 import com.yu.sam.mapper.SamObeImprovementMapper;
-import com.yu.sam.service.ISamObeImprovementService;
 
 /**
  * OBE持续改进台账 Service 实现（F3 整改闭环）。
@@ -15,24 +14,21 @@ import com.yu.sam.service.ISamObeImprovementService;
  * @author N1
  */
 @Service
-public class SamObeImprovementServiceImpl implements ISamObeImprovementService
+public class SamObeImprovementServiceImpl
 {
     @Autowired
     private SamObeImprovementMapper improvementMapper;
 
-    @Override
     public List<SamObeImprovement> selectImprovementList(SamObeImprovement query)
     {
         return improvementMapper.selectSamObeImprovementList(query);
     }
 
-    @Override
     public SamObeImprovement selectImprovementByImpId(Long impId)
     {
         return improvementMapper.selectSamObeImprovementByImpId(impId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertImprovement(SamObeImprovement record)
     {
@@ -40,7 +36,6 @@ public class SamObeImprovementServiceImpl implements ISamObeImprovementService
         return improvementMapper.insertSamObeImprovement(record);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateImprovement(SamObeImprovement record)
     {
@@ -48,7 +43,6 @@ public class SamObeImprovementServiceImpl implements ISamObeImprovementService
         return improvementMapper.updateSamObeImprovement(record);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteImprovementByImpIds(Long[] impIds)
     {

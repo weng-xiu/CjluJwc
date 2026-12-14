@@ -18,7 +18,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamWarningRuleConfig;
-import com.yu.sam.service.ISamWarningRuleConfigService;
+import com.yu.sam.service.impl.SamWarningRuleConfigServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -33,7 +33,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class SamWarningRuleConfigController extends BaseController
 {
     @Autowired
-    private ISamWarningRuleConfigService samWarningRuleConfigService;
+    private SamWarningRuleConfigServiceImpl samWarningRuleConfigService;
 
     /**
      * 查询预警规则配置列表

@@ -8,7 +8,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.sam.mapper.SamDegreeConfigMapper;
 import com.yu.sam.domain.SamDegreeConfig;
-import com.yu.sam.service.ISamDegreeConfigService;
 
 /**
  * 学位授予条件配置Service业务层处理
@@ -17,7 +16,7 @@ import com.yu.sam.service.ISamDegreeConfigService;
  * @date 2026-09-21
  */
 @Service
-public class SamDegreeConfigServiceImpl implements ISamDegreeConfigService
+public class SamDegreeConfigServiceImpl
 {
     /** 内置默认 GPA 阈值（无配置时回退，保持历史口径） */
     private static final double DEFAULT_GPA_THRESHOLD = 2.0;
@@ -25,19 +24,16 @@ public class SamDegreeConfigServiceImpl implements ISamDegreeConfigService
     @Autowired
     private SamDegreeConfigMapper samDegreeConfigMapper;
 
-    @Override
     public SamDegreeConfig selectSamDegreeConfigByConfigId(Long configId)
     {
         return samDegreeConfigMapper.selectSamDegreeConfigByConfigId(configId);
     }
 
-    @Override
     public List<SamDegreeConfig> selectSamDegreeConfigList(SamDegreeConfig samDegreeConfig)
     {
         return samDegreeConfigMapper.selectSamDegreeConfigList(samDegreeConfig);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSamDegreeConfig(SamDegreeConfig samDegreeConfig)
     {
@@ -55,7 +51,6 @@ public class SamDegreeConfigServiceImpl implements ISamDegreeConfigService
         return samDegreeConfigMapper.insertSamDegreeConfig(samDegreeConfig);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSamDegreeConfig(SamDegreeConfig samDegreeConfig)
     {
@@ -67,7 +62,6 @@ public class SamDegreeConfigServiceImpl implements ISamDegreeConfigService
         return samDegreeConfigMapper.updateSamDegreeConfig(samDegreeConfig);
     }
 
-    @Override
     public int deleteSamDegreeConfigByConfigId(Long configId)
     {
         SamDegreeConfig cfg = samDegreeConfigMapper.selectSamDegreeConfigByConfigId(configId);
@@ -78,7 +72,6 @@ public class SamDegreeConfigServiceImpl implements ISamDegreeConfigService
         return samDegreeConfigMapper.deleteSamDegreeConfigByConfigId(configId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamDegreeConfigByConfigIds(Long[] configIds)
     {
@@ -93,7 +86,6 @@ public class SamDegreeConfigServiceImpl implements ISamDegreeConfigService
         return samDegreeConfigMapper.deleteSamDegreeConfigByConfigIds(configIds);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int setDefault(Long configId)
     {
@@ -110,7 +102,6 @@ public class SamDegreeConfigServiceImpl implements ISamDegreeConfigService
         return samDegreeConfigMapper.updateSamDegreeConfig(update);
     }
 
-    @Override
     public SamDegreeConfig resolveEffective()
     {
         SamDegreeConfig cfg = samDegreeConfigMapper.selectDefaultConfig();

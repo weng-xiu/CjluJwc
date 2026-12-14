@@ -44,6 +44,17 @@ public class BrmClassroomServiceImpl
         return brmClassroomMapper.selectBrmClassroomList(brmClassroom);
     }
 
+    /**
+     * 查询容量不小于指定值的教室（A-2 门面：供排课优化等跨模块编排使用）。
+     *
+     * @param minCapacity 最小容量，为空时按 0 处理
+     * @return 教室列表
+     */
+    public List<BrmClassroom> selectClassroomsByMinCapacity(Integer minCapacity)
+    {
+        return brmClassroomMapper.selectByMinCapacity(minCapacity == null ? 0 : minCapacity);
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public int insertBrmClassroom(BrmClassroom brmClassroom)
     {

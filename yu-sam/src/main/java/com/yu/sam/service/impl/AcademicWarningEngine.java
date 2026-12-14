@@ -14,11 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.yu.sam.domain.SamWarning;
 import com.yu.sam.domain.SamWarningRuleConfig;
 import com.yu.sam.mapper.SamWarningDataMapper;
-import com.yu.sam.service.ISamWarningAssistService;
-import com.yu.sam.service.ISamWarningRuleConfigService;
-import com.yu.sam.service.ISamWarningService;
+import com.yu.sam.service.impl.SamWarningAssistServiceImpl;
+import com.yu.sam.service.impl.SamWarningRuleConfigServiceImpl;
+import com.yu.sam.service.impl.SamWarningServiceImpl;
 import com.yu.common.monitor.BizMetrics;
-import com.yu.system.service.ISysNotifyService;
+import com.yu.system.service.impl.SysNotifyServiceImpl;
 
 /**
  * 学业预警生成引擎
@@ -36,10 +36,10 @@ public class AcademicWarningEngine
     private static final int BATCH_SIZE = 1000;
 
     @Autowired
-    private ISamWarningService samWarningService;
+    private SamWarningServiceImpl samWarningService;
 
     @Autowired
-    private ISamWarningRuleConfigService warningRuleConfigService;
+    private SamWarningRuleConfigServiceImpl warningRuleConfigService;
 
     @Autowired
     private SamWarningDataMapper samWarningDataMapper;
@@ -49,7 +49,7 @@ public class AcademicWarningEngine
 
     /** S6：预警生成后多渠道通知（站内信+邮件+短信，复用统一通知服务） */
     @Autowired
-    private ISysNotifyService sysNotifyService;
+    private SysNotifyServiceImpl sysNotifyService;
 
     /** Q3 可观测性：预警触发业务埋点（按类型/级别计数） */
     @Autowired
@@ -57,7 +57,7 @@ public class AcademicWarningEngine
 
     /** S6：预警生成后按级别自动派发帮扶任务 */
     @Autowired
-    private ISamWarningAssistService samWarningAssistService;
+    private SamWarningAssistServiceImpl samWarningAssistService;
 
     /**
      * 为指定学生生成预警。

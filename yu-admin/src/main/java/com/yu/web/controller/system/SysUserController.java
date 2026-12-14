@@ -28,11 +28,11 @@ import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.service.impl.BrmTeacherServiceImpl;
-import com.yu.system.service.ISysDeptService;
-import com.yu.system.service.ISysPostService;
-import com.yu.system.service.ISysRoleService;
-import com.yu.system.service.ISysUserService;
+import com.yu.brm.facade.BrmCollaborationFacade;
+import com.yu.system.service.impl.SysDeptServiceImpl;
+import com.yu.system.service.impl.SysPostServiceImpl;
+import com.yu.system.service.impl.SysRoleServiceImpl;
+import com.yu.system.service.impl.SysUserServiceImpl;
 import com.yu.system.domain.dto.UserLifecycleChangeRequest;
 import com.yu.system.domain.dto.UserPasswordResetRequest;
 import com.yu.system.domain.dto.UserStatusChangeRequest;
@@ -47,19 +47,19 @@ import com.yu.system.domain.dto.UserStatusChangeRequest;
 public class SysUserController extends BaseController
 {
     @Autowired
-    private ISysUserService userService;
+    private SysUserServiceImpl userService;
 
     @Autowired
-    private ISysRoleService roleService;
+    private SysRoleServiceImpl roleService;
 
     @Autowired
-    private ISysDeptService deptService;
+    private SysDeptServiceImpl deptService;
 
     @Autowired
-    private ISysPostService postService;
+    private SysPostServiceImpl postService;
 
     @Autowired
-    private BrmTeacherServiceImpl brmTeacherService;
+    private BrmCollaborationFacade brmTeacherService;
 
     /**
      * 获取用户列表

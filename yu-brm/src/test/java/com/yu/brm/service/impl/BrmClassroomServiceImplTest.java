@@ -87,6 +87,19 @@ class BrmClassroomServiceImplTest
     }
 
     @Test
+    @DisplayName("A-2 门面：按最小容量查询教室，null 按 0 处理")
+    void selectClassroomsByMinCapacity_delegates()
+    {
+        BrmClassroom one = room(1L);
+        when(brmClassroomMapper.selectByMinCapacity(60)).thenReturn(Collections.singletonList(one));
+        when(brmClassroomMapper.selectByMinCapacity(0)).thenReturn(Collections.emptyList());
+
+        assertEquals(1, classroomService.selectClassroomsByMinCapacity(60).size());
+        assertTrue(classroomService.selectClassroomsByMinCapacity(null).isEmpty());
+        verify(brmClassroomMapper).selectByMinCapacity(0);
+    }
+
+    @Test
     @DisplayName("新增：容量为正或为空时放行，补创建时间")
     void insert_validCapacity_succeeds()
     {

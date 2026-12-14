@@ -16,7 +16,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.sam.mapper.SamCertificateMapper;
 import com.yu.sam.domain.SamCertificate;
-import com.yu.sam.service.ISamCertificateService;
 
 /**
  * 证书编号管理Service业务层处理
@@ -26,7 +25,7 @@ import com.yu.sam.service.ISamCertificateService;
  * @date 2026-09-24
  */
 @Service
-public class SamCertificateServiceImpl implements ISamCertificateService
+public class SamCertificateServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SamCertificateServiceImpl.class);
 
@@ -41,16 +40,12 @@ public class SamCertificateServiceImpl implements ISamCertificateService
     @Value("${sam.cert.seqLen:4}")
     private int seqLen;
 
-    @Override
     public SamCertificate selectSamCertificateByCertId(Long certId) { return samCertificateMapper.selectSamCertificateByCertId(certId); }
 
-    @Override
     public List<SamCertificate> selectSamCertificateList(SamCertificate samCertificate) { return samCertificateMapper.selectSamCertificateList(samCertificate); }
 
-    @Override
     public List<SamCertificate> selectByStudentId(Long studentId) { return samCertificateMapper.selectByStudentId(studentId); }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertSamCertificate(SamCertificate samCertificate)
     {
@@ -71,7 +66,6 @@ public class SamCertificateServiceImpl implements ISamCertificateService
         return samCertificateMapper.insertSamCertificate(samCertificate);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateSamCertificate(SamCertificate samCertificate)
     {
@@ -84,22 +78,18 @@ public class SamCertificateServiceImpl implements ISamCertificateService
         return samCertificateMapper.updateSamCertificate(samCertificate);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamCertificateByCertId(Long certId) { return samCertificateMapper.deleteSamCertificateByCertId(certId); }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteSamCertificateByCertIds(Long[] certIds) { return samCertificateMapper.deleteSamCertificateByCertIds(certIds); }
 
-    @Override
     public String previewCertNumber(String certType, Integer year)
     {
         int y = year != null ? year : Calendar.getInstance().get(Calendar.YEAR);
         return generateUniqueNumber(certType, y);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> batchGenerateCertificates(String certType, String gradYear, String operator)
     {

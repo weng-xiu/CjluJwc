@@ -20,7 +20,7 @@ import com.yu.aem.domain.AemExamPlan;
 import com.yu.aem.domain.AemExamSeat;
 import com.yu.aem.domain.AemExamInvigilation;
 import com.yu.brm.domain.BrmClassroom;
-import com.yu.brm.mapper.BrmClassroomMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 
 /**
  * 考试安排Service业务层处理
@@ -41,7 +41,7 @@ public class AemExamPlanServiceImpl
     private AemExamInvigilationMapper aemExamInvigilationMapper;
 
     @Autowired
-    private BrmClassroomMapper brmClassroomMapper;
+    private BrmCollaborationFacade brmClassroomService;
 
     public AemExamPlan selectAemExamPlanByExamId(Long examId)
     {
@@ -165,7 +165,7 @@ public class AemExamPlanServiceImpl
         // 使用 resultMap 映射的列表查询（全局关闭了驼峰转换，resultType 无法映射 classroom_id/capacity）
         BrmClassroom roomQuery = new BrmClassroom();
         roomQuery.setStatus("0");
-        List<BrmClassroom> rooms = brmClassroomMapper.selectBrmClassroomList(roomQuery);
+        List<BrmClassroom> rooms = brmClassroomService.selectBrmClassroomList(roomQuery);
         List<BrmClassroom> available = new ArrayList<>();
         if (rooms != null)
         {

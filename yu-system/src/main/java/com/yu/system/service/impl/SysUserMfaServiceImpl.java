@@ -10,7 +10,6 @@ import com.yu.common.utils.date.DateUtils;
 import com.yu.common.utils.sign.TotpUtils;
 import com.yu.system.domain.SysUserMfa;
 import com.yu.system.mapper.SysUserMfaMapper;
-import com.yu.system.service.ISysUserMfaService;
 
 /**
  * 用户多因子鉴别（MFA）服务实现
@@ -18,12 +17,11 @@ import com.yu.system.service.ISysUserMfaService;
  * @author cjlu
  */
 @Service
-public class SysUserMfaServiceImpl implements ISysUserMfaService, MfaService
+public class SysUserMfaServiceImpl implements MfaService
 {
     @Autowired
     private SysUserMfaMapper sysUserMfaMapper;
 
-    @Override
     public boolean isEnabled(Long userId)
     {
         if (userId == null)
@@ -34,7 +32,6 @@ public class SysUserMfaServiceImpl implements ISysUserMfaService, MfaService
         return mfa != null && SysUserMfa.STATUS_ENABLED.equals(mfa.getStatus());
     }
 
-    @Override
     public SysUserMfa getByUserId(Long userId)
     {
         if (userId == null)
@@ -44,7 +41,6 @@ public class SysUserMfaServiceImpl implements ISysUserMfaService, MfaService
         return sysUserMfaMapper.selectByUserId(userId);
     }
 
-    @Override
     public String startBind(Long userId)
     {
         SysUserMfa existing = sysUserMfaMapper.selectByUserId(userId);
@@ -62,7 +58,6 @@ public class SysUserMfaServiceImpl implements ISysUserMfaService, MfaService
         return secret;
     }
 
-    @Override
     public boolean confirmBind(Long userId, String code)
     {
         SysUserMfa mfa = sysUserMfaMapper.selectByUserId(userId);
@@ -81,7 +76,6 @@ public class SysUserMfaServiceImpl implements ISysUserMfaService, MfaService
         return true;
     }
 
-    @Override
     public boolean verifyCode(Long userId, String code)
     {
         SysUserMfa mfa = sysUserMfaMapper.selectByUserId(userId);
@@ -92,7 +86,6 @@ public class SysUserMfaServiceImpl implements ISysUserMfaService, MfaService
         return TotpUtils.verify(mfa.getSecret(), code);
     }
 
-    @Override
     public boolean unbind(Long userId, String code)
     {
         SysUserMfa mfa = sysUserMfaMapper.selectByUserId(userId);

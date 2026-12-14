@@ -22,7 +22,7 @@ import com.yu.tpm.mapper.TpmScheduleMapper;
 import com.yu.tpm.mapper.TpmSelectionRoundMapper;
 import com.yu.tpm.service.impl.TpmSelectionRuleServiceImpl;
 import com.yu.tpm.service.LotteryProgressListener;
-import com.yu.brm.mapper.BrmTeacherMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
@@ -58,7 +58,7 @@ public class TpmSelectionEnrollmentServiceImpl
     private TpmSelectionRoundMapper tpmSelectionRoundMapper;
 
     @Autowired
-    private BrmTeacherMapper brmTeacherMapper;
+    private BrmCollaborationFacade brmTeacherService;
 
     @Autowired
     private SelectionCacheManager selectionCacheManager;
@@ -136,7 +136,7 @@ public class TpmSelectionEnrollmentServiceImpl
     public List<CourseSuggestion> getAlternativeCourses(Long studentId, Long courseOfferingId, Long roundId)
     {
         return SelectionSuggestionSupport.getAlternativeCourses(tpmSelectionEnrollmentMapper, tpmScheduleMapper,
-                tpmCourseOfferingMapper, tpmCourseLibraryMapper, brmTeacherMapper, studentId, courseOfferingId,
+                tpmCourseOfferingMapper, tpmCourseLibraryMapper, brmTeacherService, studentId, courseOfferingId,
                 roundId);
     }
 

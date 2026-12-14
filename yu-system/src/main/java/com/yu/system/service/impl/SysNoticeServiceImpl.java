@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 import com.yu.common.utils.html.RichTextSanitizer;
 import com.yu.system.domain.SysNotice;
 import com.yu.system.mapper.SysNoticeMapper;
-import com.yu.system.service.ISysNoticeService;
 
 /**
  * 公告 服务层实现
@@ -14,7 +13,7 @@ import com.yu.system.service.ISysNoticeService;
  * @author ruoyi
  */
 @Service
-public class SysNoticeServiceImpl implements ISysNoticeService
+public class SysNoticeServiceImpl
 {
     @Autowired
     private SysNoticeMapper noticeMapper;
@@ -25,7 +24,6 @@ public class SysNoticeServiceImpl implements ISysNoticeService
      * @param noticeId 公告ID
      * @return 公告信息
      */
-    @Override
     public SysNotice selectNoticeById(Long noticeId)
     {
         return noticeMapper.selectNoticeById(noticeId);
@@ -37,7 +35,6 @@ public class SysNoticeServiceImpl implements ISysNoticeService
      * @param notice 公告信息
      * @return 公告集合
      */
-    @Override
     public List<SysNotice> selectNoticeList(SysNotice notice)
     {
         return noticeMapper.selectNoticeList(notice);
@@ -49,7 +46,6 @@ public class SysNoticeServiceImpl implements ISysNoticeService
      * @param notice 公告信息
      * @return 结果
      */
-    @Override
     public int insertNotice(SysNotice notice)
     {
         // S-2：落库前二次白名单清洗（Controller 已清洗一次），挡住 Job/其他模块直调 Service 的旁路
@@ -63,7 +59,6 @@ public class SysNoticeServiceImpl implements ISysNoticeService
      * @param notice 公告信息
      * @return 结果
      */
-    @Override
     public int updateNotice(SysNotice notice)
     {
         // S-2：同 insertNotice，更新路径也必须净化
@@ -77,7 +72,6 @@ public class SysNoticeServiceImpl implements ISysNoticeService
      * @param noticeId 公告ID
      * @return 结果
      */
-    @Override
     public int deleteNoticeById(Long noticeId)
     {
         return noticeMapper.deleteNoticeById(noticeId);
@@ -89,7 +83,6 @@ public class SysNoticeServiceImpl implements ISysNoticeService
      * @param noticeIds 需要删除的公告ID
      * @return 结果
      */
-    @Override
     public int deleteNoticeByIds(Long[] noticeIds)
     {
         return noticeMapper.deleteNoticeByIds(noticeIds);

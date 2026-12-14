@@ -30,8 +30,7 @@ import org.springframework.transaction.TransactionDefinition;
 
 import com.yu.brm.domain.BrmClass;
 import com.yu.brm.domain.BrmTeacher;
-import com.yu.brm.mapper.BrmClassMapper;
-import com.yu.brm.mapper.BrmTeacherMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.security.SecurityUtils;
@@ -41,7 +40,7 @@ import com.yu.system.mapper.SysStudentMapper;
 import com.yu.system.mapper.SysTeacherLinkMapper;
 import com.yu.system.mapper.SysUserMapper;
 import com.yu.system.mapper.SysUserRoleMapper;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 账号同步服务测试（G5 覆盖率爬坡 · yu-system）。
@@ -55,10 +54,10 @@ import com.yu.system.service.ISysConfigService;
 class AccountSyncServiceImplTest
 {
     @Mock
-    private BrmTeacherMapper brmTeacherMapper;
+    private BrmCollaborationFacade brmTeacherService;
 
     @Mock
-    private BrmClassMapper brmClassMapper;
+    private BrmCollaborationFacade brmClassService;
 
     @Mock
     private SysUserMapper userMapper;
@@ -73,7 +72,7 @@ class AccountSyncServiceImplTest
     private SysUserRoleMapper userRoleMapper;
 
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @Mock
     private PlatformTransactionManager transactionManager;
@@ -84,8 +83,8 @@ class AccountSyncServiceImplTest
     void setUp()
     {
         accountSyncService = new AccountSyncServiceImpl(transactionManager);
-        ReflectionTestUtils.setField(accountSyncService, "brmTeacherMapper", brmTeacherMapper);
-        ReflectionTestUtils.setField(accountSyncService, "brmClassMapper", brmClassMapper);
+        ReflectionTestUtils.setField(accountSyncService, "brmTeacherService", brmTeacherService);
+        ReflectionTestUtils.setField(accountSyncService, "brmClassService", brmClassService);
         ReflectionTestUtils.setField(accountSyncService, "userMapper", userMapper);
         ReflectionTestUtils.setField(accountSyncService, "teacherLinkMapper", teacherLinkMapper);
         ReflectionTestUtils.setField(accountSyncService, "studentMapper", studentMapper);
@@ -98,7 +97,7 @@ class AccountSyncServiceImplTest
     void syncTeacherAccounts_createsUserAndRelationsInIndependentTransaction()
     {
         BrmTeacher teacher = teacher(1L, "T001");
-        when(brmTeacherMapper.selectBrmTeacherList(any())).thenReturn(List.of(teacher));
+        when(brmTeacherService.selectBrmTeacherListWithoutScope(any())).thenReturn(List.of(teacher));
         when(configService.selectConfigByKey("sys.user.initPassword")).thenReturn("123456");
         doAnswer(invocation -> {
             invocation.<SysUser>getArgument(0).setUserId(100L);
@@ -117,7 +116,7 @@ class AccountSyncServiceImplTest
         }
 
         ArgumentCaptor<BrmTeacher> queryCaptor = ArgumentCaptor.forClass(BrmTeacher.class);
-        verify(brmTeacherMapper).selectBrmTeacherList(queryCaptor.capture());
+        verify(brmTeacherService).selectBrmTeacherListWithoutScope(queryCaptor.capture());
         assertNull(queryCaptor.getValue().getDeptId());
         ArgumentCaptor<SysUser> userCaptor = ArgumentCaptor.forClass(SysUser.class);
         verify(userMapper).insertUser(userCaptor.capture());
@@ -158,7 +157,7 @@ class AccountSyncServiceImplTest
     @DisplayName("已有教师关联：跳过账号与角色写入")
     void syncTeacherAccounts_existingLinkIsSkipped()
     {
-        when(brmTeacherMapper.selectBrmTeacherList(any())).thenReturn(List.of(teacher(1L, "T001")));
+        when(brmTeacherService.selectBrmTeacherListWithoutScope(any())).thenReturn(List.of(teacher(1L, "T001")));
         when(configService.selectConfigByKey("sys.user.initPassword")).thenReturn("123456");
         when(teacherLinkMapper.selectTeacherLinkByTeacherId(1L)).thenReturn(new SysTeacherLink());
 
@@ -179,7 +178,7 @@ class AccountSyncServiceImplTest
     @DisplayName("已有同工号用户：复用用户 ID，不重复创建账号")
     void syncTeacherAccounts_reusesExistingUser()
     {
-        when(brmTeacherMapper.selectBrmTeacherList(any())).thenReturn(List.of(teacher(1L, "T001")));
+        when(brmTeacherService.selectBrmTeacherListWithoutScope(any())).thenReturn(List.of(teacher(1L, "T001")));
         when(configService.selectConfigByKey("sys.user.initPassword")).thenReturn("123456");
         SysUser existing = new SysUser();
         existing.setUserId(50L);
@@ -205,7 +204,7 @@ class AccountSyncServiceImplTest
     @DisplayName("单教师失败：当前事务回滚，后续教师继续同步")
     void syncTeacherAccounts_failureRollsBackOnlyCurrentTeacher()
     {
-        when(brmTeacherMapper.selectBrmTeacherList(any())).thenReturn(List.of(
+        when(brmTeacherService.selectBrmTeacherListWithoutScope(any())).thenReturn(List.of(
                 teacher(1L, "T001"), teacher(2L, "T002")));
         when(configService.selectConfigByKey("sys.user.initPassword")).thenReturn("123456");
         doAnswer(invocation -> {
@@ -236,7 +235,7 @@ class AccountSyncServiceImplTest
     @DisplayName("院系过滤与空列表：查询条件正确且不开启教师事务")
     void syncTeacherAccounts_deptFilterAndEmptyList()
     {
-        when(brmTeacherMapper.selectBrmTeacherList(any())).thenReturn(List.of());
+        when(brmTeacherService.selectBrmTeacherListWithoutScope(any())).thenReturn(List.of());
         when(configService.selectConfigByKey("sys.user.initPassword")).thenReturn("123456");
 
         try (MockedStatic<SecurityUtils> security = mockStatic(SecurityUtils.class))
@@ -249,7 +248,7 @@ class AccountSyncServiceImplTest
         }
 
         ArgumentCaptor<BrmTeacher> queryCaptor = ArgumentCaptor.forClass(BrmTeacher.class);
-        verify(brmTeacherMapper).selectBrmTeacherList(queryCaptor.capture());
+        verify(brmTeacherService).selectBrmTeacherListWithoutScope(queryCaptor.capture());
         assertEquals(9L, queryCaptor.getValue().getDeptId());
         verifyNoInteractions(transactionManager, teacherLinkMapper, userMapper, userRoleMapper);
     }
@@ -263,7 +262,7 @@ class AccountSyncServiceImplTest
         assertEquals(0, result.get("created").intValue());
         assertEquals(0, result.get("skipped").intValue());
         assertEquals(0, result.get("failed").intValue());
-        verifyNoInteractions(brmClassMapper, studentMapper, userMapper, userRoleMapper);
+        verifyNoInteractions(brmClassService, studentMapper, userMapper, userRoleMapper);
     }
 
     @Test
@@ -273,7 +272,7 @@ class AccountSyncServiceImplTest
         BrmClass brmClass = new BrmClass();
         brmClass.setClassId(3L);
         brmClass.setClassName("软件2301");
-        when(brmClassMapper.selectBrmClassByClassId(3L)).thenReturn(brmClass);
+        when(brmClassService.selectBrmClassByClassId(3L)).thenReturn(brmClass);
 
         Map<String, Integer> result = accountSyncService.syncStudentAccounts(3L);
 

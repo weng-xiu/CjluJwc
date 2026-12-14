@@ -18,8 +18,7 @@ import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import com.yu.common.utils.text.StringUtils;
-import com.yu.system.service.IAiLlmClient;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 大模型网关实现（Phase34 AI应用试点）
@@ -32,7 +31,7 @@ import com.yu.system.service.ISysConfigService;
  * @date 2026-09-26
  */
 @Service
-public class AiLlmClientImpl implements IAiLlmClient
+public class AiLlmClientImpl
 {
     private static final Logger log = LoggerFactory.getLogger(AiLlmClientImpl.class);
 
@@ -51,9 +50,8 @@ public class AiLlmClientImpl implements IAiLlmClient
     private final AiCircuitBreaker circuitBreaker = new AiCircuitBreaker();
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
-    @Override
     public boolean isEnabled()
     {
         return "true".equalsIgnoreCase(trim(configService.selectConfigByKey(CFG_ENABLED)))
@@ -62,7 +60,6 @@ public class AiLlmClientImpl implements IAiLlmClient
                 && StringUtils.isNotEmpty(trim(configService.selectConfigByKey(CFG_API_KEY)));
     }
 
-    @Override
     public String describeEngine()
     {
         if (!isEnabled())
@@ -72,14 +69,12 @@ public class AiLlmClientImpl implements IAiLlmClient
         return "大模型：" + trim(configService.selectConfigByKey(CFG_MODEL));
     }
 
-    @Override
     public String getModelName()
     {
         // 仅在真正启用大模型时登记模型版本；本地降级应答不虚构模型名，返回空串由上层标注口径
         return isEnabled() ? trim(configService.selectConfigByKey(CFG_MODEL)) : "";
     }
 
-    @Override
     public String complete(String systemPrompt, String userPrompt) throws Exception
     {
         String baseUrl = trim(configService.selectConfigByKey(CFG_BASE_URL));

@@ -57,10 +57,10 @@ import com.yu.sam.workflow.StatusChangeApprovalHandler;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.notify.MessagePushedEvent;
 import com.yu.system.notify.TodoPushedEvent;
-import com.yu.system.service.ISysDeptService;
-import com.yu.system.service.ISysMessageService;
-import com.yu.system.service.ISysTodoService;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysDeptServiceImpl;
+import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.service.impl.SysTodoServiceImpl;
+import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 学籍异动服务单元测试（G5 覆盖率爬坡 · V6.48）。
@@ -96,16 +96,16 @@ class SamStatusChangeServiceImplTest {
     private OaProcessInstanceMapper oaProcessInstanceMapper;
 
     @Mock
-    private ISysDeptService sysDeptService;
+    private SysDeptServiceImpl sysDeptService;
 
     @Mock
-    private ISysUserService sysUserService;
+    private SysUserServiceImpl sysUserService;
 
     @Mock
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Mock
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;

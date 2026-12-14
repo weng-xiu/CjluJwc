@@ -9,7 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 import com.yu.common.utils.date.DateUtils;
-import com.yu.system.service.ISysOperLogService;
+import com.yu.system.service.impl.SysOperLogServiceImpl;
 
 /**
  * 操作日志保留期清理任务（bean：operLogRetentionTask）。
@@ -26,7 +26,7 @@ public class OperLogRetentionTask
     private static final long DAY_MILLIS = 86400000L;
 
     @Autowired
-    private ISysOperLogService operLogService;
+    private SysOperLogServiceImpl operLogService;
 
     @Value("${yu.oper-log-retention.retention-days:180}")
     private int retentionDays;

@@ -23,7 +23,6 @@ import com.yu.system.mapper.SysRoleDeptMapper;
 import com.yu.system.mapper.SysRoleMapper;
 import com.yu.system.mapper.SysRoleMenuMapper;
 import com.yu.system.mapper.SysUserRoleMapper;
-import com.yu.system.service.ISysRoleService;
 
 /**
  * 角色 业务层处理
@@ -31,7 +30,7 @@ import com.yu.system.service.ISysRoleService;
  * @author ruoyi
  */
 @Service
-public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
+public class SysRoleServiceImpl implements RolePermissionQuery
 {
     @Autowired
     private SysRoleMapper roleMapper;
@@ -51,7 +50,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param role 角色信息
      * @return 角色数据集合信息
      */
-    @Override
     @DataScope(deptAlias = "d")
     public List<SysRole> selectRoleList(SysRole role)
     {
@@ -64,7 +62,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param userId 用户ID
      * @return 角色列表
      */
-    @Override
     public List<SysRole> selectRolesByUserId(Long userId)
     {
         List<SysRole> userRoles = roleMapper.selectRolePermissionByUserId(userId);
@@ -89,7 +86,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param userId 用户ID
      * @return 权限列表
      */
-    @Override
     public Set<String> selectRolePermissionByUserId(Long userId)
     {
         List<SysRole> perms = roleMapper.selectRolePermissionByUserId(userId);
@@ -116,7 +112,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * 
      * @return 角色列表
      */
-    @Override
     public List<SysRole> selectRoleAll()
     {
         return SpringUtils.getAopProxy(this).selectRoleList(new SysRole());
@@ -128,7 +123,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param userId 用户ID
      * @return 选中角色ID列表
      */
-    @Override
     public List<Long> selectRoleListByUserId(Long userId)
     {
         return roleMapper.selectRoleListByUserId(userId);
@@ -140,7 +134,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param roleId 角色ID
      * @return 角色对象信息
      */
-    @Override
     public SysRole selectRoleById(Long roleId)
     {
         return roleMapper.selectRoleById(roleId);
@@ -152,7 +145,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param role 角色信息
      * @return 结果
      */
-    @Override
     public boolean checkRoleNameUnique(SysRole role)
     {
         Long roleId = StringUtils.isNull(role.getRoleId()) ? -1L : role.getRoleId();
@@ -170,7 +162,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param role 角色信息
      * @return 结果
      */
-    @Override
     public boolean checkRoleKeyUnique(SysRole role)
     {
         Long roleId = StringUtils.isNull(role.getRoleId()) ? -1L : role.getRoleId();
@@ -187,7 +178,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * 
      * @param role 角色信息
      */
-    @Override
     public void checkRoleAllowed(SysRole role)
     {
         if (StringUtils.isNotNull(role.getRoleId()) && role.isAdmin())
@@ -201,7 +191,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * 
      * @param roleIds 角色id
      */
-    @Override
     public void checkRoleDataScope(Long... roleIds)
     {
         if (!SecurityUtils.isAdmin())
@@ -225,7 +214,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param roleId 角色ID
      * @return 结果
      */
-    @Override
     public int countUserRoleByRoleId(Long roleId)
     {
         return userRoleMapper.countUserRoleByRoleId(roleId);
@@ -237,7 +225,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param role 角色信息
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertRole(SysRole role)
     {
@@ -252,7 +239,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param role 角色信息
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateRole(SysRole role)
     {
@@ -269,7 +255,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param role 角色信息
      * @return 结果
      */
-    @Override
     public int updateRoleStatus(SysRole role)
     {
         return roleMapper.updateRole(role);
@@ -281,7 +266,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param role 角色信息
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int authDataScope(SysRole role)
     {
@@ -363,7 +347,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param roleId 角色ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteRoleById(Long roleId)
     {
@@ -380,7 +363,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param roleIds 需要删除的角色ID
      * @return 结果
      */
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteRoleByIds(Long[] roleIds)
     {
@@ -411,7 +393,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param userRole 用户和角色关联信息
      * @return 结果
      */
-    @Override
     public int deleteAuthUser(SysUserRole userRole)
     {
         return userRoleMapper.deleteUserRoleInfo(userRole);
@@ -424,7 +405,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param userIds 需要取消授权的用户数据ID
      * @return 结果
      */
-    @Override
     public int deleteAuthUsers(Long roleId, Long[] userIds)
     {
         if (userIds == null || userIds.length == 0)
@@ -441,7 +421,6 @@ public class SysRoleServiceImpl implements ISysRoleService, RolePermissionQuery
      * @param userIds 需要授权的用户数据ID
      * @return 结果
      */
-    @Override
     public int insertAuthUsers(Long roleId, Long[] userIds)
     {
         if (userIds == null || userIds.length == 0)

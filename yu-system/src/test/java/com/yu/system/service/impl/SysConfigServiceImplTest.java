@@ -32,7 +32,7 @@ import com.yu.common.core.redis.RedisCache;
 import com.yu.common.exception.ServiceException;
 import com.yu.system.domain.SysConfig;
 import com.yu.system.mapper.SysConfigMapper;
-import com.yu.system.service.IDataChangeAuditService;
+import com.yu.system.service.impl.DataChangeAuditServiceImpl;
 
 /**
  * 参数配置服务测试（G5 覆盖率爬坡 · yu-system）。
@@ -52,7 +52,7 @@ class SysConfigServiceImplTest
     private RedisCache redisCache;
 
     @Mock
-    private IDataChangeAuditService dataChangeAuditService;
+    private DataChangeAuditServiceImpl dataChangeAuditService;
 
     @InjectMocks
     private SysConfigServiceImpl configService;

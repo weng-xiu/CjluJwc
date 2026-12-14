@@ -6,7 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.yu.portal.mapper.PortalAiMapper;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
 import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
 import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
@@ -38,7 +38,7 @@ public class PortalAiServiceImpl
     private TpmSelectionEnrollmentServiceImpl tpmSelectionEnrollmentService;
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     public Map<String, Object> recommendCourses(Long studentId)
     {

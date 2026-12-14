@@ -21,7 +21,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.system.domain.SysStudent;
 import com.yu.system.domain.dto.StudentStatusChangeRequest;
-import com.yu.system.service.ISysStudentService;
+import com.yu.system.service.impl.SysStudentServiceImpl;
 
 /**
  * 学生账号管理Controller
@@ -31,7 +31,7 @@ import com.yu.system.service.ISysStudentService;
 public class SysStudentController extends BaseController
 {
     @Autowired
-    private ISysStudentService studentService;
+    private SysStudentServiceImpl studentService;
 
     /**
      * 获取学生列表

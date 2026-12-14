@@ -11,8 +11,8 @@ import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.bean.BeanValidators;
 import com.yu.system.mapper.SysUserMapper;
-import com.yu.system.service.ISysConfigService;
-import com.yu.system.service.ISysDeptService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.service.impl.SysDeptServiceImpl;
 
 import jakarta.validation.Validator;
 
@@ -32,8 +32,8 @@ final class SysUserImportSupport
     /**
      * 导入用户数据。
      */
-    static String importUser(SysUserServiceImpl service, SysUserMapper userMapper, ISysConfigService configService,
-            ISysDeptService deptService, Validator validator, List<SysUser> userList, Boolean isUpdateSupport,
+    static String importUser(SysUserServiceImpl service, SysUserMapper userMapper, SysConfigServiceImpl configService,
+            SysDeptServiceImpl deptService, Validator validator, List<SysUser> userList, Boolean isUpdateSupport,
             String operName)
     {
         if (StringUtils.isNull(userList) || userList.size() == 0)
@@ -82,8 +82,8 @@ final class SysUserImportSupport
         return StringUtils.isNotNull(userMapper.selectUserByUserName(user.getUserName()));
     }
 
-    private static int importNewUser(SysUserMapper userMapper, ISysConfigService configService,
-            ISysDeptService deptService, Validator validator, SysUser user, String operName, StringBuilder successMsg)
+    private static int importNewUser(SysUserMapper userMapper, SysConfigServiceImpl configService,
+            SysDeptServiceImpl deptService, Validator validator, SysUser user, String operName, StringBuilder successMsg)
     {
         BeanValidators.validateWithException(validator, user);
         deptService.checkDeptDataScope(user.getDeptId());
@@ -96,7 +96,7 @@ final class SysUserImportSupport
     }
 
     private static int importUpdateUser(SysUserServiceImpl service, SysUserMapper userMapper,
-            ISysDeptService deptService, Validator validator, SysUser user, String operName, StringBuilder successMsg)
+            SysDeptServiceImpl deptService, Validator validator, SysUser user, String operName, StringBuilder successMsg)
     {
         SysUser u = userMapper.selectUserByUserName(user.getUserName());
         BeanValidators.validateWithException(validator, user);

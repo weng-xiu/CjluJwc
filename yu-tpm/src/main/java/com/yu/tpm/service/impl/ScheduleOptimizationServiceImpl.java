@@ -12,7 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.yu.brm.mapper.BrmClassroomMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.date.DateUtils;
 import com.yu.tpm.domain.TpmSchedule;
@@ -35,7 +35,7 @@ public class ScheduleOptimizationServiceImpl
     private TpmScheduleMapper scheduleMapper;
 
     @Autowired
-    private BrmClassroomMapper classroomMapper;
+    private BrmCollaborationFacade classroomService;
 
     @Autowired
     private TpmCourseOfferingMapper courseOfferingMapper;
@@ -99,7 +99,7 @@ public class ScheduleOptimizationServiceImpl
                                                             Integer startPeriod, Integer endPeriod,
                                                             Integer startWeek, Integer endWeek)
     {
-        return ScheduleClassroomSupport.findAvailableClassrooms(scheduleMapper, classroomMapper, minCapacity,
+        return ScheduleClassroomSupport.findAvailableClassrooms(scheduleMapper, classroomService, minCapacity,
                 weekDay, startPeriod, endPeriod, startWeek, endWeek);
     }
 
@@ -114,7 +114,7 @@ public class ScheduleOptimizationServiceImpl
     @Transactional(rollbackFor = Exception.class)
     public Map<String, Object> autoAssignClassrooms(Long semesterId)
     {
-        return ScheduleClassroomSupport.autoAssignClassrooms(scheduleMapper, classroomMapper, semesterId,
+        return ScheduleClassroomSupport.autoAssignClassrooms(scheduleMapper, classroomService, semesterId,
                 defaultCapacity);
     }
 

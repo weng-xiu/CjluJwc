@@ -11,7 +11,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.yu.common.utils.date.DateUtils;
 import com.yu.sam.domain.SamStudentIntervention;
 import com.yu.sam.mapper.SamStudentInterventionMapper;
-import com.yu.sam.service.ISamStudentInterventionService;
 
 /**
  * 学生干预闭环记录 Service 实现（F4 预警-帮扶-效果回收）。
@@ -21,12 +20,11 @@ import com.yu.sam.service.ISamStudentInterventionService;
  * @author F4
  */
 @Service
-public class SamStudentInterventionServiceImpl implements ISamStudentInterventionService
+public class SamStudentInterventionServiceImpl
 {
     @Autowired
     private SamStudentInterventionMapper interventionMapper;
 
-    @Override
     public List<SamStudentIntervention> selectInterventionList(SamStudentIntervention query)
     {
         List<SamStudentIntervention> list = interventionMapper.selectInterventionList(query);
@@ -40,7 +38,6 @@ public class SamStudentInterventionServiceImpl implements ISamStudentInterventio
         return list;
     }
 
-    @Override
     public SamStudentIntervention selectInterventionById(Long interventionId)
     {
         SamStudentIntervention record = interventionMapper.selectInterventionById(interventionId);
@@ -48,7 +45,6 @@ public class SamStudentInterventionServiceImpl implements ISamStudentInterventio
         return record;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int insertIntervention(SamStudentIntervention record)
     {
@@ -56,7 +52,6 @@ public class SamStudentInterventionServiceImpl implements ISamStudentInterventio
         return interventionMapper.insertIntervention(record);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int updateIntervention(SamStudentIntervention record)
     {
@@ -64,14 +59,12 @@ public class SamStudentInterventionServiceImpl implements ISamStudentInterventio
         return interventionMapper.updateIntervention(record);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int deleteInterventionByIds(Long[] interventionIds)
     {
         return interventionMapper.deleteInterventionByIds(interventionIds);
     }
 
-    @Override
     public Map<String, Object> previewEffect(Long studentId, Long baselineSemesterId, Long effectSemesterId)
     {
         Map<String, Object> result = new LinkedHashMap<>();

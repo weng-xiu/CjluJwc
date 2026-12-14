@@ -6,12 +6,12 @@ import java.util.Map;
 import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.utils.date.DateUtils;
 import com.yu.oa.domain.OaProcessInstance;
-import com.yu.oa.mapper.OaProcessInstanceMapper;
+import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.mapper.SamLinkageMapper;
 import com.yu.sam.workflow.StatusChangeApprovalHandler;
-import com.yu.system.service.ISysDeptService;
+import com.yu.system.service.impl.SysDeptServiceImpl;
 
 /**
  * 学籍异动流程判定与联动执行（A-9：从 {@link SamStatusChangeServiceImpl} 拆出）。
@@ -24,7 +24,7 @@ final class SamStatusChangeFlowSupport
     {
     }
 
-    static String resolveDeptApprover(ISysDeptService sysDeptService, SamStudent student, String starter)
+    static String resolveDeptApprover(SysDeptServiceImpl sysDeptService, SamStudent student, String starter)
     {
         if (student != null && student.getDeptId() != null)
         {
@@ -114,7 +114,7 @@ final class SamStatusChangeFlowSupport
         }
     }
 
-    static void updateProcessInstanceStatus(OaProcessInstanceMapper mapper, String procInstId, String status)
+    static void updateProcessInstanceStatus(OaWorkflowServiceImpl workflowService, String procInstId, String status)
     {
         if (procInstId == null)
         {
@@ -122,14 +122,14 @@ final class SamStatusChangeFlowSupport
         }
         OaProcessInstance query = new OaProcessInstance();
         query.setProcInstId(procInstId);
-        List<OaProcessInstance> list = mapper.selectOaProcessInstanceList(query);
+        List<OaProcessInstance> list = workflowService.selectProcessInstanceList(query);
         if (!list.isEmpty())
         {
             OaProcessInstance instance = list.get(0);
             instance.setProcessStatus(status);
             instance.setEndTime(DateUtils.getNowDate());
             instance.setUpdateTime(DateUtils.getNowDate());
-            mapper.updateOaProcessInstance(instance);
+            workflowService.updateProcessInstance(instance);
         }
     }
 }

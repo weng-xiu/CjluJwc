@@ -18,7 +18,7 @@ import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.domain.SamStudentImportResult;
-import com.yu.sam.service.ISamStudentService;
+import com.yu.sam.service.impl.SamStudentServiceImpl;
 
 /**
  * 学籍异步导入处理器，复用同步导入的 Excel 解析、逐行校验与事务实现。
@@ -31,7 +31,7 @@ public class SamStudentImportTaskHandler implements OfficeTaskHandler
     public static final String BIZ_KEY = "student-import";
 
     @Autowired
-    private ISamStudentService samStudentService;
+    private SamStudentServiceImpl samStudentService;
 
     @Override
     public String type()

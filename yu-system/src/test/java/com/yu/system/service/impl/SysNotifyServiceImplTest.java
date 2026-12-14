@@ -33,8 +33,8 @@ import com.yu.system.domain.SysNotifyLog;
 import com.yu.system.mapper.SysNotifyLogMapper;
 import com.yu.system.mapper.SysUserMapper;
 import com.yu.system.notify.SmsSender;
-import com.yu.system.service.ISysConfigService;
-import com.yu.system.service.ISysMessageService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.service.impl.SysMessageServiceImpl;
 
 /**
  * 多渠道通知服务测试（G5 覆盖率爬坡 · yu-system）。
@@ -48,13 +48,13 @@ import com.yu.system.service.ISysMessageService;
 class SysNotifyServiceImplTest
 {
     @Mock
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Mock
     private SysUserMapper sysUserMapper;
 
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @Mock
     private SmsSender smsSender;

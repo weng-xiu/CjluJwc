@@ -21,7 +21,7 @@ import org.springframework.context.ApplicationEventPublisher;
 
 import com.yu.system.domain.SysTodo;
 import com.yu.system.notify.MessagePushedEvent;
-import com.yu.system.service.ISysTodoService;
+import com.yu.system.service.impl.SysTodoServiceImpl;
 
 /**
  * N3 一站式服务大厅：时效看板分档与超时催办的单元验证。
@@ -34,7 +34,7 @@ class ServiceDeskServiceTest
     private static final long HOUR = 3600_000L;
 
     @Mock
-    private ISysTodoService sysTodoService;
+    private SysTodoServiceImpl sysTodoService;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;

@@ -13,8 +13,8 @@ import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.notify.MessagePushedEvent;
 import com.yu.system.notify.TodoPushedEvent;
-import com.yu.system.service.ISysTodoService;
-import com.yu.system.service.ISysUserService;
+import com.yu.system.service.impl.SysTodoServiceImpl;
+import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 学籍异动通知与待办（A-9：从 {@link SamStatusChangeServiceImpl} 拆出）。
@@ -32,7 +32,7 @@ final class SamStatusChangeNotifySupport
     }
 
     /** P1：向院系审批人推送待办+消息（异常不影响主流程） */
-    static void notifyApprovalTodo(ISysUserService sysUserService, ApplicationEventPublisher eventPublisher,
+    static void notifyApprovalTodo(SysUserServiceImpl sysUserService, ApplicationEventPublisher eventPublisher,
             SamStatusChange change, String approver)
     {
         try
@@ -70,7 +70,7 @@ final class SamStatusChangeNotifySupport
     }
 
     /** P1：向申请发起人推送审批结果消息 */
-    static void notifyApplicant(ISysUserService sysUserService, ApplicationEventPublisher eventPublisher,
+    static void notifyApplicant(SysUserServiceImpl sysUserService, ApplicationEventPublisher eventPublisher,
             SamStatusChange change, String title, String content)
     {
         try
@@ -98,7 +98,7 @@ final class SamStatusChangeNotifySupport
     }
 
     /** P1：办结该异动相关的未办待办 */
-    static void completeStatusChangeTodos(ISysTodoService sysTodoService, Long changeId)
+    static void completeStatusChangeTodos(SysTodoServiceImpl sysTodoService, Long changeId)
     {
         try
         {
@@ -123,7 +123,7 @@ final class SamStatusChangeNotifySupport
         }
     }
 
-    private static Long resolveUserId(ISysUserService sysUserService, String userName)
+    private static Long resolveUserId(SysUserServiceImpl sysUserService, String userName)
     {
         if (userName == null || userName.trim().isEmpty())
         {

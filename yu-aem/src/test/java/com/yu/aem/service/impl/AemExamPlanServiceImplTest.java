@@ -22,7 +22,7 @@ import com.yu.aem.domain.AemExamPlan;
 import com.yu.aem.mapper.AemExamInvigilationMapper;
 import com.yu.aem.mapper.AemExamPlanMapper;
 import com.yu.aem.mapper.AemExamSeatMapper;
-import com.yu.brm.mapper.BrmClassroomMapper;
+import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.exception.ServiceException;
 
 /**
@@ -38,7 +38,7 @@ class AemExamPlanServiceImplTest
     @Mock
     private AemExamInvigilationMapper aemExamInvigilationMapper;
     @Mock
-    private BrmClassroomMapper brmClassroomMapper;
+    private BrmCollaborationFacade brmClassroomService;
     @InjectMocks
     private AemExamPlanServiceImpl service;
 

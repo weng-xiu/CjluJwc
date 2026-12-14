@@ -18,7 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 垂直语料脱敏器测试（K4 AI 治理 · 知识库入库去标识化口径）。
@@ -32,7 +32,7 @@ import com.yu.system.service.ISysConfigService;
 class AiCorpusDesensitizerTest {
 
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @InjectMocks
     private AiCorpusDesensitizer desensitizer;

@@ -9,7 +9,6 @@ import com.yu.common.utils.text.StringUtils;
 import com.yu.system.domain.SysPost;
 import com.yu.system.mapper.SysPostMapper;
 import com.yu.system.mapper.SysUserPostMapper;
-import com.yu.system.service.ISysPostService;
 
 /**
  * 岗位信息 服务层处理
@@ -17,7 +16,7 @@ import com.yu.system.service.ISysPostService;
  * @author ruoyi
  */
 @Service
-public class SysPostServiceImpl implements ISysPostService
+public class SysPostServiceImpl
 {
     @Autowired
     private SysPostMapper postMapper;
@@ -31,7 +30,6 @@ public class SysPostServiceImpl implements ISysPostService
      * @param post 岗位信息
      * @return 岗位信息集合
      */
-    @Override
     public List<SysPost> selectPostList(SysPost post)
     {
         return postMapper.selectPostList(post);
@@ -42,7 +40,6 @@ public class SysPostServiceImpl implements ISysPostService
      * 
      * @return 岗位列表
      */
-    @Override
     public List<SysPost> selectPostAll()
     {
         return postMapper.selectPostAll();
@@ -54,7 +51,6 @@ public class SysPostServiceImpl implements ISysPostService
      * @param postId 岗位ID
      * @return 角色对象信息
      */
-    @Override
     public SysPost selectPostById(Long postId)
     {
         return postMapper.selectPostById(postId);
@@ -66,7 +62,6 @@ public class SysPostServiceImpl implements ISysPostService
      * @param userId 用户ID
      * @return 选中岗位ID列表
      */
-    @Override
     public List<Long> selectPostListByUserId(Long userId)
     {
         return postMapper.selectPostListByUserId(userId);
@@ -78,7 +73,6 @@ public class SysPostServiceImpl implements ISysPostService
      * @param post 岗位信息
      * @return 结果
      */
-    @Override
     public boolean checkPostNameUnique(SysPost post)
     {
         Long postId = StringUtils.isNull(post.getPostId()) ? -1L : post.getPostId();
@@ -96,7 +90,6 @@ public class SysPostServiceImpl implements ISysPostService
      * @param post 岗位信息
      * @return 结果
      */
-    @Override
     public boolean checkPostCodeUnique(SysPost post)
     {
         Long postId = StringUtils.isNull(post.getPostId()) ? -1L : post.getPostId();
@@ -114,7 +107,6 @@ public class SysPostServiceImpl implements ISysPostService
      * @param postId 岗位ID
      * @return 结果
      */
-    @Override
     public int countUserPostById(Long postId)
     {
         return userPostMapper.countUserPostById(postId);
@@ -126,7 +118,6 @@ public class SysPostServiceImpl implements ISysPostService
      * @param postId 岗位ID
      * @return 结果
      */
-    @Override
     public int deletePostById(Long postId)
     {
         return postMapper.deletePostById(postId);
@@ -138,7 +129,6 @@ public class SysPostServiceImpl implements ISysPostService
      * @param postIds 需要删除的岗位ID
      * @return 结果
      */
-    @Override
     public int deletePostByIds(Long[] postIds)
     {
         for (Long postId : postIds)
@@ -158,7 +148,6 @@ public class SysPostServiceImpl implements ISysPostService
      * @param post 岗位信息
      * @return 结果
      */
-    @Override
     public int insertPost(SysPost post)
     {
         return postMapper.insertPost(post);
@@ -170,7 +159,6 @@ public class SysPostServiceImpl implements ISysPostService
      * @param post 岗位信息
      * @return 结果
      */
-    @Override
     public int updatePost(SysPost post)
     {
         return postMapper.updatePost(post);

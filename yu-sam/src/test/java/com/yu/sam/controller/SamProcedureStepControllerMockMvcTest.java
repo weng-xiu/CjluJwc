@@ -35,7 +35,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.sam.domain.SamProcedureStep;
-import com.yu.sam.service.ISamProcedureStepService;
+import com.yu.sam.service.impl.SamProcedureStepServiceImpl;
 
 /**
  * 离校环节配置接口层测试（Q1 第十六批：MockMvc standalone，覆盖 yu-sam S7c 环节配置控制器）。
@@ -48,7 +48,7 @@ import com.yu.sam.service.ISamProcedureStepService;
 class SamProcedureStepControllerMockMvcTest {
 
     @Mock
-    private ISamProcedureStepService samProcedureStepService;
+    private SamProcedureStepServiceImpl samProcedureStepService;
 
     @InjectMocks
     private SamProcedureStepController controller;

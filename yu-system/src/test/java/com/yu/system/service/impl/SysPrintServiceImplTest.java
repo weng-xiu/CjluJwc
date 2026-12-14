@@ -39,7 +39,7 @@ import com.yu.system.domain.SysPrintTemplate;
 import com.yu.system.mapper.SysPrintDataMapper;
 import com.yu.system.mapper.SysPrintRecordMapper;
 import com.yu.system.mapper.SysPrintTemplateMapper;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 打印与电子凭证服务测试（G5 覆盖率爬坡 · yu-system）。
@@ -62,7 +62,7 @@ class SysPrintServiceImplTest
     private SysPrintDataMapper dataMapper;
 
     @Mock
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @InjectMocks
     private SysPrintServiceImpl printService;

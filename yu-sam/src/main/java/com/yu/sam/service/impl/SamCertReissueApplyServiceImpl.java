@@ -16,9 +16,8 @@ import com.yu.sam.domain.SamCertReissueApply;
 import com.yu.sam.mapper.SamCertificateMapper;
 import com.yu.sam.mapper.SamCertReissueApplyMapper;
 import com.yu.sam.mapper.SamWarningDataMapper;
-import com.yu.sam.service.ISamCertReissueApplyService;
 import com.yu.system.domain.SysMessage;
-import com.yu.system.service.ISysMessageService;
+import com.yu.system.service.impl.SysMessageServiceImpl;
 import com.yu.system.notify.MessagePushedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 
@@ -30,7 +29,7 @@ import org.springframework.context.ApplicationEventPublisher;
  * @date 2026-09-24
  */
 @Service
-public class SamCertReissueApplyServiceImpl implements ISamCertReissueApplyService
+public class SamCertReissueApplyServiceImpl
 {
     private static final Logger log = LoggerFactory.getLogger(SamCertReissueApplyServiceImpl.class);
 
@@ -45,39 +44,34 @@ public class SamCertReissueApplyServiceImpl implements ISamCertReissueApplyServi
 
     /** 复用证书Service的编号自动生成逻辑创建补办证书 */
     @Autowired
-    private com.yu.sam.service.ISamCertificateService samCertificateService;
+    private com.yu.sam.service.impl.SamCertificateServiceImpl samCertificateService;
 
     @Autowired
-    private ISysMessageService sysMessageService;
+    private SysMessageServiceImpl sysMessageService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
-    @Override
     public SamCertReissueApply selectSamCertReissueApplyByApplyId(Long applyId)
     {
         return samCertReissueApplyMapper.selectSamCertReissueApplyByApplyId(applyId);
     }
 
-    @Override
     public List<SamCertReissueApply> selectSamCertReissueApplyList(SamCertReissueApply samCertReissueApply)
     {
         return samCertReissueApplyMapper.selectSamCertReissueApplyList(samCertReissueApply);
     }
 
-    @Override
     public int deleteSamCertReissueApplyByApplyIds(Long[] applyIds)
     {
         return samCertReissueApplyMapper.deleteSamCertReissueApplyByApplyIds(applyIds);
     }
 
-    @Override
     public List<SamCertReissueApply> selectCertsForStudent(Long studentId)
     {
         return samCertReissueApplyMapper.selectCertsByStudentId(studentId);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int submitApply(SamCertReissueApply apply)
     {
@@ -112,7 +106,6 @@ public class SamCertReissueApplyServiceImpl implements ISamCertReissueApplyServi
         return samCertReissueApplyMapper.insertSamCertReissueApply(apply);
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int approve(Long applyId, String auditOpinion, String operator)
     {
@@ -160,7 +153,6 @@ public class SamCertReissueApplyServiceImpl implements ISamCertReissueApplyServi
         return rows;
     }
 
-    @Override
     @Transactional(rollbackFor = Exception.class)
     public int reject(Long applyId, String auditOpinion, String operator)
     {

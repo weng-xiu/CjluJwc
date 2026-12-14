@@ -20,7 +20,7 @@ import com.yu.common.core.domain.entity.SysDictType;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
-import com.yu.system.service.ISysDictTypeService;
+import com.yu.system.service.impl.SysDictTypeServiceImpl;
 
 /**
  * 数据字典信息
@@ -32,7 +32,7 @@ import com.yu.system.service.ISysDictTypeService;
 public class SysDictTypeController extends BaseController
 {
     @Autowired
-    private ISysDictTypeService dictTypeService;
+    private SysDictTypeServiceImpl dictTypeService;
 
     @PreAuthorize("@ss.hasPermi('system:dict:list')")
     @GetMapping("/list")

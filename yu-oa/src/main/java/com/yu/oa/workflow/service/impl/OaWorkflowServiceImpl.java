@@ -65,6 +65,39 @@ public class OaWorkflowServiceImpl
     @Autowired
     private OaCountersignServiceImpl oaCountersignService;
 
+    /**
+     * A-2 门面：登记流程实例（学籍异动、成绩审核、教室借用等跨模块业务编排使用）。
+     *
+     * @param instance 流程实例登记信息
+     * @return 影响行数
+     */
+    public int insertProcessInstance(OaProcessInstance instance)
+    {
+        return oaProcessInstanceMapper.insertOaProcessInstance(instance);
+    }
+
+    /**
+     * A-2 门面：按条件查询流程实例（供跨模块业务追踪审批状态）。
+     *
+     * @param query 查询条件
+     * @return 流程实例列表
+     */
+    public List<OaProcessInstance> selectProcessInstanceList(OaProcessInstance query)
+    {
+        return oaProcessInstanceMapper.selectOaProcessInstanceList(query);
+    }
+
+    /**
+     * A-2 门面：更新流程实例（供跨模块业务回写审批结果）。
+     *
+     * @param instance 流程实例
+     * @return 影响行数
+     */
+    public int updateProcessInstance(OaProcessInstance instance)
+    {
+        return oaProcessInstanceMapper.updateOaProcessInstance(instance);
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public Deployment deployProcess(String processName, InputStream bpmnInputStream)
     {

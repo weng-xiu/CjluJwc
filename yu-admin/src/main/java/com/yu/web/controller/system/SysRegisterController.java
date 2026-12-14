@@ -10,7 +10,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.domain.model.RegisterBody;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.framework.web.service.SysRegisterService;
-import com.yu.system.service.ISysConfigService;
+import com.yu.system.service.impl.SysConfigServiceImpl;
 
 /**
  * 注册验证
@@ -24,7 +24,7 @@ public class SysRegisterController extends BaseController
     private SysRegisterService registerService;
 
     @Autowired
-    private ISysConfigService configService;
+    private SysConfigServiceImpl configService;
 
     @Anonymous
     @PostMapping("/register")
