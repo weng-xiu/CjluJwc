@@ -41,9 +41,7 @@ import com.yu.portal.security.PortalAdjustmentApproverPolicy;
 import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSchedule;
 import com.yu.tpm.domain.TpmScheduleAdjustment;
-import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
-import com.yu.tpm.service.impl.TpmScheduleAdjustmentServiceImpl;
-import com.yu.tpm.service.impl.TpmScheduleServiceImpl;
+import com.yu.tpm.facade.TpmPortalFacade;
 
 /**
  * 门户调停课申请接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -58,13 +56,13 @@ import com.yu.tpm.service.impl.TpmScheduleServiceImpl;
 class PortalAdjustmentControllerMockMvcTest {
 
     @Mock
-    private TpmScheduleAdjustmentServiceImpl tpmScheduleAdjustmentService;
+    private TpmPortalFacade tpmScheduleAdjustmentService;
 
     @Mock
-    private TpmScheduleServiceImpl tpmScheduleService;
+    private TpmPortalFacade tpmScheduleService;
 
     @Mock
-    private TpmCourseOfferingServiceImpl tpmCourseOfferingService;
+    private TpmPortalFacade tpmCourseOfferingService;
 
     @InjectMocks
     private PortalAdjustmentController controller;

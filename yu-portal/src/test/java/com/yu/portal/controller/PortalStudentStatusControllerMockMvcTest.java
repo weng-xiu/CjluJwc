@@ -40,8 +40,7 @@ import com.yu.common.exception.ServiceException;
 import com.yu.sam.domain.SamStatusChange;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.domain.dto.StudentStatusApplyRequest;
-import com.yu.sam.service.impl.SamStatusChangeServiceImpl;
-import com.yu.sam.service.impl.SamStudentServiceImpl;
+import com.yu.sam.facade.SamPortalFacade;
 
 /**
  * 门户学籍异动接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -55,10 +54,10 @@ import com.yu.sam.service.impl.SamStudentServiceImpl;
 class PortalStudentStatusControllerMockMvcTest {
 
     @Mock
-    private SamStudentServiceImpl samStudentService;
+    private SamPortalFacade samStudentService;
 
     @Mock
-    private SamStatusChangeServiceImpl samStatusChangeService;
+    private SamPortalFacade samStatusChangeService;
 
     @InjectMocks
     private PortalStudentStatusController controller;

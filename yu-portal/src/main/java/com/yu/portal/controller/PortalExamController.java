@@ -13,8 +13,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.aem.domain.AemExamPlan;
 import com.yu.aem.domain.AemExamInvigilation;
-import com.yu.aem.service.impl.AemExamPlanServiceImpl;
-import com.yu.aem.service.impl.AemExamInvigilationServiceImpl;
+import com.yu.aem.facade.AemPortalFacade;
 import com.yu.brm.domain.BrmClassroom;
 import com.yu.brm.facade.BrmCollaborationFacade;
 
@@ -29,10 +28,10 @@ import com.yu.brm.facade.BrmCollaborationFacade;
 public class PortalExamController extends BaseController
 {
     @Autowired
-    private AemExamPlanServiceImpl aemExamPlanService;
+    private AemPortalFacade aemExamPlanService;
 
     @Autowired
-    private AemExamInvigilationServiceImpl aemExamInvigilationService;
+    private AemPortalFacade aemExamInvigilationService;
 
     @Autowired
     private BrmCollaborationFacade brmClassroomService;

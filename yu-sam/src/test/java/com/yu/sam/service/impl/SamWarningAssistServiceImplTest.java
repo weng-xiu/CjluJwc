@@ -40,9 +40,7 @@ import com.yu.sam.mapper.SamWarningAssistRecordMapper;
 import com.yu.sam.service.impl.SamWarningServiceImpl;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.notify.TodoPushedEvent;
-import com.yu.system.service.impl.SysConfigServiceImpl;
-import com.yu.system.service.impl.SysNotifyServiceImpl;
-import com.yu.system.service.impl.SysTodoServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 学业预警帮扶任务服务单元测试（G5 覆盖率爬坡 · V6.49）。
@@ -68,16 +66,16 @@ class SamWarningAssistServiceImplTest {
     private SamWarningServiceImpl samWarningService;
 
     @Mock
-    private SysNotifyServiceImpl sysNotifyService;
+    private SystemCollaborationFacade sysNotifyService;
 
     @Mock
-    private SysTodoServiceImpl sysTodoService;
+    private SystemCollaborationFacade sysTodoService;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;
 
     @Mock
-    private SysConfigServiceImpl configService;
+    private SystemCollaborationFacade configService;
 
     @InjectMocks
     private SamWarningAssistServiceImpl service;

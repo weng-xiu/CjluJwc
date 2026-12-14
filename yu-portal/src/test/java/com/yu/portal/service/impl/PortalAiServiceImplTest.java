@@ -26,13 +26,11 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import com.yu.portal.mapper.PortalAiMapper;
-import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.TpmSelectionRound;
-import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
-import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
-import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
+import com.yu.tpm.facade.TpmPortalFacade;
 
 /**
  * 门户 AI 服务层单元测试。
@@ -45,10 +43,10 @@ import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
 class PortalAiServiceImplTest {
 
     @Mock private PortalAiMapper portalAiMapper;
-    @Mock private TpmSelectionRoundServiceImpl tpmSelectionRoundService;
-    @Mock private TpmCourseOfferingServiceImpl tpmCourseOfferingService;
-    @Mock private TpmSelectionEnrollmentServiceImpl tpmSelectionEnrollmentService;
-    @Mock private SysConfigServiceImpl configService;
+    @Mock private TpmPortalFacade tpmSelectionRoundService;
+    @Mock private TpmPortalFacade tpmCourseOfferingService;
+    @Mock private TpmPortalFacade tpmSelectionEnrollmentService;
+    @Mock private SystemCollaborationFacade configService;
 
     @InjectMocks
     private PortalAiServiceImpl service;

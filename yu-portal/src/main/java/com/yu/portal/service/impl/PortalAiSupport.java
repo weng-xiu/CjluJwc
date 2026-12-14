@@ -7,8 +7,7 @@ import java.util.Map;
 
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.TpmSelectionRound;
-import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
-import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
+import com.yu.tpm.facade.TpmPortalFacade;
 
 /**
  * 门户 AI 轮次与在册选课查询（A-9：从 {@link PortalAiServiceImpl} 拆出）。
@@ -22,7 +21,7 @@ final class PortalAiSupport
     }
 
     /** 进行中轮次（按开始时间取最近一条） */
-    static TpmSelectionRound findOngoingRound(TpmSelectionRoundServiceImpl roundService)
+    static TpmSelectionRound findOngoingRound(TpmPortalFacade roundService)
     {
         TpmSelectionRound query = new TpmSelectionRound();
         query.setRoundStatus("1");
@@ -41,7 +40,7 @@ final class PortalAiSupport
      * waitlist_rank 非空）也当成已选 —— 学生抽签落选后打开门户，已选清单里出现了没选上的课，
      * 门数与学分余量也被这些课占掉，于是被告知“已达门数上限，请先退课”。在册口径只认 '1'。</p>
      */
-    static List<TpmSelectionEnrollment> listSelected(TpmSelectionEnrollmentServiceImpl enrollmentService,
+    static List<TpmSelectionEnrollment> listSelected(TpmPortalFacade enrollmentService,
             Long studentId, Long roundId)
     {
         TpmSelectionEnrollment query = new TpmSelectionEnrollment();

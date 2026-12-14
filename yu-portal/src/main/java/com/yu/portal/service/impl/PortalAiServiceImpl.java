@@ -6,10 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.yu.portal.mapper.PortalAiMapper;
-import com.yu.system.service.impl.SysConfigServiceImpl;
-import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
-import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
-import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
+import com.yu.tpm.facade.TpmPortalFacade;
 
 /**
  * 门户 AI 分析实现（Phase34 AI应用试点）
@@ -29,16 +27,16 @@ public class PortalAiServiceImpl
     private PortalAiMapper portalAiMapper;
 
     @Autowired
-    private TpmSelectionRoundServiceImpl tpmSelectionRoundService;
+    private TpmPortalFacade tpmSelectionRoundService;
 
     @Autowired
-    private TpmCourseOfferingServiceImpl tpmCourseOfferingService;
+    private TpmPortalFacade tpmCourseOfferingService;
 
     @Autowired
-    private TpmSelectionEnrollmentServiceImpl tpmSelectionEnrollmentService;
+    private TpmPortalFacade tpmSelectionEnrollmentService;
 
     @Autowired
-    private SysConfigServiceImpl configService;
+    private SystemCollaborationFacade configService;
 
     public Map<String, Object> recommendCourses(Long studentId)
     {

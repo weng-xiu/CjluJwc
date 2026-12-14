@@ -16,8 +16,7 @@ import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.notify.MessagePushedEvent;
 import com.yu.system.notify.TodoPushedEvent;
-import com.yu.system.service.impl.SysTodoServiceImpl;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 论文环节留痕与消息待办（A-9：从 {@link SamThesisServiceImpl} 拆出）。
@@ -36,7 +35,7 @@ final class SamThesisNotifySupport
     }
 
     /** 写入环节留痕 */
-    static void recordProcess(SamThesisProcessMapper processMapper, SysUserServiceImpl sysUserService,
+    static void recordProcess(SamThesisProcessMapper processMapper, SystemCollaborationFacade sysUserService,
             SamThesis thesis, String stage, String action, String title, String content, String attachment,
             String result, Double score, String opinion, String operator)
     {
@@ -59,7 +58,7 @@ final class SamThesisNotifySupport
     }
 
     /** 站内消息（可选同时生成待办），失败不影响主流程 */
-    static void notifyUser(SysUserServiceImpl sysUserService, SysTodoServiceImpl sysTodoService,
+    static void notifyUser(SystemCollaborationFacade sysUserService, SystemCollaborationFacade sysTodoService,
             ApplicationEventPublisher eventPublisher, String userName, String title, String content, Long businessId,
             boolean withTodo)
     {
@@ -98,7 +97,7 @@ final class SamThesisNotifySupport
     }
 
     /** 完成指定论文、指定接收人的待办 */
-    static void finishTodo(SysUserServiceImpl sysUserService, SysTodoServiceImpl sysTodoService, Long thesisId,
+    static void finishTodo(SystemCollaborationFacade sysUserService, SystemCollaborationFacade sysTodoService, Long thesisId,
             String userName)
     {
         try
@@ -129,7 +128,7 @@ final class SamThesisNotifySupport
         }
     }
 
-    private static Long resolveUserId(SysUserServiceImpl sysUserService, String userName)
+    private static Long resolveUserId(SystemCollaborationFacade sysUserService, String userName)
     {
         if (StringUtils.isEmpty(userName))
         {
@@ -139,7 +138,7 @@ final class SamThesisNotifySupport
         return user == null ? null : user.getUserId();
     }
 
-    private static String resolveNickName(SysUserServiceImpl sysUserService, String userName)
+    private static String resolveNickName(SystemCollaborationFacade sysUserService, String userName)
     {
         if (StringUtils.isEmpty(userName))
         {

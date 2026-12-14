@@ -22,13 +22,10 @@ import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.impl.SysDeptServiceImpl;
-import com.yu.system.service.impl.SysMessageServiceImpl;
-import com.yu.system.service.impl.SysTodoServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 import com.yu.system.notify.MessagePushedEvent;
 import com.yu.system.notify.TodoPushedEvent;
 import org.springframework.context.ApplicationEventPublisher;
-import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 教室借用审批流程Service实现（B1）
@@ -59,19 +56,19 @@ public class BrmBorrowFlowServiceImpl
     private OaWorkflowServiceImpl oaWorkflowService;
 
     @Autowired
-    private SysMessageServiceImpl sysMessageService;
+    private SystemCollaborationFacade sysMessageService;
 
     @Autowired
-    private SysTodoServiceImpl sysTodoService;
+    private SystemCollaborationFacade sysTodoService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
     @Autowired
-    private SysUserServiceImpl sysUserService;
+    private SystemCollaborationFacade sysUserService;
 
     @Autowired
-    private SysDeptServiceImpl sysDeptService;
+    private SystemCollaborationFacade sysDeptService;
 
     /** 教务处终审人（可配置，默认 admin） */
     @Value("${brm.borrow.aaApprover:admin}")

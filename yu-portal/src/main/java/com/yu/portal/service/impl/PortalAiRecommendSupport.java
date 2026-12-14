@@ -9,14 +9,12 @@ import java.util.Set;
 
 import com.yu.common.utils.text.StringUtils;
 import com.yu.portal.mapper.PortalAiMapper;
-import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.TpmSelectionRound;
 import com.yu.tpm.domain.dto.ConflictWarning;
-import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
-import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
-import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
+import com.yu.tpm.facade.TpmPortalFacade;
 
 /**
  * 门户 AI 选课推荐：硬约束复用 + 多信号加权（A-9：从 {@link PortalAiServiceImpl} 拆出）。
@@ -49,9 +47,9 @@ final class PortalAiRecommendSupport
     {
     }
 
-    static Map<String, Object> recommend(PortalAiMapper portalAiMapper, TpmSelectionRoundServiceImpl roundService,
-            TpmCourseOfferingServiceImpl offeringService, TpmSelectionEnrollmentServiceImpl enrollmentService,
-            SysConfigServiceImpl configService, Long studentId)
+    static Map<String, Object> recommend(PortalAiMapper portalAiMapper, TpmPortalFacade roundService,
+            TpmPortalFacade offeringService, TpmPortalFacade enrollmentService,
+            SystemCollaborationFacade configService, Long studentId)
     {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("studentId", studentId);

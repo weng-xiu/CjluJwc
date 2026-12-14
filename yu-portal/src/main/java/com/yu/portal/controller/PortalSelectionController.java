@@ -26,9 +26,7 @@ import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.TpmSelectionRound;
 import com.yu.tpm.domain.dto.ConflictWarning;
-import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
-import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
-import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
+import com.yu.tpm.facade.TpmPortalFacade;
 
 /**
  * 选课中心门户Controller
@@ -41,13 +39,13 @@ import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
 public class PortalSelectionController extends BaseController
 {
     @Autowired
-    private TpmSelectionRoundServiceImpl tpmSelectionRoundService;
+    private TpmPortalFacade tpmSelectionRoundService;
 
     @Autowired
-    private TpmSelectionEnrollmentServiceImpl tpmSelectionEnrollmentService;
+    private TpmPortalFacade tpmSelectionEnrollmentService;
 
     @Autowired
-    private TpmCourseOfferingServiceImpl tpmCourseOfferingService;
+    private TpmPortalFacade tpmCourseOfferingService;
 
     /** 选课轮次列表 */
     @PreAuthorize("@ss.hasPermi('portal:selection:list') and @ss.hasAnyRoles('admin,student')")

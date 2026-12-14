@@ -39,9 +39,7 @@ import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.TpmSelectionRound;
 import com.yu.tpm.domain.dto.ConflictWarning;
-import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
-import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
-import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
+import com.yu.tpm.facade.TpmPortalFacade;
 
 /**
  * 门户选课中心接口层测试（Q1 第六批：MockMvc standalone）。
@@ -55,13 +53,13 @@ import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
 class PortalSelectionControllerMockMvcTest {
 
     @Mock
-    private TpmSelectionRoundServiceImpl tpmSelectionRoundService;
+    private TpmPortalFacade tpmSelectionRoundService;
 
     @Mock
-    private TpmSelectionEnrollmentServiceImpl tpmSelectionEnrollmentService;
+    private TpmPortalFacade tpmSelectionEnrollmentService;
 
     @Mock
-    private TpmCourseOfferingServiceImpl tpmCourseOfferingService;
+    private TpmPortalFacade tpmCourseOfferingService;
 
     @InjectMocks
     private PortalSelectionController controller;

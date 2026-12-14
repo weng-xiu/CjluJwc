@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
-import com.yu.sam.service.impl.SamGraduationReviewServiceImpl;
+import com.yu.sam.facade.SamPortalFacade;
 
 /**
  * 学生毕业预审门户接口层测试（Q1 第四批：MockMvc standalone）。
@@ -39,7 +39,7 @@ import com.yu.sam.service.impl.SamGraduationReviewServiceImpl;
 class PortalGraduationControllerMockMvcTest {
 
     @Mock
-    private SamGraduationReviewServiceImpl samGraduationReviewService;
+    private SamPortalFacade samGraduationReviewService;
 
     @InjectMocks
     private PortalGraduationController controller;

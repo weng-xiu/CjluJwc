@@ -36,10 +36,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.aem.domain.AemEvaluationQuestion;
 import com.yu.aem.domain.AemEvaluationQuestionnaire;
 import com.yu.aem.domain.AemEvaluationResult;
-import com.yu.aem.service.impl.AemEvaluationQuestionServiceImpl;
-import com.yu.aem.service.impl.AemEvaluationQuestionnaireServiceImpl;
-import com.yu.aem.service.impl.AemEvaluationResultServiceImpl;
-import com.yu.aem.service.impl.AemEvaluationStatServiceImpl;
+import com.yu.aem.facade.AemPortalFacade;
 import com.yu.brm.domain.BrmTeacher;
 import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.core.domain.entity.SysUser;
@@ -58,16 +55,16 @@ import com.yu.common.core.domain.model.LoginUser;
 class PortalEvaluationControllerMockMvcTest {
 
     @Mock
-    private AemEvaluationQuestionnaireServiceImpl aemEvaluationQuestionnaireService;
+    private AemPortalFacade aemEvaluationQuestionnaireService;
 
     @Mock
-    private AemEvaluationQuestionServiceImpl aemEvaluationQuestionService;
+    private AemPortalFacade aemEvaluationQuestionService;
 
     @Mock
-    private AemEvaluationResultServiceImpl aemEvaluationResultService;
+    private AemPortalFacade aemEvaluationResultService;
 
     @Mock
-    private AemEvaluationStatServiceImpl aemEvaluationStatService;
+    private AemPortalFacade aemEvaluationStatService;
 
     @Mock
     private BrmCollaborationFacade brmTeacherService;

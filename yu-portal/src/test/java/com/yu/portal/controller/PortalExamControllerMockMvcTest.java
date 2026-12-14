@@ -31,8 +31,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.aem.domain.AemExamInvigilation;
 import com.yu.aem.domain.AemExamPlan;
-import com.yu.aem.service.impl.AemExamInvigilationServiceImpl;
-import com.yu.aem.service.impl.AemExamPlanServiceImpl;
+import com.yu.aem.facade.AemPortalFacade;
 import com.yu.brm.domain.BrmClassroom;
 import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.core.domain.entity.SysUser;
@@ -49,10 +48,10 @@ import com.yu.common.core.domain.model.LoginUser;
 class PortalExamControllerMockMvcTest {
 
     @Mock
-    private AemExamPlanServiceImpl aemExamPlanService;
+    private AemPortalFacade aemExamPlanService;
 
     @Mock
-    private AemExamInvigilationServiceImpl aemExamInvigilationService;
+    private AemPortalFacade aemExamInvigilationService;
 
     @Mock
     private BrmCollaborationFacade brmClassroomService;
@@ -94,7 +93,6 @@ class PortalExamControllerMockMvcTest {
                 .andExpect(jsonPath("$.rows").isArray());
 
         verify(aemExamPlanService).selectAemExamPlanListForPortal(any(AemExamPlan.class));
-        verify(aemExamPlanService, never()).selectAemExamPlanList(any(AemExamPlan.class));
     }
 
     @Test

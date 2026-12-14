@@ -17,9 +17,7 @@ import com.yu.sam.mapper.SamWarningAssistMapper;
 import com.yu.sam.mapper.SamWarningAssistRecordMapper;
 import com.yu.sam.service.impl.SamWarningServiceImpl;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.impl.SysConfigServiceImpl;
-import com.yu.system.service.impl.SysNotifyServiceImpl;
-import com.yu.system.service.impl.SysTodoServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 import com.yu.system.notify.TodoPushedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 
@@ -48,16 +46,16 @@ public class SamWarningAssistServiceImpl
     private SamWarningServiceImpl samWarningService;
 
     @Autowired
-    private SysNotifyServiceImpl sysNotifyService;
+    private SystemCollaborationFacade sysNotifyService;
 
     @Autowired
-    private SysTodoServiceImpl sysTodoService;
+    private SystemCollaborationFacade sysTodoService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
     @Autowired
-    private SysConfigServiceImpl configService;
+    private SystemCollaborationFacade configService;
 
     public SamWarningAssist selectSamWarningAssistByAssistId(Long assistId)
     {

@@ -62,7 +62,7 @@ import com.yu.dis.mapper.DisSyncTaskMapper;
 import com.yu.dis.mapper.SyncPersistenceMapper;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.notify.MessagePushedEvent;
-import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 同步任务执行链路测试（G5 覆盖率爬坡 · V6.41 · yu-dis）。
@@ -104,7 +104,7 @@ class DisSyncTaskServiceImplTest
     private SyncPersistenceMapper syncPersistenceMapper;
 
     @Mock
-    private SysMessageServiceImpl sysMessageService;
+    private SystemCollaborationFacade sysMessageService;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;

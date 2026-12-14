@@ -25,9 +25,7 @@ import com.yu.sam.workflow.StatusChangeApprovalHandler;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.impl.SysMessageServiceImpl;
-import com.yu.system.service.impl.SysTodoServiceImpl;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 import org.springframework.context.ApplicationEventPublisher;
 
 /**
@@ -54,19 +52,16 @@ public class SamStatusChangeServiceImpl
     private OaWorkflowServiceImpl oaWorkflowService;
 
     @Autowired
-    private OaWorkflowServiceImpl oaWorkflowService;
+    private SystemCollaborationFacade sysDeptService;
 
     @Autowired
-    private com.yu.system.service.impl.SysDeptServiceImpl sysDeptService;
+    private SystemCollaborationFacade sysUserService;
 
     @Autowired
-    private SysUserServiceImpl sysUserService;
+    private SystemCollaborationFacade sysMessageService;
 
     @Autowired
-    private SysMessageServiceImpl sysMessageService;
-
-    @Autowired
-    private SysTodoServiceImpl sysTodoService;
+    private SystemCollaborationFacade sysTodoService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;

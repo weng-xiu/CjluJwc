@@ -23,10 +23,8 @@ import com.yu.sam.mapper.SamThesisProcessMapper;
 import com.yu.sam.mapper.SamThesisTopicMapper;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.impl.SysMessageServiceImpl;
-import com.yu.system.service.impl.SysTodoServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 import org.springframework.context.ApplicationEventPublisher;
-import com.yu.system.service.impl.SysUserServiceImpl;
 
 /**
  * 毕业论文（设计）全过程Service实现
@@ -86,16 +84,16 @@ public class SamThesisServiceImpl
     private SamStudentMapper samStudentMapper;
 
     @Autowired
-    private SysMessageServiceImpl sysMessageService;
+    private SystemCollaborationFacade sysMessageService;
 
     @Autowired
-    private SysTodoServiceImpl sysTodoService;
+    private SystemCollaborationFacade sysTodoService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
     @Autowired
-    private SysUserServiceImpl sysUserService;
+    private SystemCollaborationFacade sysUserService;
 
     /** 查重达标阈值（重复率不高于该值视为达标） */
     @Value("${sam.thesis.check-rate-limit:30}")

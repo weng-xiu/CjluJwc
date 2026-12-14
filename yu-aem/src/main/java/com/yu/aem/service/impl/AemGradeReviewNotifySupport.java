@@ -12,8 +12,7 @@ import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.notify.MessagePushedEvent;
 import com.yu.system.notify.TodoPushedEvent;
-import com.yu.system.service.impl.SysTodoServiceImpl;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 成绩复核通知与待办（A-9：从 {@link AemGradeReviewServiceImpl} 拆出）。
@@ -29,7 +28,7 @@ final class AemGradeReviewNotifySupport
     }
 
     /** 向审批人推送待办+消息（异常不阻断主流程） */
-    static void notifyTodo(SysUserServiceImpl sysUserService, ApplicationEventPublisher eventPublisher, String approver,
+    static void notifyTodo(SystemCollaborationFacade sysUserService, ApplicationEventPublisher eventPublisher, String approver,
             Long reviewId, String title, String content)
     {
         try
@@ -65,7 +64,7 @@ final class AemGradeReviewNotifySupport
     }
 
     /** 向申请人推送审批结果消息；通过时同步通知学生 */
-    static void notifyResult(SysUserServiceImpl sysUserService, ApplicationEventPublisher eventPublisher,
+    static void notifyResult(SystemCollaborationFacade sysUserService, ApplicationEventPublisher eventPublisher,
             AemGradeReviewMapper reviewMapper, AemGradeReview review, String title, String content,
             boolean alsoNotifyStudent)
     {
@@ -117,7 +116,7 @@ final class AemGradeReviewNotifySupport
     }
 
     /** 办结该申请相关的未办待办 */
-    static void completeTodos(SysTodoServiceImpl sysTodoService, Long reviewId)
+    static void completeTodos(SystemCollaborationFacade sysTodoService, Long reviewId)
     {
         try
         {
@@ -142,7 +141,7 @@ final class AemGradeReviewNotifySupport
         }
     }
 
-    private static Long resolveUserId(SysUserServiceImpl sysUserService, String userName)
+    private static Long resolveUserId(SystemCollaborationFacade sysUserService, String userName)
     {
         if (StringUtils.isEmpty(userName))
         {

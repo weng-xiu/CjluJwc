@@ -15,7 +15,7 @@ import com.yu.common.enums.LimitType;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.tpm.domain.TpmSchedule;
-import com.yu.tpm.service.impl.TpmScheduleServiceImpl;
+import com.yu.tpm.facade.TpmPortalFacade;
 
 /**
  * 课表查询门户Controller（学生课表 + 教师课表）
@@ -28,7 +28,7 @@ import com.yu.tpm.service.impl.TpmScheduleServiceImpl;
 public class PortalScheduleController extends BaseController
 {
     @Autowired
-    private TpmScheduleServiceImpl tpmScheduleService;
+    private TpmPortalFacade tpmScheduleService;
 
     /** 学生端：查询本人课表（选课记录→开课→排课，强制绑定当前学生） */
     @PreAuthorize("@ss.hasPermi('portal:schedule:list') and @ss.hasAnyRoles('admin,student')")

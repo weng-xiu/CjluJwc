@@ -22,10 +22,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemEvaluationQuestion;
 import com.yu.aem.domain.AemEvaluationQuestionnaire;
 import com.yu.aem.domain.AemEvaluationResult;
-import com.yu.aem.service.impl.AemEvaluationQuestionServiceImpl;
-import com.yu.aem.service.impl.AemEvaluationQuestionnaireServiceImpl;
-import com.yu.aem.service.impl.AemEvaluationResultServiceImpl;
-import com.yu.aem.service.impl.AemEvaluationStatServiceImpl;
+import com.yu.aem.facade.AemPortalFacade;
 import com.yu.brm.domain.BrmTeacher;
 import com.yu.brm.facade.BrmCollaborationFacade;
 
@@ -40,16 +37,16 @@ import com.yu.brm.facade.BrmCollaborationFacade;
 public class PortalEvaluationController extends BaseController
 {
     @Autowired
-    private AemEvaluationQuestionnaireServiceImpl aemEvaluationQuestionnaireService;
+    private AemPortalFacade aemEvaluationQuestionnaireService;
 
     @Autowired
-    private AemEvaluationQuestionServiceImpl aemEvaluationQuestionService;
+    private AemPortalFacade aemEvaluationQuestionService;
 
     @Autowired
-    private AemEvaluationResultServiceImpl aemEvaluationResultService;
+    private AemPortalFacade aemEvaluationResultService;
 
     @Autowired
-    private AemEvaluationStatServiceImpl aemEvaluationStatService;
+    private AemPortalFacade aemEvaluationStatService;
 
     @Autowired
     private BrmCollaborationFacade brmTeacherService;

@@ -20,7 +20,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.security.SecurityUtils;
-import com.yu.tpm.service.impl.BrmBorrowFlowServiceImpl;
+import com.yu.tpm.facade.TpmPortalFacade;
 import jakarta.validation.constraints.NotNull;
 
 /**
@@ -39,10 +39,10 @@ public class PortalBorrowController extends BaseController
     private BrmCollaborationFacade brmClassroomBorrowService;
 
     @Autowired
-    private BrmBorrowFlowServiceImpl brmBorrowFlowService;
+    private TpmPortalFacade brmBorrowFlowService;
 
     @Autowired
-    private com.yu.brm.service.impl.BrmCollaborationFacade brmClassroomService;
+    private com.yu.brm.facade.BrmCollaborationFacade brmClassroomService;
 
     /** 可选教室列表（正常状态，供申请表单下拉，避免门户直连管理端接口403） */
     @PreAuthorize("@ss.hasPermi('portal:borrow:list') and @ss.hasAnyRoles('admin,teacher')")

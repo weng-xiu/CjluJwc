@@ -32,7 +32,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.tpm.domain.TpmSchedule;
-import com.yu.tpm.service.impl.TpmScheduleServiceImpl;
+import com.yu.tpm.facade.TpmPortalFacade;
 
 /**
  * 门户课表接口层测试（Q1 第六批：MockMvc standalone）。
@@ -45,7 +45,7 @@ import com.yu.tpm.service.impl.TpmScheduleServiceImpl;
 class PortalScheduleControllerMockMvcTest {
 
     @Mock
-    private TpmScheduleServiceImpl tpmScheduleService;
+    private TpmPortalFacade tpmScheduleService;
 
     @InjectMocks
     private PortalScheduleController controller;

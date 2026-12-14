@@ -12,8 +12,7 @@ import org.springframework.stereotype.Component;
 
 import com.yu.common.utils.text.StringUtils;
 import com.yu.system.domain.SysNotice;
-import com.yu.system.service.impl.SysConfigServiceImpl;
-import com.yu.system.service.impl.SysNoticeServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 import com.yu.tpm.domain.TpmSelectionRound;
 import com.yu.tpm.domain.dto.OfferingCapacityStat;
 import com.yu.tpm.mapper.TpmCourseOfferingMapper;
@@ -57,10 +56,10 @@ public class SelectionCapacityTask
     private TpmCourseOfferingMapper tpmCourseOfferingMapper;
 
     @Autowired
-    private SysConfigServiceImpl configService;
+    private SystemCollaborationFacade configService;
 
     @Autowired
-    private SysNoticeServiceImpl noticeService;
+    private SystemCollaborationFacade noticeService;
 
     /** 各轮次最近一次告警时间戳（毫秒），用于冷却去重 */
     private final Map<Long, Long> lastAlertAt = new ConcurrentHashMap<>();

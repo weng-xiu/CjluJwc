@@ -27,7 +27,7 @@ import com.yu.sam.domain.SamStudent;
 import com.yu.sam.mapper.SamCertificateMapper;
 import com.yu.sam.mapper.SamStatusChangeMapper;
 import com.yu.sam.mapper.SamStudentMapper;
-import com.yu.system.service.impl.DataChangeAuditServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 学籍修改字段级留痕服务层测试（V4.1 §6.2 K1 合规③接线扩展）。
@@ -46,7 +46,7 @@ class SamStudentAuditTest {
     @Mock
     private SamCertificateMapper samCertificateMapper;
     @Mock
-    private DataChangeAuditServiceImpl dataChangeAuditService;
+    private SystemCollaborationFacade dataChangeAuditService;
 
     @InjectMocks
     private SamStudentServiceImpl service;

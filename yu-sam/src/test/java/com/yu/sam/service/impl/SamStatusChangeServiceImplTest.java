@@ -46,7 +46,6 @@ import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.oa.domain.OaProcessInstance;
-import com.yu.oa.mapper.OaProcessInstanceMapper;
 import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.sam.domain.SamStatusChange;
 import com.yu.sam.domain.SamStudent;
@@ -57,10 +56,7 @@ import com.yu.sam.workflow.StatusChangeApprovalHandler;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.notify.MessagePushedEvent;
 import com.yu.system.notify.TodoPushedEvent;
-import com.yu.system.service.impl.SysDeptServiceImpl;
-import com.yu.system.service.impl.SysMessageServiceImpl;
-import com.yu.system.service.impl.SysTodoServiceImpl;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 学籍异动服务单元测试（G5 覆盖率爬坡 · V6.48）。
@@ -93,19 +89,16 @@ class SamStatusChangeServiceImplTest {
     private OaWorkflowServiceImpl oaWorkflowService;
 
     @Mock
-    private OaProcessInstanceMapper oaProcessInstanceMapper;
+    private SystemCollaborationFacade sysDeptService;
 
     @Mock
-    private SysDeptServiceImpl sysDeptService;
+    private SystemCollaborationFacade sysUserService;
 
     @Mock
-    private SysUserServiceImpl sysUserService;
+    private SystemCollaborationFacade sysMessageService;
 
     @Mock
-    private SysMessageServiceImpl sysMessageService;
-
-    @Mock
-    private SysTodoServiceImpl sysTodoService;
+    private SystemCollaborationFacade sysTodoService;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;
@@ -271,7 +264,7 @@ class SamStatusChangeServiceImplTest {
         assertEquals("applicant", variableCaptor.getValue().get("starter"));
 
         ArgumentCaptor<OaProcessInstance> instanceCaptor = ArgumentCaptor.forClass(OaProcessInstance.class);
-        verify(oaProcessInstanceMapper).insertOaProcessInstance(instanceCaptor.capture());
+        verify(oaWorkflowService).insertProcessInstance(instanceCaptor.capture());
         assertEquals("statusChange", instanceCaptor.getValue().getBusinessType());
         assertEquals(PROC_INST_ID, instanceCaptor.getValue().getProcInstId());
         assertEquals(Long.valueOf(88L), instanceCaptor.getValue().getStarterId());
@@ -375,7 +368,7 @@ class SamStatusChangeServiceImplTest {
         when(sysTodoService.selectTodoList(any())).thenReturn(Arrays.asList(matched, other));
         OaProcessInstance processInstance = new OaProcessInstance();
         processInstance.setProcInstId(PROC_INST_ID);
-        when(oaProcessInstanceMapper.selectOaProcessInstanceList(any()))
+        when(oaWorkflowService.selectProcessInstanceList(any()))
                 .thenReturn(Collections.singletonList(processInstance));
 
         assertEquals(1, service.approveChange(CHANGE_ID, "task-1", "通过"));
@@ -396,7 +389,7 @@ class SamStatusChangeServiceImplTest {
         verify(sysTodoService, never()).completeTodo(eq(8L), any());
 
         ArgumentCaptor<OaProcessInstance> instanceCaptor = ArgumentCaptor.forClass(OaProcessInstance.class);
-        verify(oaProcessInstanceMapper).updateOaProcessInstance(instanceCaptor.capture());
+        verify(oaWorkflowService).updateProcessInstance(instanceCaptor.capture());
         assertEquals("1", instanceCaptor.getValue().getProcessStatus());
         verify(eventPublisher).publishEvent(any(MessagePushedEvent.class));
     }
@@ -509,7 +502,7 @@ class SamStatusChangeServiceImplTest {
         when(samStatusChangeMapper.selectSamStatusChangeByChangeId(CHANGE_ID)).thenReturn(change("0", PROC_INST_ID));
         OaProcessInstance instance = new OaProcessInstance();
         instance.setProcInstId(PROC_INST_ID);
-        when(oaProcessInstanceMapper.selectOaProcessInstanceList(any())).thenReturn(Collections.singletonList(instance));
+        when(oaWorkflowService.selectProcessInstanceList(any())).thenReturn(Collections.singletonList(instance));
         assertEquals(1, service.cancelByApplicant(CHANGE_ID, "applicant"));
 
         verify(oaWorkflowService).cancelProcessInstance(PROC_INST_ID, "申请人撤销");
@@ -525,12 +518,12 @@ class SamStatusChangeServiceImplTest {
     @DisplayName("撤销：流程取消失败仍继续落库，实例查询为空不更新")
     void cancelProcessFailureAndEmptyInstance() {
         when(samStatusChangeMapper.selectSamStatusChangeByChangeId(CHANGE_ID)).thenReturn(change("0", PROC_INST_ID));
-        when(oaProcessInstanceMapper.selectOaProcessInstanceList(any())).thenReturn(Collections.emptyList());
+        when(oaWorkflowService.selectProcessInstanceList(any())).thenReturn(Collections.emptyList());
         org.mockito.Mockito.doThrow(new RuntimeException("flowable down"))
                 .when(oaWorkflowService).cancelProcessInstance(PROC_INST_ID, "申请人撤销");
 
         assertEquals(1, service.cancelByApplicant(CHANGE_ID, "applicant"));
-        verify(oaProcessInstanceMapper, never()).updateOaProcessInstance(any());
+        verify(oaWorkflowService, never()).updateProcessInstance(any());
     }
 
     @Test

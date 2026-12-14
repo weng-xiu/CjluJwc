@@ -11,8 +11,7 @@ import com.yu.oa.workflow.service.impl.OaCountersignServiceImpl;
 import com.yu.system.domain.SysTodo;
 import com.yu.system.notify.MessagePushedEvent;
 import com.yu.system.notify.TodoPushedEvent;
-import com.yu.system.service.impl.SysTodoServiceImpl;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 工作流协同通知与意见留痕（A-9：从 {@link OaCountersignServiceImpl} 拆出）。
@@ -53,7 +52,7 @@ final class OaCountersignNotifySupport
     /**
      * 推送站内消息，withTodo 时同步生成待办。
      */
-    static void notify(SysUserServiceImpl sysUserService, SysTodoServiceImpl sysTodoService,
+    static void notify(SystemCollaborationFacade sysUserService, SystemCollaborationFacade sysTodoService,
             ApplicationEventPublisher eventPublisher, String userName, String title, String content, Long businessId,
             boolean withTodo)
     {
@@ -94,7 +93,7 @@ final class OaCountersignNotifySupport
     /**
      * 办结指定明细对应的协同待办。
      */
-    static void closeTodo(SysUserServiceImpl sysUserService, SysTodoServiceImpl sysTodoService, String userName,
+    static void closeTodo(SystemCollaborationFacade sysUserService, SystemCollaborationFacade sysTodoService, String userName,
             Long businessId)
     {
         try
@@ -143,13 +142,13 @@ final class OaCountersignNotifySupport
         return "协同";
     }
 
-    private static Long resolveUserId(SysUserServiceImpl sysUserService, String userName)
+    private static Long resolveUserId(SystemCollaborationFacade sysUserService, String userName)
     {
         com.yu.common.core.domain.entity.SysUser user = sysUserService.selectUserByUserName(userName);
         return user == null ? null : user.getUserId();
     }
 
-    static String resolveNickName(SysUserServiceImpl sysUserService, String userName)
+    static String resolveNickName(SystemCollaborationFacade sysUserService, String userName)
     {
         com.yu.common.core.domain.entity.SysUser user = sysUserService.selectUserByUserName(userName);
         return user == null ? userName : StringUtils.nvl(user.getNickName(), userName);

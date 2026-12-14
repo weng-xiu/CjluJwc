@@ -49,13 +49,10 @@ import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.oa.domain.OaProcessInstance;
-import com.yu.oa.mapper.OaProcessInstanceMapper;
 import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.impl.SysMessageServiceImpl;
-import com.yu.system.service.impl.SysTodoServiceImpl;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 import com.yu.system.notify.MessagePushedEvent;
 import com.yu.system.notify.TodoPushedEvent;
 
@@ -100,19 +97,16 @@ class AemGradeReviewServiceImplTest
     private OaWorkflowServiceImpl oaWorkflowService;
 
     @Mock
-    private OaProcessInstanceMapper oaProcessInstanceMapper;
+    private SystemCollaborationFacade sysMessageService;
 
     @Mock
-    private SysMessageServiceImpl sysMessageService;
-
-    @Mock
-    private SysTodoServiceImpl sysTodoService;
+    private SystemCollaborationFacade sysTodoService;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;
 
     @Mock
-    private SysUserServiceImpl sysUserService;
+    private SystemCollaborationFacade sysUserService;
 
     @InjectMocks
     private AemGradeReviewServiceImpl service;
@@ -133,7 +127,7 @@ class AemGradeReviewServiceImplTest
         ReflectionTestUtils.setField(service, "aaApproverConfig", "aaAdmin");
         when(sysUserService.selectUserByUserName(anyString())).thenReturn(user(9L));
         when(sysTodoService.selectTodoList(any())).thenReturn(Collections.emptyList());
-        when(oaProcessInstanceMapper.selectOaProcessInstanceList(any())).thenReturn(Collections.emptyList());
+        when(oaWorkflowService.selectProcessInstanceList(any())).thenReturn(Collections.emptyList());
     }
 
     @AfterEach
@@ -370,7 +364,7 @@ class AemGradeReviewServiceImplTest
             assertEquals("teacherA", vars.getValue().get("deptApprover"));
             assertEquals("aaAdmin", vars.getValue().get("aaApprover"));
             ArgumentCaptor<OaProcessInstance> inst = ArgumentCaptor.forClass(OaProcessInstance.class);
-            verify(oaProcessInstanceMapper).insertOaProcessInstance(inst.capture());
+            verify(oaWorkflowService).insertProcessInstance(inst.capture());
             assertEquals(7L, inst.getValue().getStarterId());
             assertEquals(PROC_ID, inst.getValue().getProcInstId());
             verify(eventPublisher).publishEvent(any(TodoPushedEvent.class));
@@ -473,7 +467,7 @@ class AemGradeReviewServiceImplTest
             review.setProcInstId(PROC_ID);
             when(aemGradeReviewMapper.selectAemGradeReviewByReviewId(REVIEW_ID)).thenReturn(review);
             when(aemGradeReviewMapper.updateAemGradeReview(any())).thenReturn(1);
-            when(oaProcessInstanceMapper.selectOaProcessInstanceList(any()))
+            when(oaWorkflowService.selectProcessInstanceList(any()))
                     .thenReturn(Collections.singletonList(processInstance()));
             SysTodo todo = new SysTodo();
             todo.setTodoId(5L);
@@ -487,7 +481,7 @@ class AemGradeReviewServiceImplTest
             verify(aemGradeReviewMapper).updateAemGradeReview(captor.capture());
             assertEquals("2", captor.getValue().getApproveStatus());
             ArgumentCaptor<OaProcessInstance> inst = ArgumentCaptor.forClass(OaProcessInstance.class);
-            verify(oaProcessInstanceMapper).updateOaProcessInstance(inst.capture());
+            verify(oaWorkflowService).updateProcessInstance(inst.capture());
             assertEquals("2", inst.getValue().getProcessStatus());
             verify(sysTodoService).completeTodo(5L, 9L);
         }
@@ -505,7 +499,7 @@ class AemGradeReviewServiceImplTest
             when(aemGradeReviewMapper.updateAemGradeReview(any())).thenReturn(1);
             when(aemGradeRecordMapper.selectAemGradeRecordByGradeId(GRADE_ID)).thenReturn(record(2L));
             when(aemGradeReviewMapper.selectStudentUserId(STUDENT_ID)).thenReturn(55L);
-            when(oaProcessInstanceMapper.selectOaProcessInstanceList(any()))
+            when(oaWorkflowService.selectProcessInstanceList(any()))
                     .thenReturn(Collections.singletonList(processInstance()));
 
             service.approveReviewByFlow(REVIEW_ID, true, "同意");
@@ -528,7 +522,7 @@ class AemGradeReviewServiceImplTest
             review.setProcInstId(PROC_ID);
             when(aemGradeReviewMapper.selectAemGradeReviewByReviewId(REVIEW_ID)).thenReturn(review);
             when(aemGradeReviewMapper.updateAemGradeReview(any())).thenReturn(1);
-            when(oaProcessInstanceMapper.selectOaProcessInstanceList(any()))
+            when(oaWorkflowService.selectProcessInstanceList(any()))
                     .thenReturn(Collections.singletonList(processInstance()));
 
             service.approveReviewByFlow(REVIEW_ID, false, "不同意");
@@ -584,7 +578,7 @@ class AemGradeReviewServiceImplTest
             when(aemGradeReviewMapper.updateAemGradeReview(any())).thenReturn(1);
             org.mockito.Mockito.doThrow(new IllegalStateException("flow down"))
                     .when(oaWorkflowService).cancelProcessInstance(PROC_ID, "申请人撤销");
-            when(oaProcessInstanceMapper.selectOaProcessInstanceList(any()))
+            when(oaWorkflowService.selectProcessInstanceList(any()))
                     .thenReturn(Collections.singletonList(processInstance()));
 
             assertEquals(1, service.cancelByApplicant(REVIEW_ID, OPERATOR));
@@ -593,7 +587,7 @@ class AemGradeReviewServiceImplTest
             verify(aemGradeReviewMapper).updateAemGradeReview(captor.capture());
             assertEquals("3", captor.getValue().getApproveStatus());
             ArgumentCaptor<OaProcessInstance> inst = ArgumentCaptor.forClass(OaProcessInstance.class);
-            verify(oaProcessInstanceMapper).updateOaProcessInstance(inst.capture());
+            verify(oaWorkflowService).updateProcessInstance(inst.capture());
             assertEquals("3", inst.getValue().getProcessStatus());
         }
 

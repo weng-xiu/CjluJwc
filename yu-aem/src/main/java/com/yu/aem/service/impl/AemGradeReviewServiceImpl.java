@@ -21,10 +21,8 @@ import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.impl.SysMessageServiceImpl;
-import com.yu.system.service.impl.SysTodoServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 import org.springframework.context.ApplicationEventPublisher;
-import com.yu.system.service.impl.SysUserServiceImpl;
 import com.yu.aem.mapper.AemGradeReviewMapper;
 import com.yu.aem.domain.AemGradeReview;
 import com.yu.aem.domain.AemGradeRecord;
@@ -69,19 +67,16 @@ public class AemGradeReviewServiceImpl
     private OaWorkflowServiceImpl oaWorkflowService;
 
     @Autowired
-    private OaWorkflowServiceImpl oaWorkflowService;
+    private SystemCollaborationFacade sysMessageService;
 
     @Autowired
-    private SysMessageServiceImpl sysMessageService;
-
-    @Autowired
-    private SysTodoServiceImpl sysTodoService;
+    private SystemCollaborationFacade sysTodoService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;
 
     @Autowired
-    private SysUserServiceImpl sysUserService;
+    private SystemCollaborationFacade sysUserService;
 
     /** 课程负责人初审人兑底（可配置，默认 admin） */
     @Value("${aem.review.deptApprover:admin}")

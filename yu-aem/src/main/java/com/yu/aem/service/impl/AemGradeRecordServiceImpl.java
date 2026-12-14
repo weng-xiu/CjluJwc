@@ -22,7 +22,7 @@ import com.yu.aem.strategy.GpaStrategyFactory;
 import com.yu.aem.strategy.IGpaCalculationStrategy;
 import com.yu.common.utils.bean.FieldChange;
 import com.yu.common.utils.bean.FieldDiffUtils;
-import com.yu.system.service.impl.DataChangeAuditServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -58,7 +58,7 @@ public class AemGradeRecordServiceImpl
 
     /** K1 合规③：字段级数据变更留痕服务（成绩属重要数据，修改须可追溯旧值/新值/操作人） */
     @Autowired
-    private DataChangeAuditServiceImpl dataChangeAuditService;
+    private SystemCollaborationFacade dataChangeAuditService;
 
     /** 成绩记录需留痕的业务字段（成绩/绩点/等级/通过/状态等，排除主键与审计列） */
     private static final Set<String> GRADE_TRACKED_FIELDS = new HashSet<>(Arrays.asList(

@@ -13,7 +13,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.sam.domain.SamWarning;
-import com.yu.sam.service.impl.SamWarningServiceImpl;
+import com.yu.sam.facade.SamPortalFacade;
 
 /**
  * 学业预警门户Controller（学生查看本人预警）
@@ -26,7 +26,7 @@ import com.yu.sam.service.impl.SamWarningServiceImpl;
 public class PortalWarningController extends BaseController
 {
     @Autowired
-    private SamWarningServiceImpl samWarningService;
+    private SamPortalFacade samWarningService;
 
     /** 学生端：查询本人学业预警（强制绑定当前登录用户，防越权） */
     @PreAuthorize("@ss.hasPermi('portal:warning:list') and @ss.hasAnyRoles('admin,student')")

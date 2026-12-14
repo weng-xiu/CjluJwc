@@ -38,7 +38,7 @@ import com.yu.sam.mapper.SamWarningDataMapper;
 import com.yu.sam.service.impl.SamCertificateServiceImpl;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.notify.MessagePushedEvent;
-import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 证书补办申请服务单元测试（G5 覆盖率爬坡 · V6.52）。
@@ -68,7 +68,7 @@ class SamCertReissueApplyServiceImplTest {
     private SamCertificateServiceImpl samCertificateService;
 
     @Mock
-    private SysMessageServiceImpl sysMessageService;
+    private SystemCollaborationFacade sysMessageService;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;

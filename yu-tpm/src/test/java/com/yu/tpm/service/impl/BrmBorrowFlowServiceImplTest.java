@@ -45,13 +45,9 @@ import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
 import com.yu.oa.domain.OaProcessInstance;
-import com.yu.oa.mapper.OaProcessInstanceMapper;
 import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.impl.SysDeptServiceImpl;
-import com.yu.system.service.impl.SysMessageServiceImpl;
-import com.yu.system.service.impl.SysTodoServiceImpl;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 教室借用审批流程服务单元测试（G5 覆盖率爬坡 · V6.61）。
@@ -73,22 +69,19 @@ class BrmBorrowFlowServiceImplTest {
     private OaWorkflowServiceImpl oaWorkflowService;
 
     @Mock
-    private OaProcessInstanceMapper oaProcessInstanceMapper;
+    private SystemCollaborationFacade sysMessageService;
 
     @Mock
-    private SysMessageServiceImpl sysMessageService;
-
-    @Mock
-    private SysTodoServiceImpl sysTodoService;
+    private SystemCollaborationFacade sysTodoService;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;
 
     @Mock
-    private SysUserServiceImpl sysUserService;
+    private SystemCollaborationFacade sysUserService;
 
     @Mock
-    private SysDeptServiceImpl sysDeptService;
+    private SystemCollaborationFacade sysDeptService;
 
     @Mock
     private ProcessInstance processInstance;
@@ -112,8 +105,8 @@ class BrmBorrowFlowServiceImplTest {
         when(oaWorkflowService.startProcessInstance(anyString(), anyString(), any())).thenReturn(processInstance);
         when(brmClassroomBorrowService.updateBrmClassroomBorrow(any())).thenReturn(1);
         when(brmClassroomBorrowService.checkConflict(any(), any(), any(), any(), any())).thenReturn(Collections.emptyList());
-        when(oaProcessInstanceMapper.insertOaProcessInstance(any())).thenReturn(1);
-        when(oaProcessInstanceMapper.selectOaProcessInstanceList(any())).thenReturn(Collections.emptyList());
+        when(oaWorkflowService.insertProcessInstance(any())).thenReturn(1);
+        when(oaWorkflowService.selectProcessInstanceList(any())).thenReturn(Collections.emptyList());
         when(sysTodoService.selectTodoList(any())).thenReturn(Collections.emptyList());
         when(sysUserService.selectUserByUserName("admin")).thenReturn(admin);
         when(sysUserService.selectUserByUserName("leader01")).thenReturn(user(2L, "leader01"));
@@ -207,7 +200,7 @@ class BrmBorrowFlowServiceImplTest {
         assertEquals("aa01", variables.getValue().get("aaApprover"));
 
         ArgumentCaptor<OaProcessInstance> instanceCaptor = ArgumentCaptor.forClass(OaProcessInstance.class);
-        verify(oaProcessInstanceMapper).insertOaProcessInstance(instanceCaptor.capture());
+        verify(oaWorkflowService).insertProcessInstance(instanceCaptor.capture());
         assertEquals(PROC_INST_ID, instanceCaptor.getValue().getProcInstId());
         assertEquals(Long.valueOf(1L), instanceCaptor.getValue().getStarterId());
         assertNotNull(instanceCaptor.getValue().getStartTime());
@@ -298,7 +291,7 @@ class BrmBorrowFlowServiceImplTest {
         when(brmClassroomBorrowService.selectBrmClassroomBorrowByBorrowId(BORROW_ID)).thenReturn(rejected);
         when(oaWorkflowService.getProcessInstanceDetail(PROC_INST_ID))
                 .thenReturn(detailWithTask("task-1", null, false));
-        when(oaProcessInstanceMapper.selectOaProcessInstanceList(any()))
+        when(oaWorkflowService.selectProcessInstanceList(any()))
                 .thenReturn(Collections.singletonList(instance(PROC_INST_ID)));
         SysTodo matched = new SysTodo();
         matched.setTodoId(5L);
@@ -313,7 +306,7 @@ class BrmBorrowFlowServiceImplTest {
         assertEquals("3", captor.getValue().getApproveStatus());
 
         ArgumentCaptor<OaProcessInstance> insCaptor = ArgumentCaptor.forClass(OaProcessInstance.class);
-        verify(oaProcessInstanceMapper).updateOaProcessInstance(insCaptor.capture());
+        verify(oaWorkflowService).updateProcessInstance(insCaptor.capture());
         assertEquals("2", insCaptor.getValue().getProcessStatus());
         verify(sysTodoService).completeTodo(5L, 9L);
         verify(eventPublisher).publishEvent(any(Object.class));
@@ -357,7 +350,7 @@ class BrmBorrowFlowServiceImplTest {
         when(brmClassroomBorrowService.selectBrmClassroomBorrowByBorrowId(BORROW_ID)).thenReturn(approved);
         when(oaWorkflowService.getProcessInstanceDetail(PROC_INST_ID))
                 .thenReturn(detailWithTask("task-2", "aa01", false));
-        when(oaProcessInstanceMapper.selectOaProcessInstanceList(any()))
+        when(oaWorkflowService.selectProcessInstanceList(any()))
                 .thenReturn(Collections.singletonList(instance(PROC_INST_ID)));
 
         service.aaApprove(BORROW_ID, true, "同意");
@@ -368,7 +361,7 @@ class BrmBorrowFlowServiceImplTest {
         assertEquals("admin", captor.getValue().getAaApproveBy());
 
         ArgumentCaptor<OaProcessInstance> insCaptor = ArgumentCaptor.forClass(OaProcessInstance.class);
-        verify(oaProcessInstanceMapper).updateOaProcessInstance(insCaptor.capture());
+        verify(oaWorkflowService).updateProcessInstance(insCaptor.capture());
         assertEquals("1", insCaptor.getValue().getProcessStatus());
         verify(eventPublisher).publishEvent(any(Object.class));
     }
@@ -406,7 +399,7 @@ class BrmBorrowFlowServiceImplTest {
     @DisplayName("撤销：取消流程实例、置为已撤销并办结待办")
     void cancelSuccess() {
         when(brmClassroomBorrowService.selectBrmClassroomBorrowByBorrowId(BORROW_ID)).thenReturn(borrow("1", PROC_INST_ID));
-        when(oaProcessInstanceMapper.selectOaProcessInstanceList(any()))
+        when(oaWorkflowService.selectProcessInstanceList(any()))
                 .thenReturn(Collections.singletonList(instance(PROC_INST_ID)));
 
         service.cancel(BORROW_ID);
@@ -417,7 +410,7 @@ class BrmBorrowFlowServiceImplTest {
         assertEquals("4", captor.getValue().getApproveStatus());
 
         ArgumentCaptor<OaProcessInstance> insCaptor = ArgumentCaptor.forClass(OaProcessInstance.class);
-        verify(oaProcessInstanceMapper).updateOaProcessInstance(insCaptor.capture());
+        verify(oaWorkflowService).updateProcessInstance(insCaptor.capture());
         assertEquals("3", insCaptor.getValue().getProcessStatus());
     }
 
@@ -504,11 +497,11 @@ class BrmBorrowFlowServiceImplTest {
         when(brmClassroomBorrowService.selectBrmClassroomBorrowByBorrowId(BORROW_ID)).thenReturn(rejected);
         when(oaWorkflowService.getProcessInstanceDetail(PROC_INST_ID))
                 .thenReturn(detailWithTask("task-1", "leader01", false));
-        when(oaProcessInstanceMapper.selectOaProcessInstanceList(any())).thenReturn(Collections.emptyList());
+        when(oaWorkflowService.selectProcessInstanceList(any())).thenReturn(Collections.emptyList());
 
         service.deptApprove(BORROW_ID, false, null);
 
-        verify(oaProcessInstanceMapper, never()).updateOaProcessInstance(any());
+        verify(oaWorkflowService, never()).updateProcessInstance(any());
     }
 
     @Test

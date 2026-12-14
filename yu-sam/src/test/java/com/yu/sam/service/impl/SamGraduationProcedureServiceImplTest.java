@@ -42,7 +42,7 @@ import com.yu.sam.mapper.SamProcedureItemMapper;
 import com.yu.sam.mapper.SamProcedureStepMapper;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.notify.MessagePushedEvent;
-import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 毕业离校手续服务单元测试（G5 覆盖率爬坡 · V6.51）。
@@ -68,7 +68,7 @@ class SamGraduationProcedureServiceImplTest {
     private SamProcedureItemMapper samProcedureItemMapper;
 
     @Mock
-    private SysMessageServiceImpl sysMessageService;
+    private SystemCollaborationFacade sysMessageService;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;

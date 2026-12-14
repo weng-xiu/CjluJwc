@@ -17,7 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.yu.system.domain.SysMessage;
-import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 import com.yu.system.notify.MessagePushedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import com.yu.sam.mapper.SamGraduationProcedureMapper;
@@ -59,7 +59,7 @@ public class SamGraduationProcedureServiceImpl
     private SamProcedureItemMapper samProcedureItemMapper;
 
     @Autowired
-    private SysMessageServiceImpl sysMessageService;
+    private SystemCollaborationFacade sysMessageService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;

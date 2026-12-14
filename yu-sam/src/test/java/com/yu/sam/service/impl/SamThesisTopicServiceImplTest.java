@@ -28,7 +28,7 @@ import com.yu.common.exception.ServiceException;
 import com.yu.sam.domain.SamThesisTopic;
 import com.yu.sam.mapper.SamThesisMapper;
 import com.yu.sam.mapper.SamThesisTopicMapper;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 毕业论文选题库服务单元测试（G5 覆盖率爬坡 · V6.56）。
@@ -49,7 +49,7 @@ class SamThesisTopicServiceImplTest {
     private SamThesisMapper samThesisMapper;
 
     @Mock
-    private SysUserServiceImpl sysUserService;
+    private SystemCollaborationFacade sysUserService;
 
     @InjectMocks
     private SamThesisTopicServiceImpl service;

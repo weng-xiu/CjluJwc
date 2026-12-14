@@ -17,7 +17,7 @@ import com.yu.sam.mapper.SamCertificateMapper;
 import com.yu.sam.mapper.SamCertReissueApplyMapper;
 import com.yu.sam.mapper.SamWarningDataMapper;
 import com.yu.system.domain.SysMessage;
-import com.yu.system.service.impl.SysMessageServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 import com.yu.system.notify.MessagePushedEvent;
 import org.springframework.context.ApplicationEventPublisher;
 
@@ -47,7 +47,7 @@ public class SamCertReissueApplyServiceImpl
     private com.yu.sam.service.impl.SamCertificateServiceImpl samCertificateService;
 
     @Autowired
-    private SysMessageServiceImpl sysMessageService;
+    private SystemCollaborationFacade sysMessageService;
 
     @Autowired
     private ApplicationEventPublisher eventPublisher;

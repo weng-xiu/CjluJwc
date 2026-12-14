@@ -31,13 +31,13 @@ import com.yu.aem.service.impl.AemGradeWeightServiceImpl;
 import com.yu.aem.strategy.GpaStrategyFactory;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.bean.FieldChange;
-import com.yu.system.service.impl.DataChangeAuditServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 成绩修改字段级留痕服务层测试（V4.0 §6.2 K1 合规③）。
  *
  * <p>校验 updateAemGradeRecord 在修改成功后，以「库中旧值 vs 提交新值」比对产出差异，
- * 并调用 {@link DataChangeAuditServiceImpl#recordDiff} 写入流水；无实际差异时不留痕。
+ * 并调用 {@link SystemCollaborationFacade#recordDiff} 写入流水；无实际差异时不留痕。
  * 覆盖验收口径「任一成绩变更可查旧值新值与操作人」的服务侧契约。</p>
  */
 @ExtendWith(MockitoExtension.class)
@@ -55,7 +55,7 @@ class AemGradeRecordAuditTest {
     @Mock
     private AemGradeWeightServiceImpl aemGradeWeightService;
     @Mock
-    private DataChangeAuditServiceImpl dataChangeAuditService;
+    private SystemCollaborationFacade dataChangeAuditService;
 
     @InjectMocks
     private AemGradeRecordServiceImpl service;

@@ -13,8 +13,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysTodo;
-import com.yu.system.service.impl.SysMessageServiceImpl;
-import com.yu.system.service.impl.SysTodoServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 门户消息与待办Controller（P5：移动端办事的消息/待办入口）
@@ -31,10 +30,10 @@ import com.yu.system.service.impl.SysTodoServiceImpl;
 public class PortalMsgController extends BaseController
 {
     @Autowired
-    private SysMessageServiceImpl sysMessageService;
+    private SystemCollaborationFacade sysMessageService;
 
     @Autowired
-    private SysTodoServiceImpl sysTodoService;
+    private SystemCollaborationFacade sysTodoService;
 
     /** 我的消息列表（可按已读状态过滤） */
     @GetMapping("/list")

@@ -32,8 +32,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.aem.domain.AemGradeRecord;
-import com.yu.aem.service.impl.AemGradeRecordServiceImpl;
-import com.yu.aem.service.impl.AemGradeStatisticsServiceImpl;
+import com.yu.aem.facade.AemPortalFacade;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 
@@ -49,10 +48,10 @@ import com.yu.common.core.domain.model.LoginUser;
 class PortalGradeControllerMockMvcTest {
 
     @Mock
-    private AemGradeRecordServiceImpl aemGradeRecordService;
+    private AemPortalFacade aemGradeRecordService;
 
     @Mock
-    private AemGradeStatisticsServiceImpl aemGradeStatisticsService;
+    private AemPortalFacade aemGradeStatisticsService;
 
     @InjectMocks
     private PortalGradeController controller;

@@ -30,7 +30,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.sam.domain.SamWarning;
-import com.yu.sam.service.impl.SamWarningServiceImpl;
+import com.yu.sam.facade.SamPortalFacade;
 
 /**
  * 门户学业预警接口层测试（Q1 第六批：MockMvc standalone）。
@@ -44,7 +44,7 @@ import com.yu.sam.service.impl.SamWarningServiceImpl;
 class PortalWarningControllerMockMvcTest {
 
     @Mock
-    private SamWarningServiceImpl samWarningService;
+    private SamPortalFacade samWarningService;
 
     @InjectMocks
     private PortalWarningController controller;

@@ -7,7 +7,7 @@ import com.yu.sam.domain.SamThesis;
 import com.yu.sam.mapper.SamStudentMapper;
 import com.yu.sam.mapper.SamThesisMapper;
 import com.yu.sam.service.impl.SamThesisServiceImpl;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 论文环节状态与等级换算（A-9：从 {@link SamThesisServiceImpl} 拆出的纯状态逻辑）。
@@ -72,7 +72,7 @@ final class SamThesisStageSupport
     }
 
     /** 论文所属学生的登录名（优先 user_id 关联，兼底学号即账号） */
-    static String studentLoginName(SamStudentMapper studentMapper, SysUserServiceImpl sysUserService, SamThesis thesis)
+    static String studentLoginName(SamStudentMapper studentMapper, SystemCollaborationFacade sysUserService, SamThesis thesis)
     {
         SamStudent student = thesis.getStudentId() == null ? null
                 : studentMapper.selectSamStudentByStudentId(thesis.getStudentId());

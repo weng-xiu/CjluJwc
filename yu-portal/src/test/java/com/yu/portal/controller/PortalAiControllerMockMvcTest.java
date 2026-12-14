@@ -32,9 +32,7 @@ import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.office.OfficeTask;
 import com.yu.portal.service.impl.PortalAiServiceImpl;
-import com.yu.system.service.impl.AiChatTaskServiceImpl;
-import com.yu.system.service.impl.AiLlmClientImpl;
-import com.yu.system.service.impl.SysAiChatServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 门户 AI 服务接口层测试（Q1 第四批：MockMvc standalone）。
@@ -48,13 +46,13 @@ import com.yu.system.service.impl.SysAiChatServiceImpl;
 class PortalAiControllerMockMvcTest {
 
     @Mock
-    private SysAiChatServiceImpl sysAiChatService;
+    private SystemCollaborationFacade sysAiChatService;
 
     @Mock
-    private AiChatTaskServiceImpl aiChatTaskService;
+    private SystemCollaborationFacade aiChatTaskService;
 
     @Mock
-    private AiLlmClientImpl aiLlmClient;
+    private SystemCollaborationFacade aiLlmClient;
 
     @Mock
     private PortalAiServiceImpl portalAiService;

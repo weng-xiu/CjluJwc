@@ -15,8 +15,8 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamCertificate;
-import com.yu.sam.service.impl.SamCertificateServiceImpl;
-import com.yu.system.service.impl.SysPrintServiceImpl;
+import com.yu.sam.facade.SamPortalFacade;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 门户端打印与电子凭证控制器（P4）
@@ -35,10 +35,10 @@ public class PortalCredentialController extends BaseController
     private static final List<String> SELF_TYPES = Arrays.asList("GRADE", "SCHEDULE", "CERTIFICATE", "EXAM_TICKET", "INVIGILATION");
 
     @Autowired
-    private SysPrintServiceImpl sysPrintService;
+    private SystemCollaborationFacade sysPrintService;
 
     @Autowired
-    private SamCertificateServiceImpl samCertificateService;
+    private SamPortalFacade samCertificateService;
 
     /** 我的证书列表（按登录学生过滤，供选择打印） */
     @PreAuthorize("@ss.hasPermi('portal:credential:list') and @ss.hasAnyRoles('admin,student')")

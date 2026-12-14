@@ -37,9 +37,9 @@ import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
 import com.yu.sam.domain.SamCertificate;
-import com.yu.sam.service.impl.SamCertificateServiceImpl;
+import com.yu.sam.facade.SamPortalFacade;
 import com.yu.system.domain.SysPrintRecord;
-import com.yu.system.service.impl.SysPrintServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 门户打印与电子凭证接口层测试（Q1 第四批：MockMvc standalone）。
@@ -53,10 +53,10 @@ import com.yu.system.service.impl.SysPrintServiceImpl;
 class PortalCredentialControllerMockMvcTest {
 
     @Mock
-    private SysPrintServiceImpl sysPrintService;
+    private SystemCollaborationFacade sysPrintService;
 
     @Mock
-    private SamCertificateServiceImpl samCertificateService;
+    private SamPortalFacade samCertificateService;
 
     @InjectMocks
     private PortalCredentialController controller;

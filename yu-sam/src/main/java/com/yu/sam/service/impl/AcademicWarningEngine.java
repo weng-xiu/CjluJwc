@@ -18,7 +18,7 @@ import com.yu.sam.service.impl.SamWarningAssistServiceImpl;
 import com.yu.sam.service.impl.SamWarningRuleConfigServiceImpl;
 import com.yu.sam.service.impl.SamWarningServiceImpl;
 import com.yu.common.monitor.BizMetrics;
-import com.yu.system.service.impl.SysNotifyServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 学业预警生成引擎
@@ -49,7 +49,7 @@ public class AcademicWarningEngine
 
     /** S6：预警生成后多渠道通知（站内信+邮件+短信，复用统一通知服务） */
     @Autowired
-    private SysNotifyServiceImpl sysNotifyService;
+    private SystemCollaborationFacade sysNotifyService;
 
     /** Q3 可观测性：预警触发业务埋点（按类型/级别计数） */
     @Autowired

@@ -40,7 +40,7 @@ import com.yu.sam.mapper.SamWarningMapper;
 import com.yu.sam.service.impl.SamWarningAssistServiceImpl;
 import com.yu.sam.service.impl.SamWarningRuleConfigServiceImpl;
 import com.yu.sam.service.impl.SamWarningServiceImpl;
-import com.yu.system.service.impl.SysNotifyServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 学业预警生成引擎单元测试（G5 覆盖率爬坡 · V6.50）。
@@ -68,7 +68,7 @@ class AcademicWarningEngineTest {
     private SamWarningMapper samWarningMapper;
 
     @Mock
-    private SysNotifyServiceImpl sysNotifyService;
+    private SystemCollaborationFacade sysNotifyService;
 
     @Mock
     private BizMetrics bizMetrics;

@@ -11,7 +11,7 @@ import com.yu.oa.workflow.service.impl.OaWorkflowServiceImpl;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.mapper.SamLinkageMapper;
 import com.yu.sam.workflow.StatusChangeApprovalHandler;
-import com.yu.system.service.impl.SysDeptServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 学籍异动流程判定与联动执行（A-9：从 {@link SamStatusChangeServiceImpl} 拆出）。
@@ -24,7 +24,7 @@ final class SamStatusChangeFlowSupport
     {
     }
 
-    static String resolveDeptApprover(SysDeptServiceImpl sysDeptService, SamStudent student, String starter)
+    static String resolveDeptApprover(SystemCollaborationFacade sysDeptService, SamStudent student, String starter)
     {
         if (student != null && student.getDeptId() != null)
         {

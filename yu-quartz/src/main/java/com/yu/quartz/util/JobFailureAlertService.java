@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.quartz.domain.SysJob;
 import com.yu.system.domain.SysNotice;
-import com.yu.system.service.impl.SysNoticeServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 定时任务失败告警服务
@@ -31,7 +31,7 @@ public class JobFailureAlertService
     private static final int ERROR_MAX_LENGTH = 1000;
 
     @Autowired
-    private SysNoticeServiceImpl noticeService;
+    private SystemCollaborationFacade noticeService;
 
     /**
      * 发送任务失败告警通知

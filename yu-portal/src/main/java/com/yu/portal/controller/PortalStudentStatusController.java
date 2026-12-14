@@ -23,8 +23,7 @@ import com.yu.common.utils.security.SecurityUtils;
 import com.yu.sam.domain.SamStatusChange;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.domain.dto.StudentStatusApplyRequest;
-import com.yu.sam.service.impl.SamStatusChangeServiceImpl;
-import com.yu.sam.service.impl.SamStudentServiceImpl;
+import com.yu.sam.facade.SamPortalFacade;
 
 /**
  * 学生学籍门户Controller（P6：申请—审批—进度查询—结果通知闭环）
@@ -42,10 +41,10 @@ public class PortalStudentStatusController extends BaseController
     private static final List<String> PORTAL_CHANGE_TYPES = Arrays.asList("0", "1", "3");
 
     @Autowired
-    private SamStudentServiceImpl samStudentService;
+    private SamPortalFacade samStudentService;
 
     @Autowired
-    private SamStatusChangeServiceImpl samStatusChangeService;
+    private SamPortalFacade samStatusChangeService;
 
     /** 学生端：学籍信息查询（强制本人，附院系/专业/班级名称） */
     @PreAuthorize("@ss.hasPermi('portal:status:list') and @ss.hasAnyRoles('admin,student')")

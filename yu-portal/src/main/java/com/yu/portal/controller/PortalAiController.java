@@ -17,9 +17,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.portal.service.impl.PortalAiServiceImpl;
 import com.yu.system.ai.AiChatTaskRequest;
-import com.yu.system.service.impl.AiChatTaskServiceImpl;
-import com.yu.system.service.impl.AiLlmClientImpl;
-import com.yu.system.service.impl.SysAiChatServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 门户 AI 服务Controller（Phase34 AI应用试点）
@@ -36,13 +34,13 @@ import com.yu.system.service.impl.SysAiChatServiceImpl;
 public class PortalAiController extends BaseController
 {
     @Autowired
-    private SysAiChatServiceImpl sysAiChatService;
+    private SystemCollaborationFacade sysAiChatService;
 
     @Autowired
-    private AiChatTaskServiceImpl aiChatTaskService;
+    private SystemCollaborationFacade aiChatTaskService;
 
     @Autowired
-    private AiLlmClientImpl aiLlmClient;
+    private SystemCollaborationFacade aiLlmClient;
 
     @Autowired
     private PortalAiServiceImpl portalAiService;

@@ -9,8 +9,7 @@ import com.yu.common.utils.text.StringUtils;
 import com.yu.portal.mapper.PortalAiMapper;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.TpmSelectionRound;
-import com.yu.tpm.service.impl.TpmSelectionEnrollmentServiceImpl;
-import com.yu.tpm.service.impl.TpmSelectionRoundServiceImpl;
+import com.yu.tpm.facade.TpmPortalFacade;
 
 /**
  * 门户 AI 学业画像：六维评分与短板建议（A-9：从 {@link PortalAiServiceImpl} 拆出）。
@@ -25,8 +24,8 @@ final class PortalAiProfileSupport
     {
     }
 
-    static Map<String, Object> buildPortrait(PortalAiMapper portalAiMapper, TpmSelectionRoundServiceImpl roundService,
-            TpmSelectionEnrollmentServiceImpl enrollmentService, Long studentId)
+    static Map<String, Object> buildPortrait(PortalAiMapper portalAiMapper, TpmPortalFacade roundService,
+            TpmPortalFacade enrollmentService, Long studentId)
     {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("studentId", studentId);
@@ -94,7 +93,7 @@ final class PortalAiProfileSupport
      * 六维画像：成绩水平、学分达成、结构均衡、学习进度、学业风险、修读积极性
      */
     private static List<Map<String, Object>> buildDims(PortalAiMapper portalAiMapper,
-            TpmSelectionRoundServiceImpl roundService, TpmSelectionEnrollmentServiceImpl enrollmentService,
+            TpmPortalFacade roundService, TpmPortalFacade enrollmentService,
             Map<String, Object> profile, Map<String, Object> plan, Map<String, Object> summary,
             Map<String, Object> peer, List<Map<String, Object>> modules, Long studentId)
     {

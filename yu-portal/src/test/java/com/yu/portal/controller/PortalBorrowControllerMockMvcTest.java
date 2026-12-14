@@ -40,7 +40,7 @@ import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
-import com.yu.tpm.service.impl.BrmBorrowFlowServiceImpl;
+import com.yu.tpm.facade.TpmPortalFacade;
 
 /**
  * 门户教室借用接口层测试（Q1 第十七批：MockMvc standalone）。
@@ -58,7 +58,7 @@ class PortalBorrowControllerMockMvcTest {
     private BrmCollaborationFacade brmClassroomBorrowService;
 
     @Mock
-    private BrmBorrowFlowServiceImpl brmBorrowFlowService;
+    private TpmPortalFacade brmBorrowFlowService;
 
     @Mock
     private BrmCollaborationFacade brmClassroomService;

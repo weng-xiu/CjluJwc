@@ -10,7 +10,7 @@ import com.yu.common.utils.date.DateUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.bean.FieldChange;
 import com.yu.common.utils.bean.FieldDiffUtils;
-import com.yu.system.service.impl.DataChangeAuditServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -47,7 +47,7 @@ public class SamStudentServiceImpl
 
     /** K1 合规③：字段级数据变更留痕服务（学籍含身份证等个人敏感信息，修改须可追溯旧值/新值/操作人） */
     @Autowired
-    private DataChangeAuditServiceImpl dataChangeAuditService;
+    private SystemCollaborationFacade dataChangeAuditService;
 
     /** 学籍留痕跟踪字段：仅比对这些业务列，忽略关联展示字段与技术字段 */
     private static final Set<String> STUDENT_TRACKED_FIELDS = new HashSet<>(Arrays.asList(

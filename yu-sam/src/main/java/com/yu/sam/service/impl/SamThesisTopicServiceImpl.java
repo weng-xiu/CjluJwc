@@ -13,7 +13,7 @@ import com.yu.common.utils.text.StringUtils;
 import com.yu.sam.domain.SamThesisTopic;
 import com.yu.sam.mapper.SamThesisMapper;
 import com.yu.sam.mapper.SamThesisTopicMapper;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 /**
  * 毕业论文选题库Service实现
@@ -33,7 +33,7 @@ public class SamThesisTopicServiceImpl
     private SamThesisMapper samThesisMapper;
 
     @Autowired
-    private SysUserServiceImpl sysUserService;
+    private SystemCollaborationFacade sysUserService;
 
     public SamThesisTopic selectSamThesisTopicByTopicId(Long topicId)
     {

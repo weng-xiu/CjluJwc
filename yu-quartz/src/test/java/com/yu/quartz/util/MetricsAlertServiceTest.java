@@ -13,8 +13,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import com.yu.system.domain.SysNotice;
-import com.yu.system.service.impl.SysConfigServiceImpl;
-import com.yu.system.service.impl.SysNoticeServiceImpl;
+import com.yu.system.facade.SystemCollaborationFacade;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Timer;
@@ -32,7 +31,7 @@ import static org.mockito.Mockito.when;
  * MetricsAlertService 单元测试（V5.0 §7.4 P2 残项：抽签耗时 / 超卖尝试告警）。
  * <p>
  * 用 SimpleMeterRegistry 直接装配业务埋点指标（yu.biz.duration{event=lottery}、
- * yu.selection.oversell），mock SysConfigServiceImpl 提供阈值、SysNoticeServiceImpl 捕获告警写入，
+ * yu.selection.oversell），mock SystemCollaborationFacade 提供阈值、SystemCollaborationFacade 捕获告警写入，
  * 覆盖：达阈值告警、未达阈值不告警、冷却去重、超卖本轮窗口增量与累计基线推进。
  * 其余检查（堆/HTTP）在空注册表下自然返回 0，不影响断言。
  */
@@ -40,8 +39,8 @@ import static org.mockito.Mockito.when;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class MetricsAlertServiceTest
 {
-    @Mock private SysConfigServiceImpl configService;
-    @Mock private SysNoticeServiceImpl noticeService;
+    @Mock private SystemCollaborationFacade configService;
+    @Mock private SystemCollaborationFacade noticeService;
 
     private SimpleMeterRegistry registry;
     private MetricsAlertService service;
