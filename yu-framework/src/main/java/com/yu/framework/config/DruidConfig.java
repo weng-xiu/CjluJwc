@@ -53,12 +53,28 @@ public class DruidConfig
         return druidProperties.dataSource(dataSource);
     }
 
+    /**
+     * 后台批处理连接池（A-2 运行期隔离）。
+     *
+     * <p>定时任务、导出、AI 与 Flowable 异步作业在独立线程池中执行，本数据源为这些线程
+     * 提供独立连接池，避免长任务把 Web 请求的连接占满。池大小由
+     * {@code spring.datasource.druid.batch.*} 覆盖（默认 2/2/8），连接参数与主库一致。</p>
+     */
+    @Bean
+    @ConfigurationProperties("spring.datasource.druid.batch")
+    public DataSource batchDataSource(DruidProperties druidProperties)
+    {
+        DruidDataSource dataSource = DruidDataSourceBuilder.create().build();
+        return druidProperties.dataSource(dataSource);
+    }
+
     @Bean(name = "dynamicDataSource")
     @Primary
-    public DynamicDataSource dataSource(DataSource masterDataSource)
+    public DynamicDataSource dataSource(DataSource masterDataSource, DataSource batchDataSource)
     {
         Map<Object, Object> targetDataSources = new HashMap<>();
         targetDataSources.put(DataSourceType.MASTER.name(), masterDataSource);
+        targetDataSources.put(DataSourceType.BATCH.name(), batchDataSource);
         setDataSource(targetDataSources, DataSourceType.SLAVE.name(), "slaveDataSource");
         return new DynamicDataSource(masterDataSource, targetDataSources);
     }

@@ -67,7 +67,9 @@ public class DistributedLock
     private RedisConnectionFactory connectionFactory;
 
     /** 看门狗调度器：只做 PEXPIRE，无业务逻辑，独立守护线程，避免与业务线程池互相拖累 */
+    // runtime-isolation-ok: 看门狗必须独占单线程守护线程，不能与业务池共享
     private final ScheduledExecutorService watchdog = Executors.newSingleThreadScheduledExecutor(r -> {
+        // runtime-isolation-ok: 线程工厂显式命名守护线程，属于看门狗自身隔离的一部分
         Thread t = new Thread(r, "lock-watchdog");
         t.setDaemon(true);
         return t;

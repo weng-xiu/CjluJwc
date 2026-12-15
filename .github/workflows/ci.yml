@@ -234,6 +234,11 @@ jobs:
       - name: Check empty catch blocks
         run: node bin/empty-catch-scan.js
 
+      # A-2 运行期隔离：定时任务/导出/AI 必须各有有界线程池，后台任务走独立连接池，
+      # Quartz 使用自有线程池；裸线程与默认 Executors 会绕过隔离，直接红。
+      - name: Check runtime isolation baseline
+        run: node bin/runtime-isolation-scan.js
+
       # V5.34 S-11：接口授权棘轮门禁。SecurityConfig 的 anyRequest().authenticated() 只挡住
       # 未登录，挡不住「登录即可调」——一个没 @PreAuthorize 的写接口，任何已登录学生都能打。
       # 存量 26 个已人工确认并落在 db/authz-baseline.json（自服务/模板下载/代码内 checkApprover），

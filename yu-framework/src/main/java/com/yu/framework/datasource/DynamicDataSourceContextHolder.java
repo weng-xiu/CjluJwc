@@ -23,7 +23,8 @@ public class DynamicDataSourceContextHolder
      */
     public static void setDataSourceType(String dsType)
     {
-        log.info("切换到{}数据源", dsType);
+        // A-2：后台任务按任务粒度切换连接池，info 级会把日志刷满，降为 debug
+        log.debug("切换到{}数据源", dsType);
         CONTEXT_HOLDER.set(dsType);
     }
 

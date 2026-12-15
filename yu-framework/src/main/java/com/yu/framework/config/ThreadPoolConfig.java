@@ -15,7 +15,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.task.TaskDecorator;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import com.yu.common.enums.DataSourceType;
 import com.yu.common.utils.log.MdcUtils;
+import com.yu.framework.datasource.DynamicDataSourceContextHolder;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 
@@ -74,7 +76,7 @@ public class ThreadPoolConfig
     @Bean(name = "lotteryTaskExecutor")
     public ThreadPoolTaskExecutor lotteryTaskExecutor()
     {
-        return boundedExecutor("lottery", 1, 2, 8, Overflow.ABORT);
+        return boundedExecutor("lottery", 1, 2, 8, Overflow.ABORT, true);
     }
 
     /**
@@ -86,7 +88,7 @@ public class ThreadPoolConfig
     @Bean(name = "exportTaskExecutor")
     public ThreadPoolTaskExecutor exportTaskExecutor()
     {
-        return boundedExecutor("export", 2, 4, 32, Overflow.ABORT);
+        return boundedExecutor("export", 2, 4, 32, Overflow.ABORT, true);
     }
 
     /**
@@ -98,7 +100,7 @@ public class ThreadPoolConfig
     @Bean(name = "aiTaskExecutor")
     public ThreadPoolTaskExecutor aiTaskExecutor()
     {
-        return boundedExecutor("ai", 4, 8, 64, Overflow.ABORT);
+        return boundedExecutor("ai", 4, 8, 64, Overflow.ABORT, true);
     }
 
     /**
@@ -110,7 +112,7 @@ public class ThreadPoolConfig
     @Bean(name = "asyncLogExecutor")
     public ThreadPoolTaskExecutor asyncLogExecutor()
     {
-        return boundedExecutor("async-log", 4, 8, 512, Overflow.BACKPRESSURE);
+        return boundedExecutor("async-log", 4, 8, 512, Overflow.BACKPRESSURE, false);
     }
 
     /**
@@ -131,7 +133,7 @@ public class ThreadPoolConfig
     @Primary
     public ThreadPoolTaskExecutor applicationTaskExecutor()
     {
-        return boundedExecutor("application", 8, 16, 512, Overflow.BACKPRESSURE);
+        return boundedExecutor("application", 8, 16, 512, Overflow.BACKPRESSURE, true);
     }
 
     /** 某池累计拒绝次数（0 表示自启动以来从未拒绝）。 */
@@ -149,8 +151,10 @@ public class ThreadPoolConfig
      * @param max      最大线程数
      * @param queue    队列容量（必须 > 0：队列无穷等于没限流）
      * @param overflow 队满时的取舍
+     * @param batchDataSource 是否在任务线程内切到后台批处理连接池（A-2 运行期隔离）
      */
-    private ThreadPoolTaskExecutor boundedExecutor(String poolName, int core, int max, int queue, Overflow overflow)
+    private ThreadPoolTaskExecutor boundedExecutor(String poolName, int core, int max, int queue, Overflow overflow,
+            boolean batchDataSource)
     {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(core);
@@ -159,7 +163,7 @@ public class ThreadPoolConfig
         executor.setKeepAliveSeconds(KEEP_ALIVE_SECONDS);
         executor.setThreadNamePrefix(poolName + "-");
         // V4.0 A5：异步任务携带提交线程的 traceId，否则选课/报盘这类异步链路在日志里断开
-        executor.setTaskDecorator(new MdcTaskDecorator(poolName));
+        executor.setTaskDecorator(new MdcTaskDecorator(poolName, batchDataSource));
         // 停机时把在途任务做完，避免"日志写一半、任务状态停在执行中"
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAwaitTerminationSeconds(AWAIT_TERMINATION_SECONDS);
@@ -280,9 +284,12 @@ public class ThreadPoolConfig
     {
         private final String poolName;
 
-        MdcTaskDecorator(String poolName)
+        private final boolean batchDataSource;
+
+        MdcTaskDecorator(String poolName, boolean batchDataSource)
         {
             this.poolName = poolName;
+            this.batchDataSource = batchDataSource;
         }
 
         @Override
@@ -292,6 +299,7 @@ public class ThreadPoolConfig
             return () -> {
                 Map<String, String> previous = MDC.getCopyOfContextMap();
                 context.forEach(MDC::put);
+                String previousDataSource = batchDataSource ? switchToBatchDataSource() : null;
                 try
                 {
                     runnable.run();
@@ -302,6 +310,10 @@ public class ThreadPoolConfig
                 }
                 finally
                 {
+                    if (batchDataSource)
+                    {
+                        restoreDataSource(previousDataSource);
+                    }
                     MDC.clear();
                     if (previous != null)
                     {
@@ -309,6 +321,26 @@ public class ThreadPoolConfig
                     }
                 }
             };
+        }
+
+        /** 任务线程切到后台批处理连接池；返回提交线程原有的数据源上下文用于恢复。 */
+        private static String switchToBatchDataSource()
+        {
+            String previous = DynamicDataSourceContextHolder.getDataSourceType();
+            DynamicDataSourceContextHolder.setDataSourceType(DataSourceType.BATCH.name());
+            return previous;
+        }
+
+        private static void restoreDataSource(String previous)
+        {
+            if (previous == null)
+            {
+                DynamicDataSourceContextHolder.clearDataSourceType();
+            }
+            else
+            {
+                DynamicDataSourceContextHolder.setDataSourceType(previous);
+            }
         }
     }
 }

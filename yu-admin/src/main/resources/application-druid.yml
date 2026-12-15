@@ -17,6 +17,16 @@ spring:
                 url: ${SLAVE_URL:}
                 username: ${SLAVE_USER:}
                 password: ${SLAVE_PASSWORD:}
+            # A-2 运行期隔离：后台批处理连接池（定时任务/导出/AI/Flowable 异步作业专用）
+            # 与主库同库同账号，独立池大小，避免长任务占满 Web 请求连接
+            batch:
+                url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:yu-CjluJwc}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=${DB_USE_SSL:true}&allowPublicKeyRetrieval=${DB_ALLOW_PUBLIC_KEY:false}&serverTimezone=GMT%2B8
+                username: ${DB_USER:root}
+                password: ${DB_PASSWORD:root}
+                # 后台池刻意小于主库：长任务并发由 ThreadPoolConfig 的线程池上限控制
+                initialSize: ${BATCH_DB_INITIAL_SIZE:2}
+                minIdle: ${BATCH_DB_MIN_IDLE:2}
+                maxActive: ${BATCH_DB_MAX_ACTIVE:8}
             # 初始连接数
             initialSize: 5
             # 最小连接池数量
