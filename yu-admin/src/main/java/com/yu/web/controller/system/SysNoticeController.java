@@ -21,8 +21,8 @@ import com.yu.common.core.text.Convert;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.html.RichTextSanitizer;
 import com.yu.system.domain.SysNotice;
-import com.yu.system.service.impl.SysNoticeReadServiceImpl;
-import com.yu.system.service.impl.SysNoticeServiceImpl;
+import com.yu.system.facade.SystemContentFacade;
+import com.yu.system.facade.SystemContentFacade;
 
 /**
  * 公告 信息操作处理
@@ -34,10 +34,10 @@ import com.yu.system.service.impl.SysNoticeServiceImpl;
 public class SysNoticeController extends BaseController
 {
     @Autowired
-    private SysNoticeServiceImpl noticeService;
+    private SystemContentFacade noticeService;
 
     @Autowired
-    private SysNoticeReadServiceImpl noticeReadService;
+    private SystemContentFacade noticeReadService;
 
     /**
      * 获取通知公告列表

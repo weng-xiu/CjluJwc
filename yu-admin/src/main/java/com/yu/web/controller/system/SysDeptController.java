@@ -21,7 +21,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.text.StringUtils;
-import com.yu.system.service.impl.SysDeptServiceImpl;
+import com.yu.system.facade.SystemUserFacade;
 
 /**
  * 部门信息
@@ -33,7 +33,7 @@ import com.yu.system.service.impl.SysDeptServiceImpl;
 public class SysDeptController extends BaseController
 {
     @Autowired
-    private SysDeptServiceImpl deptService;
+    private SystemUserFacade deptService;
 
     /**
      * 获取部门列表

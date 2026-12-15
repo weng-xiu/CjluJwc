@@ -24,7 +24,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.yu.common.exception.ServiceException;
 import com.yu.sam.domain.SamStudent;
-import com.yu.sam.service.impl.SamStudentServiceImpl;
+import com.yu.sam.facade.SamCollaborationFacade;
 import com.yu.tpm.domain.TpmSelectionRule;
 import com.yu.tpm.mapper.TpmSelectionEnrollmentMapper;
 import com.yu.tpm.mapper.TpmSelectionRuleMapper;
@@ -40,7 +40,7 @@ import com.yu.tpm.mapper.TpmSelectionRuleMapper;
 class TpmSelectionRuleServiceImplTest {
 
     @Mock private TpmSelectionRuleMapper tpmSelectionRuleMapper;
-    @Mock private SamStudentServiceImpl samStudentService;
+    @Mock private SamCollaborationFacade samStudentService;
     @Mock private TpmSelectionEnrollmentMapper tpmSelectionEnrollmentMapper;
 
     @InjectMocks

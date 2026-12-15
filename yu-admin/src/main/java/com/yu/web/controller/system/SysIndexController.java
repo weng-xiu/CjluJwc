@@ -12,7 +12,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.text.StringUtils;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemUserFacade;
 
 /**
  * 首页
@@ -27,7 +27,7 @@ public class SysIndexController
     private RuoYiConfig ruoyiConfig;
 
     @Autowired
-    private SysUserServiceImpl userService;
+    private SystemUserFacade userService;
 
     /**
      * 访问首页，提示语

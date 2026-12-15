@@ -4,7 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
-import com.yu.sam.service.impl.AcademicWarningEngine;
+import com.yu.sam.facade.SamCollaborationFacade;
 
 /**
  * 学业预警定时任务
@@ -20,7 +20,7 @@ public class AcademicWarningTask
     private static final Logger log = LoggerFactory.getLogger(AcademicWarningTask.class);
 
     @Autowired
-    private AcademicWarningEngine academicWarningEngine;
+    private SamCollaborationFacade academicWarningEngine;
 
     /**
      * 批量生成学业预警（由Quartz调度，建议每日凌晨2:00执行）

@@ -17,7 +17,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.system.domain.SysPrintTemplate;
-import com.yu.system.service.impl.SysPrintServiceImpl;
+import com.yu.system.facade.SystemPrintFacade;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -32,7 +32,7 @@ import com.yu.common.core.page.TableDataInfo;
 public class SysPrintTemplateController extends BaseController
 {
     @Autowired
-    private SysPrintServiceImpl sysPrintService;
+    private SystemPrintFacade sysPrintService;
 
     /**
      * 查询打印凭证模板列表

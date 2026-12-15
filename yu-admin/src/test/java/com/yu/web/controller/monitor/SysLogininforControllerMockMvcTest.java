@@ -25,7 +25,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.framework.web.service.SysPasswordService;
 import com.yu.common.core.domain.entity.SysLogininfor;
-import com.yu.system.service.impl.SysLogininforServiceImpl;
+import com.yu.system.facade.SystemMonitorFacade;
 
 /**
  * 登录日志接口层测试（Q1 第六批：MockMvc standalone）。
@@ -38,7 +38,7 @@ import com.yu.system.service.impl.SysLogininforServiceImpl;
 class SysLogininforControllerMockMvcTest {
 
     @Mock
-    private SysLogininforServiceImpl logininforService;
+    private SystemMonitorFacade logininforService;
 
     @Mock
     private SysPasswordService passwordService;

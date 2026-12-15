@@ -36,7 +36,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.system.domain.SysStudent;
-import com.yu.system.service.impl.SysStudentServiceImpl;
+import com.yu.system.facade.SystemUserFacade;
 
 /**
  * 学生账号管理控制器契约测试（G5）。
@@ -49,7 +49,7 @@ import com.yu.system.service.impl.SysStudentServiceImpl;
 class SysStudentControllerMockMvcTest
 {
     @Mock
-    private SysStudentServiceImpl studentService;
+    private SystemUserFacade studentService;
 
     @InjectMocks
     private SysStudentController controller;

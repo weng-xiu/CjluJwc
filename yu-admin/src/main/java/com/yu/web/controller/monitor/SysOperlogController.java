@@ -17,7 +17,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.domain.entity.SysOperLog;
-import com.yu.system.service.impl.SysOperLogServiceImpl;
+import com.yu.system.facade.SystemMonitorFacade;
 
 /**
  * 操作日志记录
@@ -29,7 +29,7 @@ import com.yu.system.service.impl.SysOperLogServiceImpl;
 public class SysOperlogController extends BaseController
 {
     @Autowired
-    private SysOperLogServiceImpl operLogService;
+    private SystemMonitorFacade operLogService;
 
     @PreAuthorize("@ss.hasPermi('monitor:operlog:list')")
     @GetMapping("/list")

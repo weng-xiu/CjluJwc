@@ -34,7 +34,7 @@ import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.framework.web.service.TokenService;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemUserFacade;
 
 /**
  * 个人中心接口层测试（Q1 第十一批：MockMvc standalone）。
@@ -49,7 +49,7 @@ import com.yu.system.service.impl.SysUserServiceImpl;
 class SysProfileControllerMockMvcTest {
 
     @Mock
-    private SysUserServiceImpl userService;
+    private SystemUserFacade userService;
 
     @Mock
     private TokenService tokenService;

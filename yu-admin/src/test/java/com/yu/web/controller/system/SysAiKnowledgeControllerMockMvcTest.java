@@ -27,10 +27,10 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.common.office.OfficeTask;
 import com.yu.system.domain.SysAiKnowledge;
-import com.yu.system.service.impl.AiChatTaskServiceImpl;
-import com.yu.system.service.impl.AiLlmClientImpl;
-import com.yu.system.service.impl.SysAiChatServiceImpl;
-import com.yu.system.service.impl.SysAiKnowledgeServiceImpl;
+import com.yu.system.facade.SystemAiFacade;
+import com.yu.system.facade.SystemAiFacade;
+import com.yu.system.facade.SystemAiFacade;
+import com.yu.system.facade.SystemAiFacade;
 
 /**
  * 教务政策 AI 知识库控制器契约测试（G5，Phase34 AI 试点治理面）。
@@ -43,16 +43,16 @@ import com.yu.system.service.impl.SysAiKnowledgeServiceImpl;
 class SysAiKnowledgeControllerMockMvcTest
 {
     @Mock
-    private SysAiKnowledgeServiceImpl sysAiKnowledgeService;
+    private SystemAiFacade sysAiKnowledgeService;
 
     @Mock
-    private SysAiChatServiceImpl sysAiChatService;
+    private SystemAiFacade sysAiChatService;
 
     @Mock
-    private AiChatTaskServiceImpl aiChatTaskService;
+    private SystemAiFacade aiChatTaskService;
 
     @Mock
-    private AiLlmClientImpl aiLlmClient;
+    private SystemAiFacade aiLlmClient;
 
     @InjectMocks
     private SysAiKnowledgeController controller;

@@ -37,7 +37,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.system.domain.SysConfig;
-import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.facade.SystemConfigFacade;
 
 /**
  * 参数配置接口层测试（Q1 第十批：MockMvc standalone）。
@@ -54,7 +54,7 @@ import com.yu.system.service.impl.SysConfigServiceImpl;
 class SysConfigControllerMockMvcTest {
 
     @Mock
-    private SysConfigServiceImpl configService;
+    private SystemConfigFacade configService;
 
     @InjectMocks
     private SysConfigController controller;

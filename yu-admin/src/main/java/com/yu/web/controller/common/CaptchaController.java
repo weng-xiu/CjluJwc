@@ -21,7 +21,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.redis.RedisCache;
 import com.yu.common.utils.sign.Base64;
 import com.yu.common.utils.uuid.IdUtils;
-import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.facade.SystemConfigFacade;
 
 /**
  * 验证码操作处理
@@ -43,7 +43,7 @@ public class CaptchaController
     private RedisCache redisCache;
     
     @Autowired
-    private SysConfigServiceImpl configService;
+    private SystemConfigFacade configService;
     /**
      * 生成验证码
      */

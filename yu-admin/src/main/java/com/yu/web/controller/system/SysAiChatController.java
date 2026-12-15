@@ -19,7 +19,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.system.domain.SysAiChatRecord;
-import com.yu.system.service.impl.SysAiChatServiceImpl;
+import com.yu.system.facade.SystemAiFacade;
 
 /**
  * AI问答留痕与效果统计Controller（Phase34 AI应用试点）
@@ -35,7 +35,7 @@ import com.yu.system.service.impl.SysAiChatServiceImpl;
 public class SysAiChatController extends BaseController
 {
     @Autowired
-    private SysAiChatServiceImpl sysAiChatService;
+    private SystemAiFacade sysAiChatService;
 
     /**
      * 查询问答留痕列表

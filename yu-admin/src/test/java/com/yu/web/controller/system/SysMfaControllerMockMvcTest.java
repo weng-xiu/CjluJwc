@@ -32,7 +32,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.system.domain.SysUserMfa;
-import com.yu.system.service.impl.SysUserMfaServiceImpl;
+import com.yu.system.facade.SystemUserFacade;
 
 /**
  * 多因子鉴别（MFA / TOTP）契约测试（G5 长尾控制器补测）。
@@ -47,7 +47,7 @@ import com.yu.system.service.impl.SysUserMfaServiceImpl;
 class SysMfaControllerMockMvcTest
 {
     @Mock
-    private SysUserMfaServiceImpl mfaService;
+    private SystemUserFacade mfaService;
 
     @InjectMocks
     private SysMfaController controller;

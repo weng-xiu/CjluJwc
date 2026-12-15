@@ -15,13 +15,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-import com.yu.sam.service.impl.AcademicWarningEngine;
+import com.yu.sam.facade.SamCollaborationFacade;
 
 /**
  * 学业预警定时任务测试（G5 覆盖率爬坡 · V6.29 · yu-quartz）。
  *
  * <p>薄封装任务 Bean：{@code generateWarnings(semesterId)} 仅把学期 ID 透传给
- * {@link AcademicWarningEngine#generateWarningsBatch(Long)}，异常不在任务内捕获
+ * {@link SamCollaborationFacade#generateWarningsBatch(Long)}，异常不在任务内捕获
  * （由 AbstractQuartzJob 统一记录）。本测试锁定学期 ID 原样透传的委托契约。纯 Mockito。</p>
  *
  * @author G5
@@ -31,7 +31,7 @@ import com.yu.sam.service.impl.AcademicWarningEngine;
 class AcademicWarningTaskTest
 {
     @Mock
-    private AcademicWarningEngine academicWarningEngine;
+    private SamCollaborationFacade academicWarningEngine;
 
     @InjectMocks
     private AcademicWarningTask academicWarningTask;

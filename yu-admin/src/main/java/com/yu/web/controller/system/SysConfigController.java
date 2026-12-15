@@ -24,7 +24,7 @@ import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.system.domain.SysConfig;
-import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.facade.SystemConfigFacade;
 
 /**
  * 参数配置 信息操作处理
@@ -36,7 +36,7 @@ import com.yu.system.service.impl.SysConfigServiceImpl;
 public class SysConfigController extends BaseController
 {
     @Autowired
-    private SysConfigServiceImpl configService;
+    private SystemConfigFacade configService;
 
     /**
      * S-1 止血：公开参数键白名单。

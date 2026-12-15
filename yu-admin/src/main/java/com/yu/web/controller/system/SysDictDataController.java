@@ -22,8 +22,8 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.poi.ExcelUtil;
-import com.yu.system.service.impl.SysDictDataServiceImpl;
-import com.yu.system.service.impl.SysDictTypeServiceImpl;
+import com.yu.system.facade.SystemConfigFacade;
+import com.yu.system.facade.SystemConfigFacade;
 
 /**
  * 数据字典信息
@@ -35,10 +35,10 @@ import com.yu.system.service.impl.SysDictTypeServiceImpl;
 public class SysDictDataController extends BaseController
 {
     @Autowired
-    private SysDictDataServiceImpl dictDataService;
+    private SystemConfigFacade dictDataService;
 
     @Autowired
-    private SysDictTypeServiceImpl dictTypeService;
+    private SystemConfigFacade dictTypeService;
 
     @PreAuthorize("@ss.hasPermi('system:dict:list')")
     @GetMapping("/list")

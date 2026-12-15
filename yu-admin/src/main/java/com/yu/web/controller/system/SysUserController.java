@@ -29,10 +29,7 @@ import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.brm.domain.BrmTeacher;
 import com.yu.brm.facade.BrmCollaborationFacade;
-import com.yu.system.service.impl.SysDeptServiceImpl;
-import com.yu.system.service.impl.SysPostServiceImpl;
-import com.yu.system.service.impl.SysRoleServiceImpl;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemUserFacade;
 import com.yu.system.domain.dto.UserLifecycleChangeRequest;
 import com.yu.system.domain.dto.UserPasswordResetRequest;
 import com.yu.system.domain.dto.UserStatusChangeRequest;
@@ -47,16 +44,16 @@ import com.yu.system.domain.dto.UserStatusChangeRequest;
 public class SysUserController extends BaseController
 {
     @Autowired
-    private SysUserServiceImpl userService;
+    private SystemUserFacade userService;
 
     @Autowired
-    private SysRoleServiceImpl roleService;
+    private SystemUserFacade roleService;
 
     @Autowired
-    private SysDeptServiceImpl deptService;
+    private SystemUserFacade deptService;
 
     @Autowired
-    private SysPostServiceImpl postService;
+    private SystemUserFacade postService;
 
     @Autowired
     private BrmCollaborationFacade brmTeacherService;

@@ -23,7 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.system.domain.DataChangeAudit;
-import com.yu.system.service.impl.DataChangeAuditServiceImpl;
+import com.yu.system.facade.SystemContentFacade;
 
 /**
  * 字段级数据变更流水查询接口层测试（V4.0 K1 合规③，MockMvc standalone）。
@@ -36,7 +36,7 @@ import com.yu.system.service.impl.DataChangeAuditServiceImpl;
 class DataChangeAuditControllerMockMvcTest {
 
     @Mock
-    private DataChangeAuditServiceImpl dataChangeAuditService;
+    private SystemContentFacade dataChangeAuditService;
 
     @InjectMocks
     private DataChangeAuditController controller;

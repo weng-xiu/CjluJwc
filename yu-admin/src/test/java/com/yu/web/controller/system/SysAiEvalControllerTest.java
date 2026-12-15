@@ -33,8 +33,8 @@ import com.yu.common.utils.security.SecurityUtils;
 import com.yu.system.domain.SysAiEvalCase;
 import com.yu.system.domain.SysAiEvalResult;
 import com.yu.system.domain.SysAiEvalRun;
-import com.yu.system.service.impl.SysAiEvalServiceImpl;
-import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.facade.SystemAiFacade;
+import com.yu.system.facade.SystemConfigFacade;
 
 /**
  * 智能体发布前评测控制器单元测试（G5 覆盖率爬坡 · V6.44 · yu-admin）。
@@ -51,10 +51,10 @@ import com.yu.system.service.impl.SysConfigServiceImpl;
 class SysAiEvalControllerTest
 {
     @Mock
-    private SysAiEvalServiceImpl evalService;
+    private SystemAiFacade evalService;
 
     @Mock
-    private SysConfigServiceImpl configService;
+    private SystemConfigFacade configService;
 
     @InjectMocks
     private SysAiEvalController controller;

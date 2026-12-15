@@ -33,7 +33,7 @@ import com.yu.common.config.RuoYiConfig;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.utils.security.SecurityUtils;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemUserFacade;
 
 /**
  * 首页控制器契约测试（G5 长尾控制器补测）。
@@ -53,7 +53,7 @@ class SysIndexControllerMockMvcTest
     private RuoYiConfig ruoyiConfig;
 
     @Mock
-    private SysUserServiceImpl userService;
+    private SystemUserFacade userService;
 
     @InjectMocks
     private SysIndexController controller;

@@ -20,7 +20,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.system.service.impl.AccountSyncServiceImpl;
+import com.yu.system.facade.SystemUserFacade;
 
 /**
  * 账号同步控制器契约测试（G5）：锁定教师/学生账号从 BRM 反向同步的两条 POST 接口契约。
@@ -31,7 +31,7 @@ import com.yu.system.service.impl.AccountSyncServiceImpl;
 class AccountSyncControllerMockMvcTest
 {
     @Mock
-    private AccountSyncServiceImpl accountSyncService;
+    private SystemUserFacade accountSyncService;
 
     @InjectMocks
     private AccountSyncController controller;

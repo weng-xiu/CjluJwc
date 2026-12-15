@@ -21,7 +21,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.system.service.impl.SysPrintServiceImpl;
+import com.yu.system.facade.SystemPrintFacade;
 
 /**
  * 电子凭证公开验真控制器契约测试（G5，P4 匿名端点）。
@@ -33,7 +33,7 @@ import com.yu.system.service.impl.SysPrintServiceImpl;
 class SysPrintVerifyControllerMockMvcTest
 {
     @Mock
-    private SysPrintServiceImpl sysPrintService;
+    private SystemPrintFacade sysPrintService;
 
     @InjectMocks
     private SysPrintVerifyController controller;

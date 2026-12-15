@@ -25,9 +25,9 @@ import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.framework.web.service.SysPermissionService;
 import com.yu.framework.web.service.TokenService;
 import com.yu.system.domain.SysUserRole;
-import com.yu.system.service.impl.SysDeptServiceImpl;
-import com.yu.system.service.impl.SysRoleServiceImpl;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemUserFacade;
+import com.yu.system.facade.SystemUserFacade;
+import com.yu.system.facade.SystemUserFacade;
 
 /**
  * 角色信息
@@ -39,7 +39,7 @@ import com.yu.system.service.impl.SysUserServiceImpl;
 public class SysRoleController extends BaseController
 {
     @Autowired
-    private SysRoleServiceImpl roleService;
+    private SystemUserFacade roleService;
 
     @Autowired
     private TokenService tokenService;
@@ -48,10 +48,10 @@ public class SysRoleController extends BaseController
     private SysPermissionService permissionService;
 
     @Autowired
-    private SysUserServiceImpl userService;
+    private SystemUserFacade userService;
 
     @Autowired
-    private SysDeptServiceImpl deptService;
+    private SystemUserFacade deptService;
 
     @PreAuthorize("@ss.hasPermi('system:role:list')")
     @GetMapping("/list")

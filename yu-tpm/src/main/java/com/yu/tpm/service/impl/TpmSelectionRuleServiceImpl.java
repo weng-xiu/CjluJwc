@@ -5,7 +5,7 @@ import java.util.List;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.date.DateUtils;
 import com.yu.sam.domain.SamStudent;
-import com.yu.sam.service.impl.SamStudentServiceImpl;
+import com.yu.sam.facade.SamCollaborationFacade;
 import com.yu.tpm.domain.TpmSelectionRule;
 import com.yu.tpm.mapper.TpmSelectionEnrollmentMapper;
 import org.slf4j.Logger;
@@ -41,7 +41,7 @@ public class TpmSelectionRuleServiceImpl
     private TpmSelectionRuleMapper tpmSelectionRuleMapper;
 
     @Autowired
-    private SamStudentServiceImpl samStudentService;
+    private SamCollaborationFacade samStudentService;
 
     @Autowired
     private TpmSelectionEnrollmentMapper tpmSelectionEnrollmentMapper;

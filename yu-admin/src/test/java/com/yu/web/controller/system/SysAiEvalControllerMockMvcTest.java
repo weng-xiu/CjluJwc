@@ -23,8 +23,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.system.domain.SysAiEvalCase;
 import com.yu.system.domain.SysAiEvalResult;
 import com.yu.system.domain.SysAiEvalRun;
-import com.yu.system.service.impl.SysAiEvalServiceImpl;
-import com.yu.system.service.impl.SysConfigServiceImpl;
+import com.yu.system.facade.SystemAiFacade;
+import com.yu.system.facade.SystemConfigFacade;
 
 /**
  * 智能体发布前评测接口层测试（K4 AI 治理 ③ · MockMvc standalone）。
@@ -36,10 +36,10 @@ import com.yu.system.service.impl.SysConfigServiceImpl;
 class SysAiEvalControllerMockMvcTest {
 
     @Mock
-    private SysAiEvalServiceImpl evalService;
+    private SystemAiFacade evalService;
 
     @Mock
-    private SysConfigServiceImpl configService;
+    private SystemConfigFacade configService;
 
     @InjectMocks
     private SysAiEvalController controller;

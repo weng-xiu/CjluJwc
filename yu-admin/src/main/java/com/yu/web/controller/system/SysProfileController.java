@@ -25,7 +25,7 @@ import com.yu.common.utils.file.FileUploadUtils;
 import com.yu.common.utils.file.FileUtils;
 import com.yu.common.utils.file.MimeTypeUtils;
 import com.yu.framework.web.service.TokenService;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemUserFacade;
 
 /**
  * 个人信息 业务处理
@@ -37,7 +37,7 @@ import com.yu.system.service.impl.SysUserServiceImpl;
 public class SysProfileController extends BaseController
 {
     @Autowired
-    private SysUserServiceImpl userService;
+    private SystemUserFacade userService;
 
     @Autowired
     private TokenService tokenService;

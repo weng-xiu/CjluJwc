@@ -22,7 +22,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.framework.web.service.TokenService;
 import com.yu.system.domain.SysUserOnline;
-import com.yu.system.service.impl.SysUserOnlineServiceImpl;
+import com.yu.system.facade.SystemMonitorFacade;
 
 /**
  * 在线用户监控
@@ -34,7 +34,7 @@ import com.yu.system.service.impl.SysUserOnlineServiceImpl;
 public class SysUserOnlineController extends BaseController
 {
     @Autowired
-    private SysUserOnlineServiceImpl userOnlineService;
+    private SystemMonitorFacade userOnlineService;
 
     @Autowired
     private RedisCache redisCache;

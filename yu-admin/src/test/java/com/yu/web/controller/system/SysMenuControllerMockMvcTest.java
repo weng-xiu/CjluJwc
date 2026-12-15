@@ -37,7 +37,7 @@ import com.yu.common.core.domain.model.TreeSelect;
 import com.yu.common.core.domain.entity.SysMenu;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
-import com.yu.system.service.impl.SysMenuServiceImpl;
+import com.yu.system.facade.SystemContentFacade;
 
 /**
  * 菜单管理接口层测试（Q1 第九批：MockMvc standalone）。
@@ -52,7 +52,7 @@ import com.yu.system.service.impl.SysMenuServiceImpl;
 class SysMenuControllerMockMvcTest {
 
     @Mock
-    private SysMenuServiceImpl menuService;
+    private SystemContentFacade menuService;
 
     @InjectMocks
     private SysMenuController controller;

@@ -23,7 +23,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.system.domain.SysDataClass;
-import com.yu.system.service.impl.SysDataClassServiceImpl;
+import com.yu.system.facade.SystemConfigFacade;
 
 /**
  * 数据分类分级台账 信息操作处理（K1 等保数据新规）
@@ -38,7 +38,7 @@ import com.yu.system.service.impl.SysDataClassServiceImpl;
 public class SysDataClassController extends BaseController
 {
     @Autowired
-    private SysDataClassServiceImpl dataClassService;
+    private SystemConfigFacade dataClassService;
 
     /**
      * 查询台账列表

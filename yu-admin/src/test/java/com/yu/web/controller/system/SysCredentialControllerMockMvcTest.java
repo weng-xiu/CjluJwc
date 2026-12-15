@@ -28,7 +28,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.system.domain.SysPrintRecord;
-import com.yu.system.service.impl.SysPrintServiceImpl;
+import com.yu.system.facade.SystemPrintFacade;
 
 /**
  * 电子凭证接口层测试（Q1 第十二批：MockMvc standalone）。
@@ -36,14 +36,14 @@ import com.yu.system.service.impl.SysPrintServiceImpl;
  * issue 固定以 channel="0" 委派服务、batchIssue 返回结果 Map 落 data、print 走 renderByRecord、
  * revoke 依据影响行数 toAjax（1 成功 / 0 降级 500）；
  * 同时钉住 {@code /render}、{@code /print/{recordId}} 等字面量段优先于 {@code /{recordId}} 的消歧契约。
- * 编号/验证码生成、模板渲染等真实逻辑由 SysPrintServiceImpl 覆盖。
+ * 编号/验证码生成、模板渲染等真实逻辑由 SystemPrintFacade 覆盖。
  */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class SysCredentialControllerMockMvcTest {
 
     @Mock
-    private SysPrintServiceImpl sysPrintService;
+    private SystemPrintFacade sysPrintService;
 
     @InjectMocks
     private SysCredentialController controller;

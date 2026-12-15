@@ -41,10 +41,7 @@ import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.core.domain.entity.SysRole;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
-import com.yu.system.service.impl.SysDeptServiceImpl;
-import com.yu.system.service.impl.SysPostServiceImpl;
-import com.yu.system.service.impl.SysRoleServiceImpl;
-import com.yu.system.service.impl.SysUserServiceImpl;
+import com.yu.system.facade.SystemUserFacade;
 
 /**
  * 用户管理接口层测试（Q1 第七批：MockMvc standalone）。
@@ -58,16 +55,16 @@ import com.yu.system.service.impl.SysUserServiceImpl;
 class SysUserControllerMockMvcTest {
 
     @Mock
-    private SysUserServiceImpl userService;
+    private SystemUserFacade userService;
 
     @Mock
-    private SysRoleServiceImpl roleService;
+    private SystemUserFacade roleService;
 
     @Mock
-    private SysDeptServiceImpl deptService;
+    private SystemUserFacade deptService;
 
     @Mock
-    private SysPostServiceImpl postService;
+    private SystemUserFacade postService;
 
     @Mock
     private BrmCollaborationFacade brmTeacherService;
