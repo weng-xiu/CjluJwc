@@ -130,7 +130,13 @@ function Invoke-SqlFile($file, $dbName, $extraArgs) {
     $psi.UseShellExecute = $false
     $proc = [System.Diagnostics.Process]::Start($psi)
     $fs = [System.IO.File]::OpenRead($file)
-    try { $fs.CopyTo($proc.StandardInput.BaseStream); $proc.StandardInput.BaseStream.Flush() }
+    try {
+        # 部分历史脚本带 UTF-8 BOM（如 flowable_create_all.sql）。mysql 客户端不会剥离 BOM，
+        # 会把 BOM 当作 SQL 首个字符导致 1064 语法错误；这里在流式导入前跳过 3 字节 BOM。
+        $b1 = $fs.ReadByte(); $b2 = $fs.ReadByte(); $b3 = $fs.ReadByte()
+        if (-not ($b1 -eq 0xEF -and $b2 -eq 0xBB -and $b3 -eq 0xBF)) { $fs.Position = 0 }
+        $fs.CopyTo($proc.StandardInput.BaseStream); $proc.StandardInput.BaseStream.Flush()
+    }
     finally { $fs.Dispose(); $proc.StandardInput.Close() }
     $err = $proc.StandardError.ReadToEnd()
     $proc.WaitForExit()
@@ -171,5 +177,5 @@ if ($failed.Count -gt 0) {
     Write-Output "提示：跑 bin/db-menu-check.ps1 定位撞号；修法三选一（INSERT IGNORE / 先 DELETE 该号 / 整段删并交代数据源），修复后 -Resume 续跑。"
     exit 1
 }
-Write-Output "下一步：以 FLYWAY_ENABLED=true 启动后端，Flyway 将以版本 0 打基线并执行 db/migration/V1 之后的变更。"
+Write-Output "下一步：启动后端或在空库执行 Flyway migrate（V1 为真实基线，存量库按 FLYWAY_BASELINE_VERSION 打基线）"
 exit 0

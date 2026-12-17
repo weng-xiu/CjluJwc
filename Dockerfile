@@ -41,6 +41,10 @@ RUN groupadd --system --gid 1001 spring && useradd --system --uid 1001 --gid spr
     && chown -R spring:spring /app
 COPY --from=builder --chown=spring:spring /build/yu-admin/target/yu-admin.jar /app/app.jar
 
+# A-8：Flyway 默认从 classpath:db/migration 读取迁移脚本（Maven 已打包）；
+# 同时保留 /app/db/migration 作为 FLYWAY_LOCATIONS=filesystem:db/migration 的挂载回退。
+COPY --chown=spring:spring db/migration /app/db/migration
+
 USER spring:spring
 # 8080 业务端口；8081 为生产默认的 actuator 管理端口（E-6）
 EXPOSE 8080 8081

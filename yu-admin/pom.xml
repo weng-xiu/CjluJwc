@@ -159,6 +159,19 @@
     </dependencies>
 
     <build>
+        <resources>
+            <!-- 默认资源目录 -->
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <!-- A-8：把仓库根 db/migration 打进 classpath，保证 jar / CI / IDE 三种运行方式
+                 都能用 classpath:db/migration 找到同一套迁移脚本 -->
+            <resource>
+                <directory>${project.basedir}/../db/migration</directory>
+                <targetPath>db/migration</targetPath>
+                <filtering>false</filtering>
+            </resource>
+        </resources>
         <plugins>
             <!-- G4：surefire 支持集成标签隔离（配置与父 pom pluginManagement 的 argLine 合并） -->
             <plugin>

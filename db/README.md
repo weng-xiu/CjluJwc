@@ -1,7 +1,7 @@
 # 数据库版本管理规范（V4.0 §7.3 / K1）
 
 本目录是 `yu-cjlujwc` 库的**版本化管理入口**。引入 Flyway 前，全部结构变更以
-`sql/` 下 70 个手工脚本 + `phase*.sql` 增量脚本的「口头顺序」执行，存在三个问题：
+`sql/` 下 80 个手工脚本 + `phase*.sql` 增量脚本的「口头顺序」执行，存在三个问题：
 
 1. 顺序只存在于文档与老同事记忆里，新环境重建一次就要踩一次坑；
 2. 无执行记录，无法回答「这台库到底升到了第几 phase」；
@@ -15,15 +15,18 @@
 db/
 ├── README.md                 本文件（规范）
 ├── legacy/
-│   └── MANIFEST.md           历史 70 个脚本的权威执行顺序与版本映射
+│   ├── MANIFEST.md           历史脚本的权威执行顺序与版本映射
+│   ├── manifest.txt          机器可读清单（db-baseline.ps1 读取）
+│   └── lock.json             A-8 冻结清单：sql/ 与清单文件的 SHA256
 ├── migration/                Flyway 版本化脚本（新增变更唯一入口）
-│   ├── V1__legacy_baseline.sql
+│   ├── V1__legacy_baseline.sql   由 bin/db-flyway-baseline.ps1 生成的真实基线
 │   └── V20261001_1__*.sql
 └── rollback/                 与 migration 同名配对的回滚脚本（人工执行）
     └── V20261001_1__*.sql
 ```
 
-`sql/` 保持原样不动（历史资产与 Vue2 时代环境仍在用），**新的变更不要再往 `sql/` 里加**。
+`sql/` 自 A-8 起冻结：保持原样不动、不新增、不改名。**新的变更只写 `db/migration/`**，
+任何对 `sql/` 的改动都会被 `bin/db-manifest-check.ps1` 的冻结校验（R7）拦截。
 
 ## 命名
 
@@ -137,17 +140,36 @@ Flyway 社区版不提供 `undo`，因此约定：**每个 `db/migration/Vx__d.s
 
 ## 如何执行
 
-Flyway 配置在 `yu-admin/src/main/resources/application.yml`，**默认关闭**
-（`FLYWAY_ENABLED=false`），以免影响开发机上已有库。
+Flyway 配置在 `yu-admin/src/main/resources/application.yml`，**A-8 起默认开启**：
+空库从真实的 `V1__legacy_baseline.sql` 建到当前结构；存量库以
+`FLYWAY_BASELINE_VERSION`（默认 `20261212_1`）打基线，不执行任何历史 DDL。
 
 | 场景 | 做法 |
 |---|---|
-| 已有库（本机 / 测试 / 生产） | 保持 `FLYWAY_ENABLED=false`，或设 `baseline-on-migrate=true`（已默认）后开启：Flyway 会以版本 0 打基线标记，只执行 `V1` 之后的脚本 |
-| 全新空库 | `FLYWAY_ENABLED=true` 启动后端，先建 Flyway 历史表，再按 `db/legacy/MANIFEST.md` 顺序导入历史脚本（见 `bin/db-baseline.ps1`），后续版本自动接续 |
+| 全新空库 | 直接启动后端（`FLYWAY_ENABLED` 默认 true）；Flyway 依次执行 `V1` 与后续迁移 |
+| 已有库（本机 / 测试 / 生产） | 首次启动时 Flyway 以 `baseline-version` 打基线，只执行该版本之后的迁移；无需手工导入 |
+| 存量库曾用占位 V1 打过基线 | 先确认 `flyway_schema_history` 中的 V1 是否为旧占位（无结构）；若是，执行 `flyway repair` 或清理该版本记录后再启动 |
 | 只做检查不执行 | `mvn -pl yu-admin flyway:info -Dflyway.url=... -Dflyway.user=...` |
 
-`spring.flyway.locations` 默认 `filesystem:db/migration`（相对后端进程工作目录，
-即仓库根）。CI 里通过 `FLYWAY_LOCATIONS` 覆盖。
+`spring.flyway.locations` 默认 `classpath:db/migration`：`yu-admin/pom.xml` 已把仓库根
+`db/migration` 复制进 classpath，因此 `mvn test`、`spring-boot:run`、可执行 jar 与容器镜像
+都读取同一套脚本。需要外部挂载时可用 `FLYWAY_LOCATIONS=filesystem:...` 覆盖。
+
+### 重新生成 V1 基线（仅在修改历史脚本时）
+
+```powershell
+# 1) 在干净 MySQL 上按 legacy 清单重放（不要用生产库）
+powershell -File bin/db-baseline.ps1 -DbName yu_legacy_seed -DbPort 3308 -Force
+
+# 2) 从重放库导出 V1（结构 + 白名单参考数据，不含业务/个人数据）
+powershell -File bin/db-flyway-baseline.ps1 -DbName yu_legacy_seed -DbPort 3308 `
+  -MysqlBin "C:\Program Files\MySQL\MySQL Server 8.0\bin"
+
+# 3) 在空库验证：应用 V1 + 全部迁移，再跑集成测试
+```
+
+> `sql/` 历史脚本自 A-8 起冻结：只读、不新增、不改名。应急修复也必须写成新的
+> `db/migration/V<版本>__*.sql`，并配同名 `db/rollback/` 脚本。
 
 ## 评审清单（提 PR 前自查）
 

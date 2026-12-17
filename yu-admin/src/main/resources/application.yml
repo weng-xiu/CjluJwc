@@ -79,18 +79,20 @@ spring:
   messages:
     # 国际化资源文件路径
     basename: i18n/messages
-  # 数据库迁移引擎（V4.0 A6：基线化 35 个 phase 脚本）
-  # 基线 enabled=false：存量库已人工到位，默认不自动改库；新环境建库或发布流程显式注入 FLYWAY_ENABLED=true
+  # 数据库迁移引擎（A-8：单轨化）
+  # A-8 起默认开启：空库从 V1 真实基线建到当前结构；存量库通过 baseline-on-migrate
+  # 以 FLYWAY_BASELINE_VERSION 打基线，不执行任何历史 DDL。仅特殊场景需显式关闭。
   flyway:
-    enabled: ${FLYWAY_ENABLED:false}
-    # 已有库首次接管：以 baseline 标记现存结构，不重跑历史脚本
+    enabled: ${FLYWAY_ENABLED:true}
+    # 已有库首次接管：以 baseline 标记现存结构，不重跑基线及更早迁移
     baseline-on-migrate: true
-    baseline-version: 0
+    baseline-version: ${FLYWAY_BASELINE_VERSION:20261212_1}
     baseline-description: existing yu-cjlujwc schema
-    # 存量脚本为历史基线，允许先关校验和比对，避免小幅注释差异阻断启动
-    validate-on-migrate: ${FLYWAY_VALIDATE:false}
+    # 生产默认开启 checksum 校验；存量库若曾用占位 V1（无真实结构）打过基线，
+    # 需先执行 flyway repair 或清理该版本记录，见 db/README.md
+    validate-on-migrate: ${FLYWAY_VALIDATE:true}
     clean-disabled: true
-    locations: ${FLYWAY_LOCATIONS:filesystem:db/migration}
+    locations: ${FLYWAY_LOCATIONS:classpath:db/migration}
   profiles:
     # V4.0 §7.3 多环境基线化：显式 profile 化，默认 dev（本地开发），容器/生产以 SPRING_PROFILES_ACTIVE=prod 启动。
     # druid（数据源配置）通过 profile group 绑定到各环境，保持既有 application-druid.yml 加载方式不变。
@@ -231,12 +233,12 @@ security:
 
 # 可观测性（Q3 可观测性体系，承接 V4.0 A5 actuator 基座）：
 # - 接入 Prometheus 注册表，暴露 metrics/prometheus，JVM/接口/缓存/业务指标统一导出；
-# - 管理端口可独立（management.server.port），独立端口下 actuator 不走业务 JWT 过滤器链，
-#   Prometheus 可在容器内网无凭证抓取（配合 docker-compose 仅向本机 127.0.0.1 暴露）；留空则沿用业务端口。
+# - E-6：管理端口默认与业务端口分离（8081），独立端口下 actuator 不走业务 JWT 过滤器链，
+#   Prometheus 可在容器内网无凭证抓取；如确需同端口，显式注入 MANAGEMENT_SERVER_PORT=8080。
 # - 暴露面基线：dev 默认含 metrics,prometheus；prod 覆盖为 health,info，可经 MANAGEMENT_EXPOSURE_INCLUDE 显式放开。
 management:
   server:
-    port: ${MANAGEMENT_SERVER_PORT:}
+    port: ${MANAGEMENT_SERVER_PORT:8081}
   endpoints:
     web:
       exposure:

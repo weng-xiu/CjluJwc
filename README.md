@@ -85,7 +85,7 @@
 |---|---|---|
 | JDK | **17+** | Spring Boot 4 强制要求，低于 17 无法编译/启动 |
 | Maven | 3.8+ | 已配置阿里云镜像仓库 |
-| MySQL | 8.x | 库名注意：配置文件默认 `yu-CjluJwc`，本机实际为全小写 `yu-cjlujwc`（详见下文） |
+| MySQL | 8.x | 库名统一使用全小写 `yu-cjlujwc`（E-6 已把配置默认值改为小写） |
 | Redis | 5.x+ | 默认 `127.0.0.1:6379` 无密码；仓库 `bin/redis/` 内置 Windows 版可直接启动 |
 | Node.js | **16（Vue2 日常入口）/ 18+（Vue3 额外版）** | 日常入口为 Vue2 工程（@vue/cli 4 / webpack 4）：需 Node 16，或 Node ≥17 时设 `NODE_OPTIONS=--openssl-legacy-provider`；Vue3 工程（`yu-ui-vue3`/`yu-portal-ui-vue3`，Vite）需 Node 18+ |
 | npm | 8+ | 两个前端工程各自独立安装依赖 |
@@ -120,9 +120,9 @@ net start Redis
 
 ### 2. 数据库初始化
 
-默认库名 `yu-CjluJwc`、账号 `root/123456`，均可通过环境变量覆盖（见配置说明）。
+默认库名 `yu-cjlujwc`、账号 `root/root`，均可通过环境变量覆盖（见配置说明）。
 
-> **库名大小写陷阱**：本机 MySQL 实际库名为全小写 `yu-cjlujwc`。Windows 下 `lower_case_table_names=1` 大小写不敏感所以能连上；**迁移到 Linux（大小写敏感）会直接连不上库**，请统一使用小写库名或设置 `DB_NAME` 环境变量。
+> **库名大小写陷阱**：历史配置曾默认 `yu-CjluJwc`，Windows 下 `lower_case_table_names=1` 大小写不敏感所以能连上；**迁移到 Linux（大小写敏感）会直接连不上库**。E-6 已把默认值统一为全小写 `yu-cjlujwc`，存量环境请同步设置 `DB_NAME`。
 
 两种初始化方式（任选其一）：
 
@@ -150,15 +150,16 @@ net start Redis
 
 导入后校验：`SHOW TABLES` 应不少于 163 张表，`SELECT menu_name FROM sys_menu LIMIT 5` 中文无乱码。
 
-**方式三：Flyway 自动基线与增量（推荐用于新库 / CI）**
+**方式三：Flyway 单轨（A-8 起默认，推荐所有环境）**
 
-方式二需要人工记住 70+ 脚本的执行顺序，且无版本记录。现已引入 Flyway：存量库以版本 0 打基线后
-只跑新增变更，全新空库则可按 `db/legacy/MANIFEST.md` 的权威顺序自动重放（`bin/db-baseline.ps1`）。
-规范、回滚配对要求与菜单 ID 分段见 **[`db/README.md`](db/README.md)**，
-历史 70 个脚本的清单与已知阻塞项见 **[`db/legacy/MANIFEST.md`](db/legacy/MANIFEST.md)**。
+`sql/` 历史脚本自 A-8 起冻结，不再作为建库入口。Flyway 的 `V1` 已由
+`bin/db-flyway-baseline.ps1` 从完整 legacy 重放库生成真实结构与白名单参考数据：
+空库直接启动后端即可建到当前结构；存量库按 `FLYWAY_BASELINE_VERSION` 打基线，
+不执行任何历史 DDL。规范、回滚配对要求与菜单 ID 分段见 **[`db/README.md`](db/README.md)**，
+历史脚本清单见 **[`db/legacy/MANIFEST.md`](db/legacy/MANIFEST.md)**。
 
 ```powershell
-$env:FLYWAY_ENABLED="true"   # 默认 false，避免误改现有开发库
+$env:FLYWAY_ENABLED="true"   # A-8 起默认 true；仅在特殊场景显式关闭
 ```
 
 > **仓库卫生（V4.0 §7.3/C1）**：`sql/备份/` 下的整库 dump 含学生与教师真实个人信息，
@@ -179,20 +180,24 @@ $env:FLYWAY_ENABLED="true"   # 默认 false，避免误改现有开发库
 $env:SPRING_PROFILES_ACTIVE="prod"
 ```
 
-所有环境相关项均支持**环境变量覆盖，无需改动文件**：
+所有环境相关项均支持**环境变量覆盖，无需改动文件**。变量清单与默认值统一登记在
+`config/env-contract.json`；新增/改名/调默认值后必须跑 `node bin/config-contract-check.js`
+（CI 的 `db-hygiene` 作业会拦截漂移）：
 
 | 环境变量 | 说明 | 默认值 |
 |---|---|---|
 | `SPRING_PROFILES_ACTIVE` | 激活的 profile（自动附带 `druid` 数据源配置） | `dev`（compose 内 `prod`） |
-| `DB_HOST` / `DB_PORT` / `DB_NAME` | 数据库地址、端口、库名 | `localhost` / `3306` / `yu-CjluJwc` |
-| `DB_USER` / `DB_PASSWORD` | 数据库用户名、密码 | `root` / `123456` |
+| `DB_HOST` / `DB_PORT` / `DB_NAME` | 数据库地址、端口、库名 | `localhost` / `3306` / `yu-cjlujwc` |
+| `DB_USER` / `DB_PASSWORD` | 数据库用户名、密码 | `root` / `root` |
 | `DB_USE_SSL` / `DB_ALLOW_PUBLIC_KEY` | 连远程库无 SSL 时建议 `false` / `true` | `true` / `false` |
 | `SLAVE_ENABLED` | 从库数据源开关 | `false` |
 | `DRUID_STAT_VIEW_ENABLED` | Druid 监控台开关（基线跟随 profile） | dev `true` / prod `false` |
 | `DRUID_LOGIN_USERNAME` / `DRUID_LOGIN_PASSWORD` | Druid 监控台账号口令 | dev 取 `application-dev.yml`，prod 必须显式注入 |
 | `DRUID_ALLOW` | Druid 监控台允许访问的 IP 白名单 | （空，仅本机） |
 | `SWAGGER_UI_ENABLED` / `DOC_ENDPOINT_PERMIT_ALL` | 文档端点开关 / 是否免鉴权放行 | dev `true` / prod `false` |
-| `FLYWAY_ENABLED` / `FLYWAY_LOCATIONS` / `FLYWAY_VALIDATE` | 数据库版本管理开关、脚本位置、校验开关 | `false` / `filesystem:db/migration` / prod `true` |
+| `FLYWAY_ENABLED` / `FLYWAY_LOCATIONS` / `FLYWAY_VALIDATE` | 数据库版本管理开关、脚本位置、校验开关 | `true` / `classpath:db/migration` / `true` |
+| `FLYWAY_BASELINE_VERSION` | 存量库首次接管时打的基线版本 | `20261212_1` |
+| `MANAGEMENT_SERVER_PORT` | actuator 独立管理端口（不得与业务 8080 相同） | `8081` |
 | `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` / `REDIS_DATABASE` | Redis 地址、端口、密码、库索引 | `127.0.0.1` / `6379` / （空） / `0` |
 | `RUIYI_PROFILE` | 文件上传存储路径 | 项目内 `ruoyi/uploadPath`（Linux 建议 `/home/ruoyi/uploadPath`） |
 | `LOG_PATH` | 日志输出目录 | 启动目录下 `logs/`（Linux 建议 `/home/ruoyi/logs`） |

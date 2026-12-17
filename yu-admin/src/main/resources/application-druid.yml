@@ -7,7 +7,7 @@ spring:
             # 主库数据源
             # 连接参数通过环境变量注入，未设置时沿用默认值（向后兼容当前开发机）
             master:
-                url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:yu-CjluJwc}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=${DB_USE_SSL:true}&allowPublicKeyRetrieval=${DB_ALLOW_PUBLIC_KEY:false}&serverTimezone=GMT%2B8
+                url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:yu-cjlujwc}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=${DB_USE_SSL:true}&allowPublicKeyRetrieval=${DB_ALLOW_PUBLIC_KEY:false}&serverTimezone=GMT%2B8
                 username: ${DB_USER:root}
                 password: ${DB_PASSWORD:root}
             # 从库数据源
@@ -20,7 +20,7 @@ spring:
             # A-2 运行期隔离：后台批处理连接池（定时任务/导出/AI/Flowable 异步作业专用）
             # 与主库同库同账号，独立池大小，避免长任务占满 Web 请求连接
             batch:
-                url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:yu-CjluJwc}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=${DB_USE_SSL:true}&allowPublicKeyRetrieval=${DB_ALLOW_PUBLIC_KEY:false}&serverTimezone=GMT%2B8
+                url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:yu-cjlujwc}?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=${DB_USE_SSL:true}&allowPublicKeyRetrieval=${DB_ALLOW_PUBLIC_KEY:false}&serverTimezone=GMT%2B8
                 username: ${DB_USER:root}
                 password: ${DB_PASSWORD:root}
                 # 后台池刻意小于主库：长任务并发由 ThreadPoolConfig 的线程池上限控制

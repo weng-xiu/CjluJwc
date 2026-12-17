@@ -12,11 +12,17 @@
 #       pull 只拉 image:，不会在目标机执行多阶段构建。
 
 services:
+  mysql:
+    # E-6：生产禁止回落到仓库默认口令，未注入直接失败
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 必填，禁止使用默认 root}
+
   backend:
     image: ${IMAGE_REGISTRY:-ghcr.io}/${IMAGE_NAMESPACE:?IMAGE_NAMESPACE 必填，格式 <owner>/cjlu-jwc}/backend:${IMAGE_TAG:-latest}
-    # K1 等保数据新规·日志留存固化：生产/预发不再依赖手工注入，默认钉死 1095 天（3 年审计留存）；
-    # 仍允许显式环境变量上调（如更长的合规留存期），但不会回落到 base 的本地联调默认 30 天。
+    # E-6：生产密钥必须显式注入；K1 等保日志留存默认钉死 1095 天（3 年审计留存）。
     environment:
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 必填，禁止使用默认 root}
+      TOKEN_SECRET: ${TOKEN_SECRET:?TOKEN_SECRET 必填，建议 openssl rand -base64 64}
       LOG_MAX_HISTORY: ${LOG_MAX_HISTORY:-1095}
       # 数据库操作日志与文本日志采用同一生产留存口径；需缩短时必须显式声明。
       OPER_LOG_RETENTION_DAYS: ${OPER_LOG_RETENTION_DAYS:-1095}
@@ -33,3 +39,5 @@ services:
 
   grafana:
     profiles: ["observability"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD 必填，禁止使用默认 admin}

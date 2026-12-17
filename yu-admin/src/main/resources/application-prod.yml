@@ -6,8 +6,8 @@ spring:
   devtools:
     restart:
       enabled: false
-  # 数据库迁移引擎的参数基线定义在 application.yml（默认 enabled=false）；
-  # 生产开启仅通过环境变量注入：FLYWAY_ENABLED=true + FLYWAY_VALIDATE=true（发布后恢复校验）
+  # 数据库迁移引擎的参数基线定义在 application.yml（A-8 起默认开启）；
+  # 生产保留严格校验：FLYWAY_VALIDATE=true（默认），如需临时放宽必须显式注入。
   flyway:
     validate-on-migrate: ${FLYWAY_VALIDATE:true}
 

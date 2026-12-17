@@ -30,6 +30,19 @@ function Fail($msg) { $script:fail++; Write-Output "[FAIL] $msg" }
 function Warn($msg) { $script:warn++; Write-Output "[WARN] $msg" }
 function Ok($msg)   { Write-Line "[ OK ] $msg" }
 
+# A-8：legacy 冻结哈希按 LF 归一化，避免 Windows(CRLF) 与 Linux(CI/LF) 检出差异导致误报
+function Get-NormalizedSha256([string]$Path) {
+    $text = [System.IO.File]::ReadAllText($Path)
+    $text = $text -replace "`r`n", "`n"
+    $bytes = (New-Object System.Text.UTF8Encoding($false)).GetBytes($text)
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        return ([System.BitConverter]::ToString($sha.ComputeHash($bytes))).Replace('-', '').ToLower()
+    } finally {
+        $sha.Dispose()
+    }
+}
+
 # CI 只使用仓库相对、独占一行的 SOURCE；展开后交给 mysql --batch，首个 SQL 错误即失败。
 function Get-SqlBatch([string]$Rel, [scriptblock]$ReadAsset, [string[]]$Stack = @()) {
     $Rel = $Rel -replace '\\', '/' -replace '^\./', ''
@@ -273,6 +286,39 @@ foreach ($f in $mig) {
     $versions += $v
 }
 Ok "Flyway 命名与版本号唯一性检查完成"
+
+# ---------- 7) legacy 冻结（A-8） ----------
+$lockPath = Join-Path $Root 'db/legacy/lock.json'
+if (-not (Test-Path $lockPath)) {
+    Fail "缺少 legacy 冻结清单：db/legacy/lock.json（A-8 起 sql/ 只读）"
+} else {
+    try {
+        $lock = Get-Content $lockPath -Raw -Encoding UTF8 | ConvertFrom-Json
+        $locked = @{}
+        foreach ($prop in $lock.files.PSObject.Properties) { $locked[$prop.Name] = [string]$prop.Value }
+        foreach ($rel in $locked.Keys) {
+            $full = Join-Path $Root $rel
+            if (-not (Test-Path $full)) { Fail "冻结文件缺失：$rel"; continue }
+            $sha = Get-NormalizedSha256 $full
+            if ($sha -ne $locked[$rel]) {
+                Fail "legacy 文件被修改：$rel（A-8 起 sql/ 冻结；请改为新增 db/migration 迁移并重新生成 V1）"
+            }
+        }
+        if (Test-Path $sqlDir) {
+            $actual = Get-ChildItem $sqlDir -Recurse -Filter '*.sql' -File | ForEach-Object {
+                ($_.FullName.Substring($Root.Length) -replace '\\', '/').TrimStart('/')
+            } | Where-Object { $_ -notmatch '^sql/备份/' }
+            foreach ($rel in $actual) {
+                if (-not $locked.ContainsKey($rel)) {
+                    Fail "sql/ 新增文件未纳入冻结：$rel（新变更请写 db/migration/，并同步 db/legacy/lock.json）"
+                }
+            }
+        }
+        Ok "legacy 冻结检查完成：$($locked.Count) 个文件"
+    } catch {
+        Fail "legacy 冻结检查无法完成：$($_.Exception.Message)"
+    }
+}
 
 Write-Line ""
 if ($fail -gt 0) {

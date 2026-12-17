@@ -194,6 +194,14 @@ jobs:
         shell: pwsh
         run: ./bin/db-manifest-check.ps1
 
+      # E-6：环境变量契约。yml / compose / .env.example / Dockerfile / CI 中出现的
+      # 变量必须在 config/env-contract.json 登记，默认值不得漂移，生产密钥必须 :? 强制注入。
+      - name: Check environment variable contract (E-6)
+        run: node bin/config-contract-check.js --self-test
+
+      - name: Check environment variable contract drift (E-6)
+        run: node bin/config-contract-check.js
+
       # G4/V6.5 起放开 -IgnoreLegacy：2300/2600/2700 三段撞号已治理完毕（各归一个模块），
       # 全量扫描应为 0 FAIL。再挂 -IgnoreLegacy 就等于允许历史撞号复活，所以这里只拦新增，不赦免存量。
       - name: Check sys_menu id segment collisions (full scan)

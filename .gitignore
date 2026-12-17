@@ -98,6 +98,10 @@ bin/
 !/bin/rich-text-contract-check.js
 # A-2：运行期线程池/连接池隔离门禁（CI 直接调用），须入库
 !/bin/runtime-isolation-scan.js
+# E-6：环境变量契约门禁（CI 直接调用），须入库
+!/bin/config-contract-check.js
+# A-8：legacy 基线重放库 → Flyway V1 生成脚本，随仓库交付
+!/bin/db-flyway-baseline.ps1
 
 ######################################################################
 # V4.0 §7.3/C1：含真实数据的整库 dump 禁止入库（Navicat 全量备份目录）

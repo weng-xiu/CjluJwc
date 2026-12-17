@@ -58,52 +58,28 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+    # E-6：业务配置统一从 .env 注入（.env 可选，未提供时回落到 application*.yml 的默认值）；
+    # compose 只保留容器网络内必须覆盖的地址与安全基线，避免同一默认值在四处重复维护。
+    env_file:
+      - path: .env
+        required: false
     environment:
       # V4.0 §7.3/C2：容器内默认跑 prod profile（关 Swagger/Druid 控制台、日志降噪）
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-prod}
+      # 容器内服务发现固定值；端口/库名/账号允许 .env 覆盖
       DB_HOST: mysql
-      DB_PORT: 3306
-      DB_NAME: yu-cjlujwc
-      DB_USER: root
+      DB_PORT: ${DB_PORT:-3306}
+      DB_NAME: ${DB_NAME:-yu-cjlujwc}
+      DB_USER: ${DB_USER:-root}
       DB_PASSWORD: ${DB_PASSWORD:-root}
-      DB_USE_SSL: "false"
-      DB_ALLOW_PUBLIC_KEY: "true"
+      DB_USE_SSL: ${DB_USE_SSL:-false}
+      DB_ALLOW_PUBLIC_KEY: ${DB_ALLOW_PUBLIC_KEY:-true}
       REDIS_HOST: redis
-      REDIS_PORT: 6379
+      REDIS_PORT: ${REDIS_PORT:-6379}
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
-      TOKEN_SECRET: ${TOKEN_SECRET:-}
-      # S-4：kid 默认由 TOKEN_SECRET 派生（留空即可）；轮换期间填上一代密钥，旧令牌仍可验签
-      TOKEN_KID: ${TOKEN_KID:-}
-      TOKEN_PREVIOUS_SECRET: ${TOKEN_PREVIOUS_SECRET:-}
-      TOKEN_PREVIOUS_KID: ${TOKEN_PREVIOUS_KID:-}
-      TOKEN_MAX_LIFETIME: ${TOKEN_MAX_LIFETIME:-720}
-      # 数据库版本管理（Flyway）默认关闭，避免影响现有本地库；新库首启可置 true
-      FLYWAY_ENABLED: ${FLYWAY_ENABLED:-false}
-      # Druid 监控台/文档端点：prod profile 下基线关闭，仅按需显式放开
-      DRUID_STAT_VIEW_ENABLED: ${DRUID_STAT_VIEW_ENABLED:-false}
-      DRUID_LOGIN_USERNAME: ${DRUID_LOGIN_USERNAME:-}
-      DRUID_LOGIN_PASSWORD: ${DRUID_LOGIN_PASSWORD:-}
-      DOC_ENDPOINT_PERMIT_ALL: ${DOC_ENDPOINT_PERMIT_ALL:-false}
-      SWAGGER_UI_ENABLED: ${SWAGGER_UI_ENABLED:-false}
-      LOG_MAX_HISTORY: ${LOG_MAX_HISTORY:-30}
-      # S-3：下载目录过期文件清理（保留天数 / 单轮最多处理文件数）
-      DOWNLOAD_RETENTION_DAYS: ${DOWNLOAD_RETENTION_DAYS:-7}
-      DOWNLOAD_CLEANUP_BATCH_SIZE: ${DOWNLOAD_CLEANUP_BATCH_SIZE:-500}
-      # 数据库记录保留清理（V6.17）：操作日志 / 终态抽签任务 / 异步 Office 任务
-      OPER_LOG_RETENTION_DAYS: ${OPER_LOG_RETENTION_DAYS:-180}
-      OPER_LOG_CLEANUP_BATCH_SIZE: ${OPER_LOG_CLEANUP_BATCH_SIZE:-500}
-      LOTTERY_TASK_RETENTION_DAYS: ${LOTTERY_TASK_RETENTION_DAYS:-180}
-      LOTTERY_TASK_CLEANUP_BATCH_SIZE: ${LOTTERY_TASK_CLEANUP_BATCH_SIZE:-500}
-      OFFICE_TASK_RETENTION_DAYS: ${OFFICE_TASK_RETENTION_DAYS:-7}
-      # V5.33：慢 SQL 采集（阈值/级别可注入）。慢 SQL 独立落 logs/slow-sql.log，
-      # 以 WARN 级别与系统错误隔离；聚合与基线见 bin/slow-sql-report.js
-      SLOW_SQL_MILLIS: ${SLOW_SQL_MILLIS:-1000}
-      SLOW_SQL_LOG_LEVEL: ${SLOW_SQL_LOG_LEVEL:-WARN}
-      # Q3 可观测性：独立管理端口（与业务 JWT 过滤器链隔离），便于 Prometheus 容器内网无凭证抓取；
-      # 管理端口不对宿主暴露，仅同网内 Prometheus 可达；prod profile 默认仅 health,info，此处显式放开指标面。
-      MANAGEMENT_SERVER_PORT: ${MGMT_SERVER_PORT:-8081}
+      # E-6：actuator 与业务端口分离；Prometheus 在容器内网直连该端口，不向宿主暴露
+      MANAGEMENT_SERVER_PORT: ${MANAGEMENT_SERVER_PORT:-8081}
       MANAGEMENT_EXPOSURE_INCLUDE: ${MANAGEMENT_EXPOSURE_INCLUDE:-health,info,metrics,prometheus}
-      APPLICATION_NAME: ${APPLICATION_NAME:-cjlu-jwc-backend}
       TZ: Asia/Shanghai
     volumes:
       - backend-logs:/app/logs
