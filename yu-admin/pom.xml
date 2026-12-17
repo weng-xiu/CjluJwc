@@ -31,6 +31,8 @@
         <!-- G4 集成测试隔离：默认套件排除 integration 标签（未起本地栈不会红）；
              显式执行：mvn -o -pl yu-admin test -Dexcluded.groups= -Dgroups=integration -->
         <excluded.groups>integration</excluded.groups>
+        <!-- A-8：CI 用 flyway:migrate 建库时的存量库基线版本 -->
+        <flyway.baselineVersion>20261212_1</flyway.baselineVersion>
     </properties>
 
     <description>
@@ -194,6 +196,36 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+            <!-- A-8：CI 集成测试先用 Flyway 建库，再加载 anchors/fixtures。
+                 本插件不绑定生命周期，只在显式执行 flyway:migrate 时生效。 -->
+            <plugin>
+                <groupId>org.flywaydb</groupId>
+                <artifactId>flyway-maven-plugin</artifactId>
+                <version>11.14.1</version>
+                <configuration>
+                    <url>${flyway.url}</url>
+                    <user>${flyway.user}</user>
+                    <password>${flyway.password}</password>
+                    <locations>
+                        <location>filesystem:${project.basedir}/../db/migration</location>
+                    </locations>
+                    <baselineOnMigrate>true</baselineOnMigrate>
+                    <baselineVersion>${flyway.baselineVersion}</baselineVersion>
+                    <cleanDisabled>true</cleanDisabled>
+                </configuration>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.flywaydb</groupId>
+                        <artifactId>flyway-mysql</artifactId>
+                        <version>11.14.1</version>
+                    </dependency>
+                    <dependency>
+                        <groupId>com.mysql</groupId>
+                        <artifactId>mysql-connector-j</artifactId>
+                        <version>9.6.0</version>
+                    </dependency>
+                </dependencies>
             </plugin>
             <plugin>   
                 <groupId>org.apache.maven.plugins</groupId>   

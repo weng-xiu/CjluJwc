@@ -339,11 +339,17 @@ jobs:
       - name: Install upstream modules (skip tests)
         run: mvn -B -pl yu-admin -am install -DskipTests -Djacoco.skip=true
 
-      # 加载顺序有讲究：01 结构 → 02 框架元数据 → Flowable 引擎表 → 03 合成锚点 → 业务种子 → 复位
-      # 注意 sql/flowable_create_all.sql 不能省：db/ci/01-schema.sql 按设计排除了 ACT_*/FLW_*，
-      # 而 it profile 的 flowable.database-schema-update=true 只会「升级」不会从零建，缺表即报
-      # Table 'ACT_GE_PROPERTY' doesn't exist。
-      - name: Load deterministic CI database baseline
+      # A-8：结构只由 Flyway 建（V1 真实基线 + 迁移），不再重放 db/ci/01-schema.sql/02-meta.sql。
+      # V1 已包含 Flowable 引擎表，因此无需再单独执行 sql/flowable_create_all.sql。
+      - name: Migrate database schema with Flyway
+        run: |
+          mvn -B -pl yu-admin flyway:migrate \
+            "-Dflyway.url=jdbc:mysql://${{ env.DB_HOST }}:${{ env.DB_PORT }}/${{ env.DB_NAME }}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=GMT%2B8" \
+            "-Dflyway.user=${{ env.DB_USER }}" \
+            "-Dflyway.password=${{ env.DB_PASSWORD }}"
+
+      # 结构之后加载合成锚点、业务种子与复位夹具
+      - name: Load CI anchors and fixtures
         env:
           MYSQL_PWD: ${{ env.DB_PASSWORD }}
         run: |
@@ -351,9 +357,6 @@ jobs:
           # 展开 SOURCE 为普通批处理输入，避免嵌套 SOURCE 的错误退出语义掩盖失败。
           pwsh -NoProfile -File bin/db-manifest-check.ps1 -ExpandSql testdata/reset-all.sql > "$RUNNER_TEMP/ci-fixtures.sql"
           MYSQL=(mysql --batch --host="$DB_HOST" --port="$DB_PORT" --user="$DB_USER" --default-character-set=utf8mb4 --max_allowed_packet=512M "$DB_NAME")
-          "${MYSQL[@]}" < db/ci/01-schema.sql
-          "${MYSQL[@]}" < db/ci/02-meta.sql
-          "${MYSQL[@]}" < sql/flowable_create_all.sql
           "${MYSQL[@]}" < db/ci/03-anchors.sql
           "${MYSQL[@]}" < sql/phase7_portal_selection_seed.sql
           "${MYSQL[@]}" < "$RUNNER_TEMP/ci-fixtures.sql"

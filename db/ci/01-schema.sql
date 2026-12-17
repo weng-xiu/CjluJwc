@@ -1,4 +1,6 @@
 -- G4 CI 基线 · 结构快照（自动生成于 2026-10-18 12:43，勿手改；重生成：bin/db-ci-export.ps1）
+-- A-8 起：CI 集成测试已改为 Flyway 单轨建库，本文件不再用于建库；
+--          仅保留为 bin/schema-index-check.js 的索引/主键基线快照。
 -- 注：不含 ACT_*/FLW_*（Flowable 自有表），由集成测试 it profile 的 database-schema-update:true 启动自建
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;

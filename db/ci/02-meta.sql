@@ -1,4 +1,6 @@
 -- G4 CI 基线 · 框架元数据白名单（表：sys_menu, sys_role, sys_role_menu, sys_dept, sys_post, sys_config, sys_dict_type, sys_dict_data；重生成：bin/db-ci-export.ps1）
+-- A-8 起：CI 集成测试已改为 Flyway 单轨建库，元数据来自 V1 基线 + db/ci/03-anchors.sql；
+--          本文件不再参与 CI，仅保留用于追溯历史快照。
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 

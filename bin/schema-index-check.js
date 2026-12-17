@@ -3,7 +3,7 @@
  * DDL 索引与主键门禁（缺陷报告附录 B 第 6 条 / P-1 / A-7）
  *
  * 规则：
- *  R1 主键必有：db/ci/01-schema.sql 里每张 CREATE TABLE 必须声明 PRIMARY KEY。
+ *  R1 主键必有：db/ci/01-schema.sql（索引基线快照）里每张 CREATE TABLE 必须声明 PRIMARY KEY。
  *  R2 基线必同步：db/migration/*.sql 里 `ADD INDEX|KEY` 的每条索引，必须在
  *     db/ci/01-schema.sql 中以**完全相同的列序**存在。
  *  R3 热点必在位：REQUIRED_HOT_INDEXES 登记的索引（P-1 两批热点表的性能索引、
@@ -12,8 +12,8 @@
  *     非唯一索引是另一索引的严格左前缀 → WARN（有冗余，但历史债不全在本批清）。
  *
  * 为什么需要这道门禁：
- *  1) 本仓 CI 用 db/ci/01-schema.sql 建空库跑集成测试。只在 db/migration 里加索引、
- *     忘了同步基线，CI 空库就**没有**该索引——性能回归永远测不出来，索引等于没加。
+ *  1) A-8 起 CI 集成测试改用 Flyway 建库；本门禁仍以 db/ci/01-schema.sql 作为索引基线快照。
+ *     只在 db/migration 里加索引、忘了同步快照，索引见证就断了——性能回归没有判据。
  *  2) 手工在开发库 `ALTER TABLE ... ADD INDEX` 而不落脚本，是"库里能跑、仓库里没有"
  *     的经典漂移来源；R2/R3 让迁移脚本与基线互为见证。
  *  3) P-1 的整改一旦没有判据守护，下次有人改表结构（重建表、改主键、加列）极易
@@ -120,7 +120,7 @@ function parseSchema(file) {
   let cur = null;
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
-    const head = line.match(/^CREATE TABLE\s+`([^`]+)`\s*\(/i);
+    const head = line.match(/^CREATE TABLE\s+(?:IF NOT EXISTS\s+)?`([^`]+)`\s*\(/i);
     if (head) { cur = { table: head[1], indexes: [] }; continue; }
     if (cur && /^\)\s*ENGINE/i.test(line)) {
       tables.set(cur.table, cur.indexes);
@@ -208,10 +208,10 @@ for (const mi of migIndexes) {
   const owner = tables.get(mi.table);
   const hit = owner ? owner.find((i) => i.name === mi.name) : undefined;
   if (!owner) {
-    FAIL(`R2 ${mi.file}: 迁移里的表 ${mi.table} 不在基线中（基线缺表，CI 空库会跑不起来）`);
+    FAIL(`R2 ${mi.file}: 迁移里的表 ${mi.table} 不在基线快照中（索引基线缺表）`);
     r2bad++;
   } else if (!hit) {
-    FAIL(`R2 ${mi.file}: ADD INDEX \`${mi.name}\` 未同步到 db/ci/01-schema.sql 的 ${mi.table}（CI 空库不会有该索引）`);
+    FAIL(`R2 ${mi.file}: ADD INDEX \`${mi.name}\` 未同步到 db/ci/01-schema.sql 的 ${mi.table}（基线快照不会有该索引）`);
     r2bad++;
   } else if (!sameCols(hit.cols, mi.cols)) {
     FAIL(`R2 ${mi.file}: \`${mi.name}\` 列序不一致 —— 迁移 (${mi.cols.join(', ')}) vs 基线 (${hit.cols.join(', ')})`);

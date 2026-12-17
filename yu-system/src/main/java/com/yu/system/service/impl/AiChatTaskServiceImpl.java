@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 
 import org.apache.commons.codec.digest.DigestUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import com.yu.common.exception.ServiceException;
@@ -22,6 +23,7 @@ public class AiChatTaskServiceImpl
     private static final int MAX_QUESTION_LENGTH = 200;
 
     @Autowired
+    @Lazy
     private OfficeTaskService officeTaskService;
 
     public OfficeTask submit(String question, String scene)

@@ -114,29 +114,26 @@ Flyway 社区版不提供 `undo`，因此约定：**每个 `db/migration/Vx__d.s
 > 按“把 2300 段影子行删掉”的思路动手，删掉的正是 SAM 的有效菜单。
 > 治理撞号只改脚本；存量库除非先用 `SELECT perms, COUNT(*) … GROUP BY perms` 核对过，否则不动。
 
-## CI 确定性基线（`db/ci/`）
+## CI 确定性基线（A-8 起 Flyway 单轨）
 
-集成测试**不重放 `sql/` 历史脚本**（那要依赖 manifest 顺序，且与存量库的实际顺序不同），
-而是用一小组确定性文件把空库建到“能跑业务用例”：
+集成测试不再重放 `sql/` 历史脚本，也不再用 `db/ci/01-schema.sql` / `02-meta.sql` 建库；
+结构统一由 Flyway 从 `V1__legacy_baseline.sql` + 后续迁移生成，再叠加测试锚点与夹具：
 
-| 顺序 | 文件 | 内容 |
+| 顺序 | 文件 / 命令 | 内容 |
 |---|---|---|
-| 1 | `db/ci/01-schema.sql` | 122 张业务表结构，**按设计不含 `ACT_*` / `FLW_*`** |
-| 2 | `db/ci/02-meta.sql` | 8 张框架元数据表（含 608 行 `sys_menu`），2026-10-18 工作库快照 |
-| 3 | `sql/flowable_create_all.sql` | 62 张 Flowable 引擎表 + `common.schema.version=7.1.0.2` |
-| 4 | `db/ci/03-anchors.sql` | 合成账号与业务锚点（学生 101 / 专业 1 / 教师 100 …） |
-| 5 | `sql/phase7_portal_selection_seed.sql` | 门户选课种子 |
-| 6 | `testdata/reset-all.sql` | 复位到用例断言口径 |
+| 1 | `mvn -pl yu-admin flyway:migrate` | V1 真实基线 + 37 个迁移，含 Flowable 引擎表 |
+| 2 | `db/ci/03-anchors.sql` | 合成账号、院系、专业、教师/学生、学期/校区锚点 |
+| 3 | `sql/phase7_portal_selection_seed.sql` | 门户选课种子 |
+| 4 | `testdata/reset-all.sql` | 复位到用例断言口径 |
 
-两条容易踩的坑：
+说明：
 
-- **第 3 步不能省**：`flowable.database-schema-update=true` 只会“升级”不会从零建，
-  缺表时启动直接 `Table 'ACT_GE_PROPERTY' doesn't exist`（it profile 原注释说 01-schema
-  含 `ACT_*`，与文件事实相反）。
-- **第 2 步是快照，不是最新态**：`02-meta.sql` 之后新增的菜单（如预警规则配置
-  2352-2357）与表行都不在其中。集成用例若要依赖某行元数据，必须在
-  `03-anchors.sql` 显式补锚点并写清判据（例：`brm_major` 缺失会让专业质量档案
-  永远 `available=false`），不要假设“存量库有”。
+- `db/ci/01-schema.sql` 自 A-8 起**仅作为 `bin/schema-index-check.js` 的索引/主键基线快照**，
+  不再参与 CI 建库；`db/ci/02-meta.sql` 保留用于追溯历史快照，也不再参与 CI。
+- V1 已包含 `ACT_*` / `FLW_*` 引擎表，因此不再单独执行 `sql/flowable_create_all.sql`。
+- 任何新增测试锚点必须写进 `03-anchors.sql` 并保持幂等，不要假设 V1 里有业务数据。
+- 本地验证命令：先 `flyway:migrate`，再按顺序执行 2–4 步，最后跑
+  `mvn -o -pl yu-admin test -Dexcluded.groups= -Dgroups=integration`。
 
 ## 如何执行
 

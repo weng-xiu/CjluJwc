@@ -5,7 +5,7 @@
 --       admin(user 1) / weng(user 100, user_name=2001, teacher 100) / wxl(user 101, student 101)
 --       密码统一 admin123（RuoYi 公开默认 BCrypt 散列）。
 -- 幂等：先 DELETE 后 INSERT，可重复执行。
--- CI 初始化顺序：01-schema → 02-meta → 本文件 → sql/phase7_portal_selection_seed.sql → testdata/reset-all.sql
+-- CI 初始化顺序：Flyway migrate（V1 + 迁移） → 本文件 → sql/phase7_portal_selection_seed.sql → testdata/reset-all.sql
 -- ============================================================
 SET NAMES utf8mb4;
 
@@ -23,6 +23,12 @@ DELETE FROM sys_user_post WHERE user_id IN (1, 100, 101);
 INSERT INTO sys_user_post (user_id, post_id) VALUES (1, 1);
 
 -- ---------- 2. 业务档案锚点 ----------
+-- A-8：V1 基线只带框架参考数据，CI 需要的院系锚点在这里补齐（原先由 02-meta 快照提供）。
+DELETE FROM sys_dept WHERE dept_id IN (201, 202);
+INSERT INTO sys_dept (dept_id, parent_id, ancestors, dept_name, order_num, leader, phone, email, status, del_flag, create_by, create_time, update_by, update_time) VALUES
+(201, 102, '0,100,102', '计算机科学与技术系', 1, '', '', '', '0', '0', 'admin', NOW(), '', NULL),
+(202, 102, '0,100,102', '软件工程系',       2, '', '', '', '0', '0', 'admin', NOW(), '', NULL);
+
 -- 专业 1：下面的 sam_student / 选课种子都引用 major_id=1，但本文件以前只建学生不建专业，
 -- 导致 SamProgramQualityMapper.selectMajorBase 返回空 → 专业质量档案 available=false，
 -- G4 集成用例「专业 1 应能生成质量档案」必然红。补上这行锚点是修基线缺口，不是改断言。
@@ -32,7 +38,7 @@ INSERT INTO brm_major (major_id, major_code, major_name, dept_id, education_leve
 
 DELETE FROM brm_teacher WHERE teacher_id IN (1, 100);
 INSERT INTO brm_teacher (teacher_id, teacher_code, teacher_name, user_id, gender, dept_id, title, status, create_by, create_time) VALUES
-(1,   '2001', 'weng(测试)', 100, '0', 201, NULL,   '0', 'admin', NOW()),
+(1,   '2001', 'weng(测试)', NULL, '0', 201, NULL,   '0', 'admin', NOW()),
 (100, 'T100', 'weng(测试)', 100, '1', 101, '教授', '0', 'admin', NOW());
 
 DELETE FROM sam_student WHERE student_id IN (101, 10001);
