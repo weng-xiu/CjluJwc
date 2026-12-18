@@ -43,7 +43,14 @@
  *   - exportName：覆盖导出文件名业务名（默认从 exportUrl 推导）；
  *   - titles：自定义添加/修改标题（{ add, edit }）；
  *   - beforeSubmit(form)：校验通过后、发请求前的同步拦截，返回 false 终止提交；
- *   - deleteConfirm(ids)：自定义删除确认文案。
+ *   - deleteConfirm(ids)：自定义删除确认文案；
+ *   - onOpen(action)：弹窗打开前回调（action 为 'add' | 'edit'），用于联动字段/下拉准备；
+ *   - afterReset()：表单重置完成后回调；
+ *   - afterSubmit()：新增/修改成功并刷新列表后回调；
+ *   - afterDelete()：删除成功并刷新列表后回调；
+ *   - buildParams()：自定义列表查询参数（默认使用 queryParams）；
+ *   - afterResetQuery()：重置查询条件后、重新加载前回调；
+ *   - afterSelectionChange(selection)：多选变化时回调（用于同步额外主键集合）。
  *
  * 命名槽位不做假设：页面若还有第二/第三个可编辑对话框（审批、审核意见等），
  * 继续用 dialogGuard 的 guardSlots 机制单独接入，不塞进本 mixin。
@@ -98,7 +105,8 @@ export default {
       const cfg = crudConfig(this)
       this.loading = true
       this.loadError = false
-      return cfg.api.list(this.queryParams)
+      const params = cfg.buildParams ? cfg.buildParams.call(this) : this.queryParams
+      return cfg.api.list(params)
         .then((response) => {
           const { rows, total } = normalizeListResponse(response)
           this[cfg.listKey] = rows
@@ -114,6 +122,7 @@ export default {
     resetQuery() {
       const cfg = crudConfig(this)
       this.resetForm(cfg.queryRef || 'queryForm')
+      if (cfg.afterResetQuery) cfg.afterResetQuery.call(this)
       this.handleQuery()
     },
     /** 回到新增初始态：重建 form 并清掉上一次的校验提示 */
@@ -121,6 +130,7 @@ export default {
       const cfg = crudConfig(this)
       this.form = cfg.form ? cfg.form() : {}
       this.resetForm(cfg.formRef || 'form')
+      if (cfg.afterReset) cfg.afterReset.call(this)
     },
     cancel() {
       this.open = false
@@ -131,10 +141,12 @@ export default {
       this.ids = pickRowIds(selection, cfg.idKey)
       this.single = selection.length !== 1
       this.multiple = !selection.length
+      if (cfg.afterSelectionChange) cfg.afterSelectionChange.call(this, selection)
     },
     handleAdd() {
       const cfg = crudConfig(this)
       this.reset()
+      if (cfg.onOpen) cfg.onOpen.call(this, 'add')
       this.open = true
       this.title = (cfg.titles && cfg.titles.add) || `添加${cfg.entity || ''}`
       // dialogGuard 为 opt-in：未接入时 captureDialogSnapshot 不存在，直接跳过
@@ -145,6 +157,7 @@ export default {
       this.reset()
       cfg.api.get(resolveId(row, this.ids, cfg.idKey)).then((response) => {
         this.form = response.data
+        if (cfg.onOpen) cfg.onOpen.call(this, 'edit')
         this.open = true
         this.title = (cfg.titles && cfg.titles.edit) || `修改${cfg.entity || ''}`
         if (typeof this.captureDialogSnapshot === 'function') this.captureDialogSnapshot()
@@ -167,6 +180,7 @@ export default {
           this.$modal.msgSuccess(edit ? '修改成功' : '新增成功')
           this.open = false
           this.getList()
+          if (cfg.afterSubmit) cfg.afterSubmit.call(this)
         })
       })
     },
@@ -185,6 +199,7 @@ export default {
         .then(() => {
           this.getList()
           this.$modal.msgSuccess('删除成功')
+          if (cfg.afterDelete) cfg.afterDelete.call(this)
         })
         .catch(() => {})
     },

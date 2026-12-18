@@ -114,32 +114,33 @@
 import { ElMessageBox } from 'element-plus'
 import { listGraduationReview, getGraduationReview, delGraduationReview, addGraduationReview, updateGraduationReview, autoReviewGraduation, batchReviewGraduation, autoReviewGraduationByVersion, getPlanSnapshotsByStudent } from "@/api/sam/graduationReview"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "GraduationReview",
-  mixins: [dialogGuard],
-  data() { return { loading: true, ids: [], studentIds: [], single: true, multiple: true, showSearch: true, total: 0, list: [], title: "", open: false,
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listGraduationReview, get: getGraduationReview, add: addGraduationReview, update: updateGraduationReview, del: delGraduationReview },
+    idKey: 'reviewId',
+    listKey: 'list',
+    entity: '毕业审核',
+    query: { studentId: null, reviewStatus: null },
+    form: () => ({ reviewId: null, studentId: null, totalCreditsEarned: null, requiredCredits: null, isCreditQualified: "0", isCourseQualified: "0", isEnglishQualified: "0", isPeQualified: "0", reviewStatus: "0", reviewDate: null, reviewer: null, reviewOpinion: null, status: "0" }),
+    deleteConfirm() { return '是否确认删除？' },
+    afterSelectionChange(selection) { this.studentIds = selection.map(item => item.studentId) },
+    exportUrl: 'sam/graduationReview/export'
+  },
+  data() { return {
+    studentIds: [],
     batchOpen: false, batchLoading: false, batchStudentIds: "", batchResult: null,
     // U3 批量审核进度反馈
     batchProgressOpen: false, batchRunning: false, batchProgressTotal: 0, batchProgressPassed: 0, batchProgressRejected: 0,
     // F2 按版复核
     versionReviewOpen: false, versionReviewLoading: false, versionReviewForm: { studentId: null, snapshotId: null },
     versionSnapshotOptions: [], versionSnapshotLoading: false,
-    queryParams: { pageNum: 1, pageSize: 10, studentId: null, reviewStatus: null },
-    form: {} }
-  },
+    rules: {}
+  } },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listGraduationReview(this.queryParams).then(response => { this.list = response.rows; this.total = response.total; this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { reviewId: null, studentId: null, totalCreditsEarned: null, requiredCredits: null, isCreditQualified: "0", isCourseQualified: "0", isEnglishQualified: "0", isPeQualified: "0", reviewStatus: "0", reviewDate: null, reviewer: null, reviewOpinion: null, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.reviewId); this.studentIds = selection.map(item => item.studentId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加毕业审核"; this.captureDialogSnapshot() },
-    handleUpdate(row) { this.reset(); const id = row.reviewId || this.ids; getGraduationReview(id).then(response => { this.form = response.data; this.open = true; this.title = "修改毕业审核"; this.captureDialogSnapshot() }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.reviewId != null) { updateGraduationReview(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addGraduationReview(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const ids = row.reviewId || this.ids; this.$modal.confirm('是否确认删除？').then(function() { return delGraduationReview(ids) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('sam/graduationReview/export', { ...this.queryParams }, `graduationReview_${new Date().getTime()}.xlsx`) },
     /** S1：单人自动审核 */
     handleAutoReview(row) {
       this.$modal.confirm('是否对学生ID「' + row.studentId + '」执行自动审核？').then(() => {

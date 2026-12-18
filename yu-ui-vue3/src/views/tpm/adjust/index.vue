@@ -150,23 +150,34 @@ import { listAdjust, getAdjust, delAdjust, addAdjust, updateAdjust, approveAdjus
 import { listSchedule } from "@/api/tpm/schedule"
 import { listClassroom } from "@/api/brm/classroom"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 
 export default {
   name: "Adjust",
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   dicts: ['tpm_adjust_type', 'tpm_approve_status', 'sys_normal_disable'],
+  crud: {
+    api: { list: listAdjust, get: getAdjust, add: addAdjust, update: updateAdjust, del: delAdjust },
+    idKey: 'adjustId',
+    listKey: 'adjustList',
+    entity: '调停课申请',
+    query: { adjustType: null, approveStatus: null, courseName: null },
+    form: () => ({
+      adjustId: null, scheduleId: null, adjustType: null,
+      originalDate: null, newDate: null, newClassroomId: null,
+      newWeekDay: null, newStartPeriod: null, newEndPeriod: null,
+      reason: null, applicant: null, approveStatus: null, status: "0"
+    }),
+    exportUrl: 'tpm/adjust/export'
+  },
   data() {
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0,
-      adjustList: [], title: "", open: false,
       scheduleOptions: [], classroomOptions: [],
       weekDayOptions: [
         { value: 1, label: '周一' }, { value: 2, label: '周二' }, { value: 3, label: '周三' },
         { value: 4, label: '周四' }, { value: 5, label: '周五' }, { value: 6, label: '周六' }, { value: 7, label: '周日' }
       ],
-      queryParams: { pageNum: 1, pageSize: 10, adjustType: null, approveStatus: null, courseName: null },
-      form: {},
       rules: {
         scheduleId: [reqChange("排课")],
         adjustType: [reqChange("调课类型")],
@@ -176,14 +187,6 @@ export default {
   },
   created() { this.getList(); this.loadOptions() },
   methods: {
-    getList() {
-      this.loading = true
-      listAdjust(this.queryParams).then(response => {
-        this.adjustList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
     loadOptions() {
       listSchedule({ pageNum: 1, pageSize: 200 }).then(res => { this.scheduleOptions = res.rows || [] })
       listClassroom({ pageNum: 1, pageSize: 1000 }).then(res => { this.classroomOptions = res.rows || [] })
@@ -204,45 +207,6 @@ export default {
       const period = (startPeriod && endPeriod) ? `第${startPeriod}-${endPeriod}节` : ''
       return `${day}${period}` || '-'
     },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = {
-        adjustId: null, scheduleId: null, adjustType: null,
-        originalDate: null, newDate: null, newClassroomId: null,
-        newWeekDay: null, newStartPeriod: null, newEndPeriod: null,
-        reason: null, applicant: null, approveStatus: null, status: "0"
-      }
-      this.resetForm("form")
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.adjustId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加调停课申请"; this.captureDialogSnapshot() },
-    handleUpdate(row) {
-      this.reset()
-      const adjustId = row.adjustId || this.ids
-      getAdjust(adjustId).then(response => { this.form = response.data; this.open = true; this.title = "修改调停课申请"; this.captureDialogSnapshot() })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.adjustId != null) {
-            updateAdjust(this.form).then(() => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() })
-          } else {
-            addAdjust(this.form).then(() => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const adjustIds = row.adjustId || this.ids
-      this.$modal.confirm('是否确认删除调停课申请编号为"' + adjustIds + '"的数据项？').then(function () { return delAdjust(adjustIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    },
-    handleExport() { this.download('tpm/adjust/export', { ...this.queryParams }, `adjust_${new Date().getTime()}.xlsx`) },
     handleApprove(row) {
       ElMessageBox.prompt('请输入审批意见', '审批通过', {
         confirmButtonText: '确定', cancelButtonText: '取消', inputType: 'textarea', inputValidator: () => true

@@ -188,43 +188,27 @@ import { listConfig, getConfig, delConfig, addConfig, updateConfig, refreshCache
 
 import dialogGuard from "@/utils/dialogGuard"
 import scrollToError from "@/utils/scrollToError"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard, scrollToError],
+  mixins: [dialogGuard, scrollToError, crudPage],
   name: "Config",
   dicts: ['sys_yes_no'],
+  crud: {
+    api: { list: listConfig, get: getConfig, add: addConfig, update: updateConfig, del: delConfig },
+    idKey: 'configId',
+    listKey: 'configList',
+    entity: '参数',
+    query: { configName: undefined, configKey: undefined, configType: undefined },
+    form: () => ({ configId: undefined, configName: undefined, configKey: undefined, configValue: undefined, configType: "Y", remark: undefined }),
+    exportUrl: 'system/config/export',
+    buildParams() { return this.addDateRange(this.queryParams, this.dateRange) },
+    afterResetQuery() { this.dateRange = [] }
+  },
   data() {
     return {
-      // 遮罩层
-      loading: true,
-      // 选中数组
-      ids: [],
-      // 非单个禁用
-      single: true,
-      // 非多个禁用
-      multiple: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 参数表格数据
-      configList: [],
-      // 弹出层标题
-      title: "",
-      // 是否显示弹出层
-      open: false,
       // 日期范围
       dateRange: [],
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        configName: undefined,
-        configKey: undefined,
-        configType: undefined
-      },
-      // 表单参数
-      form: {},
       // 表单校验
       rules: {
         configName: [req("参数名称")],
@@ -237,102 +221,6 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询参数列表 */
-    getList() {
-      this.loading = true
-      listConfig(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
-          this.configList = response.rows
-          this.total = response.total
-          this.loading = false
-        }
-      ).catch(() => { this.loading = false })
-    },
-    // 取消按钮
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    // 表单重置
-    reset() {
-      this.form = {
-        configId: undefined,
-        configName: undefined,
-        configKey: undefined,
-        configValue: undefined,
-        configType: "Y",
-        remark: undefined
-      }
-      this.resetForm("form")
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.dateRange = []
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset()
-      this.open = true; this.captureDialogSnapshot()
-      this.title = "添加参数"
-    },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.configId)
-      this.single = selection.length != 1
-      this.multiple = !selection.length
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset()
-      const configId = row.configId || this.ids
-      getConfig(configId).then(response => {
-        this.form = response.data
-        this.open = true; this.captureDialogSnapshot()
-        this.title = "修改参数"
-      })
-    },
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs["form"].validate(valid => { if (!valid) { this.scrollToError() }
-        if (valid) {
-          if (this.form.configId != undefined) {
-            updateConfig(this.form).then(() => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addConfig(this.form).then(() => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const configIds = row.configId || this.ids
-      this.$modal.confirm('是否确认删除参数编号为"' + configIds + '"的数据项？').then(function() {
-        return delConfig(configIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
-    },
-    /** 导出按钮操作 */
-    handleExport() {
-      this.download('system/config/export', {
-        ...this.queryParams
-      }, `config_${new Date().getTime()}.xlsx`)
-    },
     /** 刷新缓存按钮操作 */
     handleRefreshCache() {
       refreshCache().then(() => {

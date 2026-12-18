@@ -54,28 +54,30 @@ import { listSemester, getSemester, delSemester, addSemester, updateSemester } f
 import { listYear } from "@/api/brm/year"
 import dialogGuard from "@/utils/dialogGuard"
 import scrollToError from "@/utils/scrollToError"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard, scrollToError],
+  mixins: [dialogGuard, scrollToError, crudPage],
   name: "Semester", dicts: ['sys_normal_disable'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, semesterList: [], yearList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, semesterName: null, academicYearId: null, status: null },
-    form: {}, rules: { semesterName: [req("学期名称")], academicYearId: [{ required: true, message: "请选择学年", trigger: "change" }] } }
+  crud: {
+    api: { list: listSemester, get: getSemester, add: addSemester, update: updateSemester, del: delSemester },
+    idKey: 'semesterId',
+    listKey: 'semesterList',
+    entity: '学期',
+    query: { semesterName: null, academicYearId: null, status: null },
+    form: () => ({ semesterId: null, semesterName: null, academicYearId: null, startDate: null, endDate: null, semesterOrder: 1, status: "0" }),
+    exportUrl: 'brm/semester/export',
+    onOpen() { this.loadYears() }
+  },
+  data() {
+    return {
+      yearList: [],
+      rules: { semesterName: [req("学期名称")], academicYearId: [{ required: true, message: "请选择学年", trigger: "change" }] }
+    }
   },
   created() { this.getList(); this.loadYears() },
   methods: {
-    getList() { this.loading = true; listSemester(this.queryParams).then(response => { this.semesterList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    loadYears() { listYear({ pageNum: 1, pageSize: 100 }).then(response => { this.yearList = response.rows }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { semesterId: null, semesterName: null, academicYearId: null, startDate: null, endDate: null, semesterOrder: 1, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.semesterId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.loadYears(); this.open = true; this.captureDialogSnapshot(); this.title = "添加学期" },
-    handleUpdate(row) { this.reset(); this.loadYears(); const semesterId = row.semesterId || this.ids; getSemester(semesterId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改学期" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (!valid) { this.scrollToError() } if (valid) { if (this.form.semesterId != null) { updateSemester(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addSemester(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const semesterIds = row.semesterId || this.ids; this.$modal.confirm('是否确认删除学期编号为"' + semesterIds + '"的数据项？').then(function() { return delSemester(semesterIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('brm/semester/export', { ...this.queryParams }, `semester_${new Date().getTime()}.xlsx`) }
+    loadYears() { listYear({ pageNum: 1, pageSize: 100 }).then(response => { this.yearList = response.rows }) }
   }
 }
 </script>

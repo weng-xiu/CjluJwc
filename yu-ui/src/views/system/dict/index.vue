@@ -208,48 +208,33 @@ import DictDataDrawer from './detail'
 import { listType, getType, delType, addType, updateType, refreshCache } from "@/api/system/dict/type"
 
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "Dict",
   components: { DictDataDrawer },
   dicts: ['sys_normal_disable'],
+  crud: {
+    api: { list: listType, get: getType, add: addType, update: updateType, del: delType },
+    idKey: 'dictId',
+    listKey: 'typeList',
+    entity: '字典',
+    titles: { add: '添加字典类型', edit: '修改字典类型' },
+    query: { dictName: undefined, dictType: undefined, status: undefined },
+    form: () => ({ dictId: undefined, dictName: undefined, dictType: undefined, status: "0", remark: undefined }),
+    exportUrl: 'system/dict/type/export',
+    buildParams() { return this.addDateRange(this.queryParams, this.dateRange) },
+    afterResetQuery() { this.dateRange = [] }
+  },
   data() {
     return {
-      // 遮罩层
-      loading: true,
-      // 选中数组
-      ids: [],
-      // 非单个禁用
-      single: true,
-      // 非多个禁用
-      multiple: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 字典表格数据
-      typeList: [],
-      // 弹出层标题
-      title: "",
-      // 是否显示弹出层
-      open: false,
       // 字典数据抽屉状态
       drawerVisible: false,
       // 字典数据信息
       drawerRow: {},
       // 日期范围
       dateRange: [],
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        dictName: undefined,
-        dictType: undefined,
-        status: undefined
-      },
-      // 表单参数
-      form: {},
       // 表单校验
       rules: {
         dictName: [req("字典名称")],
@@ -261,55 +246,6 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询字典类型列表 */
-    getList() {
-      this.loading = true
-      listType(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
-          this.typeList = response.rows
-          this.total = response.total
-          this.loading = false
-        }
-      ).catch(() => { this.loading = false })
-    },
-    // 取消按钮
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    // 表单重置
-    reset() {
-      this.form = {
-        dictId: undefined,
-        dictName: undefined,
-        dictType: undefined,
-        status: "0",
-        remark: undefined
-      }
-      this.resetForm("form")
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.dateRange = []
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset()
-      this.open = true; this.captureDialogSnapshot()
-      this.title = "添加字典类型"
-    },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.dictId)
-      this.single = selection.length != 1
-      this.multiple = !selection.length
-    },
     /** 字典数据抽屉显示信息 */
     handleViewData(row) {
       this.drawerRow = row
@@ -318,52 +254,6 @@ export default {
     /** 字典数据列表页面 */
     handleDataList(row) {
       this.$tab.openPage("字典数据", '/system/dict-data/index/' + row.dictId)
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset()
-      const dictId = row.dictId || this.ids
-      getType(dictId).then(response => {
-        this.form = response.data
-        this.open = true; this.captureDialogSnapshot()
-        this.title = "修改字典类型"
-      })
-    },
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.dictId != undefined) {
-            updateType(this.form).then(() => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addType(this.form).then(() => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const dictIds = row.dictId || this.ids
-      this.$modal.confirm('是否确认删除字典编号为"' + dictIds + '"的数据项？').then(function() {
-        return delType(dictIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
-    },
-    /** 导出按钮操作 */
-    handleExport() {
-      this.download('system/dict/type/export', {
-        ...this.queryParams
-      }, `type_${new Date().getTime()}.xlsx`)
     },
     /** 刷新缓存按钮操作 */
     handleRefreshCache() {

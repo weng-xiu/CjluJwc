@@ -128,31 +128,29 @@
 import { listType, getType, delType, addType, updateType, refreshCache } from '@/api/system/dict/type'
 import { req } from '@/utils/validate'
 import { QuestionFilled } from '@element-plus/icons-vue'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'Dict',
   components: { QuestionFilled },
   dicts: ['sys_normal_disable'],
+  mixins: [crudPage],
+  crud: {
+    api: { list: listType, get: getType, add: addType, update: updateType, del: delType },
+    idKey: 'dictId',
+    listKey: 'typeList',
+    entity: '字典',
+    formRef: 'formRef',
+    titles: { add: '添加字典类型', edit: '修改字典类型' },
+    query: { dictName: undefined, dictType: undefined, status: undefined },
+    form: () => ({ dictId: undefined, dictName: undefined, dictType: undefined, status: '0', remark: undefined }),
+    exportUrl: 'system/dict/type/export',
+    buildParams() { return this.addDateRange(this.queryParams, this.dateRange) },
+    afterResetQuery() { this.dateRange = [] }
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      typeList: [],
-      title: '',
-      open: false,
       dateRange: [],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        dictName: undefined,
-        dictType: undefined,
-        status: undefined
-      },
-      form: {},
       rules: {
         dictName: [req('字典名称')],
         dictType: [req('字典类型')]
@@ -163,92 +161,9 @@ export default {
     this.getList()
   },
   methods: {
-    getList() {
-      this.loading = true
-      listType(this.addDateRange(this.queryParams, this.dateRange)).then((response) => {
-        this.typeList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        dictId: undefined,
-        dictName: undefined,
-        dictType: undefined,
-        status: '0',
-        remark: undefined
-      }
-      this.resetForm('formRef')
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.dateRange = []
-      this.resetForm('queryForm')
-      this.handleQuery()
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = '添加字典类型'
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.dictId)
-      this.single = selection.length != 1
-      this.multiple = !selection.length
-    },
     // 跳转字典数据页（原抽屉方案改为路由跳转）
     handleViewData(row) {
       this.$tab.openPage('字典数据', '/system/dict-data/index/' + row.dictId)
-    },
-    handleUpdate(row) {
-      this.reset()
-      const dictId = row.dictId || this.ids
-      getType(dictId).then((response) => {
-        this.form = response.data
-        this.open = true
-        this.title = '修改字典类型'
-      })
-    },
-    submitForm() {
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          if (this.form.dictId != undefined) {
-            updateType(this.form).then(() => {
-              this.$modal.msgSuccess('修改成功')
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addType(this.form).then(() => {
-              this.$modal.msgSuccess('新增成功')
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const dictIds = row.dictId || this.ids
-      this.$modal
-        .confirm('是否确认删除字典编号为"' + dictIds + '"的数据项？')
-        .then(() => delType(dictIds))
-        .then(() => {
-          this.getList()
-          this.$modal.msgSuccess('删除成功')
-        })
-        .catch(() => {})
-    },
-    handleExport() {
-      this.download('system/dict/type/export', { ...this.queryParams }, `type_${new Date().getTime()}.xlsx`)
     },
     handleRefreshCache() {
       refreshCache().then(() => {

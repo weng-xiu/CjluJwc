@@ -132,29 +132,44 @@
 // 缩略图/图片上传依赖本轮补齐的 ImagePreview / ImageUpload 全局组件。
 import { listBanner, getBanner, delBanner, addBanner, updateBanner } from '@/api/portal/banner'
 import dialogGuard from '@/utils/dialogGuard'
+import crudPage from '@/mixins/crudPage'
 import { req, reqChange } from "@/utils/validate"
 
 export default {
   name: 'PortalBannerManage',
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listBanner, get: getBanner, add: addBanner, update: updateBanner, del: delBanner },
+    idKey: 'bannerId',
+    listKey: 'bannerList',
+    entity: '轮播',
+    formRef: 'formRef',
+    query: { title: undefined, isActive: undefined },
+    form: () => ({
+      bannerId: undefined, title: undefined, imageUrl: undefined, linkUrl: undefined, sortOrder: 0,
+      isActive: '1', startTime: undefined, endTime: undefined, timeRange: [], remark: undefined
+    }),
+    onOpen() {
+      // 回填时间范围
+      if (this.form.startTime && this.form.endTime) {
+        this.form.timeRange = [this.form.startTime, this.form.endTime]
+      } else {
+        this.form.timeRange = []
+      }
+    },
+    beforeSubmit(form) {
+      // 处理时间范围
+      if (form.timeRange && form.timeRange.length === 2) {
+        form.startTime = form.timeRange[0]
+        form.endTime = form.timeRange[1]
+      } else {
+        form.startTime = undefined
+        form.endTime = undefined
+      }
+    }
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      bannerList: [],
-      title: '',
-      open: false,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        title: undefined,
-        isActive: undefined
-      },
-      form: {},
       rules: {
         title: [req("标题")],
         imageUrl: [reqChange("轮播图片")]
@@ -165,118 +180,6 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询轮播列表 */
-    getList() {
-      this.loading = true
-      listBanner(this.queryParams).then((response) => {
-        this.bannerList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
-    // 取消按钮
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    /** 表单重置 */
-    reset() {
-      this.form = {
-        bannerId: undefined,
-        title: undefined,
-        imageUrl: undefined,
-        linkUrl: undefined,
-        sortOrder: 0,
-        isActive: '1',
-        startTime: undefined,
-        endTime: undefined,
-        timeRange: [],
-        remark: undefined
-      }
-      this.resetForm('formRef')
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
-    },
-    /** 多选框选中数据 */
-    handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.bannerId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = '添加轮播'
-      this.captureDialogSnapshot()
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset()
-      const bannerId = row.bannerId || this.ids
-      getBanner(bannerId).then((response) => {
-        this.form = response.data
-        // 回填时间范围
-        if (this.form.startTime && this.form.endTime) {
-          this.form.timeRange = [this.form.startTime, this.form.endTime]
-        } else {
-          this.form.timeRange = []
-        }
-        this.open = true
-        this.title = '修改轮播'
-        this.captureDialogSnapshot()
-      })
-    },
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          // 处理时间范围
-          if (this.form.timeRange && this.form.timeRange.length === 2) {
-            this.form.startTime = this.form.timeRange[0]
-            this.form.endTime = this.form.timeRange[1]
-          } else {
-            this.form.startTime = undefined
-            this.form.endTime = undefined
-          }
-          if (this.form.bannerId != null) {
-            updateBanner(this.form).then(() => {
-              this.$modal.msgSuccess('修改成功')
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addBanner(this.form).then(() => {
-              this.$modal.msgSuccess('新增成功')
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const bannerIds = row.bannerId || this.ids
-      this.$modal
-        .confirm('是否确认删除轮播编号为"' + bannerIds + '"的数据项？')
-        .then(function () {
-          return delBanner(bannerIds)
-        })
-        .then(() => {
-          this.getList()
-          this.$modal.msgSuccess('删除成功')
-        })
-        .catch(() => {})
-    },
     /** 激活状态变更 */
     handleActiveChange(row) {
       const text = row.isActive === '1' ? '激活' : '取消激活'

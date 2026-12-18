@@ -64,15 +64,25 @@
 // el-radio label → value；@keyup.enter.native → @keyup.enter。业务逻辑与 Vue2 保持一致。
 import { listDegreeConfig, getDegreeConfig, delDegreeConfig, addDegreeConfig, updateDegreeConfig, setDefaultDegreeConfig, getEffectiveDegreeConfig } from "@/api/sam/degreeConfig"
 import { req } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "DegreeConfig",
   dicts: ['sys_normal_disable'],
+  mixins: [crudPage],
+  crud: {
+    api: { list: listDegreeConfig, get: getDegreeConfig, add: addDegreeConfig, update: updateDegreeConfig, del: delDegreeConfig },
+    idKey: 'configId',
+    listKey: 'configList',
+    entity: '学位审核条件',
+    query: { configName: null, status: null },
+    form: () => ({ configId: null, configName: null, gpaThreshold: 2.0, requireDegreeCourse: "1", requireForeignLanguage: "0", requireThesis: "0", requireAchievement: "0", isDefault: "0", status: "0", remark: null }),
+    deleteConfirm() { return '是否确认删除选中的学位审核条件配置？默认配置不可删除。' },
+    afterSubmit() { this.getEffective() },
+    afterDelete() { this.getEffective() }
+  },
   data() {
     return {
-      loading: true, loadError: false, ids: [], single: true, multiple: true, showSearch: true, total: 0,
-      configList: [], effective: null, title: "", open: false,
-      queryParams: { pageNum: 1, pageSize: 10, configName: null, status: null },
-      form: {},
+      effective: null,
       rules: {
         configName: [req("配置名称")],
         gpaThreshold: [req("GPA门槛")]
@@ -82,30 +92,10 @@ export default {
   created() { this.getList(); this.getEffective() },
   methods: {
     yn(v) { return v === '1' ? '需合格' : '不强制' },
-    getList() { this.loading = true; this.loadError = false; listDegreeConfig(this.queryParams).then(response => { this.configList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loadError = true; this.loading = false }) },
     getEffective() { getEffectiveDegreeConfig().then(res => { this.effective = res.data }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { configId: null, configName: null, gpaThreshold: 2.0, requireDegreeCourse: "1", requireForeignLanguage: "0", requireThesis: "0", requireAchievement: "0", isDefault: "0", status: "0", remark: null }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.configId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加学位审核条件" },
-    handleUpdate(row) { this.reset(); const configId = row.configId || this.ids; getDegreeConfig(configId).then(response => { this.form = response.data; this.open = true; this.title = "修改学位审核条件" }) },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.configId != null) { updateDegreeConfig(this.form).then(() => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList(); this.getEffective() }) }
-          else { addDegreeConfig(this.form).then(() => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList(); this.getEffective() }) }
-        }
-      })
-    },
     handleSetDefault(row) {
       this.$modal.confirm('确认将「' + row.configName + '」设为默认生效配置？').then(() => setDefaultDegreeConfig(row.configId))
         .then(() => { this.$modal.msgSuccess("设置成功"); this.getList(); this.getEffective() }).catch(() => {})
-    },
-    handleDelete(row) {
-      const configIds = row.configId || this.ids
-      this.$modal.confirm('是否确认删除选中的学位审核条件配置？默认配置不可删除。').then(function() { return delDegreeConfig(configIds) }).then(() => { this.getList(); this.getEffective(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
     }
   }
 }

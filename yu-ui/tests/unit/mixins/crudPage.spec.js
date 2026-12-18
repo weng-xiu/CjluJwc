@@ -205,4 +205,53 @@ describe('mixins/crudPage', () => {
     expect(params).toEqual(wrapper.vm.queryParams)
     expect(name).toMatch(/^creditStruct_\d{13}\.xlsx$/)
   })
+
+  it('onOpen / afterReset 钩子随新增、修改与重置触发', async () => {
+    const onOpen = jest.fn()
+    const afterReset = jest.fn()
+    const { wrapper } = mountPage({ onOpen, afterReset })
+
+    wrapper.vm.handleAdd()
+    expect(afterReset).toHaveBeenCalledTimes(1)
+    expect(onOpen).toHaveBeenLastCalledWith('add')
+
+    wrapper.vm.handleUpdate({ structId: 7 })
+    await flush()
+    expect(onOpen).toHaveBeenLastCalledWith('edit')
+    expect(onOpen).toHaveBeenCalledTimes(2)
+  })
+
+  it('afterSubmit / afterDelete 在成功路径触发', async () => {
+    const afterSubmit = jest.fn()
+    const afterDelete = jest.fn()
+    const { wrapper } = mountPage({ afterSubmit, afterDelete })
+    wrapper.vm.$refs.form = { validate: (cb) => cb(true) }
+
+    wrapper.vm.reset()
+    wrapper.vm.submitForm()
+    await flush()
+    expect(afterSubmit).toHaveBeenCalledTimes(1)
+
+    wrapper.vm.handleDelete({ structId: 3 })
+    await flush()
+    expect(afterDelete).toHaveBeenCalledTimes(1)
+  })
+
+  it('buildParams / afterResetQuery / afterSelectionChange 钩子生效', async () => {
+    const buildParams = jest.fn(function () { return { ...this.queryParams, extra: 'x' } })
+    const afterResetQuery = jest.fn()
+    const afterSelectionChange = jest.fn()
+    const { wrapper, api } = mountPage({ buildParams, afterResetQuery, afterSelectionChange })
+
+    await wrapper.vm.getList()
+    expect(buildParams).toHaveBeenCalledTimes(1)
+    expect(api.list).toHaveBeenLastCalledWith({ ...wrapper.vm.queryParams, extra: 'x' })
+
+    wrapper.vm.handleSelectionChange([{ structId: 5 }])
+    expect(afterSelectionChange).toHaveBeenCalledWith([{ structId: 5 }])
+
+    wrapper.vm.resetQuery()
+    expect(afterResetQuery).toHaveBeenCalledTimes(1)
+    await flush()
+  })
 })

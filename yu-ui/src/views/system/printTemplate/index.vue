@@ -133,33 +133,27 @@
 import { listPrintTemplate, getPrintTemplate, addPrintTemplate, updatePrintTemplate, delPrintTemplate, previewPrintTemplate } from "@/api/system/printTemplate"
 
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "PrintTemplate",
   dicts: ['sys_print_biz_type'],
+  crud: {
+    api: { list: listPrintTemplate, get: getPrintTemplate, add: addPrintTemplate, update: updatePrintTemplate, del: delPrintTemplate },
+    idKey: 'templateId',
+    listKey: 'templateList',
+    entity: '打印模板',
+    titles: { add: '新增打印模板', edit: '修改打印模板' },
+    query: { templateName: null, templateCode: null, bizType: null, status: null },
+    form: () => ({ templateId: null, templateCode: null, templateName: null, bizType: null, content: null, status: "0", remark: null }),
+    deleteConfirm(ids) { return '是否确认删除模板编号为"' + ids + '"的数据项？删除后使用该模板的凭证重打将回退到同类型启用模板。' },
+    exportUrl: 'system/printTemplate/export'
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      templateList: [],
-      title: "",
-      open: false,
       previewOpen: false,
       previewHtml: "",
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        templateName: null,
-        templateCode: null,
-        bizType: null,
-        status: null
-      },
-      form: {},
       rules: {
         templateCode: [
           req("模板编码"),
@@ -175,95 +169,11 @@ export default {
     this.getList()
   },
   methods: {
-    getList() {
-      this.loading = true
-      listPrintTemplate(this.queryParams).then(response => {
-        this.templateList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => { this.loading = false })
-    },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        templateId: null,
-        templateCode: null,
-        templateName: null,
-        bizType: null,
-        content: null,
-        status: "0",
-        remark: null
-      }
-      this.resetForm("form")
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.templateId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true; this.captureDialogSnapshot()
-      this.title = "新增打印模板"
-    },
-    handleUpdate(row) {
-      this.reset()
-      const templateId = row.templateId || this.ids[0]
-      getPrintTemplate(templateId).then(response => {
-        this.form = response.data
-        this.open = true; this.captureDialogSnapshot()
-        this.title = "修改打印模板"
-      })
-    },
     handlePreview(row) {
       previewPrintTemplate(row.templateId).then(response => {
         this.previewHtml = response.data
         this.previewOpen = true
       })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.templateId != null) {
-            updatePrintTemplate(this.form).then(() => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addPrintTemplate(this.form).then(() => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const templateIds = row.templateId || this.ids
-      this.$modal.confirm('是否确认删除模板编号为"' + templateIds + '"的数据项？删除后使用该模板的凭证重打将回退到同类型启用模板。').then(() => {
-        return delPrintTemplate(templateIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
-    },
-    handleExport() {
-      this.download('system/printTemplate/export', {
-        ...this.queryParams
-      }, `printTemplate_${new Date().getTime()}.xlsx`)
     }
   }
 }

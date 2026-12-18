@@ -92,17 +92,24 @@
 import { listRequirement, getRequirement, delRequirement, addRequirement, updateRequirement } from "@/api/sam/obe"
 import { listPlan } from "@/api/tpm/plan"
 import { req, reqChange } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "ObeRequirement",
   dicts: ['sys_normal_disable'],
+  mixins: [crudPage],
+  crud: {
+    api: { list: listRequirement, get: getRequirement, add: addRequirement, update: updateRequirement, del: delRequirement },
+    idKey: 'grId',
+    listKey: 'requirementList',
+    entity: '毕业要求',
+    query: { planId: null, grCode: null, grName: null, status: null },
+    form: () => ({ grId: null, planId: null, planName: null, grCode: null, grName: null, grDesc: null, targetValue: 0.7, sortOrder: 0, status: "0" }),
+    deleteConfirm() { return '删除毕业要求将级联软删其下指标点与课程支撑，是否确认删除？' }
+  },
   data() {
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0,
-      requirementList: [], planOptions: [], planLoading: false,
-      title: "", open: false,
-      queryParams: { pageNum: 1, pageSize: 10, planId: null, grCode: null, grName: null, status: null },
-      form: {},
+      planOptions: [], planLoading: false,
       rules: {
         planId: [reqChange("培养方案")],
         grCode: [req("毕业要求编号")],
@@ -122,43 +129,10 @@ export default {
   },
   created() { this.getList() },
   methods: {
-    getList() {
-      this.loading = true
-      listRequirement(this.queryParams).then(response => { this.requirementList = response.rows; this.total = response.total; this.loading = false })
-    },
     searchPlan(query) {
       if (!query) { this.planOptions = []; return }
       this.planLoading = true
       listPlan({ planName: query, pageNum: 1, pageSize: 20 }).then(res => { this.planOptions = res.rows || []; this.planLoading = false }).catch(() => { this.planLoading = false })
-    },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { grId: null, planId: null, planName: null, grCode: null, grName: null, grDesc: null, targetValue: 0.7, sortOrder: 0, status: "0" }
-      this.resetForm("form")
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.grId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加毕业要求" },
-    handleUpdate(row) {
-      this.reset()
-      const grId = row.grId || this.ids
-      getRequirement(grId).then(response => { this.form = response.data; this.open = true; this.title = "修改毕业要求" })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.grId != null) {
-            updateRequirement(this.form).then(() => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() })
-          } else {
-            addRequirement(this.form).then(() => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const grIds = row.grId || this.ids
-      this.$modal.confirm('删除毕业要求将级联软删其下指标点与课程支撑，是否确认删除？').then(function() { return delRequirement(grIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
     }
   }
 }

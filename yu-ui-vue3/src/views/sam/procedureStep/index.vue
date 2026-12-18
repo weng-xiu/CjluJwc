@@ -73,45 +73,31 @@
 // el-radio label → value；@keyup.enter.native → @keyup.enter。业务逻辑与 Vue2 保持一致。
 import { listProcedureStep, getProcedureStep, addProcedureStep, updateProcedureStep, delProcedureStep } from "@/api/sam/procedureStep"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 
 export default {
   name: "ProcedureStep",
   dicts: ['sam_step_auto_check'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listProcedureStep, get: getProcedureStep, add: addProcedureStep, update: updateProcedureStep, del: delProcedureStep },
+    idKey: 'stepId',
+    listKey: 'list',
+    entity: '离校环节',
+    query: { stepName: null, status: null },
+    form: () => ({ stepId: null, stepKey: null, stepName: null, orderNum: 0, requiredFlag: "1", autoCheckType: "NONE", status: "0", remark: null }),
+    deleteConfirm() { return '是否确认删除选中的环节？已有办理明细的环节建议改为停用。' },
+    exportUrl: 'sam/procedureStep/export'
+  },
   data() {
     return {
-      loading: true, ids: [], multiple: true, showSearch: true, total: 0, list: [], title: "", open: false,
-      queryParams: { pageNum: 1, pageSize: 10, stepName: null, status: null },
-      form: {},
       rules: {
         stepKey: [req("环节编码")],
         stepName: [req("环节名称")]
       }
     }
   },
-  created() { this.getList() },
-  methods: {
-    getList() { this.loading = true; listProcedureStep(this.queryParams).then(res => { this.list = res.rows; this.total = res.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { stepId: null, stepKey: null, stepName: null, orderNum: 0, requiredFlag: "1", autoCheckType: "NONE", status: "0", remark: null }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(i => i.stepId); this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加离校环节"; this.captureDialogSnapshot() },
-    handleUpdate(row) { this.reset(); getProcedureStep(row.stepId).then(res => { this.form = res.data; this.open = true; this.title = "修改离校环节"; this.captureDialogSnapshot() }) },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (!valid) return
-        if (this.form.stepId != null) { updateProcedureStep(this.form).then(() => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) }
-        else { addProcedureStep(this.form).then(() => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) }
-      })
-    },
-    handleDelete(row) {
-      const stepIds = row.stepId ? [row.stepId] : this.ids
-      this.$modal.confirm('是否确认删除选中的环节？已有办理明细的环节建议改为停用。').then(() => delProcedureStep(stepIds)).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    },
-    handleExport() { this.download('sam/procedureStep/export', { ...this.queryParams }, `procedureStep_${new Date().getTime()}.xlsx`) }
-  }
+  created() { this.getList() }
 }
 </script>

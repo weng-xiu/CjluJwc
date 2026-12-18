@@ -139,30 +139,27 @@
 // value-format="yyyy-MM-dd" → "YYYY-MM-DD"。业务逻辑与 Vue2 保持一致。
 import { listConfig, getConfig, delConfig, addConfig, updateConfig, refreshCache } from '@/api/system/config'
 import { req } from '@/utils/validate'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'Config',
   dicts: ['sys_yes_no'],
+  mixins: [crudPage],
+  crud: {
+    api: { list: listConfig, get: getConfig, add: addConfig, update: updateConfig, del: delConfig },
+    idKey: 'configId',
+    listKey: 'configList',
+    entity: '参数',
+    formRef: 'formRef',
+    query: { configName: undefined, configKey: undefined, configType: undefined },
+    form: () => ({ configId: undefined, configName: undefined, configKey: undefined, configValue: undefined, configType: 'Y', remark: undefined }),
+    exportUrl: 'system/config/export',
+    buildParams() { return this.addDateRange(this.queryParams, this.dateRange) },
+    afterResetQuery() { this.dateRange = [] }
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      configList: [],
-      title: '',
-      open: false,
       dateRange: [],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        configName: undefined,
-        configKey: undefined,
-        configType: undefined
-      },
-      form: {},
       rules: {
         configName: [req('参数名称')],
         configKey: [req('参数键名')],
@@ -174,94 +171,6 @@ export default {
     this.getList()
   },
   methods: {
-    getList() {
-      this.loading = true
-      listConfig(this.addDateRange(this.queryParams, this.dateRange)).then((response) => {
-        this.configList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        configId: undefined,
-        configName: undefined,
-        configKey: undefined,
-        configValue: undefined,
-        configType: 'Y',
-        remark: undefined
-      }
-      this.resetForm('formRef')
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.dateRange = []
-      this.resetForm('queryForm')
-      this.handleQuery()
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = '添加参数'
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.configId)
-      this.single = selection.length != 1
-      this.multiple = !selection.length
-    },
-    handleUpdate(row) {
-      this.reset()
-      const configId = row.configId || this.ids
-      getConfig(configId).then((response) => {
-        this.form = response.data
-        this.open = true
-        this.title = '修改参数'
-      })
-    },
-    submitForm() {
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          if (this.form.configId != undefined) {
-            updateConfig(this.form).then(() => {
-              this.$modal.msgSuccess('修改成功')
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addConfig(this.form).then(() => {
-              this.$modal.msgSuccess('新增成功')
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const configIds = row.configId || this.ids
-      this.$modal
-        .confirm('是否确认删除参数编号为"' + configIds + '"的数据项？')
-        .then(() => delConfig(configIds))
-        .then(() => {
-          this.getList()
-          this.$modal.msgSuccess('删除成功')
-        })
-        .catch(() => {})
-    },
-    handleExport() {
-      this.download(
-        'system/config/export',
-        { ...this.queryParams },
-        `config_${new Date().getTime()}.xlsx`
-      )
-    },
     handleRefreshCache() {
       refreshCache().then(() => {
         this.$modal.msgSuccess('刷新成功')

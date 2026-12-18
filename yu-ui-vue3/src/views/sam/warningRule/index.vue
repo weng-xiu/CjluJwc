@@ -72,16 +72,39 @@ import { listWarningRule, getWarningRule, delWarningRule, addWarningRule, update
 import { listYear } from "@/api/brm/year"
 import { listSemester, getSemester } from "@/api/brm/semester"
 import { req } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "WarningRule",
+  mixins: [crudPage],
+  crud: {
+    api: { list: listWarningRule, get: getWarningRule, add: addWarningRule, update: updateWarningRule, del: delWarningRule },
+    idKey: 'ruleId',
+    listKey: 'ruleList',
+    entity: '预警规则',
+    query: { ruleCode: null, ruleName: null, warningType: null, warningLevel: null, isEnabled: null },
+    form: () => ({ ruleId: null, ruleCode: null, ruleName: null, warningType: null, thresholdValue: null, warningLevel: null, messageTemplate: null, isEnabled: "1", semesterId: null, status: "0", remark: null }),
+    exportUrl: 'sam/warningRule/export',
+    afterReset() {
+      this.formYearId = null
+      this.formSemesterList = []
+    },
+    onOpen(action) {
+      if (action === 'edit' && this.form.semesterId) {
+        getSemester(this.form.semesterId).then(res => {
+          if (res.data && res.data.academicYearId) {
+            this.formYearId = res.data.academicYearId
+            listSemester({ academicYearId: this.formYearId, pageNum: 1, pageSize: 50 }).then(r => { this.formSemesterList = r.rows })
+          }
+        })
+      }
+    }
+  },
   data() { return {
-    loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, ruleList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, ruleCode: null, ruleName: null, warningType: null, warningLevel: null, isEnabled: null },
-    form: {}, rules: {
+    yearList: [], formYearId: null, formSemesterList: [],
+    rules: {
       ruleCode: [req("规则代码")],
       ruleName: [req("规则名称")]
-    },
-    yearList: [], formYearId: null, formSemesterList: []
+    }
   }},
   created() { this.loadYears(); this.getList() },
   methods: {
@@ -94,38 +117,7 @@ export default {
       if (yearId) {
         listSemester({ academicYearId: yearId, pageNum: 1, pageSize: 50 }).then(r => { this.formSemesterList = r.rows })
       }
-    },
-    getList() { this.loading = true; listWarningRule(this.queryParams).then(response => { this.ruleList = response.rows; this.total = response.total; this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { ruleId: null, ruleCode: null, ruleName: null, warningType: null, thresholdValue: null, warningLevel: null, messageTemplate: null, isEnabled: "1", semesterId: null, status: "0", remark: null }
-      this.formYearId = null; this.formSemesterList = []
-      this.resetForm("form")
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.ruleId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加预警规则" },
-    handleUpdate(row) {
-      this.reset()
-      const ruleId = row.ruleId || this.ids
-      getWarningRule(ruleId).then(response => {
-        this.form = response.data
-        this.open = true
-        this.title = "修改预警规则"
-        if (this.form.semesterId) {
-          getSemester(this.form.semesterId).then(res => {
-            if (res.data && res.data.academicYearId) {
-              this.formYearId = res.data.academicYearId
-              listSemester({ academicYearId: this.formYearId, pageNum: 1, pageSize: 50 }).then(r => { this.formSemesterList = r.rows })
-            }
-          })
-        }
-      })
-    },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.ruleId != null) { updateWarningRule(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addWarningRule(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const ruleIds = row.ruleId || this.ids; this.$modal.confirm('是否确认删除预警规则编号为"' + ruleIds + '"的数据项？').then(function() { return delWarningRule(ruleIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('sam/warningRule/export', { ...this.queryParams }, `warningRule_${new Date().getTime()}.xlsx`) }
+    }
   }
 }
 </script>

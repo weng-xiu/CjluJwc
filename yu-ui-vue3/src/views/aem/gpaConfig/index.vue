@@ -53,27 +53,26 @@ import { ElMessageBox } from 'element-plus'
 import { listGpaConfig, getGpaConfig, delGpaConfig, addGpaConfig, updateGpaConfig, setDefault, recalculateGpa } from "@/api/aem/gpaConfig"
 import MappingDialog from "./mappingDialog"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
   name: "GpaConfig",
   dicts: ['sys_yes_no', 'sys_normal_disable'],
   components: { MappingDialog },
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listGpaConfig, get: getGpaConfig, add: addGpaConfig, update: updateGpaConfig, del: delGpaConfig },
+    idKey: 'configId',
+    listKey: 'gpaConfigList',
+    entity: 'GPA算法配置',
+    query: { algorithmCode: null, algorithmName: null, status: null },
+    form: () => ({ configId: null, algorithmCode: null, algorithmName: null, description: null, isDefault: "0", status: "0" }),
+    exportUrl: 'aem/gpaConfig/export'
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      gpaConfigList: [],
-      title: "",
-      open: false,
       mappingOpen: false,
       mappingConfigId: null,
-      queryParams: { pageNum: 1, pageSize: 10, algorithmCode: null, algorithmName: null, status: null },
-      form: {},
       rules: {
         algorithmCode: [req("算法代码")],
         algorithmName: [req("算法名称")]
@@ -82,40 +81,6 @@ export default {
   },
   created() { this.getList() },
   methods: {
-    getList() {
-      this.loading = true;
-      listGpaConfig(this.queryParams).then(response => { this.gpaConfigList = response.rows; this.total = response.total; this.loading = false })
-    },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { configId: null, algorithmCode: null, algorithmName: null, description: null, isDefault: "0", status: "0" };
-      this.resetForm("form")
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.configId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加GPA算法配置"; this.captureDialogSnapshot() },
-    handleUpdate(row) {
-      this.reset();
-      const configId = row.configId || this.ids;
-      getGpaConfig(configId).then(response => { this.form = response.data; this.open = true; this.title = "修改GPA算法配置"; this.captureDialogSnapshot() })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.configId != null) {
-            updateGpaConfig(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() })
-          } else {
-            addGpaConfig(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const configIds = row.configId || this.ids;
-      this.$modal.confirm('是否确认删除GPA算法配置编号为"' + configIds + '"的数据项？').then(function() { return delGpaConfig(configIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    },
-    handleExport() { this.download('aem/gpaConfig/export', { ...this.queryParams }, `gpaConfig_${new Date().getTime()}.xlsx`) },
     handleSetDefault(row) {
       this.$modal.confirm('是否确认将"' + row.algorithmName + '"设为默认算法？').then(function() { return setDefault(row.configId) }).then(() => { this.getList(); this.$modal.msgSuccess("设置成功") }).catch(() => {})
     },

@@ -65,14 +65,36 @@ import { listRoomtype } from "@/api/brm/roomtype"
 import ExcelImportDialog from "@/components/ExcelImportDialog"
 import dialogGuard from "@/utils/dialogGuard"
 import scrollToError from "@/utils/scrollToError"
+import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard, scrollToError],
+  mixins: [dialogGuard, scrollToError, crudPage],
   name: "Classroom", dicts: ['sys_normal_disable'],
   components: { ExcelImportDialog },
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, classroomList: [], campusList: [], allBuildingList: [], queryBuildingList: [], formBuildingList: [], typeList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, classroomName: null, campusId: null, buildingId: null, typeId: null, status: null },
-    form: {}, rules: { classroomName: [req("教室名称")], buildingId: [reqChange("所属教学楼")], typeId: [reqChange("教室类型")] } }
+  crud: {
+    api: { list: listClassroom, get: getClassroom, add: addClassroom, update: updateClassroom, del: delClassroom },
+    idKey: 'classroomId',
+    listKey: 'classroomList',
+    entity: '教室',
+    query: { classroomName: null, campusId: null, buildingId: null, typeId: null, status: null },
+    form: () => ({ classroomId: null, classroomName: null, campusId: null, buildingId: null, typeId: null, capacity: 0, status: "0" }),
+    exportUrl: 'brm/classroom/export',
+    afterReset() { this.formBuildingList = [] },
+    onOpen(action) {
+      if (action === 'edit') {
+        const b = this.allBuildingList.find(x => x.buildingId === this.form.buildingId)
+        if (b) {
+          this.form.campusId = b.campusId
+          this.formBuildingList = this.allBuildingList.filter(x => x.campusId === b.campusId)
+        }
+      }
+    }
+  },
+  data() {
+    return {
+      campusList: [], allBuildingList: [], queryBuildingList: [], formBuildingList: [], typeList: [],
+      rules: { classroomName: [req("教室名称")], buildingId: [reqChange("所属教学楼")], typeId: [reqChange("教室类型")] }
+    }
   },
   created() { this.getList(); this.loadBaseData() },
   methods: {
@@ -83,17 +105,6 @@ export default {
     },
     handleQueryCampusChange(campusId) { this.queryParams.buildingId = null; this.queryBuildingList = this.allBuildingList.filter(b => b.campusId === campusId) },
     handleFormCampusChange(campusId) { this.form.buildingId = null; this.formBuildingList = this.allBuildingList.filter(b => b.campusId === campusId) },
-    getList() { this.loading = true; listClassroom(this.queryParams).then(response => { this.classroomList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { classroomId: null, classroomName: null, campusId: null, buildingId: null, typeId: null, capacity: 0, status: "0" }; this.formBuildingList = []; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.classroomId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加教室" },
-    handleUpdate(row) { this.reset(); const classroomId = row.classroomId || this.ids; getClassroom(classroomId).then(response => { this.form = response.data; const b = this.allBuildingList.find(x => x.buildingId === this.form.buildingId); if (b) { this.form.campusId = b.campusId; this.formBuildingList = this.allBuildingList.filter(x => x.campusId === b.campusId) } this.open = true; this.captureDialogSnapshot(); this.title = "修改教室" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (!valid) { this.scrollToError() } if (valid) { if (this.form.classroomId != null) { updateClassroom(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addClassroom(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const classroomIds = row.classroomId || this.ids; this.$modal.confirm('是否确认删除教室编号为"' + classroomIds + '"的数据项？').then(function() { return delClassroom(classroomIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('brm/classroom/export', { ...this.queryParams }, `classroom_${new Date().getTime()}.xlsx`) },
     /** P7：打开导入对话框 */
     handleImport() { this.$refs.importClassroomRef.open() }
   }

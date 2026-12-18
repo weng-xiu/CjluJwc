@@ -75,27 +75,28 @@
 <script>
 import { listDegreeReview, getDegreeReview, delDegreeReview, addDegreeReview, updateDegreeReview, autoReviewDegree, batchReviewDegree } from "@/api/sam/degreeReview"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "DegreeReview",
-  data() { return { loading: true, ids: [], studentIds: [], single: true, multiple: true, showSearch: true, total: 0, list: [], title: "", open: false,
-    batchOpen: false, batchLoading: false, batchStudentIds: "", batchResult: null,
-    queryParams: { pageNum: 1, pageSize: 10, studentId: null, degreeType: null, reviewStatus: null },
-    form: {} }
+  crud: {
+    api: { list: listDegreeReview, get: getDegreeReview, add: addDegreeReview, update: updateDegreeReview, del: delDegreeReview },
+    idKey: 'reviewId',
+    listKey: 'list',
+    entity: '学位审核',
+    query: { studentId: null, degreeType: null, reviewStatus: null },
+    form: () => ({ reviewId: null, studentId: null, graduationReviewId: null, gpa: null, isGpaQualified: "0", isDegreeCourseQualified: "0", isThesisQualified: "0", degreeType: null, degreeField: null, reviewStatus: "0", reviewDate: null, reviewer: null, reviewOpinion: null, status: "0" }),
+    deleteConfirm() { return '是否确认删除？' },
+    afterSelectionChange(selection) { this.studentIds = selection.map(item => item.studentId) },
+    exportUrl: 'sam/degreeReview/export'
   },
+  data() { return {
+    studentIds: [],
+    batchOpen: false, batchLoading: false, batchStudentIds: "", batchResult: null,
+    rules: {}
+  } },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listDegreeReview(this.queryParams).then(response => { this.list = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { reviewId: null, studentId: null, graduationReviewId: null, gpa: null, isGpaQualified: "0", isDegreeCourseQualified: "0", isThesisQualified: "0", degreeType: null, degreeField: null, reviewStatus: "0", reviewDate: null, reviewer: null, reviewOpinion: null, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.reviewId); this.studentIds = selection.map(item => item.studentId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加学位审核" },
-    handleUpdate(row) { this.reset(); const id = row.reviewId || this.ids; getDegreeReview(id).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改学位审核" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.reviewId != null) { updateDegreeReview(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addDegreeReview(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const ids = row.reviewId || this.ids; this.$modal.confirm('是否确认删除？').then(function() { return delDegreeReview(ids) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('sam/degreeReview/export', { ...this.queryParams }, `degreeReview_${new Date().getTime()}.xlsx`) },
     /** S1：单人自动审核 */
     handleAutoReview(row) {
       this.$modal.confirm('是否对学生ID「' + row.studentId + '」执行学位自动审核？').then(() => {

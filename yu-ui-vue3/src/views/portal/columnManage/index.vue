@@ -132,31 +132,30 @@
 // 图标占位提示由 el-icon-menu 改为 Element Plus 组件名，避免误导录入旧字体类。
 import { listColumn, getColumn, delColumn, addColumn, updateColumn } from '@/api/portal/column'
 import dialogGuard from '@/utils/dialogGuard'
+import crudPage from '@/mixins/crudPage'
 import { req, reqChange } from "@/utils/validate"
 
 export default {
   name: 'PortalColumnManage',
   dicts: ['portal_column_type', 'sys_yes_no'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listColumn, get: getColumn, add: addColumn, update: updateColumn, del: delColumn },
+    idKey: 'columnId',
+    listKey: 'columnList',
+    entity: '栏目',
+    formRef: 'formRef',
+    query: { columnName: undefined, columnType: undefined },
+    form: () => ({
+      columnId: undefined, columnName: undefined, columnCode: undefined, parentId: 0,
+      columnType: '1', icon: undefined, sort: 0, isVisible: '1',
+      externalUrl: undefined, remark: undefined
+    }),
+    onOpen() { this.getColumnOptions() }
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      columnList: [],
       columnOptions: [],
-      title: '',
-      open: false,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        columnName: undefined,
-        columnType: undefined
-      },
-      form: {},
       rules: {
         columnName: [req("栏目名称")],
         columnCode: [req("栏目编码")],
@@ -168,111 +167,11 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询栏目列表 */
-    getList() {
-      this.loading = true
-      listColumn(this.queryParams).then((response) => {
-        this.columnList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
     /** 获取栏目下拉列表（用于父栏目选择） */
     getColumnOptions() {
       listColumn({ pageNum: 1, pageSize: 1000 }).then((response) => {
         this.columnOptions = response.rows
       })
-    },
-    // 取消按钮
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    /** 表单重置 */
-    reset() {
-      this.form = {
-        columnId: undefined,
-        columnName: undefined,
-        columnCode: undefined,
-        parentId: 0,
-        columnType: '1',
-        icon: undefined,
-        sort: 0,
-        isVisible: '1',
-        externalUrl: undefined,
-        remark: undefined
-      }
-      this.resetForm('formRef')
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
-    },
-    /** 多选框选中数据 */
-    handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.columnId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset()
-      this.getColumnOptions()
-      this.open = true
-      this.title = '添加栏目'
-      this.captureDialogSnapshot()
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset()
-      this.getColumnOptions()
-      const columnId = row.columnId || this.ids
-      getColumn(columnId).then((response) => {
-        this.form = response.data
-        this.open = true
-        this.title = '修改栏目'
-        this.captureDialogSnapshot()
-      })
-    },
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          if (this.form.columnId != null) {
-            updateColumn(this.form).then(() => {
-              this.$modal.msgSuccess('修改成功')
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addColumn(this.form).then(() => {
-              this.$modal.msgSuccess('新增成功')
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const columnIds = row.columnId || this.ids
-      this.$modal
-        .confirm('是否确认删除栏目编号为"' + columnIds + '"的数据项？')
-        .then(function () {
-          return delColumn(columnIds)
-        })
-        .then(() => {
-          this.getList()
-          this.$modal.msgSuccess('删除成功')
-        })
-        .catch(() => {})
     }
   }
 }

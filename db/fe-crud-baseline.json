@@ -7,7 +7,7 @@
       "S": 51,
       "M": 43,
       "L": 78,
-      "adopted": 28,
+      "adopted": 43,
       "fullCrudPages": [
         "aem/evaluationResult/index.vue",
         "aem/examPlan/index.vue",
@@ -94,7 +94,7 @@
       "S": 34,
       "M": 47,
       "L": 79,
-      "adopted": 28,
+      "adopted": 43,
       "fullCrudPages": [
         "aem/evaluationResult/index.vue",
         "aem/examPlan/index.vue",
