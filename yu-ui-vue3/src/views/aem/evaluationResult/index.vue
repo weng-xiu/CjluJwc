@@ -53,25 +53,20 @@
 </template>
 <script>
 import { listEvaluationResult, getEvaluationResult, delEvaluationResult, addEvaluationResult, updateEvaluationResult } from "@/api/aem/evaluationResult"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "EvaluationResult", dicts: [],
-  data() { return { loading: true, loadError: false, ids: [], single: true, multiple: true, showSearch: true, total: 0, evaluationResultList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, questionnaireId: null, courseId: null, teacherId: null },
-    form: {}, rules: {} }
+  mixins: [crudPage],
+  crud: {
+    api: { list: listEvaluationResult, get: getEvaluationResult, add: addEvaluationResult, update: updateEvaluationResult, del: delEvaluationResult },
+    idKey: 'resultId',
+    listKey: 'evaluationResultList',
+    entity: '评教结果',
+    query: { questionnaireId: null, courseId: null, teacherId: null },
+    form: () => ({ resultId: null, questionnaireId: null, courseId: null, teacherId: null, studentId: null, totalScore: null, evalDate: null, comment: null }),
+    exportUrl: 'aem/evaluationResult/export'
   },
-  created() { this.getList() },
-  methods: {
-    getList() { this.loading = true; this.loadError = false; listEvaluationResult(this.queryParams).then(response => { this.evaluationResultList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loadError = true; this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { resultId: null, questionnaireId: null, courseId: null, teacherId: null, studentId: null, totalScore: null, evalDate: null, comment: null }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.resultId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加评教结果" },
-    handleUpdate(row) { this.reset(); const resultId = row.resultId || this.ids; getEvaluationResult(resultId).then(response => { this.form = response.data; this.open = true; this.title = "修改评教结果" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.resultId != null) { updateEvaluationResult(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addEvaluationResult(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const resultIds = row.resultId || this.ids; this.$modal.confirm('是否确认删除评教结果编号为"' + resultIds + '"的数据项？').then(function() { return delEvaluationResult(resultIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('aem/evaluationResult/export', { ...this.queryParams }, `evaluationResult_${new Date().getTime()}.xlsx`) }
-  }
+  data() { return { rules: {} } },
+  created() { this.getList() }
 }
 </script>

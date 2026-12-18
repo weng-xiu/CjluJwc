@@ -50,26 +50,20 @@
 <script>
 import { listFieldMapping, getFieldMapping, delFieldMapping, addFieldMapping, updateFieldMapping } from "@/api/dis/fieldMapping"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "DisFieldMapping", dicts: ['sys_normal_disable'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, mappingList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, interfaceId: null, targetTable: null, status: null },
-    form: {}, rules: { interfaceId: [req("接口ID")], targetTable: [req("目标业务表")], sourceField: [req("源字段")], targetColumn: [req("目标列")] } }
+  crud: {
+    api: { list: listFieldMapping, get: getFieldMapping, add: addFieldMapping, update: updateFieldMapping, del: delFieldMapping },
+    idKey: 'mappingId',
+    listKey: 'mappingList',
+    entity: '字段映射',
+    query: { interfaceId: null, targetTable: null, status: null },
+    form: () => ({ mappingId: null, interfaceId: null, targetTable: null, sourceField: null, targetColumn: null, keyFlag: "0", sortOrder: 0, status: "0" })
   },
-  created() { this.getList() },
-  methods: {
-    getList() { this.loading = true; listFieldMapping(this.queryParams).then(response => { this.mappingList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { mappingId: null, interfaceId: null, targetTable: null, sourceField: null, targetColumn: null, keyFlag: "0", sortOrder: 0, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.mappingId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加字段映射" },
-    handleUpdate(row) { this.reset(); const mappingId = row.mappingId || this.ids; getFieldMapping(mappingId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改字段映射" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.mappingId != null) { updateFieldMapping(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addFieldMapping(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const mappingIds = row.mappingId || this.ids; this.$modal.confirm('是否确认删除字段映射编号为"' + mappingIds + '"的数据项？').then(function() { return delFieldMapping(mappingIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) }
-  }
+  data() { return { rules: { interfaceId: [req("接口ID")], targetTable: [req("目标业务表")], sourceField: [req("源字段")], targetColumn: [req("目标列")] } } },
+  created() { this.getList() }
 }
 </script>

@@ -113,22 +113,33 @@ import { listTeacher } from "@/api/brm/teacher"
 import RemoteSelect from "@/components/RemoteSelect"
 
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { reqChange, req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "TeacherForbidden",
   components: { RemoteSelect },
   dicts: ['sys_normal_disable'],
+  crud: {
+    api: { list: listForbidden, get: getForbidden, add: addForbidden, update: updateForbidden, del: delForbidden },
+    idKey: 'forbiddenId',
+    listKey: 'forbiddenList',
+    entity: '教师禁排',
+    query: { semesterId: null, teacherId: null, weekDay: null, status: null },
+    form: () => ({ forbiddenId: null, semesterId: null, teacherId: null, weekDay: null, startPeriod: 1, endPeriod: 2, reason: null, status: "0" }),
+    exportUrl: 'tpm/teacherForbidden/export',
+    beforeSubmit(form) {
+      if (form.endPeriod < form.startPeriod) { this.$modal.msgError("结束节次不能早于开始节次"); return false }
+    },
+    deleteConfirm() { return '是否确认删除选中的教师禁排数据项？' }
+  },
   data() {
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0,
-      forbiddenList: [], semesterOptions: [], apiTeacher: listTeacher, title: "", open: false,
+      semesterOptions: [], apiTeacher: listTeacher,
       weekDayOptions: [
         { value: 1, label: "周一" }, { value: 2, label: "周二" }, { value: 3, label: "周三" },
         { value: 4, label: "周四" }, { value: 5, label: "周五" }, { value: 6, label: "周六" }, { value: 7, label: "周日" }
       ],
-      queryParams: { pageNum: 1, pageSize: 10, semesterId: null, teacherId: null, weekDay: null, status: null },
-      form: {},
       rules: {
         teacherId: [reqChange("教师")],
         weekDay: [reqChange("星期")],
@@ -147,47 +158,12 @@ export default {
   },
   created() { this.getList(); this.getOptions() },
   methods: {
-    getList() {
-      this.loading = true
-      listForbidden(this.queryParams).then(response => { this.forbiddenList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false })
-    },
     getOptions() {
       // 学期为小体量字典（逐年递增）保留全量；教师大实体改 RemoteSelect 远程搜索（N7 禁全量拉取）
       listSemester({ pageNum: 1, pageSize: 1000 }).then(res => { this.semesterOptions = res.rows || [] })
     },
     fmtTeacher(row) { return (row.teacherName || '') + (row.teacherCode ? '（' + row.teacherCode + '）' : '') },
-    weekDayLabel(v) { const d = this.weekDayOptions.find(x => x.value === v); return d ? d.label : v },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { forbiddenId: null, semesterId: null, teacherId: null, weekDay: null, startPeriod: 1, endPeriod: 2, reason: null, status: "0" }
-      this.resetForm("form")
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.forbiddenId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加教师禁排" },
-    handleUpdate(row) {
-      this.reset()
-      const forbiddenId = row.forbiddenId || this.ids
-      getForbidden(forbiddenId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改教师禁排" })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.endPeriod < this.form.startPeriod) { this.$modal.msgError("结束节次不能早于开始节次"); return }
-          if (this.form.forbiddenId != null) {
-            updateForbidden(this.form).then(() => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() })
-          } else {
-            addForbidden(this.form).then(() => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const forbiddenIds = row.forbiddenId || this.ids
-      this.$modal.confirm('是否确认删除选中的教师禁排数据项？').then(function() { return delForbidden(forbiddenIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    },
-    handleExport() { this.download('tpm/teacherForbidden/export', { ...this.queryParams }, `teacherForbidden_${new Date().getTime()}.xlsx`) }
+    weekDayLabel(v) { const d = this.weekDayOptions.find(x => x.value === v); return d ? d.label : v }
   }
 }
 </script>

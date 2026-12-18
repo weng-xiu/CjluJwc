@@ -100,30 +100,25 @@
 // type="text" → link；el-radio :label → :value；size mini → small；value-format yyyy-MM-dd → YYYY-MM-DD。业务逻辑与 Vue2 保持一致。
 import { listMaintenance, getMaintenance, delMaintenance, addMaintenance, updateMaintenance } from "@/api/brm/maintenance"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 
 export default {
   name: "Maintenance",
   dicts: ['sys_normal_disable'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listMaintenance, get: getMaintenance, add: addMaintenance, update: updateMaintenance, del: delMaintenance },
+    idKey: 'maintenanceId',
+    listKey: 'maintenanceList',
+    entity: '维护',
+    titles: { add: '添加设备维护', edit: '修改设备维护' },
+    query: { faultDesc: null, repairBy: null },
+    form: () => ({ maintenanceId: null, equipId: null, faultDesc: null, repairDate: null, repairBy: null, repairCost: null, result: null, status: "0" }),
+    exportUrl: 'brm/maintenance/export'
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      maintenanceList: [],
-      title: "",
-      open: false,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        faultDesc: null,
-        repairBy: null
-      },
-      form: {},
       rules: {
         equipId: [req("设备ID")],
         faultDesc: [req("故障描述")]
@@ -132,95 +127,6 @@ export default {
   },
   created() {
     this.getList()
-  },
-  methods: {
-    getList() {
-      this.loading = true
-      listMaintenance(this.queryParams).then(response => {
-        this.maintenanceList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        maintenanceId: null,
-        equipId: null,
-        faultDesc: null,
-        repairDate: null,
-        repairBy: null,
-        repairCost: null,
-        result: null,
-        status: "0"
-      }
-      this.resetForm("form")
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.maintenanceId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = "添加设备维护"
-      this.captureDialogSnapshot()
-    },
-    handleUpdate(row) {
-      this.reset()
-      const maintenanceId = row.maintenanceId || this.ids
-      getMaintenance(maintenanceId).then(response => {
-        this.form = response.data
-        this.open = true
-        this.title = "修改设备维护"
-        this.captureDialogSnapshot()
-      })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.maintenanceId != null) {
-            updateMaintenance(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addMaintenance(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const maintenanceIds = row.maintenanceId || this.ids
-      this.$modal.confirm('是否确认删除维护编号为"' + maintenanceIds + '"的数据项？').then(function() {
-        return delMaintenance(maintenanceIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
-    },
-    handleExport() {
-      this.download('brm/maintenance/export', {
-        ...this.queryParams
-      }, `maintenance_${new Date().getTime()}.xlsx`)
-    }
   }
 }
 </script>

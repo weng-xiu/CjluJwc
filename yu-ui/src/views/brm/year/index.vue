@@ -43,27 +43,21 @@
 <script>
 import { listYear, getYear, delYear, addYear, updateYear } from "@/api/brm/year"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "Year", dicts: ['sys_normal_disable'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, yearList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, yearName: null, status: null },
-    form: {}, rules: { yearName: [req("学年名称")] } }
+  crud: {
+    api: { list: listYear, get: getYear, add: addYear, update: updateYear, del: delYear },
+    idKey: 'yearId',
+    listKey: 'yearList',
+    entity: '学年',
+    query: { yearName: null, status: null },
+    form: () => ({ yearId: null, yearName: null, startDate: null, endDate: null, status: "0" }),
+    exportUrl: 'brm/year/export'
   },
-  created() { this.getList() },
-  methods: {
-    getList() { this.loading = true; listYear(this.queryParams).then(response => { this.yearList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { yearId: null, yearName: null, startDate: null, endDate: null, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.yearId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加学年" },
-    handleUpdate(row) { this.reset(); const yearId = row.yearId || this.ids; getYear(yearId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改学年" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.yearId != null) { updateYear(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addYear(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const yearIds = row.yearId || this.ids; this.$modal.confirm('是否确认删除学年编号为"' + yearIds + '"的数据项？').then(function() { return delYear(yearIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('brm/year/export', { ...this.queryParams }, `year_${new Date().getTime()}.xlsx`) }
-  }
+  data() { return { rules: { yearName: [req("学年名称")] } } },
+  created() { this.getList() }
 }
 </script>

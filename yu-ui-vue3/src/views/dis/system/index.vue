@@ -56,26 +56,20 @@
 <script>
 import { listSystem, getSystem, delSystem, addSystem, updateSystem } from "@/api/dis/system"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 export default {
-  name: "DisSystem", dicts: ['sys_normal_disable', 'dis_system_type', 'dis_auth_type'], mixins: [dialogGuard],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, systemList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, systemName: null, systemCode: null, status: null },
-    form: {}, rules: { systemName: [req("系统名称")], systemCode: [req("系统编码")], systemType: [reqChange("系统类型")] } }
+  name: "DisSystem", dicts: ['sys_normal_disable', 'dis_system_type', 'dis_auth_type'], mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listSystem, get: getSystem, add: addSystem, update: updateSystem, del: delSystem },
+    idKey: 'systemId',
+    listKey: 'systemList',
+    entity: '外部系统',
+    query: { systemName: null, systemCode: null, status: null },
+    form: () => ({ systemId: null, systemName: null, systemCode: null, systemType: null, baseUrl: null, authType: 'TOKEN', authConfig: null, description: null, contactName: null, contactPhone: null, status: "0" }),
+    exportUrl: 'dis/system/export'
   },
-  created() { this.getList() },
-  methods: {
-    getList() { this.loading = true; listSystem(this.queryParams).then(response => { this.systemList = response.rows; this.total = response.total; this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { systemId: null, systemName: null, systemCode: null, systemType: null, baseUrl: null, authType: 'TOKEN', authConfig: null, description: null, contactName: null, contactPhone: null, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.systemId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加外部系统"; this.captureDialogSnapshot() },
-    handleUpdate(row) { this.reset(); const systemId = row.systemId || this.ids; getSystem(systemId).then(response => { this.form = response.data; this.open = true; this.title = "修改外部系统"; this.captureDialogSnapshot() }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.systemId != null) { updateSystem(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addSystem(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const systemIds = row.systemId || this.ids; this.$modal.confirm('是否确认删除外部系统编号为"' + systemIds + '"的数据项？').then(function() { return delSystem(systemIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('dis/system/export', { ...this.queryParams }, `system_${new Date().getTime()}.xlsx`) }
-  }
+  data() { return { rules: { systemName: [req("系统名称")], systemCode: [req("系统编码")], systemType: [reqChange("系统类型")] } } },
+  created() { this.getList() }
 }
 </script>

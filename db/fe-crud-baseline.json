@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-17",
+  "updatedAt": "2026-12-18",
   "note": "D13 CRUD 页面盘面基线：L=完整 CRUD（查询+表格+弹窗+增删改），M=半 CRUD，S=非 CRUD。fullCrudPages 只减不增，接入 @/mixins/crudPage 的页面数只增不减。",
   "stacks": {
     "yu-ui": {
@@ -7,7 +7,7 @@
       "S": 51,
       "M": 43,
       "L": 78,
-      "adopted": 1,
+      "adopted": 28,
       "fullCrudPages": [
         "aem/evaluationResult/index.vue",
         "aem/examPlan/index.vue",
@@ -94,7 +94,7 @@
       "S": 34,
       "M": 47,
       "L": 79,
-      "adopted": 1,
+      "adopted": 28,
       "fullCrudPages": [
         "aem/evaluationResult/index.vue",
         "aem/examPlan/index.vue",

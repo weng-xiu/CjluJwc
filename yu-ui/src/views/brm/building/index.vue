@@ -48,27 +48,31 @@ import { listBuilding, getBuilding, delBuilding, addBuilding, updateBuilding } f
 import { listCampus } from "@/api/brm/campus"
 import { required, requiredSelect } from "@/utils/validateRules"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "Building", dicts: ['sys_normal_disable'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, buildingList: [], campusList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, buildingName: null, campusId: null, status: null },
-    form: {}, rules: { buildingName: [required("教学楼名称")], campusId: [requiredSelect("所属校区")] } }
+  crud: {
+    api: { list: listBuilding, get: getBuilding, add: addBuilding, update: updateBuilding, del: delBuilding },
+    idKey: 'buildingId',
+    listKey: 'buildingList',
+    entity: '教学楼',
+    query: { buildingName: null, campusId: null, status: null },
+    form: () => ({ buildingId: null, buildingName: null, buildingCode: null, campusId: null, floorCount: 1, status: "0" }),
+    exportUrl: 'brm/building/export'
+  },
+  data() {
+    return {
+      campusList: [],
+      rules: {
+        buildingName: [required("教学楼名称")],
+        campusId: [requiredSelect("所属校区")]
+      }
+    }
   },
   created() { this.getList(); this.loadCampus() },
   methods: {
-    loadCampus() { listCampus({ pageNum: 1, pageSize: 999 }).then(response => { this.campusList = response.rows }) },
-    getList() { this.loading = true; listBuilding(this.queryParams).then(response => { this.buildingList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { buildingId: null, buildingName: null, buildingCode: null, campusId: null, floorCount: 1, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.buildingId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加教学楼" },
-    handleUpdate(row) { this.reset(); const buildingId = row.buildingId || this.ids; getBuilding(buildingId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改教学楼" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.buildingId != null) { updateBuilding(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addBuilding(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const buildingIds = row.buildingId || this.ids; this.$modal.confirm('是否确认删除教学楼编号为"' + buildingIds + '"的数据项？').then(function() { return delBuilding(buildingIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('brm/building/export', { ...this.queryParams }, `building_${new Date().getTime()}.xlsx`) }
+    loadCampus() { listCampus({ pageNum: 1, pageSize: 999 }).then(response => { this.campusList = response.rows }) }
   }
 }
 </script>

@@ -149,34 +149,29 @@
 import { listNoticeManage, getNoticeManage, delNotice, addNotice, updateNotice } from '@/api/portal/notice'
 import { PORTAL_NOTICE_TYPE, PORTAL_PUBLISH_STATUS, PORTAL_TARGET_ROLE } from '@/views/portal/dicts'
 import dialogGuard from '@/utils/dialogGuard'
+import crudPage from '@/mixins/crudPage'
 import { req, reqChange } from "@/utils/validate"
 
 export default {
   name: 'PortalNoticeManage',
   dicts: ['sys_normal_disable', 'sys_yes_no'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listNoticeManage, get: getNoticeManage, add: addNotice, update: updateNotice, del: delNotice },
+    idKey: 'noticeId',
+    listKey: 'noticeList',
+    entity: '教务通知',
+    formRef: 'formRef',
+    query: { noticeTitle: undefined, noticeType: undefined, status: undefined },
+    form: () => ({ noticeId: undefined, noticeTitle: undefined, noticeType: '1', noticeContent: undefined, publishDeptId: undefined, publishDeptName: '教务处', publishStatus: '0', publishDate: undefined, targetRole: '0', isTop: '0', viewCount: 0, status: '0', remark: undefined }),
+    exportUrl: 'portal/noticeManage/export',
+    exportName: 'notice'
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      noticeList: [],
-      title: '',
-      open: false,
       noticeTypeOptions: PORTAL_NOTICE_TYPE,
       publishStatusOptions: PORTAL_PUBLISH_STATUS,
       targetRoleOptions: PORTAL_TARGET_ROLE,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        noticeTitle: undefined,
-        noticeType: undefined,
-        status: undefined
-      },
-      form: {},
       rules: {
         noticeTitle: [req("通知标题")],
         noticeType: [reqChange("通知类型")]
@@ -185,119 +180,6 @@ export default {
   },
   created() {
     this.getList()
-  },
-  methods: {
-    /** 查询教务通知列表（后台管理） */
-    getList() {
-      this.loading = true
-      listNoticeManage(this.queryParams).then((response) => {
-        this.noticeList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
-    // 取消按钮
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    /** 表单重置 */
-    reset() {
-      this.form = {
-        noticeId: undefined,
-        noticeTitle: undefined,
-        noticeType: '1',
-        noticeContent: undefined,
-        publishDeptId: undefined,
-        publishDeptName: '教务处',
-        publishStatus: '0',
-        publishDate: undefined,
-        targetRole: '0',
-        isTop: '0',
-        viewCount: 0,
-        status: '0',
-        remark: undefined
-      }
-      this.resetForm('formRef')
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
-    },
-    /** 多选框选中数据 */
-    handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.noticeId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = '添加教务通知'
-      this.captureDialogSnapshot()
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset()
-      const noticeId = row.noticeId || this.ids
-      getNoticeManage(noticeId).then((response) => {
-        this.form = response.data
-        this.open = true
-        this.title = '修改教务通知'
-        this.captureDialogSnapshot()
-      })
-    },
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          if (this.form.noticeId != null) {
-            updateNotice(this.form).then(() => {
-              this.$modal.msgSuccess('修改成功')
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addNotice(this.form).then(() => {
-              this.$modal.msgSuccess('新增成功')
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const noticeIds = row.noticeId || this.ids
-      this.$modal
-        .confirm('是否确认删除教务通知编号为"' + noticeIds + '"的数据项？')
-        .then(function () {
-          return delNotice(noticeIds)
-        })
-        .then(() => {
-          this.getList()
-          this.$modal.msgSuccess('删除成功')
-        })
-        .catch(() => {})
-    },
-    /** 导出按钮操作 */
-    handleExport() {
-      this.download(
-        'portal/noticeManage/export',
-        {
-          ...this.queryParams
-        },
-        `notice_${new Date().getTime()}.xlsx`
-      )
-    }
   }
 }
 </script>

@@ -44,27 +44,21 @@
 import { listCampus, getCampus, delCampus, addCampus, updateCampus } from "@/api/brm/campus"
 import dialogGuard from "@/utils/dialogGuard"
 import scrollToError from "@/utils/scrollToError"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard, scrollToError],
+  mixins: [dialogGuard, scrollToError, crudPage],
   name: "Campus", dicts: ['sys_normal_disable'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, campusList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, campusName: null, status: null },
-    form: {}, rules: { campusName: [req("校区名称")] } }
+  crud: {
+    api: { list: listCampus, get: getCampus, add: addCampus, update: updateCampus, del: delCampus },
+    idKey: 'campusId',
+    listKey: 'campusList',
+    entity: '校区',
+    query: { campusName: null, status: null },
+    form: () => ({ campusId: null, campusName: null, campusAddress: null, orderNum: 0, status: "0" }),
+    exportUrl: 'brm/campus/export'
   },
-  created() { this.getList() },
-  methods: {
-    getList() { this.loading = true; listCampus(this.queryParams).then(response => { this.campusList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { campusId: null, campusName: null, campusAddress: null, orderNum: 0, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.campusId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加校区" },
-    handleUpdate(row) { this.reset(); const campusId = row.campusId || this.ids; getCampus(campusId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改校区" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (!valid) { this.scrollToError() } if (valid) { if (this.form.campusId != null) { updateCampus(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addCampus(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const campusIds = row.campusId || this.ids; this.$modal.confirm('是否确认删除校区编号为"' + campusIds + '"的数据项？').then(function() { return delCampus(campusIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('brm/campus/export', { ...this.queryParams }, `campus_${new Date().getTime()}.xlsx`) }
-  }
+  data() { return { rules: { campusName: [req("校区名称")] } } },
+  created() { this.getList() }
 }
 </script>

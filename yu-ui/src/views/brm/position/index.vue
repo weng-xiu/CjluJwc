@@ -47,27 +47,22 @@
 <script>
 import { listPosition, getPosition, delPosition, addPosition, updatePosition } from "@/api/brm/position"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "Position", dicts: ['sys_yes_no'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, positionList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, positionTitle: null, isCurrent: null },
-    form: {}, rules: { teacherId: [req("教师ID")], positionTitle: [req("任职岗位")] } }
+  crud: {
+    api: { list: listPosition, get: getPosition, add: addPosition, update: updatePosition, del: delPosition },
+    idKey: 'posId',
+    listKey: 'positionList',
+    entity: '任职',
+    titles: { add: '添加教师任职', edit: '修改教师任职' },
+    query: { positionTitle: null, isCurrent: null },
+    form: () => ({ posId: null, teacherId: null, deptId: null, positionTitle: null, startDate: null, endDate: null, isCurrent: "0" }),
+    exportUrl: 'brm/position/export'
   },
-  created() { this.getList() },
-  methods: {
-    getList() { this.loading = true; listPosition(this.queryParams).then(response => { this.positionList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { posId: null, teacherId: null, deptId: null, positionTitle: null, startDate: null, endDate: null, isCurrent: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.posId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加教师任职" },
-    handleUpdate(row) { this.reset(); const posId = row.posId || this.ids; getPosition(posId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改教师任职" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.posId != null) { updatePosition(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addPosition(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const posIds = row.posId || this.ids; this.$modal.confirm('是否确认删除任职编号为"' + posIds + '"的数据项？').then(function() { return delPosition(posIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('brm/position/export', { ...this.queryParams }, `position_${new Date().getTime()}.xlsx`) }
-  }
+  data() { return { rules: { teacherId: [req("教师ID")], positionTitle: [req("任职岗位")] } } },
+  created() { this.getList() }
 }
 </script>

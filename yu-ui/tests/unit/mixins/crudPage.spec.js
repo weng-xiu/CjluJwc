@@ -23,7 +23,7 @@ function makeApi() {
   }
 }
 
-function mountPage() {
+function mountPage(crudOverrides) {
   const api = makeApi()
   // Vue 会把 methods 绑定到实例，实例上的函数拿不到 .mock，断言必须用这里的原始引用
   const resetForm = jest.fn()
@@ -38,7 +38,8 @@ function mountPage() {
       entity: '学分结构',
       query: { planId: null, status: null },
       form: () => ({ structId: null, planId: null, status: '0' }),
-      exportUrl: 'tpm/creditStruct/export'
+      exportUrl: 'tpm/creditStruct/export',
+      ...(crudOverrides || {})
     },
     render: (h) => h('div'),
     methods: {
@@ -48,7 +49,7 @@ function mountPage() {
       handleValidateFail
     }
   }
-  const $modal = { msgSuccess: jest.fn(), confirm: jest.fn(() => Promise.resolve()) }
+  const $modal = { msgSuccess: jest.fn(), msgError: jest.fn(), confirm: jest.fn(() => Promise.resolve()) }
   const wrapper = mount(Page, { mocks: { $modal } })
   return { wrapper, api, $modal, resetForm, download, handleValidateFail }
 }
@@ -68,8 +69,9 @@ describe('mixins/crudPage', () => {
     expect(vm.showSearch).toBe(true)
   })
 
-  it('getList 归一响应并释放 loading；失败也要释放 loading', async () => {
+  it('getList 归一响应并释放 loading；失败也要释放 loading 并置 loadError', async () => {
     const { wrapper, api } = mountPage()
+    expect(wrapper.vm.loadError).toBe(false)
     const pending = wrapper.vm.getList()
     expect(wrapper.vm.loading).toBe(true)
     await pending
@@ -77,9 +79,16 @@ describe('mixins/crudPage', () => {
     expect(wrapper.vm.creditStructList).toEqual([{ structId: 1 }])
     expect(wrapper.vm.total).toBe(1)
     expect(wrapper.vm.loading).toBe(false)
+    expect(wrapper.vm.loadError).toBe(false)
 
     api.list.mockImplementationOnce(() => Promise.reject(new Error('boom')))
     await wrapper.vm.getList()
+    expect(wrapper.vm.loading).toBe(false)
+    expect(wrapper.vm.loadError).toBe(true)
+
+    // 再次成功时加载失败态必须复位
+    await wrapper.vm.getList()
+    expect(wrapper.vm.loadError).toBe(false)
     expect(wrapper.vm.loading).toBe(false)
   })
 
@@ -154,6 +163,36 @@ describe('mixins/crudPage', () => {
     expect(api.del).toHaveBeenCalledWith(3)
     expect($modal.msgSuccess).toHaveBeenCalledWith('删除成功')
     expect(api.list).toHaveBeenCalled()
+  })
+
+  it('deleteConfirm 可自定义删除确认文案（入参为待删除主键）', async () => {
+    const deleteConfirm = jest.fn((ids) => `确认删除选中项（${ids}）？`)
+    const { wrapper, api, $modal } = mountPage({ deleteConfirm })
+    wrapper.vm.handleDelete({ structId: 9 })
+    await flush()
+
+    expect(deleteConfirm).toHaveBeenCalledWith(9)
+    expect($modal.confirm).toHaveBeenCalledWith('确认删除选中项（9）？')
+    expect(api.del).toHaveBeenCalledWith(9)
+  })
+
+  it('beforeSubmit 返回 false 时终止提交，返回 true 时正常提交', async () => {
+    const beforeSubmit = jest.fn(() => false)
+    const { wrapper, api } = mountPage({ beforeSubmit })
+    wrapper.vm.$refs.form = { validate: (cb) => cb(true) }
+
+    wrapper.vm.reset()
+    wrapper.vm.submitForm()
+    await flush()
+    expect(beforeSubmit).toHaveBeenCalledTimes(1)
+    expect(beforeSubmit.mock.calls[0][0]).toEqual(wrapper.vm.form)
+    expect(api.add).not.toHaveBeenCalled()
+    expect(api.update).not.toHaveBeenCalled()
+
+    beforeSubmit.mockReturnValue(true)
+    wrapper.vm.submitForm()
+    await flush()
+    expect(api.add).toHaveBeenCalledTimes(1)
   })
 
   it('handleExport 以当前查询条件导出，文件名沿用业务名_时间戳', () => {

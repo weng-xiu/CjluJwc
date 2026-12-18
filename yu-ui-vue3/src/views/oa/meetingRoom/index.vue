@@ -133,23 +133,24 @@
 import { listMeetingRoom, getMeetingRoom, delMeetingRoom, addMeetingRoom, updateMeetingRoom, exportMeetingRoom, roomOccupancy } from "@/api/oa/meetingRoom"
 import { listUser } from "@/api/system/user"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 
 export default {
   name: "OaMeetingRoom",
   dicts: ['sys_normal_disable'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listMeetingRoom, get: getMeetingRoom, add: addMeetingRoom, update: updateMeetingRoom, del: delMeetingRoom },
+    idKey: 'roomId',
+    listKey: 'meetingRoomList',
+    entity: '会议室',
+    query: { roomName: undefined, status: undefined },
+    form: () => ({ roomId: undefined, roomName: undefined, roomLocation: undefined, capacity: 20, equipment: undefined, adminId: undefined, adminName: undefined, status: "0" }),
+    exportUrl: 'oa/meetingRoom/export'
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      meetingRoomList: [],
-      title: "",
-      open: false,
       userOptions: [],
       // O2：占用日历
       occupancyOpen: false,
@@ -158,13 +159,6 @@ export default {
       occupancyDate: undefined,
       occupancyRoomId: undefined,
       occupancyTitle: "",
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        roomName: undefined,
-        status: undefined
-      },
-      form: {},
       rules: {
         roomName: [req("会议室名称")],
         roomLocation: [req("会议室位置")],
@@ -177,14 +171,6 @@ export default {
     this.getUserOptions()
   },
   methods: {
-    getList() {
-      this.loading = true
-      listMeetingRoom(this.queryParams).then(response => {
-        this.meetingRoomList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
     getUserOptions() {
       listUser({ pageSize: 1000 }).then(response => {
         this.userOptions = response.rows || []
@@ -193,83 +179,6 @@ export default {
     handleAdminChange(val) {
       const user = this.userOptions.find(item => item.userId === val)
       this.form.adminName = user ? (user.nickName || user.userName) : undefined
-    },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        roomId: undefined,
-        roomName: undefined,
-        roomLocation: undefined,
-        capacity: 20,
-        equipment: undefined,
-        adminId: undefined,
-        adminName: undefined,
-        status: "0"
-      }
-      this.resetForm("form")
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.roomId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = "添加会议室"
-      this.captureDialogSnapshot()
-    },
-    handleUpdate(row) {
-      this.reset()
-      const roomId = row.roomId || this.ids
-      getMeetingRoom(roomId).then(response => {
-        this.form = response.data
-        this.open = true
-        this.title = "修改会议室"
-        this.captureDialogSnapshot()
-      })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.roomId != undefined) {
-            updateMeetingRoom(this.form).then(() => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addMeetingRoom(this.form).then(() => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const roomIds = row.roomId || this.ids
-      this.$modal.confirm('是否确认删除会议室编号为"' + roomIds + '"的数据项？').then(function() {
-        return delMeetingRoom(roomIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
-    },
-    handleExport() {
-      this.download('oa/meetingRoom/export', { ...this.queryParams }, `meetingRoom_${new Date().getTime()}.xlsx`)
     },
     // O2：打开占用日历
     handleOccupancy(row) {

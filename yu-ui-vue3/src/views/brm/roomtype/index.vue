@@ -83,29 +83,24 @@
 import { listRoomtype, getRoomtype, delRoomtype, addRoomtype, updateRoomtype } from "@/api/brm/roomtype"
 import { req } from "@/utils/validate"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "Roomtype",
   dicts: ['sys_normal_disable'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listRoomtype, get: getRoomtype, add: addRoomtype, update: updateRoomtype, del: delRoomtype },
+    idKey: 'typeId',
+    listKey: 'roomtypeList',
+    entity: '类型',
+    titles: { add: '添加教室类型', edit: '修改教室类型' },
+    query: { typeName: null, status: null },
+    form: () => ({ typeId: null, typeName: null, typeDesc: null, status: "0" }),
+    exportUrl: 'brm/roomtype/export'
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      roomtypeList: [],
-      title: "",
-      open: false,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        typeName: null,
-        status: null
-      },
-      form: {},
       rules: {
         typeName: [req("类型名称")]
       }
@@ -113,91 +108,6 @@ export default {
   },
   created() {
     this.getList()
-  },
-  methods: {
-    getList() {
-      this.loading = true
-      listRoomtype(this.queryParams).then(response => {
-        this.roomtypeList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        typeId: null,
-        typeName: null,
-        typeDesc: null,
-        status: "0"
-      }
-      this.resetForm("form")
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.typeId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = "添加教室类型"
-      this.captureDialogSnapshot()
-    },
-    handleUpdate(row) {
-      this.reset()
-      const typeId = row.typeId || this.ids
-      getRoomtype(typeId).then(response => {
-        this.form = response.data
-        this.open = true
-        this.title = "修改教室类型"
-        this.captureDialogSnapshot()
-      })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.typeId != null) {
-            updateRoomtype(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addRoomtype(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const typeIds = row.typeId || this.ids
-      this.$modal.confirm('是否确认删除类型编号为"' + typeIds + '"的数据项？').then(function() {
-        return delRoomtype(typeIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
-    },
-    handleExport() {
-      this.download('brm/roomtype/export', {
-        ...this.queryParams
-      }, `roomtype_${new Date().getTime()}.xlsx`)
-    }
   }
 }
 </script>

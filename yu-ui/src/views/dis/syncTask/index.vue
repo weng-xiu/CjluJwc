@@ -75,28 +75,24 @@
 <script>
 import { listSyncTask, getSyncTask, delSyncTask, addSyncTask, updateSyncTask, executeSyncTask, repushSyncTask } from "@/api/dis/syncTask"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "DisSyncTask", dicts: ['sys_normal_disable'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, taskList: [], title: "", open: false,
-    execOpen: false, execResult: null,
-    queryParams: { pageNum: 1, pageSize: 10, taskName: null, status: null },
-    form: {}, rules: { taskName: [req("任务名称")], systemId: [req("外部系统")] } }
+  crud: {
+    api: { list: listSyncTask, get: getSyncTask, add: addSyncTask, update: updateSyncTask, del: delSyncTask },
+    idKey: 'taskId',
+    listKey: 'taskList',
+    entity: '同步任务',
+    query: { taskName: null, status: null },
+    form: () => ({ taskId: null, taskName: null, taskCode: null, systemId: null, interfaceId: null, cronExpression: null, syncMode: "0", status: "0" }),
+    exportUrl: 'dis/task/export',
+    exportName: 'syncTask'
   },
+  data() { return { execOpen: false, execResult: null, rules: { taskName: [req("任务名称")], systemId: [req("外部系统")] } } },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listSyncTask(this.queryParams).then(response => { this.taskList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { taskId: null, taskName: null, taskCode: null, systemId: null, interfaceId: null, cronExpression: null, syncMode: "0", status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.taskId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加同步任务" },
-    handleUpdate(row) { this.reset(); const taskId = row.taskId || this.ids; getSyncTask(taskId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改同步任务" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.taskId != null) { updateSyncTask(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addSyncTask(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const taskIds = row.taskId || this.ids; this.$modal.confirm('是否确认删除同步任务编号为"' + taskIds + '"的数据项？').then(function() { return delSyncTask(taskIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('dis/task/export', { ...this.queryParams }, `syncTask_${new Date().getTime()}.xlsx`) },
     /** D1：执行同步任务 */
     handleExecute(row) {
       this.$modal.confirm('是否立即执行同步任务「' + row.taskName + '」（调用—解析—落库—留痕）？').then(() => {

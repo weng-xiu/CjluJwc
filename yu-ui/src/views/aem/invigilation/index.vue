@@ -61,30 +61,26 @@
 import { listInvigilation, getInvigilation, delInvigilation, addInvigilation, updateInvigilation, importInvigilation } from "@/api/aem/invigilation"
 import ImportExcelDialog from "../components/ImportExcelDialog"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "Invigilation",
   components: { ImportExcelDialog },
   dicts: ['aem_duty_type'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, invigilationList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, examId: null, teacherId: null, dutyType: null },
-    form: {}, rules: {} }
+  crud: {
+    api: { list: listInvigilation, get: getInvigilation, add: addInvigilation, update: updateInvigilation, del: delInvigilation },
+    idKey: 'invigilationId',
+    listKey: 'invigilationList',
+    entity: '监考分配',
+    query: { examId: null, teacherId: null, dutyType: null },
+    form: () => ({ invigilationId: null, examId: null, classroomId: null, teacherId: null, examDate: null, startTime: null, endTime: null, dutyType: "0" }),
+    exportUrl: 'aem/invigilation/export'
   },
+  data() { return { rules: {} } },
   created() { this.getList() },
   methods: {
     // 注册为实例方法，模板才能把导入 API 作为 prop 传给子组件（模块级 import 对模板不可见）
     importInvigilation,
-    getList() { this.loading = true; listInvigilation(this.queryParams).then(response => { this.invigilationList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { invigilationId: null, examId: null, classroomId: null, teacherId: null, examDate: null, startTime: null, endTime: null, dutyType: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.invigilationId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加监考分配" },
-    handleUpdate(row) { this.reset(); const invigilationId = row.invigilationId || this.ids; getInvigilation(invigilationId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改监考分配" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.invigilationId != null) { updateInvigilation(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addInvigilation(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const invigilationIds = row.invigilationId || this.ids; this.$modal.confirm('是否确认删除监考分配编号为"' + invigilationIds + '"的数据项？').then(function() { return delInvigilation(invigilationIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('aem/invigilation/export', { ...this.queryParams }, `invigilation_${new Date().getTime()}.xlsx`) },
     handleImport() { this.$refs.importDialog.open() }
   }
 }

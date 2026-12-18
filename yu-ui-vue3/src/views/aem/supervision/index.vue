@@ -56,27 +56,21 @@
 <script>
 import { listSupervision, getSupervision, delSupervision, addSupervision, updateSupervision } from "@/api/aem/supervision"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
   name: "Supervision", dicts: ['aem_evaluation_level', 'aem_record_type'],
-  mixins: [dialogGuard],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, supervisionList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, supervisor: null, teacherId: null, recordType: null },
-    form: {}, rules: { supervisor: [req("督导姓名")] } }
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listSupervision, get: getSupervision, add: addSupervision, update: updateSupervision, del: delSupervision },
+    idKey: 'recordId',
+    listKey: 'supervisionList',
+    entity: '督导听课记录',
+    query: { supervisor: null, teacherId: null, recordType: null },
+    form: () => ({ recordId: null, courseId: null, teacherId: null, supervisor: null, visitDate: null, classHours: null, teachingContent: null, evaluationScore: null, evaluationLevel: "0", suggestion: null, recordType: "0" }),
+    exportUrl: 'aem/supervision/export'
   },
-  created() { this.getList() },
-  methods: {
-    getList() { this.loading = true; listSupervision(this.queryParams).then(response => { this.supervisionList = response.rows; this.total = response.total; this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { recordId: null, courseId: null, teacherId: null, supervisor: null, visitDate: null, classHours: null, teachingContent: null, evaluationScore: null, evaluationLevel: "0", suggestion: null, recordType: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.recordId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加督导听课记录"; this.captureDialogSnapshot() },
-    handleUpdate(row) { this.reset(); const recordId = row.recordId || this.ids; getSupervision(recordId).then(response => { this.form = response.data; this.open = true; this.title = "修改督导听课记录"; this.captureDialogSnapshot() }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.recordId != null) { updateSupervision(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addSupervision(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const recordIds = row.recordId || this.ids; this.$modal.confirm('是否确认删除督导听课记录编号为"' + recordIds + '"的数据项？').then(function() { return delSupervision(recordIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('aem/supervision/export', { ...this.queryParams }, `supervision_${new Date().getTime()}.xlsx`) }
-  }
+  data() { return { rules: { supervisor: [req("督导姓名")] } } },
+  created() { this.getList() }
 }
 </script>

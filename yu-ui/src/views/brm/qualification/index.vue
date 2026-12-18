@@ -47,27 +47,22 @@
 <script>
 import { listQualification, getQualification, delQualification, addQualification, updateQualification } from "@/api/brm/qualification"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "Qualification", dicts: ['sys_normal_disable'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, qualificationList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, courseCategory: null, status: null },
-    form: {}, rules: { teacherId: [req("教师ID")], courseCategory: [req("可授课程类别")] } }
+  crud: {
+    api: { list: listQualification, get: getQualification, add: addQualification, update: updateQualification, del: delQualification },
+    idKey: 'qualId',
+    listKey: 'qualificationList',
+    entity: '资格',
+    titles: { add: '添加授课资格', edit: '修改授课资格' },
+    query: { courseCategory: null, status: null },
+    form: () => ({ qualId: null, teacherId: null, courseCategory: null, certifyAuthority: null, qualifyDate: null, expireDate: null, status: "0" }),
+    exportUrl: 'brm/qualification/export'
   },
-  created() { this.getList() },
-  methods: {
-    getList() { this.loading = true; listQualification(this.queryParams).then(response => { this.qualificationList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { qualId: null, teacherId: null, courseCategory: null, certifyAuthority: null, qualifyDate: null, expireDate: null, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.qualId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加授课资格" },
-    handleUpdate(row) { this.reset(); const qualId = row.qualId || this.ids; getQualification(qualId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改授课资格" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.qualId != null) { updateQualification(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addQualification(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const qualIds = row.qualId || this.ids; this.$modal.confirm('是否确认删除资格编号为"' + qualIds + '"的数据项？').then(function() { return delQualification(qualIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('brm/qualification/export', { ...this.queryParams }, `qualification_${new Date().getTime()}.xlsx`) }
-  }
+  data() { return { rules: { teacherId: [req("教师ID")], courseCategory: [req("可授课程类别")] } } },
+  created() { this.getList() }
 }
 </script>

@@ -57,25 +57,19 @@
 <script>
 import { listInterface, getInterface, delInterface, addInterface, updateInterface } from "@/api/dis/interface"
 import { req } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 export default {
-  name: "DisInterface", dicts: ['sys_normal_disable'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, interfaceList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, interfaceName: null, requestMethod: null, status: null },
-    form: {}, rules: { interfaceName: [req("接口名称")], requestPath: [req("请求路径")] } }
+  name: "DisInterface", dicts: ['sys_normal_disable'], mixins: [crudPage],
+  crud: {
+    api: { list: listInterface, get: getInterface, add: addInterface, update: updateInterface, del: delInterface },
+    idKey: 'interfaceId',
+    listKey: 'interfaceList',
+    entity: '接口配置',
+    query: { interfaceName: null, requestMethod: null, status: null },
+    form: () => ({ interfaceId: null, systemId: null, interfaceName: null, interfaceCode: null, requestMethod: 'GET', requestPath: null, requestTemplate: null, timeoutSeconds: 30, retryCount: 0, description: null, status: "0" }),
+    exportUrl: 'dis/interface/export'
   },
-  created() { this.getList() },
-  methods: {
-    getList() { this.loading = true; listInterface(this.queryParams).then(response => { this.interfaceList = response.rows; this.total = response.total; this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { interfaceId: null, systemId: null, interfaceName: null, interfaceCode: null, requestMethod: 'GET', requestPath: null, requestTemplate: null, timeoutSeconds: 30, retryCount: 0, description: null, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.interfaceId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加接口配置" },
-    handleUpdate(row) { this.reset(); const interfaceId = row.interfaceId || this.ids; getInterface(interfaceId).then(response => { this.form = response.data; this.open = true; this.title = "修改接口配置" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.interfaceId != null) { updateInterface(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addInterface(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const interfaceIds = row.interfaceId || this.ids; this.$modal.confirm('是否确认删除接口配置编号为"' + interfaceIds + '"的数据项？').then(function() { return delInterface(interfaceIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('dis/interface/export', { ...this.queryParams }, `interface_${new Date().getTime()}.xlsx`) }
-  }
+  data() { return { rules: { interfaceName: [req("接口名称")], requestPath: [req("请求路径")] } } },
+  created() { this.getList() }
 }
 </script>

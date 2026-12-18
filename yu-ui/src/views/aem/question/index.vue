@@ -57,31 +57,27 @@
 import { listQuestion, getQuestion, delQuestion, addQuestion, updateQuestion, importQuestion } from "@/api/aem/evaluationQuestion"
 import ImportExcelDialog from "../components/ImportExcelDialog"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "Question",
   components: { ImportExcelDialog },
   dicts: ['aem_question_type'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, questionList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, questionnaireId: null, questionType: null },
-    form: {}, rules: { questionContent: [req("问题内容")] } }
+  crud: {
+    api: { list: listQuestion, get: getQuestion, add: addQuestion, update: updateQuestion, del: delQuestion },
+    idKey: 'questionId',
+    listKey: 'questionList',
+    entity: '评教问题',
+    query: { questionnaireId: null, questionType: null },
+    form: () => ({ questionId: null, questionnaireId: null, questionType: "0", questionContent: null, sortOrder: null, maxScore: null, optionsJson: null }),
+    exportUrl: 'aem/question/export'
   },
+  data() { return { rules: { questionContent: [req("问题内容")] } } },
   created() { this.getList() },
   methods: {
     // 注册为实例方法，模板才能把导入 API 作为 prop 传给子组件（模块级 import 对模板不可见）
     importQuestion,
-    getList() { this.loading = true; listQuestion(this.queryParams).then(response => { this.questionList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { questionId: null, questionnaireId: null, questionType: "0", questionContent: null, sortOrder: null, maxScore: null, optionsJson: null }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.questionId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加评教问题" },
-    handleUpdate(row) { this.reset(); const questionId = row.questionId || this.ids; getQuestion(questionId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改评教问题" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.questionId != null) { updateQuestion(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addQuestion(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const questionIds = row.questionId || this.ids; this.$modal.confirm('是否确认删除评教问题编号为"' + questionIds + '"的数据项？').then(function() { return delQuestion(questionIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('aem/question/export', { ...this.queryParams }, `question_${new Date().getTime()}.xlsx`) },
     handleImport() { this.$refs.importDialog.open() }
   }
 }

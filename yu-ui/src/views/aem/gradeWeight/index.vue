@@ -79,25 +79,30 @@ import { listGradeWeight, getGradeWeight, delGradeWeight, addGradeWeight, update
 import { listCourseLib } from "@/api/tpm/courseLib"
 import dialogGuard from "@/utils/dialogGuard"
 import scrollToError from "@/utils/scrollToError"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard, scrollToError],
+  mixins: [dialogGuard, scrollToError, crudPage],
   name: "GradeWeight",
   dicts: ['sys_normal_disable', 'tpm_course_category'],
+  crud: {
+    api: { list: listGradeWeight, get: getGradeWeight, add: addGradeWeight, update: updateGradeWeight, del: delGradeWeight },
+    idKey: 'weightId',
+    listKey: 'weightList',
+    entity: '成绩权重配置',
+    query: { courseId: null, courseCategory: null, status: null },
+    form: () => ({ weightId: null, courseId: null, courseCategory: null, regularRatio: 30, examRatio: 70, status: "0", remark: null }),
+    exportUrl: 'aem/gradeWeight/export',
+    beforeSubmit(form) {
+      if (Math.abs((form.regularRatio || 0) + (form.examRatio || 0) - 100) > 0.001) {
+        this.$modal.msgError("平时占比与考试占比之和必须等于100")
+        return false
+      }
+    }
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      weightList: [],
       courseOptions: [],
-      title: "",
-      open: false,
-      queryParams: { pageNum: 1, pageSize: 10, courseId: null, courseCategory: null, status: null },
-      form: {},
       rules: {
         regularRatio: [req("平时占比")],
         examRatio: [req("考试占比")]
@@ -109,46 +114,8 @@ export default {
     listCourseLib({ pageNum: 1, pageSize: 1000 }).then(response => { this.courseOptions = response.rows || [] })
   },
   methods: {
-    getList() {
-      this.loading = true;
-      listGradeWeight(this.queryParams).then(response => { this.weightList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false })
-    },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { weightId: null, courseId: null, courseCategory: null, regularRatio: 30, examRatio: 70, status: "0", remark: null };
-      this.resetForm("form")
-    },
     /** 平时占比联动考试占比，保证和为100 */
-    onRegularChange(val) { this.form.examRatio = val == null ? 70 : Math.round((100 - val) * 10) / 10 },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.weightId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加成绩权重配置" },
-    handleUpdate(row) {
-      this.reset();
-      const weightId = row.weightId || this.ids;
-      getGradeWeight(weightId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改成绩权重配置" })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => { if (!valid) { this.scrollToError() }
-        if (valid) {
-          if (Math.abs((this.form.regularRatio || 0) + (this.form.examRatio || 0) - 100) > 0.001) {
-            this.$modal.msgError("平时占比与考试占比之和必须等于100")
-            return
-          }
-          if (this.form.weightId != null) {
-            updateGradeWeight(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() })
-          } else {
-            addGradeWeight(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const weightIds = row.weightId || this.ids;
-      this.$modal.confirm('是否确认删除成绩权重配置编号为"' + weightIds + '"的数据项？').then(function() { return delGradeWeight(weightIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    },
-    handleExport() { this.download('aem/gradeWeight/export', { ...this.queryParams }, `gradeWeight_${new Date().getTime()}.xlsx`) }
+    onRegularChange(val) { this.form.examRatio = val == null ? 70 : Math.round((100 - val) * 10) / 10 }
   }
 }
 </script>

@@ -5,7 +5,7 @@
  * 这类页面在四端有上百个，脚本几乎逐字相同，差异只有接口名、主键名、列表字段名和
  * 实体中文名。本 mixin 只收编**脚本层**：
  *
- *   - data：loading / ids / single / multiple / showSearch / total / title / open /
+ *   - data：loading / loadError / ids / single / multiple / showSearch / total / title / open /
  *           queryParams / form / <listKey>；
  *   - methods：getList / handleQuery / resetQuery / reset / cancel /
  *           handleSelectionChange / handleAdd / handleUpdate / submitForm /
@@ -38,6 +38,13 @@
  *   - reset()/cancel()/submitForm() 等仍可在页面 methods 中覆盖，mixin 方法会被组件
  *     自带的同名方法覆盖，符合 Vue 选项合并规则。
  *
+ * 可选扩展配置（crud 对象内，页面按需声明）：
+ *   - formRef / queryRef：表单 ref 名（默认 form / queryForm）；
+ *   - exportName：覆盖导出文件名业务名（默认从 exportUrl 推导）；
+ *   - titles：自定义添加/修改标题（{ add, edit }）；
+ *   - beforeSubmit(form)：校验通过后、发请求前的同步拦截，返回 false 终止提交；
+ *   - deleteConfirm(ids)：自定义删除确认文案。
+ *
  * 命名槽位不做假设：页面若还有第二/第三个可编辑对话框（审批、审核意见等），
  * 继续用 dialogGuard 的 guardSlots 机制单独接入，不塞进本 mixin。
  */
@@ -68,6 +75,7 @@ export default {
     const cfg = crudConfig(this)
     const data = {
       loading: true,
+      loadError: false,
       ids: [],
       single: true,
       multiple: true,
@@ -87,6 +95,7 @@ export default {
     getList() {
       const cfg = crudConfig(this)
       this.loading = true
+      this.loadError = false
       return cfg.api.list(this.queryParams)
         .then((response) => {
           const { rows, total } = normalizeListResponse(response)
@@ -94,7 +103,7 @@ export default {
           this.total = total
           this.loading = false
         })
-        .catch(() => { this.loading = false })
+        .catch(() => { this.loading = false; this.loadError = true })
     },
     handleQuery() {
       this.queryParams.pageNum = 1
@@ -149,6 +158,8 @@ export default {
           return
         }
         const edit = isEditForm(this.form, cfg.idKey)
+        // 页面可选拦截：返回 false 终止提交（如业务字段联动校验）
+        if (cfg.beforeSubmit && cfg.beforeSubmit.call(this, this.form) === false) return
         const request = edit ? cfg.api.update(this.form) : cfg.api.add(this.form)
         request.then(() => {
           this.$modal.msgSuccess(edit ? '修改成功' : '新增成功')
@@ -164,7 +175,10 @@ export default {
     handleDelete(row) {
       const cfg = crudConfig(this)
       const ids = resolveId(row, this.ids, cfg.idKey)
-      this.$modal.confirm(`是否确认删除${cfg.entity || ''}编号为"${ids}"的数据项？`)
+      const message = cfg.deleteConfirm
+        ? cfg.deleteConfirm.call(this, ids)
+        : `是否确认删除${cfg.entity || ''}编号为"${ids}"的数据项？`
+      this.$modal.confirm(message)
         .then(() => cfg.api.del(ids))
         .then(() => {
           this.getList()

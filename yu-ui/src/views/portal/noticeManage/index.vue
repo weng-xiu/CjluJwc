@@ -55,28 +55,23 @@
 <script>
 import { listNoticeManage, getNoticeManage, delNotice, addNotice, updateNotice } from "@/api/portal/notice"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "PortalNoticeManage",
   dicts: ['sys_normal_disable', 'portal_notice_type'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, noticeList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, noticeTitle: null, noticeType: null, status: null },
-    form: {}, rules: { noticeTitle: [req("通知标题")], noticeType: [reqChange("通知类型")] } }
+  crud: {
+    api: { list: listNoticeManage, get: getNoticeManage, add: addNotice, update: updateNotice, del: delNotice },
+    idKey: 'noticeId',
+    listKey: 'noticeList',
+    entity: '教务通知',
+    query: { noticeTitle: null, noticeType: null, status: null },
+    form: () => ({ noticeId: null, noticeTitle: null, noticeType: "1", noticeContent: null, publishDeptId: null, publishDeptName: "教务处", publishStatus: "0", publishDate: null, targetRole: "0", isTop: "0", viewCount: 0, status: "0", remark: null }),
+    exportUrl: 'portal/noticeManage/export',
+    exportName: 'notice'
   },
-  created() { this.getList() },
-  methods: {
-    getList() { this.loading = true; listNoticeManage(this.queryParams).then(response => { this.noticeList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { noticeId: null, noticeTitle: null, noticeType: "1", noticeContent: null, publishDeptId: null, publishDeptName: "教务处", publishStatus: "0", publishDate: null, targetRole: "0", isTop: "0", viewCount: 0, status: "0", remark: null }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.noticeId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加教务通知" },
-    handleUpdate(row) { this.reset(); const noticeId = row.noticeId || this.ids; getNoticeManage(noticeId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改教务通知" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.noticeId != null) { updateNotice(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addNotice(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const noticeIds = row.noticeId || this.ids; this.$modal.confirm('是否确认删除教务通知编号为"' + noticeIds + '"的数据项？').then(function() { return delNotice(noticeIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('portal/noticeManage/export', { ...this.queryParams }, `notice_${new Date().getTime()}.xlsx`) }
-  }
+  data() { return { rules: { noticeTitle: [req("通知标题")], noticeType: [reqChange("通知类型")] } } },
+  created() { this.getList() }
 }
 </script>

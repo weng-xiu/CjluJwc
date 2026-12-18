@@ -116,18 +116,25 @@ import ExcelImportDialog from "@/components/ExcelImportDialog"
 
 import dialogGuard from "@/utils/dialogGuard"
 import scrollToError from "@/utils/scrollToError"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard, scrollToError],
+  mixins: [dialogGuard, scrollToError, crudPage],
   name: "CourseLib",
   components: { ExcelImportDialog },
   dicts: ['sys_normal_disable', 'tpm_course_type', 'tpm_course_category', 'tpm_assessment'],
+  crud: {
+    api: { list: listCourseLib, get: getCourseLib, add: addCourseLib, update: updateCourseLib, del: delCourseLib },
+    idKey: 'courseId',
+    listKey: 'courseLibList',
+    entity: '课程',
+    query: { courseName: null, courseCode: null, planId: null, courseType: null, status: null },
+    form: () => ({ courseId: null, courseCode: null, courseName: null, courseNameEn: null, credit: null, theoryHours: null, practiceHours: null, totalHours: null, courseType: null, courseCategory: null, assessmentMethod: null, semesterOrder: null, planId: null, status: "0" }),
+    exportUrl: 'tpm/courseLib/export'
+  },
   data() {
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, courseLibList: [], title: "", open: false,
       planOptions: [],
-      queryParams: { pageNum: 1, pageSize: 10, courseName: null, courseCode: null, planId: null, courseType: null, status: null },
-      form: {},
       rules: {
         courseCode: [req("课程编码")],
         courseName: [req("课程名称")]
@@ -139,44 +146,14 @@ export default {
     this.loadPlans()
   },
   methods: {
-    getList() {
-      this.loading = true
-      listCourseLib(this.queryParams).then(response => { this.courseLibList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false })
-    },
     loadPlans() {
       listPlan({ pageNum: 1, pageSize: 1000 }).then(response => { this.planOptions = response.rows || [] })
-    },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { courseId: null, courseCode: null, courseName: null, courseNameEn: null, credit: null, theoryHours: null, practiceHours: null, totalHours: null, courseType: null, courseCategory: null, assessmentMethod: null, semesterOrder: null, planId: null, status: "0" }
-      this.resetForm("form")
     },
     sumTotalHours() {
       const t = Number(this.form.theoryHours) || 0
       const p = Number(this.form.practiceHours) || 0
       this.form.totalHours = t + p
     },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.courseId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加课程" },
-    handleUpdate(row) { this.reset(); const courseId = row.courseId || this.ids; getCourseLib(courseId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改课程" }) },
-    submitForm() {
-      this.$refs["form"].validate(valid => { if (!valid) { this.scrollToError() }
-        if (valid) {
-          if (this.form.courseId != null) {
-            updateCourseLib(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() })
-          } else {
-            addCourseLib(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const courseIds = row.courseId || this.ids
-      this.$modal.confirm('是否确认删除课程编号为"' + courseIds + '"的数据项？').then(function() { return delCourseLib(courseIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    },
-    handleExport() { this.download('tpm/courseLib/export', { ...this.queryParams }, `courseLib_${new Date().getTime()}.xlsx`) },
     /** P7：打开导入对话框 */
     handleImport() { this.$refs.importCourseRef.open() }
   }

@@ -58,28 +58,33 @@
 import { listMajor, getMajor, delMajor, addMajor, updateMajor } from "@/api/brm/major"
 import { listDept } from "@/api/brm/dept"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
   name: "Major", dicts: ['sys_normal_disable', 'brm_education_level'],
-  mixins: [dialogGuard],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, majorList: [], deptList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, majorName: null, deptId: null, educationLevel: null, status: null },
-    form: {}, rules: { majorCode: [req("专业编码")], majorName: [req("专业名称")], deptId: [{ required: true, message: "请选择院系", trigger: "change" }] } }
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listMajor, get: getMajor, add: addMajor, update: updateMajor, del: delMajor },
+    idKey: 'majorId',
+    listKey: 'majorList',
+    entity: '专业',
+    query: { majorName: null, deptId: null, educationLevel: null, status: null },
+    form: () => ({ majorId: null, majorCode: null, majorName: null, deptId: null, educationLevel: null, duration: 4, status: "0" }),
+    exportUrl: 'brm/major/export'
+  },
+  data() {
+    return {
+      deptList: [],
+      rules: {
+        majorCode: [req("专业编码")],
+        majorName: [req("专业名称")],
+        deptId: [{ required: true, message: "请选择院系", trigger: "change" }]
+      }
+    }
   },
   created() { this.getList(); this.loadDepts() },
   methods: {
-    getList() { this.loading = true; listMajor(this.queryParams).then(response => { this.majorList = response.rows; this.total = response.total; this.loading = false }) },
-    loadDepts() { listDept({ pageNum: 1, pageSize: 200 }).then(response => { this.deptList = response.data }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { majorId: null, majorCode: null, majorName: null, deptId: null, educationLevel: null, duration: 4, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.majorId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加专业"; this.captureDialogSnapshot() },
-    handleUpdate(row) { this.reset(); const majorId = row.majorId || this.ids; getMajor(majorId).then(response => { this.form = response.data; this.open = true; this.title = "修改专业"; this.captureDialogSnapshot() }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.majorId != null) { updateMajor(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addMajor(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const majorIds = row.majorId || this.ids; this.$modal.confirm('是否确认删除专业编号为"' + majorIds + '"的数据项？').then(function() { return delMajor(majorIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('brm/major/export', { ...this.queryParams }, `major_${new Date().getTime()}.xlsx`) }
+    loadDepts() { listDept({ pageNum: 1, pageSize: 200 }).then(response => { this.deptList = response.data }) }
   }
 }
 </script>

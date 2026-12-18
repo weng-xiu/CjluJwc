@@ -107,11 +107,21 @@ import { listRound, getRound, delRound, addRound, updateRound, startRound, finis
 import { listSemester } from "@/api/brm/semester"
 
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { reqChange, req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "Round",
   dicts: ['sys_normal_disable', 'tpm_round_status', 'tpm_lottery_mode'],
+  crud: {
+    api: { list: listRound, get: getRound, add: addRound, update: updateRound, del: delRound },
+    idKey: 'roundId',
+    listKey: 'roundList',
+    entity: '选课轮次',
+    query: { roundName: null, roundStatus: null, semesterId: null },
+    form: () => ({ roundId: null, semesterId: null, roundName: null, roundOrder: 0, startTime: null, endTime: null, maxCoursesPerStudent: 10, roundStatus: "0", status: "0", lotteryMode: "random", allowDropAdjust: "0", dropAdjustStart: null, dropAdjustEnd: null }),
+    exportUrl: 'tpm/round/export'
+  },
   data() {
     const checkEndTime = (rule, value, callback) => {
       if (this.form.startTime && this.form.endTime && this.form.endTime <= this.form.startTime) {
@@ -121,10 +131,7 @@ export default {
       }
     }
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0,
-      roundList: [], semesterOptions: [], title: "", open: false,
-      queryParams: { pageNum: 1, pageSize: 10, roundName: null, roundStatus: null, semesterId: null },
-      form: {},
+      semesterOptions: [],
       rules: {
         semesterId: [reqChange("学期")],
         roundName: [req("轮次名称")],
@@ -138,51 +145,17 @@ export default {
   },
   created() { this.getList(); this.getSemesters() },
   methods: {
-    getList() {
-      this.loading = true
-      listRound(this.queryParams).then(response => { this.roundList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false })
-    },
     getSemesters() {
       listSemester({ pageNum: 1, pageSize: 1000 }).then(response => {
         this.semesterOptions = response.rows || []
       })
-    },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { roundId: null, semesterId: null, roundName: null, roundOrder: 0, startTime: null, endTime: null, maxCoursesPerStudent: 10, roundStatus: "0", status: "0", lotteryMode: "random", allowDropAdjust: "0", dropAdjustStart: null, dropAdjustEnd: null }
-      this.resetForm("form")
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.roundId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加选课轮次" },
-    handleUpdate(row) {
-      this.reset()
-      const roundId = row.roundId || this.ids
-      getRound(roundId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改选课轮次" })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.roundId != null) {
-            updateRound(this.form).then(() => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() })
-          } else {
-            addRound(this.form).then(() => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const roundIds = row.roundId || this.ids
-      this.$modal.confirm('是否确认删除选课轮次编号为"' + roundIds + '"的数据项？').then(function() { return delRound(roundIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
     },
     handleStart(row) {
       this.$modal.confirm('是否确认开启轮次"' + row.roundName + '"？开启后学生可进行选课。').then(() => startRound(row.roundId)).then(() => { this.$modal.msgSuccess("轮次已开启"); this.getList() }).catch(() => {})
     },
     handleFinish(row) {
       this.$modal.confirm('是否确认结束轮次"' + row.roundName + '"？结束后学生不可再选课或退课。').then(() => finishRound(row.roundId)).then(() => { this.$modal.msgSuccess("轮次已结束"); this.getList() }).catch(() => {})
-    },
-    handleExport() { this.download('tpm/round/export', { ...this.queryParams }, `round_${new Date().getTime()}.xlsx`) }
+    }
   }
 }
 </script>

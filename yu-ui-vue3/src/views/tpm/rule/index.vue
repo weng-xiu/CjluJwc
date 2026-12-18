@@ -106,18 +106,25 @@
 import { listRule, getRule, delRule, addRule, updateRule } from "@/api/tpm/rule"
 import { listRound } from "@/api/tpm/round"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 
 export default {
   name: "Rule",
   dicts: ['sys_normal_disable', 'tpm_rule_type'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listRule, get: getRule, add: addRule, update: updateRule, del: delRule },
+    idKey: 'ruleId',
+    listKey: 'ruleList',
+    entity: '选课规则',
+    query: { ruleName: null, ruleType: null, status: null, roundId: null },
+    form: () => ({ ruleId: null, roundId: null, ruleName: null, ruleType: null, restrictTarget: null, restrictValue: null, priority: 0, status: "0" }),
+    exportUrl: 'tpm/rule/export'
+  },
   data() {
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0,
-      ruleList: [], roundOptions: [], title: "", open: false,
-      queryParams: { pageNum: 1, pageSize: 10, ruleName: null, ruleType: null, status: null, roundId: null },
-      form: {},
+      roundOptions: [],
       rules: {
         roundId: [reqChange("轮次")],
         ruleName: [req("规则名称")],
@@ -127,47 +134,13 @@ export default {
   },
   created() { this.getList(); this.getRounds() },
   methods: {
-    getList() {
-      this.loading = true
-      listRule(this.queryParams).then(response => { this.ruleList = response.rows; this.total = response.total; this.loading = false })
-    },
     getRounds() {
       listRound({ pageNum: 1, pageSize: 1000 }).then(response => { this.roundOptions = response.rows || [] })
     },
     roundFormat(roundId) {
       const item = this.roundOptions.find(r => r.roundId === roundId)
       return item ? item.roundName : roundId
-    },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { ruleId: null, roundId: null, ruleName: null, ruleType: null, restrictTarget: null, restrictValue: null, priority: 0, status: "0" }
-      this.resetForm("form")
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.ruleId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加选课规则"; this.captureDialogSnapshot() },
-    handleUpdate(row) {
-      this.reset()
-      const ruleId = row.ruleId || this.ids
-      getRule(ruleId).then(response => { this.form = response.data; this.open = true; this.title = "修改选课规则"; this.captureDialogSnapshot() })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.ruleId != null) {
-            updateRule(this.form).then(() => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() })
-          } else {
-            addRule(this.form).then(() => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const ruleIds = row.ruleId || this.ids
-      this.$modal.confirm('是否确认删除选课规则编号为"' + ruleIds + '"的数据项？').then(function() { return delRule(ruleIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    },
-    handleExport() { this.download('tpm/rule/export', { ...this.queryParams }, `rule_${new Date().getTime()}.xlsx`) }
+    }
   }
 }
 </script>

@@ -161,29 +161,23 @@
 import { listEquip, getEquip, delEquip, addEquip, updateEquip } from "@/api/brm/equip"
 
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "Equip",
   dicts: ['sys_normal_disable'],
+  crud: {
+    api: { list: listEquip, get: getEquip, add: addEquip, update: updateEquip, del: delEquip },
+    idKey: 'equipId',
+    listKey: 'equipList',
+    entity: '设备',
+    query: { equipName: null, equipType: null },
+    form: () => ({ equipId: null, equipName: null, classroomId: null, equipType: null, model: null, purchaseDate: null, status: "0" }),
+    exportUrl: 'brm/equip/export'
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      equipList: [],
-      title: "",
-      open: false,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        equipName: null,
-        equipType: null
-      },
-      form: {},
       rules: {
         equipName: [req("设备名称")]
       }
@@ -191,92 +185,6 @@ export default {
   },
   created() {
     this.getList()
-  },
-  methods: {
-    getList() {
-      this.loading = true
-      listEquip(this.queryParams).then(response => {
-        this.equipList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => { this.loading = false })
-    },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        equipId: null,
-        equipName: null,
-        classroomId: null,
-        equipType: null,
-        model: null,
-        purchaseDate: null,
-        status: "0"
-      }
-      this.resetForm("form")
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.equipId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true; this.captureDialogSnapshot()
-      this.title = "添加设备"
-    },
-    handleUpdate(row) {
-      this.reset()
-      const equipId = row.equipId || this.ids
-      getEquip(equipId).then(response => {
-        this.form = response.data
-        this.open = true; this.captureDialogSnapshot()
-        this.title = "修改设备"
-      })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.equipId != null) {
-            updateEquip(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addEquip(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const equipIds = row.equipId || this.ids
-      this.$modal.confirm('是否确认删除设备编号为"' + equipIds + '"的数据项？').then(function() {
-        return delEquip(equipIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
-    },
-    handleExport() {
-      this.download('brm/equip/export', {
-        ...this.queryParams
-      }, `equip_${new Date().getTime()}.xlsx`)
-    }
   }
 }
 </script>
