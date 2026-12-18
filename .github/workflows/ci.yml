@@ -116,6 +116,13 @@ jobs:
         working-directory: ${{ matrix.project }}
         run: npm run test:rich-text
 
+      # D13：CRUD 复制页收敛的逻辑底座 —— 列表响应归一、多选主键、编辑态判定、导出命名。
+      # 这些函数判错不抛异常，只会让表格空白或把新数据写进旧记录，必须有单测兜住。
+      - name: CRUD core contract tests
+        if: matrix.project == 'yu-ui-vue3'
+        working-directory: ${{ matrix.project }}
+        run: npm run test:crud
+
       - name: Lint (ESLint, errors block)
         working-directory: ${{ matrix.project }}
         run: npm run lint
@@ -283,6 +290,12 @@ jobs:
       # 同时校验四栈组件/工具/注册/依赖一致，防止某一端栈漏改或重新退回 v-html 直出。
       - name: Check rich-text rendering contract (S-2)
         run: node bin/rich-text-contract-check.js --self-test
+
+      # D13：CRUD 页面盘面棘轮。四端复制页（查询+表格+弹窗+增删改）的去重是长期工程，
+      # 这里先钉住「完整 CRUD 页面只减不增、crudPage 接入数只增不减」：新增页面若直接
+      # 复制旧模板，本步当场红，避免清理速度赶不上复制速度。
+      - name: Check CRUD page inventory (D13 ratchet)
+        run: node bin/fe-crud-inventory.js --check
 
   integration-tests:
     # G4：@SpringBootTest 真实栈（MySQL + Redis + Flowable + MyBatis + Security 全装配）。

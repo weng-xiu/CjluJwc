@@ -76,18 +76,25 @@
 import { listCreditStruct, getCreditStruct, delCreditStruct, addCreditStruct, updateCreditStruct } from "@/api/tpm/creditStruct"
 import { listPlan } from "@/api/tpm/plan"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 
 export default {
   name: "CreditStruct",
   dicts: ['sys_normal_disable', 'tpm_credit_type'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listCreditStruct, get: getCreditStruct, add: addCreditStruct, update: updateCreditStruct, del: delCreditStruct },
+    idKey: 'structId',
+    listKey: 'creditStructList',
+    entity: '学分结构',
+    query: { planId: null, creditType: null, creditTypeName: null, status: null },
+    form: () => ({ structId: null, planId: null, creditType: null, creditTypeName: null, requiredCredit: null, minCredit: null, description: null, status: "0" }),
+    exportUrl: 'tpm/creditStruct/export'
+  },
   data() {
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, creditStructList: [], title: "", open: false,
       planOptions: [],
-      queryParams: { pageNum: 1, pageSize: 10, planId: null, creditType: null, creditTypeName: null, status: null },
-      form: {},
       rules: {
         planId: [reqChange("所属方案")],
         creditType: [reqChange("学分类型")],
@@ -100,43 +107,13 @@ export default {
     this.loadPlans()
   },
   methods: {
-    getList() {
-      this.loading = true
-      listCreditStruct(this.queryParams).then(response => { this.creditStructList = response.rows; this.total = response.total; this.loading = false })
-    },
     loadPlans() {
       listPlan({ pageNum: 1, pageSize: 1000 }).then(response => { this.planOptions = response.rows || [] })
-    },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { structId: null, planId: null, creditType: null, creditTypeName: null, requiredCredit: null, minCredit: null, description: null, status: "0" }
-      this.resetForm("form")
     },
     handleCreditTypeChange(val) {
       const opt = (this.dict.type.tpm_credit_type || []).find(d => d.value === val)
       if (opt) { this.form.creditTypeName = opt.label }
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.structId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加学分结构"; this.captureDialogSnapshot() },
-    handleUpdate(row) { this.reset(); const structId = row.structId || this.ids; getCreditStruct(structId).then(response => { this.form = response.data; this.open = true; this.title = "修改学分结构"; this.captureDialogSnapshot() }) },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.structId != null) {
-            updateCreditStruct(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() })
-          } else {
-            addCreditStruct(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const structIds = row.structId || this.ids
-      this.$modal.confirm('是否确认删除学分结构编号为"' + structIds + '"的数据项？').then(function() { return delCreditStruct(structIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    },
-    handleExport() { this.download('tpm/creditStruct/export', { ...this.queryParams }, `creditStruct_${new Date().getTime()}.xlsx`) }
+    }
   }
 }
 </script>

@@ -13,6 +13,7 @@
     "lint": "eslint --ext .js,.vue src vite.config.js",
     "lint:fix": "eslint --ext .js,.vue src vite.config.js --fix",
     "test:rich-text": "node --test tests/richText.test.js",
+    "test:crud": "node --test tests/crudCore.test.js",
     "format": "prettier --write \"src/**/*.{js,vue,scss}\"",
     "format:check": "prettier --check \"src/**/*.{js,vue,scss}\""
   },

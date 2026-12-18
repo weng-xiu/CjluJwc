@@ -1,0 +1,183 @@
+/**
+ * CRUD 页面通用 mixin（D13：把"复制页"的脚本层收敛成一份）。
+ *
+ * 适用页面形态：查询表单 + 工具栏（新增/修改/删除/导出）+ 表格 + 分页 + 编辑对话框。
+ * 这类页面在四端有上百个，脚本几乎逐字相同，差异只有接口名、主键名、列表字段名和
+ * 实体中文名。本 mixin 只收编**脚本层**：
+ *
+ *   - data：loading / ids / single / multiple / showSearch / total / title / open /
+ *           queryParams / form / <listKey>；
+ *   - methods：getList / handleQuery / resetQuery / reset / cancel /
+ *           handleSelectionChange / handleAdd / handleUpdate / submitForm /
+ *           handleDelete / handleExport。
+ *
+ * 模板保持原样不动（`el-table :data="xxxList"`、工具栏按钮、分页、对话框都照旧引用
+ * 这些字段），因此迁移一个页面 = 删掉重复的 data/methods + 补一段 crud 配置，
+ * 不存在"改模板引入回归"的面。
+ *
+ * 用法（与 yu-ui 同构，仅模板语法不同）：
+ *   import crudPage from '@/mixins/crudPage'
+ *   export default {
+ *     mixins: [dialogGuard, crudPage],
+ *     crud: {
+ *       api: { list: listCreditStruct, get: getCreditStruct, add: addCreditStruct,
+ *              update: updateCreditStruct, del: delCreditStruct },
+ *       idKey: 'structId',
+ *       listKey: 'creditStructList',
+ *       entity: '学分结构',
+ *       query: { planId: null, creditType: null },
+ *       form: () => ({ structId: null, planId: null, status: '0' }),
+ *       exportUrl: 'tpm/creditStruct/export'
+ *     },
+ *     created() { this.getList() }
+ *   }
+ *
+ * 可覆盖钩子：
+ *   - handleValidateFail()：校验不通过时的处理，默认联动 scrollToError mixin
+ *     （Vue3 栈未接入该 mixin，自动退化为无操作，与迁移前行为一致）；
+ *   - reset()/cancel()/submitForm() 等仍可在页面 methods 中覆盖，mixin 方法会被组件
+ *     自带的同名方法覆盖，符合 Vue 选项合并规则。
+ *
+ * 命名槽位不做假设：页面若还有第二/第三个可编辑对话框（审批、审核意见等），
+ * 继续用 dialogGuard 的 guardSlots 机制单独接入，不塞进本 mixin。
+ *
+ * 与 yu-ui/src/mixins/crudPage.js 保持同构：改一侧必须同步另一侧。
+ */
+import {
+  defaultQuery,
+  normalizeListResponse,
+  pickRowIds,
+  resolveId,
+  isEditForm,
+  exportFileName,
+  exportNameFromUrl
+} from '@/utils/crudCore'
+
+/** 读取并校验页面的 crud 配置：缺项属于接入错误，必须在初始化时就炸出来 */
+function crudConfig(vm) {
+  const cfg = vm.$options && vm.$options.crud
+  if (!cfg || !cfg.api || !cfg.listKey || !cfg.idKey) {
+    throw new Error('crudPage：组件缺少 crud 配置（至少需要 api{list,get,add,update,del}、listKey、idKey）')
+  }
+  if (!cfg.api.list || !cfg.api.get || !cfg.api.add || !cfg.api.update || !cfg.api.del) {
+    throw new Error('crudPage：crud.api 必须同时提供 list / get / add / update / del')
+  }
+  return cfg
+}
+
+export default {
+  data() {
+    const cfg = crudConfig(this)
+    const data = {
+      loading: true,
+      ids: [],
+      single: true,
+      multiple: true,
+      showSearch: true,
+      total: 0,
+      title: '',
+      open: false,
+      queryParams: defaultQuery(cfg.query),
+      form: cfg.form ? cfg.form() : {}
+    }
+    // 列表字段名由页面决定（模板里写死了 xxxList），用计算键避免再让页面声明一遍
+    data[cfg.listKey] = []
+    return data
+  },
+  methods: {
+    /** 拉列表：统一归一 rows/total，失败也要放掉 loading，避免骨架屏永久停留 */
+    getList() {
+      const cfg = crudConfig(this)
+      this.loading = true
+      return cfg.api.list(this.queryParams)
+        .then((response) => {
+          const { rows, total } = normalizeListResponse(response)
+          this[cfg.listKey] = rows
+          this.total = total
+          this.loading = false
+        })
+        .catch(() => { this.loading = false })
+    },
+    handleQuery() {
+      this.queryParams.pageNum = 1
+      this.getList()
+    },
+    resetQuery() {
+      const cfg = crudConfig(this)
+      this.resetForm(cfg.queryRef || 'queryForm')
+      this.handleQuery()
+    },
+    /** 回到新增初始态：重建 form 并清掉上一次的校验提示 */
+    reset() {
+      const cfg = crudConfig(this)
+      this.form = cfg.form ? cfg.form() : {}
+      this.resetForm(cfg.formRef || 'form')
+    },
+    cancel() {
+      this.open = false
+      this.reset()
+    },
+    handleSelectionChange(selection) {
+      const cfg = crudConfig(this)
+      this.ids = pickRowIds(selection, cfg.idKey)
+      this.single = selection.length !== 1
+      this.multiple = !selection.length
+    },
+    handleAdd() {
+      const cfg = crudConfig(this)
+      this.reset()
+      this.open = true
+      this.title = (cfg.titles && cfg.titles.add) || `添加${cfg.entity || ''}`
+      // dialogGuard 为 opt-in：未接入时 captureDialogSnapshot 不存在，直接跳过
+      if (typeof this.captureDialogSnapshot === 'function') this.captureDialogSnapshot()
+    },
+    handleUpdate(row) {
+      const cfg = crudConfig(this)
+      this.reset()
+      cfg.api.get(resolveId(row, this.ids, cfg.idKey)).then((response) => {
+        this.form = response.data
+        this.open = true
+        this.title = (cfg.titles && cfg.titles.edit) || `修改${cfg.entity || ''}`
+        if (typeof this.captureDialogSnapshot === 'function') this.captureDialogSnapshot()
+      })
+    },
+    submitForm() {
+      const cfg = crudConfig(this)
+      const formRef = this.$refs[cfg.formRef || 'form']
+      if (!formRef) return
+      formRef.validate((valid) => {
+        if (!valid) {
+          this.handleValidateFail()
+          return
+        }
+        const edit = isEditForm(this.form, cfg.idKey)
+        const request = edit ? cfg.api.update(this.form) : cfg.api.add(this.form)
+        request.then(() => {
+          this.$modal.msgSuccess(edit ? '修改成功' : '新增成功')
+          this.open = false
+          this.getList()
+        })
+      })
+    },
+    /** 校验失败默认滚动到第一个错误项；未接入 scrollToError 的页面无副作用 */
+    handleValidateFail() {
+      if (typeof this.scrollToError === 'function') this.scrollToError()
+    },
+    handleDelete(row) {
+      const cfg = crudConfig(this)
+      const ids = resolveId(row, this.ids, cfg.idKey)
+      this.$modal.confirm(`是否确认删除${cfg.entity || ''}编号为"${ids}"的数据项？`)
+        .then(() => cfg.api.del(ids))
+        .then(() => {
+          this.getList()
+          this.$modal.msgSuccess('删除成功')
+        })
+        .catch(() => {})
+    },
+    handleExport() {
+      const cfg = crudConfig(this)
+      const name = cfg.exportName || exportNameFromUrl(cfg.exportUrl)
+      this.download(cfg.exportUrl, { ...this.queryParams }, exportFileName(name))
+    }
+  }
+}
