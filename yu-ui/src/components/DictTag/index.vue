@@ -1,6 +1,6 @@
 <template>
   <div>
-    <template v-for="(item, index) in options">
+    <template v-for="(item, index) in normalizedOptions">
       <template v-if="isValueMatch(item.value)">
         <span
           v-if="(item.raw.listClass == 'default' || item.raw.listClass == '') && (item.raw.cssClass == '' || item.raw.cssClass == null)"
@@ -46,6 +46,10 @@ export default {
     }
   },
   computed: {
+    // 兼容内置常量字典（仅 value/label，无 raw 元数据），避免 item.raw.listClass 读取崩溃
+    normalizedOptions() {
+      return (this.options || []).map(item => ({ ...item, raw: item.raw || {} }))
+    },
     values() {
       if (this.value === null || typeof this.value === 'undefined' || this.value === '') return []
       if (typeof this.value === 'number' || typeof this.value === 'boolean') return [this.value]

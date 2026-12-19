@@ -278,6 +278,7 @@ export default {
       autoAssignResult: null,
       // T5：周课表视图相关
       weekViewVisible: false,
+      weekEditable: false,
       weekLoading: false,
       weekAllSchedules: [],
       weekFilteredSchedules: [],

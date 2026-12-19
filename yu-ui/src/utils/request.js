@@ -88,8 +88,8 @@ service.interceptors.request.use(config => {
   }
   return config
 }, error => {
-    console.log(error)
-    Promise.reject(error)
+    // 请求装配失败必须返回 rejected Promise，否则拦截器会以 undefined 继续走成功链
+    return Promise.reject(error)
 })
 
 // 响应拦截器
@@ -140,7 +140,6 @@ service.interceptors.response.use(res => {
     if (axios.isCancel && axios.isCancel(error)) {
       return Promise.reject(error)
     }
-    console.log('err' + error)
     let { message } = error
     if (message == "Network Error") {
       message = "后端接口连接异常"

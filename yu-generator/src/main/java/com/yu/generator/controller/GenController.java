@@ -72,6 +72,10 @@ public class GenController extends BaseController
     public AjaxResult getInfo(@PathVariable Long tableId)
     {
         GenTable table = genTableService.selectGenTableById(tableId);
+        if (table == null)
+        {
+            return AjaxResult.error("业务表不存在或已被删除");
+        }
         List<GenTable> tables = genTableService.selectGenTableAll();
         List<GenTableColumn> list = genTableColumnService.selectGenTableColumnListByTableId(tableId);
         Map<String, Object> map = new HashMap<String, Object>();

@@ -14,52 +14,52 @@
       </div>
     </div>
 
-    <!-- 预警提醒横幅 -->
-    <div v-if="warningCount > 0" class="warning-banner" @click="$router.push('/mobile/warning')">
+    <!-- 预警提醒横幅（仅学生） -->
+    <div v-if="isStudent && warningCount > 0" class="warning-banner" @click="$router.push('/mobile/warning')">
       <i class="el-icon-warning-outline"></i>
       <span>您有 {{ warningCount }} 条未读预警，点击查看</span>
       <i class="el-icon-arrow-right"></i>
     </div>
 
-    <!-- 宫格导航 -->
+    <!-- 宫格导航（学生 / 教师按角色展示，避免调用无权限接口） -->
     <div class="grid-nav">
-      <div class="grid-item" @click="$router.push('/mobile/schedule')">
+      <div v-if="isStudent" class="grid-item" @click="$router.push('/mobile/schedule')">
         <div class="grid-icon icon-schedule">
           <i class="el-icon-date"></i>
         </div>
         <span class="grid-label">课表查询</span>
       </div>
-      <div class="grid-item" @click="$router.push('/mobile/grades')">
+      <div v-if="isStudent" class="grid-item" @click="$router.push('/mobile/grades')">
         <div class="grid-icon icon-grades">
           <i class="el-icon-document"></i>
         </div>
         <span class="grid-label">成绩查询</span>
       </div>
-      <div class="grid-item" @click="$router.push('/m/exam')">
+      <div v-if="isStudent" class="grid-item" @click="$router.push('/m/exam')">
         <div class="grid-icon icon-exam">
           <i class="el-icon-tickets"></i>
         </div>
         <span class="grid-label">考试安排</span>
       </div>
-      <div class="grid-item" @click="$router.push('/m/invigilation')">
+      <div v-if="isTeacher" class="grid-item" @click="$router.push('/m/invigilation')">
         <div class="grid-icon icon-invigilation">
           <i class="el-icon-view"></i>
         </div>
         <span class="grid-label">我的监考</span>
       </div>
-      <div class="grid-item" @click="$router.push('/m/evaluation')">
+      <div v-if="isStudent" class="grid-item" @click="$router.push('/m/evaluation')">
         <div class="grid-icon icon-evaluation">
           <i class="el-icon-star-on"></i>
         </div>
         <span class="grid-label">教学评价</span>
       </div>
-      <div class="grid-item" @click="$router.push('/mobile/selection')">
+      <div v-if="isStudent" class="grid-item" @click="$router.push('/mobile/selection')">
         <div class="grid-icon icon-selection">
           <i class="el-icon-edit-outline"></i>
         </div>
         <span class="grid-label">选课中心</span>
       </div>
-      <div class="grid-item" @click="$router.push('/mobile/warning')">
+      <div v-if="isStudent" class="grid-item" @click="$router.push('/mobile/warning')">
         <div class="grid-icon icon-warning">
           <i class="el-icon-warning"></i>
           <span v-if="warningCount > 0" class="grid-badge">{{ warningCount }}</span>
@@ -80,7 +80,7 @@
         </div>
         <span class="grid-label">调停课</span>
       </div>
-      <div class="grid-item" @click="$router.push('/m/borrow')">
+      <div v-if="isTeacher" class="grid-item" @click="$router.push('/m/borrow')">
         <div class="grid-icon icon-borrow">
           <i class="el-icon-office-building"></i>
         </div>
@@ -95,8 +95,8 @@
       </div>
     </div>
 
-    <!-- 快捷信息 -->
-    <div class="quick-info">
+    <!-- 快捷信息（仅学生展示今日课表） -->
+    <div v-if="isStudent" class="quick-info">
       <el-card shadow="hover" class="info-card">
         <div slot="header" class="info-header">
           <i class="el-icon-time"></i> 今日课表
@@ -157,8 +157,11 @@ export default {
     }
   },
   mounted() {
-    this.loadWarningCount()
-    this.loadTodaySchedule()
+    // 学生接口按角色调用：教师没有学业预警/学生课表权限，调用会 403
+    if (this.isStudent) {
+      this.loadWarningCount()
+      this.loadTodaySchedule()
+    }
     this.loadMsgCounts()
   },
   methods: {

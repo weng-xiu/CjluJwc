@@ -65,7 +65,15 @@ export function hasPermissionOr(perms) {
  * @returns {Array} 菜单项数组
  */
 export function getVisibleMenus() {
-  return portalMenuConfig.filter(item => hasPermission(item.permission))
+  // 同一 path 可能同时挂在学生组与教师组（如毕业论文/凭证/通知/智能问答），
+  // 按 path 去重，避免侧边栏出现两条相同入口。
+  const seen = new Set()
+  return portalMenuConfig.filter(item => {
+    if (!hasPermission(item.permission)) return false
+    if (seen.has(item.path)) return false
+    seen.add(item.path)
+    return true
+  })
 }
 
 /**

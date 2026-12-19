@@ -60,7 +60,8 @@ export default {
     /** 汇总参与脏比较的状态并序列化（form 必含，guardWatch 指定的键附加） */
     _collectGuardState() {
       const state = { form: this.form }
-      const watch = this.guardWatch || []
+      // 与 guardSlots 同理：组件自定义选项在 Vue2 中只存在于 $options
+      const watch = this.$options.guardWatch || this.guardWatch || []
       watch.forEach(key => { state[key] = this[key] })
       return JSON.stringify(state)
     },
@@ -92,7 +93,9 @@ export default {
     },
     /** 汇总某槽位参与脏比较的状态并序列化 */
     _collectSlotState(slotKey) {
-      const slots = this.guardSlots || {}
+      // Vue2 不会把自定义选项代理到实例上，页面统一以组件选项 guardSlots 声明；
+      // 兼容早期写在 data 中的声明方式。
+      const slots = this.$options.guardSlots || this.guardSlots || {}
       const sources = slots[slotKey]
       if (!Array.isArray(sources) || sources.length === 0) {
         // 静默返回空串等于声明"永不判脏"，比直接报错危险

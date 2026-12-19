@@ -1,5 +1,6 @@
 import Vue from 'vue'
 import Router from 'vue-router'
+import { getToken } from '@/utils/auth'
 
 Vue.use(Router)
 
@@ -11,10 +12,10 @@ function isMobile() {
 }
 
 export const constantRoutes = [
-  // 根路径重定向：未登录用户→公开门户首页，已登录用户由路由守卫处理
+  // 根路径重定向：未登录用户→公开门户首页；已登录用户→门户工作台
   {
     path: '/',
-    redirect: '/public/home'
+    redirect: () => (getToken() ? '/home' : '/public/home')
   },
   // 公开门户路由（游客可访问，无需登录）
   {
@@ -84,10 +85,10 @@ export const constantRoutes = [
     meta: { isMobile: true },
     children: [
       { path: '', component: () => import('@/views/mobile/index.vue'), name: 'MobileHome', meta: { title: '首页', isMobile: true } },
-      { path: 'schedule', component: () => import('@/views/mobile/schedule.vue'), name: 'MobileSchedule', meta: { title: '课表', isMobile: true } },
-      { path: 'grades', component: () => import('@/views/mobile/grades.vue'), name: 'MobileGrades', meta: { title: '成绩', isMobile: true } },
-      { path: 'selection', component: () => import('@/views/mobile/selection.vue'), name: 'MobileSelection', meta: { title: '选课', isMobile: true } },
-      { path: 'warning', component: () => import('@/views/mobile/warning.vue'), name: 'MobileWarning', meta: { title: '预警', isMobile: true } }
+      { path: 'schedule', component: () => import('@/views/mobile/schedule.vue'), name: 'MobileSchedule', meta: { title: '课表', isMobile: true, permission: 'portal:schedule:list' } },
+      { path: 'grades', component: () => import('@/views/mobile/grades.vue'), name: 'MobileGrades', meta: { title: '成绩', isMobile: true, permission: 'portal:grade:list' } },
+      { path: 'selection', component: () => import('@/views/mobile/selection.vue'), name: 'MobileSelection', meta: { title: '选课', isMobile: true, permission: 'portal:selection:list' } },
+      { path: 'warning', component: () => import('@/views/mobile/warning.vue'), name: 'MobileWarning', meta: { title: '预警', isMobile: true, permission: 'portal:warning:list' } }
     ]
   },
   // 移动端考核评价相关页面（/m/ 前缀，使用 MobileLayout）
@@ -97,16 +98,18 @@ export const constantRoutes = [
     redirect: '/mobile',
     meta: { isMobile: true },
     children: [
-      { path: 'exam', component: () => import('@/views/mobile/exam.vue'), name: 'MobileExam', meta: { title: '考试安排', isMobile: true } },
-      { path: 'invigilation', component: () => import('@/views/mobile/invigilation.vue'), name: 'MobileInvigilation', meta: { title: '我的监考', isMobile: true } },
-      { path: 'evaluation', component: () => import('@/views/mobile/evaluation.vue'), name: 'MobileEvaluation', meta: { title: '教学评价', isMobile: true } },
+      { path: 'exam', component: () => import('@/views/mobile/exam.vue'), name: 'MobileExam', meta: { title: '考试安排', isMobile: true, permission: 'portal:exam:list' } },
+      { path: 'invigilation', component: () => import('@/views/mobile/invigilation.vue'), name: 'MobileInvigilation', meta: { title: '我的监考', isMobile: true, permission: 'portal:invigilation:list' } },
+      { path: 'evaluation', component: () => import('@/views/mobile/evaluation.vue'), name: 'MobileEvaluation', meta: { title: '教学评价', isMobile: true, permission: 'portal:evaluation:list' } },
       // P5 移动端办事：异动申请/教室借用/调停课（含审批）/消息待办
-      { path: 'studentStatus', component: () => import('@/views/mobile/studentStatus.vue'), name: 'MobileStudentStatus', meta: { title: '学籍服务', isMobile: true } },
-      { path: 'borrow', component: () => import('@/views/mobile/borrow.vue'), name: 'MobileBorrow', meta: { title: '教室借用', isMobile: true } },
-      { path: 'adjustment', component: () => import('@/views/mobile/adjustment.vue'), name: 'MobileAdjustment', meta: { title: '调停课', isMobile: true } },
+      { path: 'studentStatus', component: () => import('@/views/mobile/studentStatus.vue'), name: 'MobileStudentStatus', meta: { title: '学籍服务', isMobile: true, permission: 'portal:status:list' } },
+      { path: 'borrow', component: () => import('@/views/mobile/borrow.vue'), name: 'MobileBorrow', meta: { title: '教室借用', isMobile: true, permission: 'portal:borrow:list' } },
+      { path: 'adjustment', component: () => import('@/views/mobile/adjustment.vue'), name: 'MobileAdjustment', meta: { title: '调停课', isMobile: true, permission: 'portal:adjustment:list' } },
       { path: 'messages', component: () => import('@/views/mobile/messages.vue'), name: 'MobileMessages', meta: { title: '消息待办', isMobile: true } }
     ]
-  }
+  },
+  // 兜底：未匹配的地址回到公开门户首页，避免直接输入错误链接时整页白屏
+  { path: '*', redirect: '/public/home', hidden: true }
 ]
 
 const routerPush = Router.prototype.push

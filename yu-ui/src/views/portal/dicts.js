@@ -57,3 +57,54 @@ export const PORTAL_EVAL_STATUS = [
   item('0', '未完成', 'info'),
   item('1', '已完成', 'success')
 ]
+
+/* ========== 毕业论文（设计）全过程（phase32，口径源自 SamThesis/SamThesisTopic/SamThesisProcess 的 readConverterExp） ========== */
+
+/** 当前环节（学生提交阶段、stage_status 状态机共用） */
+export const THESIS_STAGE = [
+  item('1', '选题', 'info'),
+  item('2', '开题', 'primary'),
+  item('3', '中期检查', 'primary'),
+  item('4', '查重', 'warning'),
+  item('5', '答辩', 'warning'),
+  item('6', '成绩归档', 'success')
+]
+
+/** 环节状态（0待提交 1待审核 2已通过 3已退回） */
+export const THESIS_STAGE_STATUS = [
+  item('0', '待提交', 'info'),
+  item('1', '待审核', 'warning'),
+  item('2', '已通过', 'success'),
+  item('3', '已退回', 'danger')
+]
+
+/** 成绩等级（0优秀 1良好 2中等 3及格 4不及格） */
+export const THESIS_GRADE_LEVEL = [
+  item('0', '优秀', 'success'),
+  item('1', '良好', 'primary'),
+  item('2', '中等', 'warning'),
+  item('3', '及格', 'info'),
+  item('4', '不及格', 'danger')
+]
+
+/** 题目来源（0教师科研课题 1生产社会实践 2学生自拟 3学科竞赛） */
+export const THESIS_TOPIC_SOURCE = [
+  item('0', '教师科研课题', 'primary'),
+  item('1', '生产社会实践', 'success'),
+  item('2', '学生自拟', 'info'),
+  item('3', '学科竞赛', 'warning')
+]
+
+/** 难度（1基础 2中等 3较高） */
+export const THESIS_DIFFICULTY = [
+  item('1', '基础', 'success'),
+  item('2', '中等', 'warning'),
+  item('3', '较高', 'danger')
+]
+
+/** 环节留痕结果（0退回 1通过 2仅记录） */
+export const THESIS_PROCESS_RESULT = [
+  item('0', '退回', 'danger'),
+  item('1', '通过', 'success'),
+  item('2', '仅记录', 'info')
+]

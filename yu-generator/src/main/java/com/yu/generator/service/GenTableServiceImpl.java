@@ -62,7 +62,10 @@ public class GenTableServiceImpl
     public GenTable selectGenTableById(Long id)
     {
         GenTable genTable = genTableMapper.selectGenTableById(id);
-        GenTableSupport.setTableFromOptions(genTable);
+        if (genTable != null)
+        {
+            GenTableSupport.setTableFromOptions(genTable);
+        }
         return genTable;
     }
 
@@ -203,6 +206,11 @@ public class GenTableServiceImpl
         Map<String, String> dataMap = new LinkedHashMap<>();
         // 查询表信息
         GenTable table = genTableMapper.selectGenTableById(tableId);
+        if (table == null)
+        {
+            // 非法/已删除的表编号：返回空预览，避免 Velocity 上下文构造空指针
+            return dataMap;
+        }
         // 设置主子表信息
         GenTableSupport.setSubTable(table, genTableMapper);
         // 设置主键列信息

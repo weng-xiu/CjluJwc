@@ -9,12 +9,16 @@ import App from './App'
 import store from './store'
 import router from './router'
 import { cancelPendingRequests } from '@/utils/request'
+import { parseTime } from '@/utils/format'
 import RichTextView from '@/components/RichTextView'
+import Pagination from '@/components/Pagination'
 
 initDarkMode()
 
 Vue.use(Element, { size: 'medium' })
 Vue.component('RichTextView', RichTextView)
+Vue.component('Pagination', Pagination)
+Vue.prototype.parseTime = parseTime
 Vue.config.productionTip = false
 
 // A7：全局未捕获异常兑底，避免单页报错导致白屏无反馈
@@ -61,7 +65,7 @@ router.beforeEach((to, from, next) => {
         const ALL_PERM = '*:*:*'
         const hasPerm = permissions.includes(ALL_PERM) || permissions.includes(to.meta.permission)
         if (!hasPerm) {
-          next({ path: '/home' })
+          next({ path: to.meta.isMobile ? '/mobile' : '/home' })
           return
         }
       }

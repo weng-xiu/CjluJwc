@@ -79,7 +79,8 @@ export default {
         this.loading = true
         this.$store.dispatch('Login', this.loginForm).then(() => {
           this.$store.dispatch('GetInfo')
-          this.$router.push({ path: this.redirect || '/' }).catch(() => {})
+          // 登录后进入门户工作台；'/' 会被解析为公开门户首页（游客页），登录用户不应回落到那里
+          this.$router.push({ path: this.redirect || '/home' }).catch(() => {})
         }).catch((err) => {
           // K3 MFA：后端判定已启用多因子（口令缺失/错误），浮现动态口令输入框
           const msg = (err && err.message) ? String(err.message) : String(err || '')

@@ -40,14 +40,7 @@ export default {
   name: 'MobileLayout',
   data() {
     return {
-      warningCount: 0,
-      tabs: [
-        { path: '/mobile', label: '首页', icon: 'el-icon-s-home' },
-        { path: '/mobile/schedule', label: '课表', icon: 'el-icon-date' },
-        { path: '/mobile/selection', label: '选课', icon: 'el-icon-edit-outline' },
-        { path: '/mobile/grades', label: '成绩', icon: 'el-icon-document' },
-        { path: '/mobile/warning', label: '预警', icon: 'el-icon-warning' }
-      ]
+      warningCount: 0
     }
   },
   computed: {
@@ -58,18 +51,34 @@ export default {
       // 首页不显示返回按钮
       return this.$route.path !== '/mobile' && this.$route.path !== '/mobile/'
     },
-    // 动态更新tabs中的badge
-    dynamicTabs() {
-      return this.tabs.map(t => {
-        if (t.path === '/mobile/warning') {
-          return { ...t, badge: this.warningCount }
-        }
-        return { ...t, badge: 0 }
-      })
+    isStudent() {
+      const roles = this.$store.state.user.roles || []
+      return roles.includes('student') || !roles.includes('teacher')
+    },
+    // 学生 / 教师底部导航分离，避免教师进入学生页面后接口 403
+    tabs() {
+      if (this.isStudent) {
+        return [
+          { path: '/mobile', label: '首页', icon: 'el-icon-s-home', badge: 0 },
+          { path: '/mobile/schedule', label: '课表', icon: 'el-icon-date', badge: 0 },
+          { path: '/mobile/selection', label: '选课', icon: 'el-icon-edit-outline', badge: 0 },
+          { path: '/mobile/grades', label: '成绩', icon: 'el-icon-document', badge: 0 },
+          { path: '/mobile/warning', label: '预警', icon: 'el-icon-warning', badge: this.warningCount }
+        ]
+      }
+      return [
+        { path: '/mobile', label: '首页', icon: 'el-icon-s-home', badge: 0 },
+        { path: '/m/adjustment', label: '调停课', icon: 'el-icon-sort', badge: 0 },
+        { path: '/m/invigilation', label: '监考', icon: 'el-icon-view', badge: 0 },
+        { path: '/m/borrow', label: '借用', icon: 'el-icon-office-building', badge: 0 },
+        { path: '/m/messages', label: '消息', icon: 'el-icon-bell', badge: 0 }
+      ]
     }
   },
   mounted() {
-    this.loadWarningCount()
+    if (this.isStudent) {
+      this.loadWarningCount()
+    }
   },
   methods: {
     isActive(path) {
@@ -91,13 +100,6 @@ export default {
       const { getWarningStatistics } = require('@/api/mobile')
       getWarningStatistics().then(r => {
         this.warningCount = r.data?.totalCount || r.data?.unreadCount || 0
-        // 更新tabs
-        this.tabs = this.tabs.map(t => {
-          if (t.path === '/mobile/warning') {
-            return { ...t, badge: this.warningCount }
-          }
-          return t
-        })
       }).catch(() => {})
     }
   }
