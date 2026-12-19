@@ -224,34 +224,54 @@
 import { listSchedule, getSchedule, delSchedule, addSchedule, updateSchedule, exportSchedule } from "@/api/oa/schedule"
 import { listUser } from "@/api/system/user"
 import { req, reqChange } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "OaSchedule",
   dicts: ['oa_schedule_type', 'oa_remind_type', 'oa_schedule_status', 'sys_yes_no', 'sys_normal_disable'],
+  mixins: [crudPage],
+  crud: {
+    api: { list: listSchedule, get: getSchedule, add: addSchedule, update: updateSchedule, del: delSchedule },
+    idKey: 'scheduleId',
+    listKey: 'scheduleList',
+    entity: '日程',
+    query: { scheduleTitle: undefined, scheduleType: undefined, scheduleStatus: undefined },
+    form: () => ({
+      scheduleId: undefined, scheduleTitle: undefined, scheduleType: "0",
+      startTime: undefined, endTime: undefined, allDay: "0", remindType: "0",
+      remindTime: undefined, color: "#409EFF", location: undefined,
+      scheduleContent: undefined, scheduleStatus: "0", status: "0"
+    }),
+    exportUrl: 'oa/schedule/export',
+    buildParams() {
+      const params = { ...this.queryParams }
+      if (this.daterangeTime && this.daterangeTime.length === 2) {
+        params.params = { beginTime: this.daterangeTime[0], endTime: this.daterangeTime[1] }
+      }
+      return params
+    },
+    afterResetQuery() { this.daterangeTime = [] },
+    afterReset() { this.selectedShareUserIds = [] },
+    onOpen(action) {
+      if (action === 'edit' && this.form.shareList) {
+        this.selectedShareUserIds = this.form.shareList.map(s => s.userId)
+      }
+    },
+    beforeSubmit(form) {
+      if (this.selectedShareUserIds.length > 0) {
+        form.shareList = this.selectedShareUserIds.map(id => ({ userId: id }))
+      } else {
+        form.shareList = []
+      }
+    }
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      scheduleList: [],
-      title: "",
-      open: false,
       viewOpen: false,
       viewForm: {},
       userOptions: [],
       selectedShareUserIds: [],
       daterangeTime: [],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        scheduleTitle: undefined,
-        scheduleType: undefined,
-        scheduleStatus: undefined
-      },
-      form: {},
       rules: {
         scheduleTitle: [req("日程标题")],
         scheduleType: [reqChange("日程类型")],
@@ -265,78 +285,9 @@ export default {
     this.getUserOptions()
   },
   methods: {
-    getList() {
-      this.loading = true
-      const params = { ...this.queryParams }
-      if (this.daterangeTime && this.daterangeTime.length === 2) {
-        params.params = {
-          beginTime: this.daterangeTime[0],
-          endTime: this.daterangeTime[1]
-        }
-      }
-      listSchedule(params).then(response => {
-        this.scheduleList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
     getUserOptions() {
       listUser({ pageSize: 1000 }).then(response => {
         this.userOptions = response.rows || []
-      })
-    },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        scheduleId: undefined,
-        scheduleTitle: undefined,
-        scheduleType: "0",
-        startTime: undefined,
-        endTime: undefined,
-        allDay: "0",
-        remindType: "0",
-        remindTime: undefined,
-        color: "#409EFF",
-        location: undefined,
-        scheduleContent: undefined,
-        scheduleStatus: "0",
-        status: "0"
-      }
-      this.selectedShareUserIds = []
-      this.resetForm("form")
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.daterangeTime = []
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.scheduleId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = "添加日程"
-    },
-    handleUpdate(row) {
-      this.reset()
-      const scheduleId = row.scheduleId || this.ids
-      getSchedule(scheduleId).then(response => {
-        this.form = response.data
-        if (this.form.shareList) {
-          this.selectedShareUserIds = this.form.shareList.map(s => s.userId)
-        }
-        this.open = true
-        this.title = "修改日程"
       })
     },
     /** 查看日程详情 */
@@ -346,42 +297,6 @@ export default {
         this.viewForm = response.data
         this.viewOpen = true
       })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.selectedShareUserIds.length > 0) {
-            this.form.shareList = this.selectedShareUserIds.map(id => ({ userId: id }))
-          } else {
-            this.form.shareList = []
-          }
-          if (this.form.scheduleId != undefined) {
-            updateSchedule(this.form).then(() => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addSchedule(this.form).then(() => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const scheduleIds = row.scheduleId || this.ids
-      this.$modal.confirm('是否确认删除日程编号为"' + scheduleIds + '"的数据项？').then(function() {
-        return delSchedule(scheduleIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
-    },
-    handleExport() {
-      this.download('oa/schedule/export', { ...this.queryParams }, `schedule_${new Date().getTime()}.xlsx`)
     }
   }
 }

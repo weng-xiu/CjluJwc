@@ -186,37 +186,43 @@
 import { listNotice, getNotice, delNotice, addNotice, updateNotice, publishNotice, revokeNotice, readNotice } from "@/api/oa/notice"
 import { deptTreeSelect } from "@/api/system/user"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 
 export default {
   name: "OaNotice",
   dicts: ['oa_notice_type', 'oa_publish_scope', 'oa_publish_status', 'sys_yes_no', 'sys_normal_disable'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   guardWatch: ['selectedDeptIds'],
+  crud: {
+    api: { list: listNotice, get: getNotice, add: addNotice, update: updateNotice, del: delNotice },
+    idKey: 'noticeId',
+    listKey: 'noticeList',
+    entity: '公告',
+    query: { noticeTitle: undefined, noticeType: undefined, publishStatus: undefined },
+    form: () => ({ noticeId: undefined, noticeTitle: undefined, noticeType: undefined, noticeContent: undefined, publishScope: "0", isTop: "0", status: "0", endTime: undefined }),
+    exportUrl: 'oa/notice/export',
+    afterReset() { this.selectedDeptIds = [] },
+    onOpen(action) {
+      if (action === 'edit' && this.form.deptList) {
+        this.selectedDeptIds = this.form.deptList.map(d => d.deptId)
+      }
+    },
+    beforeSubmit(form) {
+      if (form.publishScope === '1' && this.selectedDeptIds.length > 0) {
+        form.deptList = this.selectedDeptIds.map(id => ({ deptId: id }))
+      } else {
+        form.deptList = []
+      }
+    }
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      noticeList: [],
-      title: "",
-      open: false,
       viewOpen: false,
       viewLoading: false,
       viewForm: {},
       deptOptions: [],
       selectedDeptIds: [],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        noticeTitle: undefined,
-        noticeType: undefined,
-        publishStatus: undefined
-      },
-      form: {},
       rules: {
         noticeTitle: [req("公告标题")],
         noticeType: [reqChange("公告类型")],
@@ -229,67 +235,9 @@ export default {
     this.getDeptTree()
   },
   methods: {
-    getList() {
-      this.loading = true
-      listNotice(this.queryParams).then(response => {
-        this.noticeList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
     getDeptTree() {
       deptTreeSelect().then(response => {
         this.deptOptions = response.data
-      })
-    },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        noticeId: undefined,
-        noticeTitle: undefined,
-        noticeType: undefined,
-        noticeContent: undefined,
-        publishScope: "0",
-        isTop: "0",
-        status: "0",
-        endTime: undefined
-      }
-      this.selectedDeptIds = []
-      this.resetForm("form")
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.noticeId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = "添加公告"
-      this.captureDialogSnapshot()
-    },
-    handleUpdate(row) {
-      this.reset()
-      const noticeId = row.noticeId || this.ids
-      getNotice(noticeId).then(response => {
-        this.form = response.data
-        if (this.form.deptList) {
-          this.selectedDeptIds = this.form.deptList.map(d => d.deptId)
-        }
-        this.open = true
-        this.title = "修改公告"
-        this.captureDialogSnapshot()
       })
     },
     handleView(row) {
@@ -301,30 +249,6 @@ export default {
         // 已发布公告上报阅读记录并刷新阅读次数
         if (row.publishStatus === '1') {
           readNotice(row.noticeId).then(() => this.getList()).catch(() => {})
-        }
-      })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.publishScope === '1' && this.selectedDeptIds.length > 0) {
-            this.form.deptList = this.selectedDeptIds.map(id => ({ deptId: id }))
-          } else {
-            this.form.deptList = []
-          }
-          if (this.form.noticeId != undefined) {
-            updateNotice(this.form).then(() => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addNotice(this.form).then(() => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
         }
       })
     },
@@ -343,18 +267,6 @@ export default {
         this.getList()
         this.$modal.msgSuccess("撤回成功")
       }).catch(() => {})
-    },
-    handleDelete(row) {
-      const noticeIds = row.noticeId || this.ids
-      this.$modal.confirm('是否确认删除公告编号为"' + noticeIds + '"的数据项？').then(function() {
-        return delNotice(noticeIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
-    },
-    handleExport() {
-      this.download('oa/notice/export', { ...this.queryParams }, `notice_${new Date().getTime()}.xlsx`)
     }
   }
 }

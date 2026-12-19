@@ -267,50 +267,33 @@ import { listJob, getJob, delJob, addJob, updateJob, runJob, changeJobStatus } f
 import JobDetail from './detail.vue'
 import Crontab from '@/components/Crontab/index.vue'
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 
 export default {
   components: { Crontab, JobDetail },
   name: "Job",
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   dicts: ['sys_job_group', 'sys_job_status'],
+  crud: {
+    api: { list: listJob, get: getJob, add: addJob, update: updateJob, del: delJob },
+    idKey: 'jobId',
+    listKey: 'jobList',
+    entity: '任务',
+    formRef: 'jobFormRef',
+    query: { jobName: undefined, jobGroup: undefined, status: undefined },
+    form: () => ({ jobId: undefined, jobName: undefined, jobGroup: undefined, invokeTarget: undefined, cronExpression: undefined, misfirePolicy: 1, concurrent: 1, status: "0" }),
+    deleteConfirm(ids) { return '是否确认删除定时任务编号为"' + ids + '"的数据项？' },
+    exportUrl: 'monitor/job/export'
+  },
   data() {
     return {
-      // 遮罩层
-      loading: true,
-      // 选中数组
-      ids: [],
-      // 非单个禁用
-      single: true,
-      // 非多个禁用
-      multiple: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 定时任务表格数据
-      jobList: [],
-      // 弹出层标题
-      title: "",
-      // 是否显示弹出层
-      open: false,
       // 是否显示详细弹出层
       openView: false,
       // 是否显示Cron表达式弹出层
       openCron: false,
       // 传入的表达式
       expression: "",
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        jobName: undefined,
-        jobGroup: undefined,
-        status: undefined
-      },
-      // 表单参数
-      form: {},
-      // 表单校验
       rules: {
         jobName: [req("任务名称")],
         invokeTarget: [req("调用目标字符串")],
@@ -322,53 +305,9 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询定时任务列表 */
-    getList() {
-      this.loading = true
-      listJob(this.queryParams).then(response => {
-        this.jobList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
     // 任务组名字典翻译
     jobGroupFormat(row, column) {
       return this.selectDictLabel(this.dict.type.sys_job_group, row.jobGroup)
-    },
-    // 取消按钮
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    // 表单重置
-    reset() {
-      this.form = {
-        jobId: undefined,
-        jobName: undefined,
-        jobGroup: undefined,
-        invokeTarget: undefined,
-        cronExpression: undefined,
-        misfirePolicy: 1,
-        concurrent: 1,
-        status: "0"
-      }
-      this.resetForm("jobFormRef")
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.jobId)
-      this.single = selection.length != 1
-      this.multiple = !selection.length
     },
     // 更多操作触发
     handleCommand(command, row) {
@@ -425,60 +364,6 @@ export default {
     handleJobLog(row) {
       const jobId = row.jobId || 0
       this.$router.push('/monitor/job-log/index/' + jobId)
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = "添加任务"
-      this.captureDialogSnapshot()
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset()
-      const jobId = row.jobId || this.ids
-      getJob(jobId).then(response => {
-        this.form = response.data
-        this.open = true
-        this.title = "修改任务"
-        this.captureDialogSnapshot()
-      })
-    },
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs["jobFormRef"].validate(valid => {
-        if (valid) {
-          if (this.form.jobId != undefined) {
-            updateJob(this.form).then(() => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addJob(this.form).then(() => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const jobIds = row.jobId || this.ids
-      this.$modal.confirm('是否确认删除定时任务编号为"' + jobIds + '"的数据项？').then(function() {
-        return delJob(jobIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
-    },
-    /** 导出按钮操作 */
-    handleExport() {
-      this.download('monitor/job/export', {
-        ...this.queryParams
-      }, `job_${new Date().getTime()}.xlsx`)
     }
   }
 }

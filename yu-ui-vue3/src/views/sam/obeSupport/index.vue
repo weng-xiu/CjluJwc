@@ -96,19 +96,34 @@ import { listSupport, getSupport, delSupport, addSupport, updateSupport, listInd
 import { listPlan } from "@/api/tpm/plan"
 import { listCourseLib } from "@/api/tpm/courseLib"
 import { reqChange } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "ObeSupport",
   dicts: ['sys_normal_disable'],
+  mixins: [crudPage],
+  crud: {
+    api: { list: listSupport, get: getSupport, add: addSupport, update: updateSupport, del: delSupport },
+    idKey: 'supportId',
+    listKey: 'supportList',
+    entity: '课程支撑',
+    query: { planId: null, ipId: null },
+    form: () => ({ supportId: null, planId: null, planName: null, ipId: null, courseId: null, courseName: null, supportWeight: 0.5, sortOrder: 0, status: "0" }),
+    deleteConfirm() { return '是否确认删除选中的课程支撑关系数据项？' },
+    afterReset() { this.formIndicatorOptions = []; this.courseOptions = [] },
+    afterResetQuery() { this.queryIndicatorOptions = [] },
+    onOpen(action) {
+      if (action === 'edit') {
+        if (this.form.planId) { this.loadIndicators(this.form.planId, 'formIndicatorOptions') }
+        if (this.form.courseName) { this.courseOptions = [{ courseId: this.form.courseId, courseName: this.form.courseName }] }
+      }
+    }
+  },
   data() {
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0,
-      supportList: [], planOptions: [], planLoading: false,
+      planOptions: [], planLoading: false,
       queryIndicatorOptions: [], formIndicatorOptions: [],
       courseOptions: [], courseLoading: false,
-      title: "", open: false,
-      queryParams: { pageNum: 1, pageSize: 10, planId: null, ipId: null },
-      form: {},
       rules: {
         planId: [reqChange("培养方案")],
         ipId: [reqChange("支撑指标点")],
@@ -136,10 +151,6 @@ export default {
   },
   created() { this.getList() },
   methods: {
-    getList() {
-      this.loading = true
-      listSupport(this.queryParams).then(response => { this.supportList = response.rows; this.total = response.total; this.loading = false })
-    },
     searchPlan(query) {
       if (!query) { this.planOptions = []; return }
       this.planLoading = true
@@ -155,43 +166,7 @@ export default {
       listIndicator({ planId, pageNum: 1, pageSize: 500 }).then(res => { this[target] = res.rows || [] })
     },
     onQueryPlanChange(planId) { this.queryParams.ipId = null; this.loadIndicators(planId, 'queryIndicatorOptions') },
-    onFormPlanChange(planId) { this.form.ipId = null; this.loadIndicators(planId, 'formIndicatorOptions') },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { supportId: null, planId: null, planName: null, ipId: null, courseId: null, courseName: null, supportWeight: 0.5, sortOrder: 0, status: "0" }
-      this.formIndicatorOptions = []
-      this.courseOptions = []
-      this.resetForm("form")
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.queryIndicatorOptions = []; this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.supportId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加课程支撑" },
-    handleUpdate(row) {
-      this.reset()
-      const supportId = row.supportId || this.ids
-      getSupport(supportId).then(response => {
-        this.form = response.data
-        if (this.form.planId) { this.loadIndicators(this.form.planId, 'formIndicatorOptions') }
-        if (this.form.courseName) { this.courseOptions = [{ courseId: this.form.courseId, courseName: this.form.courseName }] }
-        this.open = true; this.title = "修改课程支撑"
-      })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.supportId != null) {
-            updateSupport(this.form).then(() => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() })
-          } else {
-            addSupport(this.form).then(() => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const supportIds = row.supportId || this.ids
-      this.$modal.confirm('是否确认删除选中的课程支撑关系数据项？').then(function() { return delSupport(supportIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    }
+    onFormPlanChange(planId) { this.form.ipId = null; this.loadIndicators(planId, 'formIndicatorOptions') }
   }
 }
 </script>

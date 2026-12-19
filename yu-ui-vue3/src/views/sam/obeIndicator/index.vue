@@ -101,18 +101,30 @@
 import { listIndicator, getIndicator, delIndicator, addIndicator, updateIndicator, listRequirement } from "@/api/sam/obe"
 import { listPlan } from "@/api/tpm/plan"
 import { req, reqChange } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "ObeIndicator",
   dicts: ['sys_normal_disable'],
+  mixins: [crudPage],
+  crud: {
+    api: { list: listIndicator, get: getIndicator, add: addIndicator, update: updateIndicator, del: delIndicator },
+    idKey: 'ipId',
+    listKey: 'indicatorList',
+    entity: '指标点',
+    query: { planId: null, grId: null, ipCode: null, ipName: null },
+    form: () => ({ ipId: null, planId: null, planName: null, grId: null, ipCode: null, ipName: null, ipDesc: null, weight: 0.5, targetValue: 0.7, sortOrder: 0, status: "0" }),
+    deleteConfirm() { return '删除指标点将级联软删其课程支撑关系，是否确认删除？' },
+    afterReset() { this.formRequirementOptions = [] },
+    afterResetQuery() { this.queryRequirementOptions = [] },
+    onOpen(action) {
+      if (action === 'edit' && this.form.planId) { this.loadRequirements(this.form.planId, 'formRequirementOptions') }
+    }
+  },
   data() {
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0,
-      indicatorList: [], planOptions: [], planLoading: false,
+      planOptions: [], planLoading: false,
       queryRequirementOptions: [], formRequirementOptions: [],
-      title: "", open: false,
-      queryParams: { pageNum: 1, pageSize: 10, planId: null, grId: null, ipCode: null, ipName: null },
-      form: {},
       rules: {
         planId: [reqChange("培养方案")],
         grId: [reqChange("所属毕业要求")],
@@ -133,10 +145,6 @@ export default {
   },
   created() { this.getList() },
   methods: {
-    getList() {
-      this.loading = true
-      listIndicator(this.queryParams).then(response => { this.indicatorList = response.rows; this.total = response.total; this.loading = false })
-    },
     searchPlan(query) {
       if (!query) { this.planOptions = []; return }
       this.planLoading = true
@@ -147,41 +155,7 @@ export default {
       listRequirement({ planId, pageNum: 1, pageSize: 500 }).then(res => { this[target] = res.rows || [] })
     },
     onQueryPlanChange(planId) { this.queryParams.grId = null; this.loadRequirements(planId, 'queryRequirementOptions') },
-    onFormPlanChange(planId) { this.form.grId = null; this.loadRequirements(planId, 'formRequirementOptions') },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { ipId: null, planId: null, planName: null, grId: null, ipCode: null, ipName: null, ipDesc: null, weight: 0.5, targetValue: 0.7, sortOrder: 0, status: "0" }
-      this.formRequirementOptions = []
-      this.resetForm("form")
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.queryRequirementOptions = []; this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.ipId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加指标点" },
-    handleUpdate(row) {
-      this.reset()
-      const ipId = row.ipId || this.ids
-      getIndicator(ipId).then(response => {
-        this.form = response.data
-        if (this.form.planId) { this.loadRequirements(this.form.planId, 'formRequirementOptions') }
-        this.open = true; this.title = "修改指标点"
-      })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.ipId != null) {
-            updateIndicator(this.form).then(() => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() })
-          } else {
-            addIndicator(this.form).then(() => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const ipIds = row.ipId || this.ids
-      this.$modal.confirm('删除指标点将级联软删其课程支撑关系，是否确认删除？').then(function() { return delIndicator(ipIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    }
+    onFormPlanChange(planId) { this.form.grId = null; this.loadRequirements(planId, 'formRequirementOptions') }
   }
 }
 </script>
