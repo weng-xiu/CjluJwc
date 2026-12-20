@@ -1,13 +1,13 @@
 {
-  "updatedAt": "2026-12-19",
-  "note": "D13 CRUD 页面盘面基线：L=完整 CRUD（查询+表格+弹窗+增删改），M=半 CRUD，S=非 CRUD。fullCrudPages 只减不增，接入 @/mixins/crudPage 的页面数只增不减。",
+  "updatedAt": "2026-12-20",
+  "note": "D13 CRUD 页面盘面基线：L=完整 CRUD（查询+表格+弹窗+增删改），M=半 CRUD，S=非 CRUD。fullCrudPages 只减不增，接入 @/mixins/crudPage 的页面数只增不减。2026-12-20：新增 system/aiEval、system/dataClass 两个 L 级页面，已接入 crudPage，L 基线 78 → 80。",
   "stacks": {
     "yu-ui": {
-      "total": 172,
-      "S": 51,
-      "M": 43,
-      "L": 78,
-      "adopted": 48,
+      "total": 181,
+      "S": 54,
+      "M": 47,
+      "L": 80,
+      "adopted": 50,
       "fullCrudPages": [
         "aem/evaluationResult/index.vue",
         "aem/examPlan/index.vue",
@@ -66,8 +66,10 @@
         "sam/thesisTopic/index.vue",
         "sam/warning/index.vue",
         "sam/warningRule/index.vue",
+        "system/aiEval/index.vue",
         "system/aiKnowledge/index.vue",
         "system/config/index.vue",
+        "system/dataClass/index.vue",
         "system/dept/index.vue",
         "system/dict/data.vue",
         "system/dict/index.vue",

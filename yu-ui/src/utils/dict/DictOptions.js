@@ -6,9 +6,10 @@ export const options = {
     '*': {
       /**
        * 字典请求，方法签名为function(dictMeta: DictMeta): Promise
+       * 默认实现返回空数组（各端启动时通过 mergeOptions 覆盖为真实接口），
+       * 不能在此打印日志：本文件在应用初始化阶段被加载，日志会污染生产控制台。
        */
       request: (dictMeta) => {
-        console.log(`load dict ${dictMeta.type}`)
         return Promise.resolve([])
       },
       /**

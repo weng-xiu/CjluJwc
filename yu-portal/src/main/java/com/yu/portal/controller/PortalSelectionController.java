@@ -3,6 +3,7 @@ package com.yu.portal.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 import com.yu.common.annotation.Log;
 import com.yu.common.annotation.RateLimiter;
 import com.yu.common.core.controller.BaseController;
@@ -22,6 +24,7 @@ import com.yu.common.security.PortalDataScope;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.poi.ExcelUtil;
+import com.yu.portal.controller.dto.PortalSelectionForm;
 import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.domain.TpmSelectionRound;
@@ -89,10 +92,10 @@ public class PortalSelectionController extends BaseController
     @RateLimiter(time = 60, count = 30, limitType = LimitType.IP)
     @Log(title = "门户选课", businessType = BusinessType.INSERT)
     @PostMapping("/enrollWithValidation")
-    public AjaxResult enrollWithValidation(@RequestBody TpmSelectionEnrollment tpmSelectionEnrollment)
+    public AjaxResult enrollWithValidation(@Validated @RequestBody PortalSelectionForm form)
     {
         return tpmSelectionEnrollmentService.enrollWithValidation(
-                getUserId(), tpmSelectionEnrollment.getCourseOfferingId(), tpmSelectionEnrollment.getRoundId());
+                getUserId(), form.getCourseOfferingId(), form.getRoundId());
     }
 
     /** 学生选课 */
@@ -101,8 +104,10 @@ public class PortalSelectionController extends BaseController
     @RateLimiter(time = 60, count = 30, limitType = LimitType.IP)
     @Log(title = "选课操作", businessType = BusinessType.INSERT)
     @PostMapping("/enroll")
-    public AjaxResult enroll(@RequestBody TpmSelectionEnrollment tpmSelectionEnrollment)
+    public AjaxResult enroll(@Validated @RequestBody PortalSelectionForm form)
     {
+        TpmSelectionEnrollment tpmSelectionEnrollment = new TpmSelectionEnrollment();
+        BeanUtils.copyProperties(form, tpmSelectionEnrollment);
         tpmSelectionEnrollment.setStudentId(getUserId());
         return toAjax(tpmSelectionEnrollmentService.insertTpmSelectionEnrollment(tpmSelectionEnrollment));
     }

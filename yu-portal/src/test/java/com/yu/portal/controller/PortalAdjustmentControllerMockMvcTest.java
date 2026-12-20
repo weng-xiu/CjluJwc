@@ -37,6 +37,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
+import com.yu.portal.controller.dto.PortalAdjustmentForm;
 import com.yu.portal.security.PortalAdjustmentApproverPolicy;
 import com.yu.tpm.domain.TpmCourseOffering;
 import com.yu.tpm.domain.TpmSchedule;
@@ -207,7 +208,7 @@ class PortalAdjustmentControllerMockMvcTest {
     @Test
     @DisplayName("add：调课类型非法被前置拒绝")
     void add_rejectsIllegalAdjustType() {
-        TpmScheduleAdjustment a = validAdjustment();
+        PortalAdjustmentForm a = validAdjustment();
         a.setAdjustType("9");
 
         ServiceException ex = Assertions.assertThrows(ServiceException.class, () -> controller.add(a));
@@ -218,7 +219,7 @@ class PortalAdjustmentControllerMockMvcTest {
     @Test
     @DisplayName("add：申请原因为空白被前置拒绝")
     void add_rejectsBlankReason() {
-        TpmScheduleAdjustment a = validAdjustment();
+        PortalAdjustmentForm a = validAdjustment();
         a.setReason("   ");
 
         ServiceException ex = Assertions.assertThrows(ServiceException.class, () -> controller.add(a));
@@ -332,8 +333,9 @@ class PortalAdjustmentControllerMockMvcTest {
         Assertions.assertEquals("0", captor.getValue().getApproveStatus());
     }
 
-    private TpmScheduleAdjustment validAdjustment() {
-        TpmScheduleAdjustment a = new TpmScheduleAdjustment();
+    /** S-6：add 入参已改为 PortalAdjustmentForm（只含客户端可写字段），此处构造合法申请 */
+    private PortalAdjustmentForm validAdjustment() {
+        PortalAdjustmentForm a = new PortalAdjustmentForm();
         a.setScheduleId(10L);
         a.setAdjustType("1");
         a.setReason("病假");

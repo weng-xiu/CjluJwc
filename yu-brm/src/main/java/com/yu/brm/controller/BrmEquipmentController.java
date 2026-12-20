@@ -3,6 +3,7 @@ package com.yu.brm.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +19,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.brm.domain.BrmEquipment;
+import com.yu.brm.controller.dto.BrmEquipmentForm;
 import com.yu.brm.service.impl.BrmEquipmentServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -58,16 +60,20 @@ public class BrmEquipmentController extends BaseController
     @PreAuthorize("@ss.hasPermi('brm:equip:add')")
     @Log(title = "多媒体设备", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody BrmEquipment brmEquipment)
+    public AjaxResult add(@Validated @RequestBody BrmEquipmentForm form)
     {
+        BrmEquipment brmEquipment = new BrmEquipment();
+        BeanUtils.copyProperties(form, brmEquipment);
         return toAjax(brmEquipmentService.insertBrmEquipment(brmEquipment));
     }
 
     @PreAuthorize("@ss.hasPermi('brm:equip:edit')")
     @Log(title = "多媒体设备", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody BrmEquipment brmEquipment)
+    public AjaxResult edit(@Validated @RequestBody BrmEquipmentForm form)
     {
+        BrmEquipment brmEquipment = new BrmEquipment();
+        BeanUtils.copyProperties(form, brmEquipment);
         return toAjax(brmEquipmentService.updateBrmEquipment(brmEquipment));
     }
 

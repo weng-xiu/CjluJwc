@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.ArrayUtils;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,6 +21,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.brm.domain.BrmDepartment;
+import com.yu.brm.controller.dto.BrmDepartmentForm;
 import com.yu.brm.service.impl.BrmDepartmentServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.utils.text.StringUtils;
@@ -59,8 +61,10 @@ public class BrmDepartmentController extends BaseController
     @PreAuthorize("@ss.hasPermi('brm:dept:add')")
     @Log(title = "院系", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody BrmDepartment dept)
+    public AjaxResult add(@Validated @RequestBody BrmDepartmentForm form)
     {
+        BrmDepartment dept = new BrmDepartment();
+        BeanUtils.copyProperties(form, dept);
         if ("0".equals(brmDepartmentService.checkDeptNameUnique(dept)))
         {
             return error("新增院系'" + dept.getDeptName() + "'失败，院系名称已存在");
@@ -71,8 +75,10 @@ public class BrmDepartmentController extends BaseController
     @PreAuthorize("@ss.hasPermi('brm:dept:edit')")
     @Log(title = "院系", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody BrmDepartment dept)
+    public AjaxResult edit(@Validated @RequestBody BrmDepartmentForm form)
     {
+        BrmDepartment dept = new BrmDepartment();
+        BeanUtils.copyProperties(form, dept);
         Long deptId = dept.getDeptId();
         if ("0".equals(brmDepartmentService.checkDeptNameUnique(dept)))
         {

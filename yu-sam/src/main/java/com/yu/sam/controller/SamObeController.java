@@ -1,5 +1,6 @@
 package com.yu.sam.controller;
 
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -18,6 +19,9 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
+import com.yu.sam.controller.dto.SamObeCourseSupportForm;
+import com.yu.sam.controller.dto.SamObeGraduationRequirementForm;
+import com.yu.sam.controller.dto.SamObeIndicatorPointForm;
 import com.yu.sam.domain.SamObeCourseSupport;
 import com.yu.sam.domain.SamObeGraduationRequirement;
 import com.yu.sam.domain.SamObeIndicatorPoint;
@@ -54,16 +58,20 @@ public class SamObeController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:obeRequirement:add')")
     @Log(title = "OBE毕业要求", businessType = BusinessType.INSERT)
     @PostMapping("/requirement")
-    public AjaxResult requirementAdd(@Validated @RequestBody SamObeGraduationRequirement record)
+    public AjaxResult requirementAdd(@Validated @RequestBody SamObeGraduationRequirementForm form)
     {
+        SamObeGraduationRequirement record = new SamObeGraduationRequirement();
+        BeanUtils.copyProperties(form, record);
         return toAjax(obeService.insertRequirement(record));
     }
 
     @PreAuthorize("@ss.hasPermi('sam:obeRequirement:edit')")
     @Log(title = "OBE毕业要求", businessType = BusinessType.UPDATE)
     @PutMapping("/requirement")
-    public AjaxResult requirementEdit(@Validated @RequestBody SamObeGraduationRequirement record)
+    public AjaxResult requirementEdit(@Validated @RequestBody SamObeGraduationRequirementForm form)
     {
+        SamObeGraduationRequirement record = new SamObeGraduationRequirement();
+        BeanUtils.copyProperties(form, record);
         return toAjax(obeService.updateRequirement(record));
     }
 
@@ -94,16 +102,20 @@ public class SamObeController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:obeIndicator:add')")
     @Log(title = "OBE指标点", businessType = BusinessType.INSERT)
     @PostMapping("/indicator")
-    public AjaxResult indicatorAdd(@Validated @RequestBody SamObeIndicatorPoint record)
+    public AjaxResult indicatorAdd(@Validated @RequestBody SamObeIndicatorPointForm form)
     {
+        SamObeIndicatorPoint record = new SamObeIndicatorPoint();
+        BeanUtils.copyProperties(form, record);
         return toAjax(obeService.insertIndicator(record));
     }
 
     @PreAuthorize("@ss.hasPermi('sam:obeIndicator:edit')")
     @Log(title = "OBE指标点", businessType = BusinessType.UPDATE)
     @PutMapping("/indicator")
-    public AjaxResult indicatorEdit(@Validated @RequestBody SamObeIndicatorPoint record)
+    public AjaxResult indicatorEdit(@Validated @RequestBody SamObeIndicatorPointForm form)
     {
+        SamObeIndicatorPoint record = new SamObeIndicatorPoint();
+        BeanUtils.copyProperties(form, record);
         return toAjax(obeService.updateIndicator(record));
     }
 
@@ -134,16 +146,20 @@ public class SamObeController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:obeSupport:add')")
     @Log(title = "OBE课程支撑", businessType = BusinessType.INSERT)
     @PostMapping("/support")
-    public AjaxResult supportAdd(@Validated @RequestBody SamObeCourseSupport record)
+    public AjaxResult supportAdd(@Validated @RequestBody SamObeCourseSupportForm form)
     {
+        SamObeCourseSupport record = new SamObeCourseSupport();
+        BeanUtils.copyProperties(form, record);
         return toAjax(obeService.insertSupport(record));
     }
 
     @PreAuthorize("@ss.hasPermi('sam:obeSupport:edit')")
     @Log(title = "OBE课程支撑", businessType = BusinessType.UPDATE)
     @PutMapping("/support")
-    public AjaxResult supportEdit(@Validated @RequestBody SamObeCourseSupport record)
+    public AjaxResult supportEdit(@Validated @RequestBody SamObeCourseSupportForm form)
     {
+        SamObeCourseSupport record = new SamObeCourseSupport();
+        BeanUtils.copyProperties(form, record);
         return toAjax(obeService.updateSupport(record));
     }
 

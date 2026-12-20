@@ -15,7 +15,7 @@
       <el-col v-if="importTaskId" :span="1.5"><el-button type="info" plain icon="el-icon-refresh" size="mini" @click="openStudentImportProgress">导入进度</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !studentList.length" :rows="6">
+    <app-skeleton :loading="loading && !studentList.length" :rows="6" header :columns="[55, '12%', '10%', '8%', '12%', '12%', '12%', 180]">
     <el-table v-loading="loading" :data="studentList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="学号" align="center" prop="studentNo" />

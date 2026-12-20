@@ -3,6 +3,7 @@ package com.yu.brm.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +19,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.brm.domain.BrmBuilding;
+import com.yu.brm.controller.dto.BrmBuildingForm;
 import com.yu.brm.service.impl.BrmBuildingServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -58,16 +60,20 @@ public class BrmBuildingController extends BaseController
     @PreAuthorize("@ss.hasPermi('brm:building:add')")
     @Log(title = "教学楼", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody BrmBuilding brmBuilding)
+    public AjaxResult add(@Validated @RequestBody BrmBuildingForm form)
     {
+        BrmBuilding brmBuilding = new BrmBuilding();
+        BeanUtils.copyProperties(form, brmBuilding);
         return toAjax(brmBuildingService.insertBrmBuilding(brmBuilding));
     }
 
     @PreAuthorize("@ss.hasPermi('brm:building:edit')")
     @Log(title = "教学楼", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody BrmBuilding brmBuilding)
+    public AjaxResult edit(@Validated @RequestBody BrmBuildingForm form)
     {
+        BrmBuilding brmBuilding = new BrmBuilding();
+        BeanUtils.copyProperties(form, brmBuilding);
         return toAjax(brmBuildingService.updateBrmBuilding(brmBuilding));
     }
 

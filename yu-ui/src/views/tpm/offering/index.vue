@@ -28,7 +28,7 @@
       <el-col :span="1.5"><el-button type="info" plain icon="el-icon-magic-stick" size="mini" @click="handleBatchGenerate" v-hasPermi="['tpm:offering:add']">批量生成</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !offeringList.length" :rows="6">
+    <app-skeleton :loading="loading && !offeringList.length" :rows="6" header :columns="[55, '8%', '16%', 90, 100, 80, 80, 90, 80, 140, 180]">
     <el-table v-loading="loading" :data="offeringList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="学期" align="center" prop="semesterName" :show-overflow-tooltip="true" />

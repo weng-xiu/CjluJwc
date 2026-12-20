@@ -20,7 +20,7 @@
       <el-col :span="1.5"><el-button type="danger" plain icon="el-icon-unlock" size="mini" :disabled="multiple" @click="handleUnlock" v-hasPermi="['aem:gradeRecord:unlock']">解锁</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !gradeRecordList.length" :rows="6">
+    <app-skeleton :loading="loading && !gradeRecordList.length" :rows="6" header :columns="[40, 55, '5%', '5%', '5%', '5%', '5%', '5%', '5%', '5%', '5%', '5%', '5%', '5%', 200]">
     <el-table ref="gradeRecordTable" v-loading="loading" :data="gradeRecordList" @selection-change="handleSelectionChange" :row-key="getRowKey" @expand-change="handleExpandChange">
       <el-table-column type="expand">
         <template slot-scope="props">
