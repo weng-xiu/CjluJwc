@@ -3,6 +3,7 @@ package com.yu.oa.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
@@ -22,6 +24,9 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.oa.domain.OaMeeting;
 import com.yu.oa.domain.OaMeetingMinutes;
 import com.yu.oa.domain.OaMeetingParticipant;
+import com.yu.oa.controller.dto.OaMeetingForm;
+import com.yu.oa.controller.dto.OaMeetingMinutesForm;
+import com.yu.oa.controller.dto.OaMeetingParticipantForm;
 import com.yu.oa.service.impl.OaMeetingServiceImpl;
 
 /**
@@ -78,8 +83,10 @@ public class OaMeetingController extends BaseController
     @PreAuthorize("@ss.hasPermi('oa:meeting:add')")
     @Log(title = "会议管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody OaMeeting oaMeeting)
+    public AjaxResult add(@Validated @RequestBody OaMeetingForm form)
     {
+        OaMeeting oaMeeting = new OaMeeting();
+        BeanUtils.copyProperties(form, oaMeeting);
         return toAjax(oaMeetingService.insertOaMeeting(oaMeeting));
     }
 
@@ -89,8 +96,10 @@ public class OaMeetingController extends BaseController
     @PreAuthorize("@ss.hasPermi('oa:meeting:edit')")
     @Log(title = "会议管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody OaMeeting oaMeeting)
+    public AjaxResult edit(@Validated @RequestBody OaMeetingForm form)
     {
+        OaMeeting oaMeeting = new OaMeeting();
+        BeanUtils.copyProperties(form, oaMeeting);
         return toAjax(oaMeetingService.updateOaMeeting(oaMeeting));
     }
 
@@ -121,8 +130,10 @@ public class OaMeetingController extends BaseController
     @PreAuthorize("@ss.hasPermi('oa:meeting:edit')")
     @Log(title = "会议纪要", businessType = BusinessType.UPDATE)
     @PostMapping("/minutes")
-    public AjaxResult saveMinutes(@RequestBody OaMeetingMinutes minutes)
+    public AjaxResult saveMinutes(@Validated @RequestBody OaMeetingMinutesForm form)
     {
+        OaMeetingMinutes minutes = new OaMeetingMinutes();
+        BeanUtils.copyProperties(form, minutes);
         minutes.setContent(RichTextSanitizer.sanitize(minutes.getContent()));
         return toAjax(oaMeetingService.saveMinutes(minutes));
     }
@@ -133,8 +144,10 @@ public class OaMeetingController extends BaseController
     @PreAuthorize("@ss.hasPermi('oa:meeting:edit')")
     @Log(title = "参会人员", businessType = BusinessType.UPDATE)
     @PutMapping("/participant")
-    public AjaxResult updateParticipant(@RequestBody OaMeetingParticipant participant)
+    public AjaxResult updateParticipant(@Validated @RequestBody OaMeetingParticipantForm form)
     {
+        OaMeetingParticipant participant = new OaMeetingParticipant();
+        BeanUtils.copyProperties(form, participant);
         return toAjax(oaMeetingService.updateParticipantStatus(participant));
     }
 

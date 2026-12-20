@@ -3,6 +3,7 @@ package com.yu.dis.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +19,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.dis.domain.DisSyncTask;
+import com.yu.dis.controller.dto.DisSyncTaskForm;
 import com.yu.dis.service.impl.DisSyncTaskServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -58,16 +60,20 @@ public class DisSyncTaskController extends BaseController
     @PreAuthorize("@ss.hasPermi('dis:syncTask:add')")
     @Log(title = "同步任务", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody DisSyncTask disSyncTask)
+    public AjaxResult add(@Validated @RequestBody DisSyncTaskForm form)
     {
+        DisSyncTask disSyncTask = new DisSyncTask();
+        BeanUtils.copyProperties(form, disSyncTask);
         return toAjax(disSyncTaskService.insertDisSyncTask(disSyncTask));
     }
 
     @PreAuthorize("@ss.hasPermi('dis:syncTask:edit')")
     @Log(title = "同步任务", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody DisSyncTask disSyncTask)
+    public AjaxResult edit(@Validated @RequestBody DisSyncTaskForm form)
     {
+        DisSyncTask disSyncTask = new DisSyncTask();
+        BeanUtils.copyProperties(form, disSyncTask);
         return toAjax(disSyncTaskService.updateDisSyncTask(disSyncTask));
     }
 

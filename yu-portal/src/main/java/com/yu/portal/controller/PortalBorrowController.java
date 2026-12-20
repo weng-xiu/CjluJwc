@@ -1,6 +1,7 @@
 package com.yu.portal.controller;
 
 import java.util.List;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +21,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.security.SecurityUtils;
+import com.yu.portal.controller.dto.PortalBorrowForm;
 import com.yu.tpm.facade.TpmPortalFacade;
 import jakarta.validation.constraints.NotNull;
 
@@ -84,8 +86,10 @@ public class PortalBorrowController extends BaseController
     @Log(title = "教室借用申请", businessType = BusinessType.INSERT)
     @Transactional(rollbackFor = Exception.class)
     @PostMapping("/apply")
-    public AjaxResult apply(@RequestBody BrmClassroomBorrow borrow)
+    public AjaxResult apply(@RequestBody PortalBorrowForm form)
     {
+        BrmClassroomBorrow borrow = new BrmClassroomBorrow();
+        BeanUtils.copyProperties(form, borrow);
         if (borrow.getClassroomId() == null || borrow.getBorrowDate() == null)
         {
             throw new ServiceException("教室与借用日期不能为空");

@@ -1,5 +1,6 @@
 package com.yu.brm.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -20,6 +21,8 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.brm.domain.BrmTeacher;
+import com.yu.brm.domain.BrmTeacherPosition;
+import com.yu.brm.domain.BrmTeacherQualification;
 import com.yu.brm.controller.dto.BrmTeacherForm;
 import com.yu.brm.service.impl.BrmTeacherServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
@@ -63,9 +66,7 @@ public class BrmTeacherController extends BaseController
     @PostMapping
     public AjaxResult add(@Validated @RequestBody BrmTeacherForm form)
     {
-        BrmTeacher brmTeacher = new BrmTeacher();
-        BeanUtils.copyProperties(form, brmTeacher);
-        return toAjax(brmTeacherService.insertBrmTeacher(brmTeacher));
+        return toAjax(brmTeacherService.insertBrmTeacher(toEntity(form)));
     }
 
     @PreAuthorize("@ss.hasPermi('brm:teacher:edit')")
@@ -73,9 +74,42 @@ public class BrmTeacherController extends BaseController
     @PutMapping
     public AjaxResult edit(@Validated @RequestBody BrmTeacherForm form)
     {
+        return toAjax(brmTeacherService.updateBrmTeacher(toEntity(form)));
+    }
+
+    /**
+     * 表单转实体：主表用属性拷贝，子表逐项映射。
+     *
+     * <p>子表（任职/授课资格）不能直接接收实体，否则客户端可顺带改写子行的 teacherId 归属与审计列；
+     * 子行 teacherId 实际由 Service 用父表教师ID统一覆盖。</p>
+     */
+    private BrmTeacher toEntity(BrmTeacherForm form)
+    {
         BrmTeacher brmTeacher = new BrmTeacher();
         BeanUtils.copyProperties(form, brmTeacher);
-        return toAjax(brmTeacherService.updateBrmTeacher(brmTeacher));
+        if (form.getPositionList() != null)
+        {
+            List<BrmTeacherPosition> positions = new ArrayList<>(form.getPositionList().size());
+            for (BrmTeacherForm.PositionItem item : form.getPositionList())
+            {
+                BrmTeacherPosition position = new BrmTeacherPosition();
+                BeanUtils.copyProperties(item, position);
+                positions.add(position);
+            }
+            brmTeacher.setPositionList(positions);
+        }
+        if (form.getQualificationList() != null)
+        {
+            List<BrmTeacherQualification> qualifications = new ArrayList<>(form.getQualificationList().size());
+            for (BrmTeacherForm.QualificationItem item : form.getQualificationList())
+            {
+                BrmTeacherQualification qualification = new BrmTeacherQualification();
+                BeanUtils.copyProperties(item, qualification);
+                qualifications.add(qualification);
+            }
+            brmTeacher.setQualificationList(qualifications);
+        }
+        return brmTeacher;
     }
 
     @PreAuthorize("@ss.hasPermi('brm:teacher:remove')")

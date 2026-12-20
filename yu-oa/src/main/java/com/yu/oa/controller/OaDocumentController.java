@@ -3,6 +3,7 @@ package com.yu.oa.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
@@ -21,6 +23,7 @@ import com.yu.common.utils.html.RichTextSanitizer;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.oa.domain.OaDocument;
+import com.yu.oa.controller.dto.OaDocumentForm;
 import com.yu.oa.service.impl.OaDocumentServiceImpl;
 
 /**
@@ -77,8 +80,10 @@ public class OaDocumentController extends BaseController
     @PreAuthorize("@ss.hasPermi('oa:document:add')")
     @Log(title = "公文", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody OaDocument oaDocument)
+    public AjaxResult add(@Validated @RequestBody OaDocumentForm form)
     {
+        OaDocument oaDocument = new OaDocument();
+        BeanUtils.copyProperties(form, oaDocument);
         oaDocument.setContent(RichTextSanitizer.sanitize(oaDocument.getContent()));
         return toAjax(oaDocumentService.insertOaDocument(oaDocument));
     }
@@ -89,8 +94,10 @@ public class OaDocumentController extends BaseController
     @PreAuthorize("@ss.hasPermi('oa:document:edit')")
     @Log(title = "公文", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody OaDocument oaDocument)
+    public AjaxResult edit(@Validated @RequestBody OaDocumentForm form)
     {
+        OaDocument oaDocument = new OaDocument();
+        BeanUtils.copyProperties(form, oaDocument);
         oaDocument.setContent(RichTextSanitizer.sanitize(oaDocument.getContent()));
         return toAjax(oaDocumentService.updateOaDocument(oaDocument));
     }

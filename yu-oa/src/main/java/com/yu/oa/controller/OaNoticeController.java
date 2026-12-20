@@ -3,6 +3,7 @@ package com.yu.oa.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
@@ -20,6 +22,7 @@ import com.yu.common.utils.html.RichTextSanitizer;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.oa.domain.OaNotice;
+import com.yu.oa.controller.dto.OaNoticeForm;
 import com.yu.oa.service.impl.OaNoticeServiceImpl;
 
 /**
@@ -76,8 +79,10 @@ public class OaNoticeController extends BaseController
     @PreAuthorize("@ss.hasPermi('oa:notice:add')")
     @Log(title = "通知公告", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody OaNotice oaNotice)
+    public AjaxResult add(@Validated @RequestBody OaNoticeForm form)
     {
+        OaNotice oaNotice = new OaNotice();
+        BeanUtils.copyProperties(form, oaNotice);
         oaNotice.setNoticeContent(RichTextSanitizer.sanitize(oaNotice.getNoticeContent()));
         return toAjax(oaNoticeService.insertOaNotice(oaNotice));
     }
@@ -88,8 +93,10 @@ public class OaNoticeController extends BaseController
     @PreAuthorize("@ss.hasPermi('oa:notice:edit')")
     @Log(title = "通知公告", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody OaNotice oaNotice)
+    public AjaxResult edit(@Validated @RequestBody OaNoticeForm form)
     {
+        OaNotice oaNotice = new OaNotice();
+        BeanUtils.copyProperties(form, oaNotice);
         oaNotice.setNoticeContent(RichTextSanitizer.sanitize(oaNotice.getNoticeContent()));
         return toAjax(oaNoticeService.updateOaNotice(oaNotice));
     }

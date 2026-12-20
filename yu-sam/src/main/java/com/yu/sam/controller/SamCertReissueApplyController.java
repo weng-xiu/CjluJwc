@@ -3,6 +3,7 @@ package com.yu.sam.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,6 +21,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamCertReissueApply;
+import com.yu.sam.controller.dto.SamCertReissueApplyForm;
 import com.yu.sam.service.impl.SamCertReissueApplyServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -74,8 +76,10 @@ public class SamCertReissueApplyController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:certReissue:add')")
     @Log(title = "证书补办", businessType = BusinessType.INSERT)
     @PostMapping("/submit")
-    public AjaxResult submit(@Validated @RequestBody SamCertReissueApply samCertReissueApply)
+    public AjaxResult submit(@Validated @RequestBody SamCertReissueApplyForm form)
     {
+        SamCertReissueApply samCertReissueApply = new SamCertReissueApply();
+        BeanUtils.copyProperties(form, samCertReissueApply);
         samCertReissueApply.setCreateBy(getUsername());
         return toAjax(samCertReissueApplyService.submitApply(samCertReissueApply));
     }

@@ -3,6 +3,7 @@ package com.yu.aem.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +19,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemEvaluationResult;
+import com.yu.aem.controller.dto.AemEvaluationResultForm;
 import com.yu.aem.service.impl.AemEvaluationResultServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -64,16 +66,20 @@ public class AemEvaluationResultController extends BaseController
     @PreAuthorize("@ss.hasPermi('aem:evaluationResult:add')")
     @Log(title = "评教结果", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody AemEvaluationResult aemEvaluationResult)
+    public AjaxResult add(@Validated @RequestBody AemEvaluationResultForm form)
     {
+        AemEvaluationResult aemEvaluationResult = new AemEvaluationResult();
+        BeanUtils.copyProperties(form, aemEvaluationResult);
         return toAjax(aemEvaluationResultService.insertAemEvaluationResult(aemEvaluationResult));
     }
 
     @PreAuthorize("@ss.hasPermi('aem:evaluationResult:edit')")
     @Log(title = "评教结果", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody AemEvaluationResult aemEvaluationResult)
+    public AjaxResult edit(@Validated @RequestBody AemEvaluationResultForm form)
     {
+        AemEvaluationResult aemEvaluationResult = new AemEvaluationResult();
+        BeanUtils.copyProperties(form, aemEvaluationResult);
         return toAjax(aemEvaluationResultService.updateAemEvaluationResult(aemEvaluationResult));
     }
 

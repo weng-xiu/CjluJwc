@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,6 +20,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamDegreeReview;
+import com.yu.sam.controller.dto.SamDegreeReviewForm;
 import com.yu.sam.service.impl.SamDegreeReviewServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -46,12 +48,22 @@ public class SamDegreeReviewController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:degreeReview:add')")
     @Log(title = "学位审核", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SamDegreeReview samDegreeReview) { return toAjax(samDegreeReviewService.insertSamDegreeReview(samDegreeReview)); }
+    public AjaxResult add(@Validated @RequestBody SamDegreeReviewForm form)
+    {
+        SamDegreeReview samDegreeReview = new SamDegreeReview();
+        BeanUtils.copyProperties(form, samDegreeReview);
+        return toAjax(samDegreeReviewService.insertSamDegreeReview(samDegreeReview));
+    }
 
     @PreAuthorize("@ss.hasPermi('sam:degreeReview:edit')")
     @Log(title = "学位审核", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SamDegreeReview samDegreeReview) { return toAjax(samDegreeReviewService.updateSamDegreeReview(samDegreeReview)); }
+    public AjaxResult edit(@Validated @RequestBody SamDegreeReviewForm form)
+    {
+        SamDegreeReview samDegreeReview = new SamDegreeReview();
+        BeanUtils.copyProperties(form, samDegreeReview);
+        return toAjax(samDegreeReviewService.updateSamDegreeReview(samDegreeReview));
+    }
 
     @PreAuthorize("@ss.hasPermi('sam:degreeReview:remove')")
     @Log(title = "学位审核", businessType = BusinessType.DELETE)

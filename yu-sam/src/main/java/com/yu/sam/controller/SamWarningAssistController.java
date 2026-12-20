@@ -3,6 +3,7 @@ package com.yu.sam.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +23,8 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.sam.domain.SamWarningAssist;
 import com.yu.sam.domain.SamWarningAssistRecord;
+import com.yu.sam.controller.dto.SamWarningAssistForm;
+import com.yu.sam.controller.dto.SamWarningAssistFollowForm;
 import com.yu.sam.service.impl.SamWarningAssistServiceImpl;
 
 /**
@@ -64,8 +67,10 @@ public class SamWarningAssistController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:warningAssist:dispatch')")
     @Log(title = "预警帮扶派发", businessType = BusinessType.INSERT)
     @PostMapping("/dispatch")
-    public AjaxResult dispatch(@Validated @RequestBody SamWarningAssist assist)
+    public AjaxResult dispatch(@Validated @RequestBody SamWarningAssistForm form)
     {
+        SamWarningAssist assist = new SamWarningAssist();
+        BeanUtils.copyProperties(form, assist);
         assist.setCreateBy(getUsername());
         return toAjax(samWarningAssistService.dispatch(assist));
     }
@@ -83,8 +88,10 @@ public class SamWarningAssistController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:warningAssist:follow')")
     @Log(title = "预警帮扶跟踪", businessType = BusinessType.INSERT)
     @PostMapping("/follow/{assistId}")
-    public AjaxResult follow(@PathVariable("assistId") Long assistId, @RequestBody SamWarningAssistRecord record)
+    public AjaxResult follow(@PathVariable("assistId") Long assistId, @Validated @RequestBody SamWarningAssistFollowForm form)
     {
+        SamWarningAssistRecord record = new SamWarningAssistRecord();
+        BeanUtils.copyProperties(form, record);
         record.setOperatorId(getUserId());
         record.setOperatorName(getLoginUser().getUser().getNickName());
         record.setCreateBy(getUsername());

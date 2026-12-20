@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +22,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.enums.LimitType;
 import com.yu.common.security.PortalDataScope;
 import com.yu.common.utils.poi.ExcelUtil;
+import com.yu.portal.controller.dto.PortalGradeEntryForm;
 import com.yu.aem.domain.AemGradeRecord;
 import com.yu.aem.domain.AemGradeStatistics;
 import com.yu.aem.facade.AemPortalFacade;
@@ -81,8 +83,10 @@ public class PortalGradeController extends BaseController
     @RateLimiter(time = 60, count = 120, limitType = LimitType.IP)
     @Log(title = "成绩录入", businessType = BusinessType.INSERT)
     @PostMapping("/entry")
-    public AjaxResult entry(@RequestBody AemGradeRecord aemGradeRecord)
+    public AjaxResult entry(@RequestBody PortalGradeEntryForm form)
     {
+        AemGradeRecord aemGradeRecord = new AemGradeRecord();
+        BeanUtils.copyProperties(form, aemGradeRecord);
         return toAjax(aemGradeRecordService.insertAemGradeRecord(aemGradeRecord));
     }
 
@@ -91,8 +95,10 @@ public class PortalGradeController extends BaseController
     @RateLimiter(time = 60, count = 120, limitType = LimitType.IP)
     @Log(title = "成绩修改", businessType = BusinessType.UPDATE)
     @PutMapping("/entry")
-    public AjaxResult editEntry(@RequestBody AemGradeRecord aemGradeRecord)
+    public AjaxResult editEntry(@RequestBody PortalGradeEntryForm form)
     {
+        AemGradeRecord aemGradeRecord = new AemGradeRecord();
+        BeanUtils.copyProperties(form, aemGradeRecord);
         return toAjax(aemGradeRecordService.updateAemGradeRecord(aemGradeRecord));
     }
 

@@ -40,6 +40,7 @@ import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
+import com.yu.portal.controller.dto.PortalBorrowForm;
 import com.yu.tpm.facade.TpmPortalFacade;
 
 /**
@@ -149,7 +150,7 @@ class PortalBorrowControllerMockMvcTest {
     @DisplayName("apply（直调）：必填缺失抛出 ServiceException 且不落库、不启流程")
     void apply_directCallThrowsOnMissingRequired() {
         ServiceException ex = Assertions.assertThrows(ServiceException.class,
-                () -> controller.apply(new BrmClassroomBorrow()));
+                () -> controller.apply(new PortalBorrowForm()));
         Assertions.assertTrue(ex.getMessage().contains("教室与借用日期不能为空"));
         verify(brmClassroomBorrowService, never()).insertBrmClassroomBorrow(any());
         verify(brmBorrowFlowService, never()).submit(any());

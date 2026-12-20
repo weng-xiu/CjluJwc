@@ -21,6 +21,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.enums.LimitType;
+import com.yu.tpm.controller.dto.TpmSelectionEnrollForm;
 import com.yu.tpm.controller.dto.TpmSelectionEnrollmentForm;
 import com.yu.tpm.domain.TpmLotteryTask;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
@@ -118,10 +119,10 @@ public class TpmSelectionEnrollmentController extends BaseController
     @PreAuthorize("@ss.hasPermi('tpm:selection:validate')")
     @PostMapping("/validate")
     @Log(title = "选课冲突检测", businessType = BusinessType.OTHER)
-    public AjaxResult validateSelection(@RequestBody TpmSelectionEnrollment enrollment)
+    public AjaxResult validateSelection(@RequestBody TpmSelectionEnrollForm form)
     {
         List<ConflictWarning> warnings = tpmSelectionEnrollmentService
-                .checkSelectionConflicts(enrollment.getStudentId(), enrollment.getCourseOfferingId(), enrollment.getRoundId());
+                .checkSelectionConflicts(form.getStudentId(), form.getCourseOfferingId(), form.getRoundId());
         return success(warnings);
     }
 
@@ -145,10 +146,10 @@ public class TpmSelectionEnrollmentController extends BaseController
     @RateLimiter(time = 60, count = 30, limitType = LimitType.IP)
     @PostMapping("/enrollWithValidation")
     @Log(title = "带验证选课", businessType = BusinessType.INSERT)
-    public AjaxResult enrollWithValidation(@RequestBody TpmSelectionEnrollment enrollment)
+    public AjaxResult enrollWithValidation(@RequestBody TpmSelectionEnrollForm form)
     {
         // A1：削峰闸门——超过平滑速率的请求在此被快速拒绝并领取排队号，不触达 DB（容量超卖仍由下游原子扣减+分布式锁兜底）
-        SelectionAdmission.Admission admission = selectionAdmission.tryAdmit(enrollment.getRoundId());
+        SelectionAdmission.Admission admission = selectionAdmission.tryAdmit(form.getRoundId());
         if (!admission.isAllowed())
         {
             AjaxResult busy = error("当前选课人数较多，已进入削峰排队，您的排队号为 " + admission.getQueueNumber() + "，请稍后重试");
@@ -158,8 +159,8 @@ public class TpmSelectionEnrollmentController extends BaseController
         }
         // F2-2：支持携带志愿优先级（priority），供轮次 weighted 抽签模式按志愿权重中签
         AjaxResult result = tpmSelectionEnrollmentService
-                .enrollWithValidation(enrollment.getStudentId(), enrollment.getCourseOfferingId(),
-                        enrollment.getRoundId(), enrollment.getPriority());
+                .enrollWithValidation(form.getStudentId(), form.getCourseOfferingId(),
+                        form.getRoundId(), form.getPriority());
         result.put("queueNumber", admission.getQueueNumber());
         return result;
     }

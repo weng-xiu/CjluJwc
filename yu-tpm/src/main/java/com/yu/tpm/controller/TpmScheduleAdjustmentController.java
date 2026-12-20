@@ -3,6 +3,7 @@ package com.yu.tpm.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,6 +18,8 @@ import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
+import com.yu.tpm.controller.dto.TpmScheduleAdjustmentApprovalForm;
+import com.yu.tpm.controller.dto.TpmScheduleAdjustmentForm;
 import com.yu.tpm.domain.TpmScheduleAdjustment;
 import com.yu.tpm.service.impl.TpmScheduleAdjustmentServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
@@ -64,16 +67,20 @@ public class TpmScheduleAdjustmentController extends BaseController
     @PreAuthorize("@ss.hasPermi('tpm:adjust:add')")
     @Log(title = "调停课管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody TpmScheduleAdjustment tpmScheduleAdjustment)
+    public AjaxResult add(@Validated @RequestBody TpmScheduleAdjustmentForm form)
     {
+        TpmScheduleAdjustment tpmScheduleAdjustment = new TpmScheduleAdjustment();
+        BeanUtils.copyProperties(form, tpmScheduleAdjustment);
         return toAjax(tpmScheduleAdjustmentService.insertTpmScheduleAdjustment(tpmScheduleAdjustment));
     }
 
     @PreAuthorize("@ss.hasPermi('tpm:adjust:edit')")
     @Log(title = "调停课管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody TpmScheduleAdjustment tpmScheduleAdjustment)
+    public AjaxResult edit(@Validated @RequestBody TpmScheduleAdjustmentForm form)
     {
+        TpmScheduleAdjustment tpmScheduleAdjustment = new TpmScheduleAdjustment();
+        BeanUtils.copyProperties(form, tpmScheduleAdjustment);
         return toAjax(tpmScheduleAdjustmentService.updateTpmScheduleAdjustment(tpmScheduleAdjustment));
     }
 
@@ -81,9 +88,9 @@ public class TpmScheduleAdjustmentController extends BaseController
     @Log(title = "调停课审批通过", businessType = BusinessType.UPDATE)
     @PutMapping("/approve/{adjustId}")
     public AjaxResult approve(@PathVariable("adjustId") Long adjustId,
-                              @RequestBody TpmScheduleAdjustment tpmScheduleAdjustment)
+                              @RequestBody TpmScheduleAdjustmentApprovalForm form)
     {
-        tpmScheduleAdjustmentService.approve(adjustId, tpmScheduleAdjustment.getApproveComment());
+        tpmScheduleAdjustmentService.approve(adjustId, form.getApproveComment());
         return success();
     }
 
@@ -91,9 +98,9 @@ public class TpmScheduleAdjustmentController extends BaseController
     @Log(title = "调停课审批驳回", businessType = BusinessType.UPDATE)
     @PutMapping("/reject/{adjustId}")
     public AjaxResult reject(@PathVariable("adjustId") Long adjustId,
-                             @RequestBody TpmScheduleAdjustment tpmScheduleAdjustment)
+                             @RequestBody TpmScheduleAdjustmentApprovalForm form)
     {
-        tpmScheduleAdjustmentService.reject(adjustId, tpmScheduleAdjustment.getApproveComment());
+        tpmScheduleAdjustmentService.reject(adjustId, form.getApproveComment());
         return success();
     }
 

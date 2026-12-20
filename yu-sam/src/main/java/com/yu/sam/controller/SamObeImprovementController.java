@@ -4,6 +4,7 @@ import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +22,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.sam.domain.SamObeImprovement;
+import com.yu.sam.controller.dto.SamObeImprovementForm;
 import com.yu.sam.service.impl.SamObeImprovementServiceImpl;
 
 /**
@@ -63,8 +65,10 @@ public class SamObeImprovementController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:obeImprovement:add')")
     @Log(title = "OBE改进台账", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SamObeImprovement record)
+    public AjaxResult add(@Validated @RequestBody SamObeImprovementForm form)
     {
+        SamObeImprovement record = new SamObeImprovement();
+        BeanUtils.copyProperties(form, record);
         record.setCreateBy(getUsername());
         return toAjax(improvementService.insertImprovement(record));
     }
@@ -72,8 +76,10 @@ public class SamObeImprovementController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:obeImprovement:edit')")
     @Log(title = "OBE改进台账", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SamObeImprovement record)
+    public AjaxResult edit(@Validated @RequestBody SamObeImprovementForm form)
     {
+        SamObeImprovement record = new SamObeImprovement();
+        BeanUtils.copyProperties(form, record);
         record.setUpdateBy(getUsername());
         return toAjax(improvementService.updateImprovement(record));
     }

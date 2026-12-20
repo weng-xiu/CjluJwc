@@ -3,6 +3,7 @@ package com.yu.dis.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +19,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.dis.domain.DisInterfaceConfig;
+import com.yu.dis.controller.dto.DisInterfaceConfigForm;
 import com.yu.dis.service.impl.DisInterfaceConfigServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -58,16 +60,20 @@ public class DisInterfaceConfigController extends BaseController
     @PreAuthorize("@ss.hasPermi('dis:interface:add')")
     @Log(title = "接口配置", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody DisInterfaceConfig disInterfaceConfig)
+    public AjaxResult add(@Validated @RequestBody DisInterfaceConfigForm form)
     {
+        DisInterfaceConfig disInterfaceConfig = new DisInterfaceConfig();
+        BeanUtils.copyProperties(form, disInterfaceConfig);
         return toAjax(disInterfaceConfigService.insertDisInterfaceConfig(disInterfaceConfig));
     }
 
     @PreAuthorize("@ss.hasPermi('dis:interface:edit')")
     @Log(title = "接口配置", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody DisInterfaceConfig disInterfaceConfig)
+    public AjaxResult edit(@Validated @RequestBody DisInterfaceConfigForm form)
     {
+        DisInterfaceConfig disInterfaceConfig = new DisInterfaceConfig();
+        BeanUtils.copyProperties(form, disInterfaceConfig);
         return toAjax(disInterfaceConfigService.updateDisInterfaceConfig(disInterfaceConfig));
     }
 

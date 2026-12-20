@@ -3,6 +3,7 @@ package com.yu.tpm.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,6 +18,7 @@ import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
+import com.yu.tpm.controller.dto.TpmScheduleForm;
 import com.yu.tpm.domain.TpmSchedule;
 import com.yu.tpm.service.impl.TpmScheduleServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
@@ -64,16 +66,20 @@ public class TpmScheduleController extends BaseController
     @PreAuthorize("@ss.hasPermi('tpm:schedule:add')")
     @Log(title = "排课管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody TpmSchedule tpmSchedule)
+    public AjaxResult add(@Validated @RequestBody TpmScheduleForm form)
     {
+        TpmSchedule tpmSchedule = new TpmSchedule();
+        BeanUtils.copyProperties(form, tpmSchedule);
         return toAjax(tpmScheduleService.insertTpmSchedule(tpmSchedule));
     }
 
     @PreAuthorize("@ss.hasPermi('tpm:schedule:edit')")
     @Log(title = "排课管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody TpmSchedule tpmSchedule)
+    public AjaxResult edit(@Validated @RequestBody TpmScheduleForm form)
     {
+        TpmSchedule tpmSchedule = new TpmSchedule();
+        BeanUtils.copyProperties(form, tpmSchedule);
         return toAjax(tpmScheduleService.updateTpmSchedule(tpmSchedule));
     }
 

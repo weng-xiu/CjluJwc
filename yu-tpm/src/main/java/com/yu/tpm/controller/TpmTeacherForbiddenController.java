@@ -3,6 +3,7 @@ package com.yu.tpm.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,6 +20,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
+import com.yu.tpm.controller.dto.TpmTeacherForbiddenForm;
 import com.yu.tpm.domain.TpmTeacherForbidden;
 import com.yu.tpm.service.impl.TpmTeacherForbiddenServiceImpl;
 
@@ -64,16 +66,20 @@ public class TpmTeacherForbiddenController extends BaseController
     @PreAuthorize("@ss.hasPermi('tpm:teacherForbidden:add')")
     @Log(title = "教师禁排", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody TpmTeacherForbidden tpmTeacherForbidden)
+    public AjaxResult add(@Validated @RequestBody TpmTeacherForbiddenForm form)
     {
+        TpmTeacherForbidden tpmTeacherForbidden = new TpmTeacherForbidden();
+        BeanUtils.copyProperties(form, tpmTeacherForbidden);
         return toAjax(tpmTeacherForbiddenService.insertTpmTeacherForbidden(tpmTeacherForbidden));
     }
 
     @PreAuthorize("@ss.hasPermi('tpm:teacherForbidden:edit')")
     @Log(title = "教师禁排", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody TpmTeacherForbidden tpmTeacherForbidden)
+    public AjaxResult edit(@Validated @RequestBody TpmTeacherForbiddenForm form)
     {
+        TpmTeacherForbidden tpmTeacherForbidden = new TpmTeacherForbidden();
+        BeanUtils.copyProperties(form, tpmTeacherForbidden);
         return toAjax(tpmTeacherForbiddenService.updateTpmTeacherForbidden(tpmTeacherForbidden));
     }
 

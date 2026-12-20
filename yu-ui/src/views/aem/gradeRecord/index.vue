@@ -75,7 +75,8 @@
         <el-form-item label="绩点" prop="gradePoint"><el-input-number v-model="form.gradePoint" placeholder="请输入绩点" :min="0" :max="5" :precision="1" style="width:100%" /></el-form-item>
         <el-form-item label="等级" prop="gradeLevel"><el-select v-model="form.gradeLevel" placeholder="请选择等级" style="width:100%"><el-option v-for="dict in dict.type.aem_grade_level" :key="dict.value" :label="dict.label" :value="dict.value"/></el-select></el-form-item>
         <el-form-item label="是否通过" prop="isPass"><el-radio-group v-model="form.isPass"><el-radio v-for="dict in dict.type.aem_is_pass" :key="dict.value" :label="dict.value">{{ dict.label }}</el-radio></el-radio-group></el-form-item>
-        <el-form-item label="是否已复核" prop="isReviewed"><el-radio-group v-model="form.isReviewed"><el-radio v-for="dict in dict.type.aem_is_reviewed" :key="dict.value" :label="dict.value">{{ dict.label }}</el-radio></el-radio-group></el-form-item>
+        <!-- S-6：复核结论由复核端点写入，入参已剥离，控件置灰仅作展示 -->
+        <el-form-item label="是否已复核" prop="isReviewed"><el-radio-group v-model="form.isReviewed" disabled><el-radio v-for="dict in dict.type.aem_is_reviewed" :key="dict.value" :label="dict.value">{{ dict.label }}</el-radio></el-radio-group></el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
     </el-dialog>

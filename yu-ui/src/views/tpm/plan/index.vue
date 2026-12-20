@@ -89,7 +89,8 @@
           </el-col>
           <el-col :span="12">
             <el-form-item label="发布状态" prop="publishStatus">
-              <el-radio-group v-model="form.publishStatus">
+              <!-- S-6：发布状态只能经 publish/deprecate 端点流转，入参已剥离，此处仅展示 -->
+              <el-radio-group v-model="form.publishStatus" disabled>
                 <el-radio v-for="dict in dict.type.tpm_plan_publish_status" :key="dict.value" :label="dict.value">{{dict.label}}</el-radio>
               </el-radio-group>
             </el-form-item>

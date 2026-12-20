@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,6 +26,7 @@ import com.yu.aem.domain.AemEvaluationResult;
 import com.yu.aem.facade.AemPortalFacade;
 import com.yu.brm.domain.BrmTeacher;
 import com.yu.brm.facade.BrmCollaborationFacade;
+import com.yu.portal.controller.dto.PortalEvaluationForm;
 
 /**
  * 评教门户Controller（学生评教入口 + 教师评教结果查询）
@@ -76,12 +78,14 @@ public class PortalEvaluationController extends BaseController
     @PreAuthorize("@ss.hasPermi('portal:evaluation:submit')")
     @Log(title = "评教提交", businessType = BusinessType.INSERT)
     @PostMapping("/submit")
-    public AjaxResult submit(@RequestBody AemEvaluationResult aemEvaluationResult)
+    public AjaxResult submit(@RequestBody PortalEvaluationForm form)
     {
-        if (aemEvaluationResult.getQuestionnaireId() == null)
+        if (form.getQuestionnaireId() == null)
         {
             return error("问卷ID不能为空");
         }
+        AemEvaluationResult aemEvaluationResult = new AemEvaluationResult();
+        BeanUtils.copyProperties(form, aemEvaluationResult);
         Long studentId = getUserId();
         // 防重复：同一学生对同一问卷只允许评教一次
         AemEvaluationResult dupQuery = new AemEvaluationResult();

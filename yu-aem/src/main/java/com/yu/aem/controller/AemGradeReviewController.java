@@ -3,6 +3,7 @@ package com.yu.aem.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +19,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemGradeReview;
+import com.yu.aem.controller.dto.AemGradeReviewForm;
 import com.yu.aem.service.impl.AemGradeReviewServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -64,16 +66,20 @@ public class AemGradeReviewController extends BaseController
     @PreAuthorize("@ss.hasPermi('aem:gradeReview:add')")
     @Log(title = "成绩复核审批", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody AemGradeReview aemGradeReview)
+    public AjaxResult add(@Validated @RequestBody AemGradeReviewForm form)
     {
+        AemGradeReview aemGradeReview = new AemGradeReview();
+        BeanUtils.copyProperties(form, aemGradeReview);
         return toAjax(aemGradeReviewService.insertAemGradeReview(aemGradeReview));
     }
 
     @PreAuthorize("@ss.hasPermi('aem:gradeReview:edit')")
     @Log(title = "成绩复核审批", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody AemGradeReview aemGradeReview)
+    public AjaxResult edit(@Validated @RequestBody AemGradeReviewForm form)
     {
+        AemGradeReview aemGradeReview = new AemGradeReview();
+        BeanUtils.copyProperties(form, aemGradeReview);
         return toAjax(aemGradeReviewService.updateAemGradeReview(aemGradeReview));
     }
 

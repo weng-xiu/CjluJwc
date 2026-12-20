@@ -79,10 +79,10 @@ public class PortalSelectionController extends BaseController
     @PreAuthorize("@ss.hasPermi('portal:selection:enroll') and @ss.hasAnyRoles('admin,student')")
     @RateLimiter(time = 60, count = 60, limitType = LimitType.IP)
     @PostMapping("/validate")
-    public AjaxResult validate(@RequestBody TpmSelectionEnrollment tpmSelectionEnrollment)
+    public AjaxResult validate(@RequestBody PortalSelectionForm form)
     {
         List<ConflictWarning> conflicts = tpmSelectionEnrollmentService.checkSelectionConflicts(
-                getUserId(), tpmSelectionEnrollment.getCourseOfferingId(), tpmSelectionEnrollment.getRoundId());
+                getUserId(), form.getCourseOfferingId(), form.getRoundId());
         return success(conflicts);
     }
 

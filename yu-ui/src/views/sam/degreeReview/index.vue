@@ -41,14 +41,15 @@
         <el-form-item label="学生ID" prop="studentId"><el-input v-model="form.studentId" placeholder="请输入学生ID" /></el-form-item>
         <el-form-item label="毕业审核ID" prop="graduationReviewId"><el-input v-model="form.graduationReviewId" placeholder="请输入毕业审核ID" /></el-form-item>
         <el-form-item label="平均绩点" prop="gpa"><el-input v-model="form.gpa" placeholder="请输入平均绩点" /></el-form-item>
-        <el-form-item label="绩点是否合格"><el-radio-group v-model="form.isGpaQualified"><el-radio label="0">否</el-radio><el-radio label="1">是</el-radio></el-radio-group></el-form-item>
-        <el-form-item label="学位课程是否合格"><el-radio-group v-model="form.isDegreeCourseQualified"><el-radio label="0">否</el-radio><el-radio label="1">是</el-radio></el-radio-group></el-form-item>
-        <el-form-item label="论文是否合格"><el-radio-group v-model="form.isThesisQualified"><el-radio label="0">否</el-radio><el-radio label="1">是</el-radio></el-radio-group></el-form-item>
+        <!-- S-6：以下为服务端状态机写入字段，入参已剥离，控件置灰仅作展示 -->
+        <el-form-item label="绩点是否合格"><el-radio-group v-model="form.isGpaQualified" disabled><el-radio label="0">否</el-radio><el-radio label="1">是</el-radio></el-radio-group></el-form-item>
+        <el-form-item label="学位课程是否合格"><el-radio-group v-model="form.isDegreeCourseQualified" disabled><el-radio label="0">否</el-radio><el-radio label="1">是</el-radio></el-radio-group></el-form-item>
+        <el-form-item label="论文是否合格"><el-radio-group v-model="form.isThesisQualified" disabled><el-radio label="0">否</el-radio><el-radio label="1">是</el-radio></el-radio-group></el-form-item>
         <el-form-item label="学位类型" prop="degreeType"><el-input v-model="form.degreeType" placeholder="请输入学位类型" /></el-form-item>
         <el-form-item label="学位学科门类" prop="degreeField"><el-input v-model="form.degreeField" placeholder="请输入学位学科门类" /></el-form-item>
-        <el-form-item label="审核状态"><el-select v-model="form.reviewStatus"><el-option label="待审" value="0"/><el-option label="通过" value="1"/><el-option label="不通过" value="2"/></el-select></el-form-item>
-        <el-form-item label="审核日期" prop="reviewDate"><el-date-picker clearable v-model="form.reviewDate" type="date" value-format="yyyy-MM-dd" placeholder="请选择" /></el-form-item>
-        <el-form-item label="审核人" prop="reviewer"><el-input v-model="form.reviewer" placeholder="请输入审核人" /></el-form-item>
+        <el-form-item label="审核状态"><el-select v-model="form.reviewStatus" disabled><el-option label="待审" value="0"/><el-option label="通过" value="1"/><el-option label="不通过" value="2"/></el-select></el-form-item>
+        <el-form-item label="审核日期" prop="reviewDate"><el-date-picker clearable disabled v-model="form.reviewDate" type="date" value-format="yyyy-MM-dd" placeholder="请选择" /></el-form-item>
+        <el-form-item label="审核人" prop="reviewer"><el-input v-model="form.reviewer" disabled placeholder="由自动审核写入" /></el-form-item>
       </el-form>
       <div slot="footer" class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
     </el-dialog>

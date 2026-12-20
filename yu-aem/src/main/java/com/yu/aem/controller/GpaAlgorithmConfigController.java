@@ -3,6 +3,7 @@ package com.yu.aem.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +22,7 @@ import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.aem.domain.AemGpaAlgorithmConfig;
 import com.yu.aem.domain.AemGpaScoreMapping;
+import com.yu.aem.controller.dto.AemGpaAlgorithmConfigForm;
 import com.yu.aem.service.impl.GpaAlgorithmConfigServiceImpl;
 import com.yu.aem.service.impl.AemGradeRecordServiceImpl;
 
@@ -69,16 +71,20 @@ public class GpaAlgorithmConfigController extends BaseController
     @PreAuthorize("@ss.hasPermi('aem:gpaConfig:add')")
     @Log(title = "GPA算法配置", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody AemGpaAlgorithmConfig aemGpaAlgorithmConfig)
+    public AjaxResult add(@Validated @RequestBody AemGpaAlgorithmConfigForm form)
     {
+        AemGpaAlgorithmConfig aemGpaAlgorithmConfig = new AemGpaAlgorithmConfig();
+        BeanUtils.copyProperties(form, aemGpaAlgorithmConfig);
         return toAjax(gpaAlgorithmConfigService.insertAlgorithmConfig(aemGpaAlgorithmConfig));
     }
 
     @PreAuthorize("@ss.hasPermi('aem:gpaConfig:edit')")
     @Log(title = "GPA算法配置", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody AemGpaAlgorithmConfig aemGpaAlgorithmConfig)
+    public AjaxResult edit(@Validated @RequestBody AemGpaAlgorithmConfigForm form)
     {
+        AemGpaAlgorithmConfig aemGpaAlgorithmConfig = new AemGpaAlgorithmConfig();
+        BeanUtils.copyProperties(form, aemGpaAlgorithmConfig);
         return toAjax(gpaAlgorithmConfigService.updateAlgorithmConfig(aemGpaAlgorithmConfig));
     }
 

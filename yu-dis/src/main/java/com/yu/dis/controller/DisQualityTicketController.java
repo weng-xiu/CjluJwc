@@ -3,6 +3,7 @@ package com.yu.dis.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +22,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.dis.domain.DisQualityTicket;
+import com.yu.dis.controller.dto.DisQualityTicketForm;
 import com.yu.dis.service.impl.DisQualityTicketServiceImpl;
 
 /**
@@ -66,8 +68,10 @@ public class DisQualityTicketController extends BaseController
     @PreAuthorize("@ss.hasPermi('dis:qualityTicket:add')")
     @Log(title = "质量异常工单", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody DisQualityTicket disQualityTicket)
+    public AjaxResult add(@Validated @RequestBody DisQualityTicketForm form)
     {
+        DisQualityTicket disQualityTicket = new DisQualityTicket();
+        BeanUtils.copyProperties(form, disQualityTicket);
         disQualityTicket.setCreateBy(getUsername());
         return toAjax(disQualityTicketService.insertDisQualityTicket(disQualityTicket));
     }
@@ -75,8 +79,10 @@ public class DisQualityTicketController extends BaseController
     @PreAuthorize("@ss.hasPermi('dis:qualityTicket:edit')")
     @Log(title = "质量异常工单", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody DisQualityTicket disQualityTicket)
+    public AjaxResult edit(@Validated @RequestBody DisQualityTicketForm form)
     {
+        DisQualityTicket disQualityTicket = new DisQualityTicket();
+        BeanUtils.copyProperties(form, disQualityTicket);
         disQualityTicket.setUpdateBy(getUsername());
         return toAjax(disQualityTicketService.updateDisQualityTicket(disQualityTicket));
     }

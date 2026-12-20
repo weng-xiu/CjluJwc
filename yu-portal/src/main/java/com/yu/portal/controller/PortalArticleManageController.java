@@ -3,6 +3,7 @@ package com.yu.portal.controller;
 import java.util.List;
 import java.util.Map;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,6 +20,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.html.RichTextSanitizer;
+import com.yu.portal.controller.dto.PortalArticleForm;
 import com.yu.portal.domain.PortalArticle;
 import com.yu.portal.service.impl.PortalArticleServiceImpl;
 import com.yu.common.core.page.TableDataInfo;
@@ -55,8 +57,10 @@ public class PortalArticleManageController extends BaseController
     @PreAuthorize("@ss.hasPermi('portal:article:add')")
     @Log(title = "门户文章", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody PortalArticle portalArticle)
+    public AjaxResult add(@Validated @RequestBody PortalArticleForm form)
     {
+        PortalArticle portalArticle = new PortalArticle();
+        BeanUtils.copyProperties(form, portalArticle);
         // S-2：/portal/articleManage 已从 XssFilter 排除（保留富文本），正文必须在此按白名单净化，
         // Service 落库前会再清洗一次，双重校验兜住直接调用 Service 的旁路。
         portalArticle.setContent(RichTextSanitizer.sanitize(portalArticle.getContent()));
@@ -66,8 +70,10 @@ public class PortalArticleManageController extends BaseController
     @PreAuthorize("@ss.hasPermi('portal:article:edit')")
     @Log(title = "门户文章", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody PortalArticle portalArticle)
+    public AjaxResult edit(@Validated @RequestBody PortalArticleForm form)
     {
+        PortalArticle portalArticle = new PortalArticle();
+        BeanUtils.copyProperties(form, portalArticle);
         // S-2：同 add，编辑入口同样必须先过白名单清洗，避免“先存干净、再改脏”绕过。
         portalArticle.setContent(RichTextSanitizer.sanitize(portalArticle.getContent()));
         return toAjax(portalArticleService.updatePortalArticle(portalArticle));

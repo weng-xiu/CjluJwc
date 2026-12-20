@@ -3,6 +3,7 @@ package com.yu.sam.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +22,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamRegistration;
+import com.yu.sam.controller.dto.SamRegistrationForm;
 import com.yu.sam.service.impl.SamRegistrationServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -96,8 +98,10 @@ public class SamRegistrationController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:registration:edit')")
     @Log(title = "学期注册", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody SamRegistration samRegistration)
+    public AjaxResult edit(@RequestBody SamRegistrationForm form)
     {
+        SamRegistration samRegistration = new SamRegistration();
+        BeanUtils.copyProperties(form, samRegistration);
         samRegistration.setUpdateBy(getUsername());
         return toAjax(samRegistrationService.updateSamRegistration(samRegistration));
     }

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +23,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.security.SecurityUtils;
+import com.yu.tpm.controller.dto.TpmTrainingPlanForm;
 import com.yu.tpm.domain.TpmTrainingPlan;
 import com.yu.tpm.domain.TpmCourseLibrary;
 import com.yu.tpm.domain.TpmCreditStructure;
@@ -80,16 +82,20 @@ public class TpmTrainingPlanController extends BaseController
     @PreAuthorize("@ss.hasPermi('tpm:plan:add')")
     @Log(title = "培养方案", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody TpmTrainingPlan tpmTrainingPlan)
+    public AjaxResult add(@Validated @RequestBody TpmTrainingPlanForm form)
     {
+        TpmTrainingPlan tpmTrainingPlan = new TpmTrainingPlan();
+        BeanUtils.copyProperties(form, tpmTrainingPlan);
         return toAjax(tpmTrainingPlanService.insertTpmTrainingPlan(tpmTrainingPlan));
     }
 
     @PreAuthorize("@ss.hasPermi('tpm:plan:edit')")
     @Log(title = "培养方案", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody TpmTrainingPlan tpmTrainingPlan)
+    public AjaxResult edit(@Validated @RequestBody TpmTrainingPlanForm form)
     {
+        TpmTrainingPlan tpmTrainingPlan = new TpmTrainingPlan();
+        BeanUtils.copyProperties(form, tpmTrainingPlan);
         return toAjax(tpmTrainingPlanService.updateTpmTrainingPlan(tpmTrainingPlan));
     }
 

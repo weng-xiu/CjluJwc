@@ -3,6 +3,7 @@ package com.yu.aem.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +19,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemEvaluationQuestionnaire;
+import com.yu.aem.controller.dto.AemEvaluationQuestionnaireForm;
 import com.yu.aem.service.impl.AemEvaluationQuestionnaireServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -74,16 +76,20 @@ public class AemEvaluationQuestionnaireController extends BaseController
     @PreAuthorize("@ss.hasPermi('aem:questionnaire:add')")
     @Log(title = "评教问卷配置", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody AemEvaluationQuestionnaire aemEvaluationQuestionnaire)
+    public AjaxResult add(@Validated @RequestBody AemEvaluationQuestionnaireForm form)
     {
+        AemEvaluationQuestionnaire aemEvaluationQuestionnaire = new AemEvaluationQuestionnaire();
+        BeanUtils.copyProperties(form, aemEvaluationQuestionnaire);
         return toAjax(aemEvaluationQuestionnaireService.insertAemEvaluationQuestionnaire(aemEvaluationQuestionnaire));
     }
 
     @PreAuthorize("@ss.hasPermi('aem:questionnaire:edit')")
     @Log(title = "评教问卷配置", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody AemEvaluationQuestionnaire aemEvaluationQuestionnaire)
+    public AjaxResult edit(@Validated @RequestBody AemEvaluationQuestionnaireForm form)
     {
+        AemEvaluationQuestionnaire aemEvaluationQuestionnaire = new AemEvaluationQuestionnaire();
+        BeanUtils.copyProperties(form, aemEvaluationQuestionnaire);
         return toAjax(aemEvaluationQuestionnaireService.updateAemEvaluationQuestionnaire(aemEvaluationQuestionnaire));
     }
 

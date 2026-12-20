@@ -3,6 +3,7 @@ package com.yu.dis.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +19,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.dis.domain.DisExternalSystem;
+import com.yu.dis.controller.dto.DisExternalSystemForm;
 import com.yu.dis.service.impl.DisExternalSystemServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -58,16 +60,20 @@ public class DisExternalSystemController extends BaseController
     @PreAuthorize("@ss.hasPermi('dis:system:add')")
     @Log(title = "外部系统", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody DisExternalSystem disExternalSystem)
+    public AjaxResult add(@Validated @RequestBody DisExternalSystemForm form)
     {
+        DisExternalSystem disExternalSystem = new DisExternalSystem();
+        BeanUtils.copyProperties(form, disExternalSystem);
         return toAjax(disExternalSystemService.insertDisExternalSystem(disExternalSystem));
     }
 
     @PreAuthorize("@ss.hasPermi('dis:system:edit')")
     @Log(title = "外部系统", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody DisExternalSystem disExternalSystem)
+    public AjaxResult edit(@Validated @RequestBody DisExternalSystemForm form)
     {
+        DisExternalSystem disExternalSystem = new DisExternalSystem();
+        BeanUtils.copyProperties(form, disExternalSystem);
         return toAjax(disExternalSystemService.updateDisExternalSystem(disExternalSystem));
     }
 

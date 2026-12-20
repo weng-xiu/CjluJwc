@@ -3,6 +3,7 @@ package com.yu.dis.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +22,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.dis.arbitration.ArbitrationPreviewRequest;
 import com.yu.dis.domain.DisSourcePriority;
+import com.yu.dis.controller.dto.DisSourcePriorityForm;
 import com.yu.dis.service.impl.DisSourcePriorityServiceImpl;
 
 /**
@@ -66,8 +68,10 @@ public class DisSourcePriorityController extends BaseController
     @PreAuthorize("@ss.hasPermi('dis:priority:add')")
     @Log(title = "主数据裁决优先级", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody DisSourcePriority disSourcePriority)
+    public AjaxResult add(@Validated @RequestBody DisSourcePriorityForm form)
     {
+        DisSourcePriority disSourcePriority = new DisSourcePriority();
+        BeanUtils.copyProperties(form, disSourcePriority);
         disSourcePriority.setCreateBy(getUsername());
         return toAjax(disSourcePriorityService.insertDisSourcePriority(disSourcePriority));
     }
@@ -75,8 +79,10 @@ public class DisSourcePriorityController extends BaseController
     @PreAuthorize("@ss.hasPermi('dis:priority:edit')")
     @Log(title = "主数据裁决优先级", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody DisSourcePriority disSourcePriority)
+    public AjaxResult edit(@Validated @RequestBody DisSourcePriorityForm form)
     {
+        DisSourcePriority disSourcePriority = new DisSourcePriority();
+        BeanUtils.copyProperties(form, disSourcePriority);
         disSourcePriority.setUpdateBy(getUsername());
         return toAjax(disSourcePriorityService.updateDisSourcePriority(disSourcePriority));
     }

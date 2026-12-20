@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,6 +20,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamGraduationReview;
+import com.yu.sam.controller.dto.SamGraduationReviewForm;
 import com.yu.sam.service.impl.SamGraduationReviewServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -46,12 +48,22 @@ public class SamGraduationReviewController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:graduationReview:add')")
     @Log(title = "毕业审核", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SamGraduationReview samGraduationReview) { return toAjax(samGraduationReviewService.insertSamGraduationReview(samGraduationReview)); }
+    public AjaxResult add(@Validated @RequestBody SamGraduationReviewForm form)
+    {
+        SamGraduationReview samGraduationReview = new SamGraduationReview();
+        BeanUtils.copyProperties(form, samGraduationReview);
+        return toAjax(samGraduationReviewService.insertSamGraduationReview(samGraduationReview));
+    }
 
     @PreAuthorize("@ss.hasPermi('sam:graduationReview:edit')")
     @Log(title = "毕业审核", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SamGraduationReview samGraduationReview) { return toAjax(samGraduationReviewService.updateSamGraduationReview(samGraduationReview)); }
+    public AjaxResult edit(@Validated @RequestBody SamGraduationReviewForm form)
+    {
+        SamGraduationReview samGraduationReview = new SamGraduationReview();
+        BeanUtils.copyProperties(form, samGraduationReview);
+        return toAjax(samGraduationReviewService.updateSamGraduationReview(samGraduationReview));
+    }
 
     @PreAuthorize("@ss.hasPermi('sam:graduationReview:remove')")
     @Log(title = "毕业审核", businessType = BusinessType.DELETE)
