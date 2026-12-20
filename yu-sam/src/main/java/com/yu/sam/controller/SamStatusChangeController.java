@@ -3,6 +3,7 @@ package com.yu.sam.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,6 +18,7 @@ import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
+import com.yu.sam.controller.dto.SamStatusChangeForm;
 import com.yu.sam.domain.SamStatusChange;
 import com.yu.sam.domain.dto.StatusChangeApprovalRequest;
 import com.yu.sam.service.impl.SamStatusChangeServiceImpl;
@@ -46,12 +48,12 @@ public class SamStatusChangeController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:statusChange:add')")
     @Log(title = "学籍异动", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SamStatusChange samStatusChange) { return toAjax(samStatusChangeService.insertSamStatusChange(samStatusChange)); }
+    public AjaxResult add(@Validated @RequestBody SamStatusChangeForm form) { SamStatusChange samStatusChange = new SamStatusChange(); BeanUtils.copyProperties(form, samStatusChange); return toAjax(samStatusChangeService.insertSamStatusChange(samStatusChange)); }
 
     @PreAuthorize("@ss.hasPermi('sam:statusChange:edit')")
     @Log(title = "学籍异动", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SamStatusChange samStatusChange) { return toAjax(samStatusChangeService.updateSamStatusChange(samStatusChange)); }
+    public AjaxResult edit(@Validated @RequestBody SamStatusChangeForm form) { SamStatusChange samStatusChange = new SamStatusChange(); BeanUtils.copyProperties(form, samStatusChange); return toAjax(samStatusChangeService.updateSamStatusChange(samStatusChange)); }
 
     @PreAuthorize("@ss.hasPermi('sam:statusChange:remove')")
     @Log(title = "学籍异动", businessType = BusinessType.DELETE)

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29",
+  "updatedAt": "2026-12-20",
   "note": "S-6 入参校验存量基线。unvalidated=未带 @Valid/@Validated 的请求体；entityBound=直接绑定领域实体的请求体（mass assignment 面）。新增接口若落入其中任一，先补 DTO/校验或显式说明理由再进基线。",
   "unvalidated": [
     "yu-tpm/src/main/java/com/yu/tpm/controller/BrmBorrowFlowController.java#BrmBorrowFlowController.deptApprove",
@@ -149,8 +149,6 @@
     "yu-aem/src/main/java/com/yu/aem/controller/AemExamPlanController.java#AemExamPlanController.edit",
     "yu-aem/src/main/java/com/yu/aem/controller/AemExamSeatController.java#AemExamSeatController.add",
     "yu-aem/src/main/java/com/yu/aem/controller/AemExamSeatController.java#AemExamSeatController.edit",
-    "yu-aem/src/main/java/com/yu/aem/controller/AemGradeRecordController.java#AemGradeRecordController.add",
-    "yu-aem/src/main/java/com/yu/aem/controller/AemGradeRecordController.java#AemGradeRecordController.edit",
     "yu-aem/src/main/java/com/yu/aem/controller/AemGradeReviewController.java#AemGradeReviewController.add",
     "yu-aem/src/main/java/com/yu/aem/controller/AemGradeReviewController.java#AemGradeReviewController.edit",
     "yu-aem/src/main/java/com/yu/aem/controller/AemGradeWeightController.java#AemGradeWeightController.add",
@@ -181,8 +179,6 @@
     "yu-sam/src/main/java/com/yu/sam/controller/SamProcedureStepController.java#SamProcedureStepController.add",
     "yu-sam/src/main/java/com/yu/sam/controller/SamProcedureStepController.java#SamProcedureStepController.edit",
     "yu-sam/src/main/java/com/yu/sam/controller/SamRegistrationController.java#SamRegistrationController.edit",
-    "yu-sam/src/main/java/com/yu/sam/controller/SamStatusChangeController.java#SamStatusChangeController.add",
-    "yu-sam/src/main/java/com/yu/sam/controller/SamStatusChangeController.java#SamStatusChangeController.edit",
     "yu-sam/src/main/java/com/yu/sam/controller/SamStudentController.java#SamStudentController.add",
     "yu-sam/src/main/java/com/yu/sam/controller/SamStudentController.java#SamStudentController.edit",
     "yu-sam/src/main/java/com/yu/sam/controller/SamStudentInterventionController.java#SamStudentInterventionController.add",

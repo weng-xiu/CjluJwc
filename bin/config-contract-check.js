@@ -14,6 +14,8 @@
  *   R6 profile 完整性：spring.profiles.group 中每个 profile 必须有 application-<p>.yml；
  *      数据库名必须小写。
  *   R7 CI 变量：CI env 中出现的变量必须在契约内。
+ *   R8 示例覆盖：非 CI 专用变量必须在 .env.example 出现（E-6 收口：示例是唯一人工入口，
+ *      示例漏登记等于该变量在部署文档里不存在）。
  *
  * 用法：
  *   node bin/config-contract-check.js
@@ -249,6 +251,16 @@ function checkAll({ root, files, exists }) {
     if (!vars.has(occ.name)) add('CI_UNREGISTERED', 'ci.yml', `CI env 未登记：${occ.name}`);
   }
 
+  // R8 示例覆盖：.env.example 是配置契约的唯一人工入口，非 CI 专用变量必须出现
+  const exampleNames = new Set(collectPlaceholders(files['.env.example'] || '', 'env').map((o) => o.name));
+  for (const v of contract.variables || []) {
+    const scopes = v.scope || [];
+    if (scopes.length > 0 && scopes.every((s) => s === 'ci')) continue;
+    if (!exampleNames.has(v.name)) {
+      add('EXAMPLE_MISSING', '.env.example', `契约变量未在示例中登记：${v.name}`);
+    }
+  }
+
   return findings;
 }
 
@@ -287,7 +299,8 @@ function selfTest() {
     'yu-admin/src/main/resources/logback.xml': '',
     'docker-compose.yml': '',
     'docker-compose.prod.yml': '',
-    '.env.example': 'FOO=bar\n',
+    '.env.example':
+      'FOO=bar\nMANAGEMENT_SERVER_PORT=8081\nMANAGEMENT_EXPOSURE_INCLUDE=health,info\nDB_NAME=yu-cjlujwc\n',
     Dockerfile: '',
     '.github/workflows/ci.yml': ''
   };
@@ -309,7 +322,39 @@ function selfTest() {
     '缺少 profile 文件必须报红'
   );
 
-  console.log('config-contract-check self-test: PASS (8 例)');
+  const exampleGap = { ...baseFiles, '.env.example': 'FOO=bar\nMANAGEMENT_SERVER_PORT=8081\n' };
+  const gapFindings = checkAll({ root: '', files: exampleGap, exists });
+  assert(
+    gapFindings.some((f) => f.code === 'EXAMPLE_MISSING' && /MANAGEMENT_EXPOSURE_INCLUDE/.test(f.message)),
+    '.env.example 漏登记契约变量必须报红（R8）'
+  );
+
+  const ciOnlyContract = {
+    'config/env-contract.json': JSON.stringify({
+      variables: [
+        { name: 'FOO', default: 'bar', scope: ['backend'], strict: true },
+        { name: 'CI_ONLY', default: '', scope: ['ci'], strict: false }
+      ]
+    }),
+    'yu-admin/src/main/resources/application.yml': 'foo: ${FOO:bar}\n',
+    'yu-admin/src/main/resources/application-dev.yml': '',
+    'yu-admin/src/main/resources/application-test.yml': '',
+    'yu-admin/src/main/resources/application-prod.yml': '',
+    'yu-admin/src/main/resources/application-druid.yml': '',
+    'yu-admin/src/test/resources/application-it.yml': '',
+    'yu-admin/src/main/resources/logback.xml': '',
+    'docker-compose.yml': '',
+    'docker-compose.prod.yml': '',
+    '.env.example': 'FOO=bar\n',
+    Dockerfile: '',
+    '.github/workflows/ci.yml': ''
+  };
+  assert(
+    !checkAll({ root: '', files: ciOnlyContract, exists }).some((f) => f.code === 'EXAMPLE_MISSING'),
+    'CI 专用变量不应要求出现在 .env.example（R8 豁免）'
+  );
+
+  console.log('config-contract-check self-test: PASS (10 例)');
 }
 
 function main() {

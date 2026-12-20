@@ -7,6 +7,10 @@
 #
 # 输入：一个已按 db/legacy/manifest.txt 完整重放过的 MySQL 库（推荐用
 #       bin/db-baseline.ps1 在临时实例上生成，禁止直接用生产库）。
+#
+# ！！A-8 收口后：本脚本只是 V1 基线的「生成器」，产物 V1__legacy_baseline.sql
+# ！！已冻结入库。日常迁移一律新增 db/migration 版本，不要重跑本脚本覆盖 V1。
+#
 # 输出：db/migration/V1__legacy_baseline.sql
 #       - 业务/框架表结构（不含 ACT_*/FLW_*）
 #       - sql/flowable_create_all.sql 的 Flowable 引擎表（保留大写表名）

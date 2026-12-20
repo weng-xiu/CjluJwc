@@ -172,13 +172,13 @@
       "file": "yu-dis/src/main/resources/mapper/dis/SyncPersistenceMapper.xml",
       "expr": "col",
       "guardFile": "yu-dis/src/main/java/com/yu/dis/service/impl/DisSyncTaskServiceImpl.java",
-      "guardCall": "SqlUtil.assertIdentifier"
+      "guardCall": "SqlUtil.assertIdentifierIn"
     },
     {
       "file": "yu-dis/src/main/resources/mapper/dis/SyncPersistenceMapper.xml",
       "expr": "table",
       "guardFile": "yu-dis/src/main/java/com/yu/dis/service/impl/DisSyncTaskServiceImpl.java",
-      "guardCall": "SqlUtil.assertIdentifier"
+      "guardCall": "SqlUtil.assertIdentifierIn"
     },
     {
       "file": "yu-generator/src/main/resources/mapper/generator/GenTableMapper.xml",
@@ -190,7 +190,7 @@
       "file": "yu-sam/src/main/resources/mapper/sam/SamProcedureItemMapper.xml",
       "expr": "column",
       "guardFile": "yu-sam/src/main/java/com/yu/sam/service/impl/SamGraduationProcedureServiceImpl.java",
-      "guardCall": "SqlUtil.assertIdentifier"
+      "guardCall": "SqlUtil.assertIdentifierIn"
     }
   ]
 }

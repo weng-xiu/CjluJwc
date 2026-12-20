@@ -268,6 +268,13 @@ public class DisSyncTaskServiceImpl
             {
                 List<DisFieldMapping> mappings = disFieldMappingMapper.selectEnabledByInterfaceId(interfaceConfig.getInterfaceId());
                 Map<String, List<Map<String, Object>>> parsed = responseParser.parse(responseBody, mappings);
+                // S-7 余面：目标表必须落在「本接口声明的映射表」集合内。
+                // 否则解析层一旦把表名算错（配置串行、历史脏数据），落库会直接写进任意一张表。
+                Set<String> allowedTables = new LinkedHashSet<>();
+                for (DisFieldMapping mapping : mappings)
+                {
+                    allowedTables.add(mapping.getTargetTable());
+                }
                 for (Map.Entry<String, List<Map<String, Object>>> entry : parsed.entrySet())
                 {
                     String table = entry.getKey();
@@ -286,7 +293,7 @@ public class DisSyncTaskServiceImpl
                     // S-7：${table}/${columns} 是字面拼接。SyncResponseParser 只做了「标识符正则」，
                     // 而目标表名来自 dis_field_mapping 配置；把断言放在绑定前，本层就能自证，
                     // 不用赌每一个上游调用方都记得校验。
-                    SqlUtil.assertIdentifier(table, "同步目标表名");
+                    SqlUtil.assertIdentifierIn(table, allowedTables, "同步目标表名");
                     SqlUtil.assertIdentifiers(columns, "同步目标列名");
                     syncPersistenceMapper.upsertBatch(table, columns, valueRows);
                     persistedRows += rows.size();

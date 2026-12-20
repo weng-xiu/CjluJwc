@@ -94,6 +94,35 @@ public class SqlUtil
     }
 
     /**
+     * S-7 余面：在「是标识符」之上再钉一层「是预期标识符」。
+     *
+     * <p>为什么需要：{@link #assertIdentifier(String, String)} 只能证明值长得像个名字，
+     * 证明不了它属于本次调用允许的集合。动态表名/列名一旦来自可配置数据
+     * （如 dis_field_mapping、离校环节配置），配置写错就能把数据写进任意一张表。</p>
+     *
+     * @param identifier 待校验值；空值直接放行（与 assertIdentifier 语义一致）
+     * @param allowed    本次允许的标识符集合（大小写不敏感）；null/空集合表示无白名单，只做格式校验
+     * @param what       用于报错定位的字段语义（如“同步目标表名”）
+     * @return 原值，便于链式使用
+     */
+    public static String assertIdentifierIn(String identifier, Collection<String> allowed, String what)
+    {
+        assertIdentifier(identifier, what);
+        if (StringUtils.isEmpty(identifier) || allowed == null || allowed.isEmpty())
+        {
+            return identifier;
+        }
+        for (String candidate : allowed)
+        {
+            if (candidate != null && candidate.equalsIgnoreCase(identifier))
+            {
+                return identifier;
+            }
+        }
+        throw new UtilException("不在允许的" + what + "白名单内：" + identifier);
+    }
+
+    /**
      * S-7：GenTableMapper 的 ${sql} 是全仓唯一「整条语句直拼」点，入参来自
      * /tool/gen/createTable 的 @RequestParam("sql")。上游已用 filterKeyword + JSqlParser
      * 只放行 CREATE TABLE，这里再钉一次前缀：避免将来有人在服务层新增调用方，绕过 Controller 的解析。

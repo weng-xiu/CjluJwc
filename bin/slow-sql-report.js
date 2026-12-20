@@ -30,6 +30,8 @@
  *   node bin/slow-sql-report.js                     # 聚合 logs/slow-sql*.log 并与基线对比
  *   node bin/slow-sql-report.js --input f1.log,f2.log
  *   node bin/slow-sql-report.js --write-baseline    # 把当前指纹 p95 固化进基线
+ *       （样本数 < thresholds.minSamples 的指纹不会被固化：冷启动/预热产生的单次慢查询
+ *         会把 p95 钉在虚假高位，基线越松后续真回归越看不见）
  *   node bin/slow-sql-report.js --json
  * FAIL 退出码 1；无慢日志时打印 [SKIP] 并退出 0（CI 里没有流量是常态，不能因此变红）。
  */
@@ -225,7 +227,15 @@ function saveBaseline(baseline, stats) {
   baseline.version = baseline.version || 1;
   baseline.description = baseline.description
     || '慢 SQL 指纹基线（P-1 余面）。thresholds.absoluteMs 必须与 application-druid.yml 的 slow-sql-millis 一致；fingerprints 由 bin/slow-sql-report.js --write-baseline 固化。';
+  // 样本不足（默认 < minSamples）不固化：冷启动/连接池预热产生的单次慢查询会把 p95
+  // 钉在一个虚假的高位，基线越松，后续真回归越看不见。
+  const minSamples = (baseline.thresholds && baseline.thresholds.minSamples) || 1;
+  const skipped = [];
   for (const s of stats) {
+    if (s.count < minSamples) {
+      skipped.push(s);
+      continue;
+    }
     const prev = baseline.fingerprints[s.key];
     baseline.fingerprints[s.key] = {
       sql: s.fp.length > 400 ? s.fp.slice(0, 400) + '…' : s.fp,
@@ -238,6 +248,7 @@ function saveBaseline(baseline, stats) {
   for (const k of Object.keys(baseline.fingerprints).sort()) sorted[k] = baseline.fingerprints[k];
   baseline.fingerprints = sorted;
   fs.writeFileSync(baselinePath, JSON.stringify(baseline, null, 2) + '\n', 'utf8');
+  return skipped;
 }
 
 /* ------------------------------------------------------------------ *
@@ -382,8 +393,13 @@ function main() {
   }
 
   if (writeBaseline) {
-    saveBaseline(baseline, stats);
+    const skipped = saveBaseline(baseline, stats);
     OK(`基线已更新：${path.relative(ROOT, baselinePath)}（${Object.keys(baseline.fingerprints).length} 个指纹）`);
+    if (skipped.length) {
+      WARN(`样本数 < minSamples(${(baseline.thresholds && baseline.thresholds.minSamples) || 1}) 的 ${skipped.length} 个指纹未固化：`
+        + skipped.map((s) => `${s.key}(${s.count} 次/${s.p95}ms)`).join('、')
+        + '；这些多为冷启动或连接池预热，跑足流量后再固化');
+    }
   }
 
   return finish({ mode: 'report', files: files.length, events: events.length, fingerprints: stats.length, stats: asJson ? stats : undefined });

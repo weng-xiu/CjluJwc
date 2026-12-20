@@ -143,7 +143,8 @@ public class SamGraduationProcedureServiceImpl
                     continue; // 自定义环节无旧列，跳过
                 }
             }
-            List<Long> okStudents = samProcedureItemMapper.selectAutoCheckStudentIds(source.toUpperCase(), SqlUtil.assertIdentifier(column, "离校旧字段列名"));
+            List<Long> okStudents = samProcedureItemMapper.selectAutoCheckStudentIds(source.toUpperCase(),
+                    SqlUtil.assertIdentifierIn(column, LEGACY_COLUMN.values(), "离校旧字段列名"));
             if (okStudents == null || okStudents.isEmpty())
             {
                 continue;

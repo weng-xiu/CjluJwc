@@ -9,6 +9,17 @@
 
 现在的约定：**历史脚本基线化收编，新增变更一律走 `db/migration/`。**
 
+## 单轨声明（A-8 收口）
+
+* **唯一迁移轨**：`db/migration/`（新增变更）+ `db/rollback/`（配对回滚），由 Flyway 执行；
+  运行库结构与代码的一致性只由 Flyway 保证（`FLYWAY_ENABLED` 默认 `true`，存量库用
+  `FLYWAY_BASELINE_VERSION` 打基线，不执行历史 DDL）。
+* **`db/legacy/` 仅为溯源物**：它是 V1 基线（`V1__legacy_baseline.sql`）的生成依据，也是
+  `sql/` 只读冻结的校验依据（`bin/db-manifest-check.ps1` 第 7 项）。**不得用于任何环境的
+  重建或部署**；`bin/db-baseline.ps1`、`bin/db-flyway-baseline.ps1` 同理，只在需要重新
+  生成 V1 基线时使用。
+* CI 不再重放 `sql/` 历史脚本，改用 `db/ci` 三件套 + Flowable 官方 DDL 建确定性基线。
+
 ## 目录结构
 
 ```

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
@@ -76,6 +77,30 @@ class SqlUtilIdentifierTest
         assertThrows(UtilException.class,
                 () -> SqlUtil.assertIdentifiers(Arrays.asList("student_id", "score) values (1) -- "), "列名"));
         SqlUtil.assertIdentifiers(null, "列名");
+    }
+
+    @Test
+    @DisplayName("S-7 余面：白名单外的标识符一律拒绝（只保证是名字不够，还要是预期的名字）")
+    void rejectsIdentifierOutsideWhitelist()
+    {
+        // 白名单内（大小写不敏感）
+        assertEquals("tpm_course_offering",
+                SqlUtil.assertIdentifierIn("tpm_course_offering", Arrays.asList("TPM_COURSE_OFFERING", "brm_teacher"), "同步目标表名"));
+        assertEquals("brm_teacher",
+                SqlUtil.assertIdentifierIn("brm_teacher", Arrays.asList("tpm_course_offering", "brm_teacher"), "同步目标表名"));
+
+        // 格式合法但不在白名单 → 拒绝（这正是「配置写错就能写任意表」的入口）
+        assertThrows(UtilException.class,
+                () -> SqlUtil.assertIdentifierIn("sys_user", Arrays.asList("tpm_course_offering"), "同步目标表名"));
+
+        // 非法格式仍然先被格式校验拦下
+        assertThrows(UtilException.class,
+                () -> SqlUtil.assertIdentifierIn("sys_user; drop table x", Arrays.asList("tpm_course_offering"), "同步目标表名"));
+
+        // 无白名单（null/空集合）退化为纯格式校验，空值放行
+        assertEquals("any_table", SqlUtil.assertIdentifierIn("any_table", null, "同步目标表名"));
+        assertEquals("any_table", SqlUtil.assertIdentifierIn("any_table", Collections.emptyList(), "同步目标表名"));
+        assertNull(SqlUtil.assertIdentifierIn(null, Arrays.asList("tpm_course_offering"), "同步目标表名"));
     }
 
     @Test
