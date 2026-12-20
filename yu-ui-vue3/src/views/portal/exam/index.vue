@@ -65,54 +65,28 @@
 // 已在 AemExamPlanMapper 的关联查询里补齐该列。
 import { listExam } from '@/api/portal/exam'
 import { PORTAL_EXAM_TYPE, PORTAL_EXAM_PLAN_STATUS } from '@/views/portal/dicts'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'PortalExam',
+  mixins: [crudPage],
+  // 只读列表页：考试安排由教务编排，学生端只查询
+  crud: {
+    readOnly: true,
+    api: { list: listExam },
+    idKey: 'examId',
+    listKey: 'examList',
+    entity: '考试安排',
+    query: { examName: null, examType: null }
+  },
   data() {
     return {
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      showSearch: true,
-      total: 0,
-      examList: [],
       examTypeOptions: PORTAL_EXAM_TYPE,
-      planStatusOptions: PORTAL_EXAM_PLAN_STATUS,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        examName: undefined,
-        examType: undefined
-      }
+      planStatusOptions: PORTAL_EXAM_PLAN_STATUS
     }
   },
   created() {
     this.getList()
-  },
-  methods: {
-    /** 查询考试安排列表（学生端） */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listExam(this.queryParams).then((response) => {
-        this.examList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => {
-        this.loadError = true
-        this.loading = false
-      })
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
-    }
   }
 }
 </script>

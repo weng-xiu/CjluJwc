@@ -1,6 +1,6 @@
 <template>
   <!-- U3 统一错误态：请求失败/异常占位，可带重试按钮（emit retry） -->
-  <div class="app-error-state">
+  <div class="app-error-state" role="alert">
     <el-result icon="error" :title="title" :sub-title="message">
       <template #extra>
         <el-button v-if="showRetry" type="primary" @click="$emit('retry')">重新加载</el-button>

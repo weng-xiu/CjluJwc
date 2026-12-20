@@ -64,18 +64,21 @@
 </template>
 <script>
 import { listExchangeLog, getExchangeLog, delExchangeLog, cleanExchangeLog } from "@/api/dis/exchangeLog"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "DisExchangeLog", dicts: ['sys_common_status'],
-  data() { return { loading: true, loadError: false, ids: [], multiple: true, showSearch: true, total: 0, logList: [], open: false,
-    queryParams: { pageNum: 1, pageSize: 10, systemId: null, requestMethod: null, status: null },
-    form: {} }
+  mixins: [crudPage],
+  // 只读列表页：交换日志由同步任务写入，前端只查询/导出；删除/清空是行内业务动作
+  crud: {
+    readOnly: true,
+    api: { list: listExchangeLog },
+    idKey: "logId",
+    listKey: "logList",
+    entity: "交换日志",
+    query: { systemId: null, requestMethod: null, status: null }
   },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; this.loadError = false; listExchangeLog(this.queryParams).then(response => { this.logList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loadError = true; this.loading = false }) },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.logId); this.multiple = !selection.length },
     handleDetail(row) { getExchangeLog(row.logId).then(response => { this.form = response.data; this.open = true }) },
     handleDelete(row) { const logIds = row.logId || this.ids; this.$modal.confirm('是否确认删除交换日志编号为"' + logIds + '"的数据项？').then(function() { return delExchangeLog(logIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
     handleClean() { this.$modal.confirm('是否确认清空所有数据交换日志？').then(function() { return cleanExchangeLog() }).then(() => { this.getList(); this.$modal.msgSuccess("清空成功") }).catch(() => {}) },

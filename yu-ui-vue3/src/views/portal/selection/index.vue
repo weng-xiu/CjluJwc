@@ -59,53 +59,25 @@
 // 已选人数的真实字段名是 enrolledCount（非 selectedCount）。开课状态用已入库的 tpm_offering_status 字典。
 // “教师”筛选原在 mapper 无对应 <if>（空操作），已在 ForPortal 查询补齐。
 import { listCourse, enroll } from '@/api/portal/selection'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'PortalSelection',
   dicts: ['tpm_offering_status'],
-  data() {
-    return {
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      showSearch: true,
-      total: 0,
-      courseList: [],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        courseName: undefined,
-        teacherName: undefined
-      }
-    }
+  mixins: [crudPage],
+  // 只读列表页：开课由教务排定，门户只做查询 + 选课行内动作
+  crud: {
+    readOnly: true,
+    api: { list: listCourse },
+    idKey: 'offeringId',
+    listKey: 'courseList',
+    entity: '可选课程',
+    query: { courseName: null, teacherName: null }
   },
   created() {
     this.getList()
   },
   methods: {
-    /** 查询可选课程列表 */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listCourse(this.queryParams).then((response) => {
-        this.courseList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => {
-        this.loadError = true
-        this.loading = false
-      })
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
-    },
     /** 选课操作 */
     handleEnroll(row) {
       this.$modal

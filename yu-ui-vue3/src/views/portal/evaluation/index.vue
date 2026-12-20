@@ -87,61 +87,37 @@
 // course_id/teacher_id，而问卷不绑定课程），故按钮沿用 Vue2 的提示行为，不臆造路由。
 import { listQuestionnaire } from '@/api/portal/evaluation'
 import { PORTAL_EVAL_STATUS, PORTAL_ANONYMOUS, PORTAL_EVAL_COMPLETED } from '@/views/portal/dicts'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'PortalEvaluation',
+  mixins: [crudPage],
+  // 只读列表页：问卷由教务发布，学生端只查询并进入评教，无增删改
+  crud: {
+    readOnly: true,
+    api: { list: listQuestionnaire },
+    idKey: 'questionnaireId',
+    listKey: 'questionnaireList',
+    entity: '评教问卷',
+    query: { title: null, evalStatus: null }
+  },
   data() {
     return {
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      showSearch: true,
-      total: 0,
-      questionnaireList: [],
       evalStatusOptions: PORTAL_EVAL_STATUS,
       anonymousOptions: PORTAL_ANONYMOUS,
-      completedOptions: PORTAL_EVAL_COMPLETED,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        title: undefined,
-        evalStatus: undefined
-      }
+      completedOptions: PORTAL_EVAL_COMPLETED
     }
   },
   created() {
     this.getList()
   },
   methods: {
-    /** 查询待评教问卷列表（学生端） */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listQuestionnaire(this.queryParams).then((response) => {
-        this.questionnaireList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => {
-        this.loadError = true
-        this.loading = false
-      })
-    },
     /** 操作按钮文案：进行中原位可评，其余状态给出原因 */
     evaluateLabel(row) {
       if (row.evalStatus !== '1') {
         return row.evalStatus === '0' ? '未开始' : '已结束'
       }
       return row.completed ? '已评' : '去评教'
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
     },
     /** 去评教 */
     handleEvaluate(row) {

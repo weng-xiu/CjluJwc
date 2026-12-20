@@ -67,14 +67,18 @@ function detect(text) {
   const hasSelection = /@selection-change/.test(text);
   const hasRules = /:rules=/.test(text);
   const adoptsCrud = /from\s+['"]@\/mixins\/crudPage['"]/.test(text);
-  const readOnlyCrud = adoptsCrud && /\breadOnly\s*:\s*true/.test(text);
+  // 门户两栈没有写操作页面，只读列表统一用 listPage（不提供新增/修改/删除方法），
+  // 同样算「已接入」且必然是按只读形态接入，否则门户侧进展在盘面上不可见
+  const adoptsListPage = /from\s+['"]@\/mixins\/listPage['"]/.test(text);
+  const adopted = adoptsCrud || adoptsListPage;
+  const readOnlyCrud = adoptsListPage || (adoptsCrud && /\breadOnly\s*:\s*true/.test(text));
   // 已接入完整 crudPage 的页面，增删改由 mixin 提供（页面里已删掉本地同名方法），
   // 评级按「具备能力」计，否则接入后反而被降级，指标会自相矛盾
   const byMixin = adoptsCrud && !readOnlyCrud;
   const hasAdd = byMixin || /\bhandleAdd\s*\(/.test(text);
   const hasUpdate = byMixin || /\bhandleUpdate\s*\(/.test(text) || /\bhandleEdit\s*\(/.test(text);
   const hasDelete = byMixin || /\bhandleDelete\s*\(/.test(text) || /\bhandleRemove\s*\(/.test(text) || /\bhandleDel\s*\(/.test(text);
-  return { hasQuery, hasTable, hasDialog, hasAdd, hasUpdate, hasDelete, hasExport, hasSelection, hasRules, adoptsCrud, readOnlyCrud };
+  return { hasQuery, hasTable, hasDialog, hasAdd, hasUpdate, hasDelete, hasExport, hasSelection, hasRules, adoptsCrud: adopted, readOnlyCrud };
 }
 
 function grade(f) {

@@ -80,6 +80,7 @@
 <script>
 import { listMyWarning, myWarningStatistics } from '@/api/portal/warning'
 import { listSemester } from '@/api/brm/semester'
+import crudPage from '@/mixins/crudPage'
 
 // 预警类型/级别枚举与 SamWarning readConverterExp 口径一致（未入 sys_dict_data，内置常量）
 const WARNING_TYPE = [
@@ -96,23 +97,29 @@ const WARNING_LEVEL = [
 
 export default {
   name: 'PortalWarning',
+  mixins: [crudPage],
+  // 只读列表页：预警由后台按规则生成，学生端只做查询
+  crud: {
+    readOnly: true,
+    api: { list: listMyWarning },
+    idKey: 'warningId',
+    listKey: 'warningList',
+    entity: '学业预警',
+    query: { semesterId: null },
+    // 统计卡片与列表同源同条件，列表取数成功后同步刷新
+    afterList() {
+      myWarningStatistics(this.queryParams.semesterId).then((res) => {
+        this.stats = res.data
+      })
+    }
+  },
   data() {
     return {
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      total: 0,
-      warningList: [],
       stats: null,
       semesterOptions: [],
       warningTypeOptions: WARNING_TYPE,
       warningLevelOptions: WARNING_LEVEL,
-      resolvedOptions: [{ dictValue: '0', dictLabel: '否' }, { dictValue: '1', dictLabel: '是' }],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        semesterId: undefined
-      }
+      resolvedOptions: [{ dictValue: '0', dictLabel: '否' }, { dictValue: '1', dictLabel: '是' }]
     }
   },
   created() {
@@ -128,30 +135,6 @@ export default {
     semesterName(id) {
       const s = this.semesterOptions.find(x => x.semesterId === id)
       return s ? s.semesterName : (id ? id : '全部学期')
-    },
-    /** 查询本人预警列表 + 同步刷新统计 */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listMyWarning(this.queryParams).then((response) => {
-        this.warningList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => {
-        this.loadError = true
-        this.loading = false
-      })
-      myWarningStatistics(this.queryParams.semesterId).then((res) => {
-        this.stats = res.data
-      })
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
     }
   }
 }

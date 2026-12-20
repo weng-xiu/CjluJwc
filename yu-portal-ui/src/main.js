@@ -12,12 +12,14 @@ import { cancelPendingRequests } from '@/utils/request'
 import { parseTime } from '@/utils/format'
 import RichTextView from '@/components/RichTextView'
 import Pagination from '@/components/Pagination'
+import AppErrorState from '@/components/AppErrorState'
 
 initDarkMode()
 
 Vue.use(Element, { size: 'medium' })
 Vue.component('RichTextView', RichTextView)
 Vue.component('Pagination', Pagination)
+Vue.component('AppErrorState', AppErrorState)
 Vue.prototype.parseTime = parseTime
 Vue.config.productionTip = false
 

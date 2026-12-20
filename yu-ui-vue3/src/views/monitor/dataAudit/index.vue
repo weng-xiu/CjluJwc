@@ -92,21 +92,24 @@
 // Vue3 Options API，与 monitor/logininfor 保持一致：@keyup.enter（无 .native）、value-format YYYY-MM-DD HH:mm:ss、
 // :default-time 用 Date 数组、slot 用 #default、right-toolbar/pagination 用 v-model:xxx。
 import { listDataAudit } from "@/api/monitor/dataAudit"
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: "DataAudit",
+  mixins: [crudPage],
+  // 只读列表页：流水由后端业务事务写入，前端只做查询
+  crud: {
+    readOnly: true,
+    api: { list: listDataAudit },
+    idKey: 'auditId',
+    listKey: 'list',
+    entity: '数据变更流水',
+    query: { entityType: undefined, bizId: undefined, operName: undefined },
+    buildParams() { return this.addDateRange(this.queryParams, this.dateRange) },
+    afterResetQuery() { this.dateRange = [] }
+  },
   data() {
     return {
-      // 遮罩层
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 变更流水表格数据
-      list: [],
       // 日期范围
       dateRange: [],
       // 已接入留痕的实体类型（与后端接线保持一致）
@@ -114,42 +117,11 @@ export default {
         { value: "aem_grade_record", label: "成绩记录" },
         { value: "sam_student", label: "学生学籍" },
         { value: "sys_user", label: "系统用户" }
-      ],
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        entityType: undefined,
-        bizId: undefined,
-        operName: undefined
-      }
+      ]
     }
   },
   created() {
     this.getList()
-  },
-  methods: {
-    /** 查询变更流水列表 */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listDataAudit(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
-        this.list = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => { this.loadError = true; this.loading = false })
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.dateRange = []
-      this.resetForm("queryForm")
-      this.handleQuery()
-    }
   }
 }
 </script>

@@ -59,27 +59,30 @@ import { listGrade } from '@/api/portal/grade'
 import { GRADE_EXAM_TYPE } from '@/views/portal/dicts'
 import { listYear } from '@/api/brm/year'
 import { listSemester } from '@/api/brm/semester'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'PortalGrade',
+  mixins: [crudPage],
+  // 只读列表页：成绩由教师录入，学生端只查询；学年为查询区独立控件，重置时一并清空
+  crud: {
+    readOnly: true,
+    api: { list: listGrade },
+    idKey: 'gradeId',
+    listKey: 'gradeList',
+    entity: '成绩',
+    query: { semesterId: null, courseName: null },
+    afterResetQuery() {
+      this.selectedYearId = undefined
+      this.semesterList = []
+    }
+  },
   data() {
     return {
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      showSearch: true,
-      total: 0,
-      gradeList: [],
       examTypeOptions: GRADE_EXAM_TYPE,
       yearList: [],
       semesterList: [],
-      selectedYearId: undefined,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        semesterId: undefined,
-        courseName: undefined
-      }
+      selectedYearId: undefined
     }
   },
   created() {
@@ -102,31 +105,6 @@ export default {
           this.semesterList = r.rows
         })
       }
-    },
-    /** 查询成绩列表（学生端） */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listGrade(this.queryParams).then((response) => {
-        this.gradeList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => {
-        this.loadError = true
-        this.loading = false
-      })
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.selectedYearId = undefined
-      this.semesterList = []
-      this.resetForm('queryForm')
-      this.handleQuery()
     },
     /** 合计行（仅对可数值化的列求和） */
     getSummaries(param) {

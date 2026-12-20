@@ -6,7 +6,8 @@
         <el-form-item label="类型"><el-select v-model="queryParams.examType" placeholder="全部" clearable><el-option label="期末考试" value="final" /><el-option label="补考" value="makeup" /></el-select></el-form-item>
         <el-form-item><el-button type="primary" icon="el-icon-search" @click="handleQuery">查询</el-button><el-button icon="el-icon-refresh" @click="resetQuery">重置</el-button></el-form-item>
       </el-form>
-      <el-table v-loading="loading" :data="examList" border stripe>
+      <app-error-state v-if="loadError && !examList.length" @retry="getList" />
+      <el-table v-else v-loading="loading" :data="examList" border stripe>
         <el-table-column label="课程名称" prop="courseName" min-width="150" />
         <el-table-column label="考试日期" prop="examDate" width="120" />
         <el-table-column label="考试时间" prop="examTime" width="120" />
@@ -23,15 +24,12 @@
 </template>
 <script>
 import { listExam } from '@/api/portal/exam'
+import listPage from '@/mixins/listPage'
 export default {
   name: 'StudentExam',
-  data() { return { loading: false, total: 0, examList: [], queryParams: { pageNum: 1, pageSize: 10, examType: null } } },
-  created() { this.getList() },
-  methods: {
-    getList() { this.loading = true; listExam(this.queryParams).then(r => { this.examList = r.rows || []; this.total = r.total || 0 }).finally(() => { this.loading = false }) },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.queryParams = { pageNum: 1, pageSize: 10, examType: null }; this.getList() }
-  }
+  mixins: [listPage],
+  listPage: { api: { list: listExam }, listKey: 'examList', query: { examType: null } },
+  created() { this.getList() }
 }
 </script>
 <style scoped>.page-container { max-width: 1200px; margin: 0 auto; }.card-header { font-size: 16px; font-weight: 600; }</style>

@@ -2,7 +2,8 @@
   <div class="page-container">
     <el-card>
       <template #header><div class="card-header"><el-icon><Message /></el-icon> 教务通知</div></template>
-      <el-table v-loading="loading" :data="noticeList" border stripe @row-click="handleDetail">
+      <app-error-state v-if="loadError && !noticeList.length" @retry="getList" />
+      <el-table v-else v-loading="loading" :data="noticeList" border stripe @row-click="handleDetail">
         <el-table-column label="标题" prop="noticeTitle" min-width="300" show-overflow-tooltip />
         <el-table-column label="类型" width="100" align="center">
           <template #default="scope"><el-tag size="small" :type="noticeTypeColor(scope.row.noticeType)">{{ noticeTypeText(scope.row.noticeType) }}</el-tag></template>
@@ -25,12 +26,14 @@
 </template>
 <script>
 import { listNotice, getNotice } from '@/api/portal/notice'
+import listPage from '@/mixins/listPage'
 export default {
   name: 'PortalNotice',
-  data() { return { loading: false, total: 0, noticeList: [], queryParams: { pageNum: 1, pageSize: 10 }, detailVisible: false, currentNotice: {} } },
+  mixins: [listPage],
+  listPage: { api: { list: listNotice }, listKey: 'noticeList' },
+  data() { return { detailVisible: false, currentNotice: {} } },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listNotice(this.queryParams).then(r => { this.noticeList = r.rows || []; this.total = r.total || 0 }).finally(() => { this.loading = false }) },
     handleDetail(row) { getNotice(row.noticeId).then(r => { this.currentNotice = r.data || r; this.detailVisible = true }) },
     noticeTypeText(t) { return { '1': '选课通知', '2': '考试通知', '3': '学籍通知', '4': '综合通知' }[t] || '综合通知' },
     noticeTypeColor(t) { return { '1': 'primary', '2': 'warning', '3': 'danger', '4': 'info' }[t] || 'info' }

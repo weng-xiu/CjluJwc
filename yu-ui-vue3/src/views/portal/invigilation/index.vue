@@ -48,53 +48,27 @@
 // Vue2 侧因漏声明 dicts 该列恒空白）。查询逻辑与 Vue2 一致。
 import { listInvigilation } from '@/api/portal/exam'
 import { PORTAL_DUTY_TYPE } from '@/views/portal/dicts'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'PortalInvigilation',
+  mixins: [crudPage],
+  // 只读列表页：监考安排由教务编排，教师端只查询
+  crud: {
+    readOnly: true,
+    api: { list: listInvigilation },
+    idKey: 'invigilationId',
+    listKey: 'invigilationList',
+    entity: '监考安排',
+    query: { examName: null, examDate: null }
+  },
   data() {
     return {
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      showSearch: true,
-      total: 0,
-      invigilationList: [],
-      dutyTypeOptions: PORTAL_DUTY_TYPE,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        examName: undefined,
-        examDate: undefined
-      }
+      dutyTypeOptions: PORTAL_DUTY_TYPE
     }
   },
   created() {
     this.getList()
-  },
-  methods: {
-    /** 查询监考安排列表（教师端） */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listInvigilation(this.queryParams).then((response) => {
-        this.invigilationList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => {
-        this.loadError = true
-        this.loading = false
-      })
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
-    }
   }
 }
 </script>

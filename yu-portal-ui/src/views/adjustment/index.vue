@@ -3,7 +3,8 @@
     <el-card>
       <div slot="header" class="card-header"><i class="el-icon-refresh"></i> 调停课申请</div>
       <div style="margin-bottom:16px"><el-button type="primary" icon="el-icon-plus" @click="openApply">新建申请</el-button></div>
-      <el-table v-loading="loading" :data="adjustmentList" border stripe>
+      <app-error-state v-if="loadError && !adjustmentList.length" @retry="getList" />
+      <el-table v-else v-loading="loading" :data="adjustmentList" border stripe>
         <el-table-column label="课程名称" prop="courseName" min-width="130" show-overflow-tooltip />
         <el-table-column label="申请类型" width="90" align="center">
           <template slot-scope="scope"><el-tag :type="typeColor(scope.row.adjustType)" size="small">{{ typeText(scope.row.adjustType) }}</el-tag></template>
@@ -76,11 +77,13 @@
 </template>
 <script>
 import { listAdjustments, applyAdjustment, listMySchedules, cancelAdjustment } from '@/api/portal/adjustment'
+import listPage from '@/mixins/listPage'
 export default {
   name: 'TeacherAdjustment',
+  mixins: [listPage],
+  listPage: { api: { list: listAdjustments }, listKey: 'adjustmentList' },
   data() {
     return {
-      loading: false, total: 0, adjustmentList: [], queryParams: { pageNum: 1, pageSize: 10 },
       dialogVisible: false, applying: false, mySchedules: [],
       weekOptions: [ { value: 1, label: '周一' }, { value: 2, label: '周二' }, { value: 3, label: '周三' }, { value: 4, label: '周四' }, { value: 5, label: '周五' }, { value: 6, label: '周六' }, { value: 7, label: '周日' } ],
       emptyForm: { scheduleId: '', adjustType: '1', newWeekDay: null, newStartPeriod: null, newEndPeriod: null, newDate: '', reason: '' },
@@ -103,7 +106,6 @@ export default {
       } else { callback() }
     },
     fetchSchedules() { listMySchedules({ pageNum: 1, pageSize: 200 }).then(r => { this.mySchedules = r.rows || [] }) },
-    getList() { this.loading = true; listAdjustments(this.queryParams).then(r => { this.adjustmentList = r.rows || []; this.total = r.total || 0 }).finally(() => { this.loading = false }) },
     openApply() { this.applyForm = JSON.parse(JSON.stringify(this.emptyForm)); this.dialogVisible = true },
     onScheduleChange(id) {
       const s = this.mySchedules.find(x => x.scheduleId === id)

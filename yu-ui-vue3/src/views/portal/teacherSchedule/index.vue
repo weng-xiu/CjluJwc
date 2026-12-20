@@ -40,7 +40,8 @@
     />
 
     <template v-else>
-      <app-skeleton :loading="loading && !scheduleList.length" :rows="6">
+      <app-error-state v-if="loadError && !scheduleList.length" @retry="getList" />
+      <app-skeleton v-else :loading="loading && !scheduleList.length" :rows="6">
       <el-table v-loading="loading" :data="scheduleList">
         <el-table-column label="课程名称" align="center" prop="courseName" show-overflow-tooltip />
         <el-table-column label="开课教学楼" align="center" prop="buildingName" width="140" show-overflow-tooltip />
@@ -114,6 +115,7 @@ import { listTeacherSchedule } from '@/api/portal/schedule'
 import { listYear } from '@/api/brm/year'
 import { listSemester } from '@/api/brm/semester'
 import TimetableGrid from '@/components/TimetableGrid'
+import crudPage from '@/mixins/crudPage'
 
 /** 网格视图一次取满的条数：单个教师整学期任课通常 < 30 节 */
 const GRID_FETCH_SIZE = 200
@@ -122,14 +124,31 @@ export default {
   name: 'PortalTeacherSchedule',
   components: { TimetableGrid },
   dicts: ['sys_normal_disable'],
+  mixins: [crudPage],
+  // 只读列表页：排课由教务维护，教师端只做查询 + 视图切换
+  crud: {
+    readOnly: true,
+    api: { list: listTeacherSchedule },
+    idKey: 'scheduleId',
+    listKey: 'scheduleList',
+    entity: '任课安排',
+    query: { semesterId: null, teacherId: null },
+    // 网格视图与表格视图共用一份筛选条件：表格取数成功后顺带刷新网格
+    afterList() {
+      if (this.viewMode === 'grid') {
+        this.getGridList()
+      }
+    },
+    // 学年不在 queryParams 里（仅用于联动学期下拉），resetForm 清不掉，需单独复位
+    afterResetQuery() {
+      this.selectedYearId = undefined
+      this.semesterList = []
+    }
+  },
   data() {
     return {
-      loading: true,
       gridLoading: false,
-      showSearch: true,
-      total: 0,
       viewMode: 'grid',
-      scheduleList: [],
       gridRows: [],
       yearList: [],
       semesterList: [],
@@ -149,13 +168,7 @@ export default {
         '19:55',
         '20:50',
         '21:45'
-      ],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        semesterId: undefined,
-        teacherId: undefined
-      }
+      ]
     }
   },
   computed: {
@@ -188,21 +201,9 @@ export default {
         })
       }
     },
-    /** 按当前视图取数 */
+    /** 按当前视图取数（网格视图由 crud.afterList 联动刷新） */
     refresh() {
       this.getList()
-      if (this.viewMode === 'grid') {
-        this.getGridList()
-      }
-    },
-    /** 查询课表列表（教师端，分页表格） */
-    getList() {
-      this.loading = true
-      listTeacherSchedule(this.queryParams).then((response) => {
-        this.scheduleList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
     },
     /** 查询课表列表（网格视图，整学期取满） */
     getGridList() {
@@ -260,18 +261,6 @@ export default {
     handleCourseSelect(row) {
       this.detailRow = row || {}
       this.detailOpen = true
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.refresh()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.selectedYearId = undefined
-      this.semesterList = []
-      this.resetForm('queryForm')
-      this.handleQuery()
     }
   }
 }

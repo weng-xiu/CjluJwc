@@ -111,7 +111,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !list.length" :rows="8">
+    <app-error-state v-if="loadError && !list.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !list.length" :rows="8">
     <el-table ref="tables" v-loading="loading" :data="list" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
       <el-table-column type="selection" width="50" align="center" />
       <el-table-column label="日志编号" align="center" prop="operId" />
@@ -174,81 +175,47 @@
 // 子组件 import 补 .vue 后缀。排序/清空/导出等业务逻辑不变。
 import OperlogDetail from './detail.vue'
 import { list, delOperlog, cleanOperlog } from "@/api/monitor/operlog"
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: "Operlog",
   components: { OperlogDetail },
   dicts: ['sys_oper_type', 'sys_common_status'],
+  mixins: [crudPage],
+  // 只读列表页：操作日志由系统写入，删除/清空/导出是页面自有业务动作
+  crud: {
+    readOnly: true,
+    api: { list },
+    idKey: 'operId',
+    listKey: 'list',
+    entity: '操作日志',
+    query: { operIp: undefined, title: undefined, operName: undefined, businessType: undefined, status: undefined },
+    buildParams() { return this.addDateRange(this.queryParams, this.dateRange) },
+    afterResetQuery() {
+      this.dateRange = []
+      this.queryParams.pageNum = 1
+      this.$refs.tables.sort(this.defaultSort.prop, this.defaultSort.order)
+    }
+  },
   data() {
     return {
-      // 遮罩层
-      loading: true,
-      // 选中数组
-      ids: [],
-      // 非多个禁用
-      multiple: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 表格数据
-      list: [],
       // 是否显示弹出层
       detailVisible: false,
       detailRow: {},
       // 日期范围
       dateRange: [],
       // 默认排序
-      defaultSort: { prop: "operTime", order: "descending" },
-      // 表单参数
-      form: {},
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        operIp: undefined,
-        title: undefined,
-        operName: undefined,
-        businessType: undefined,
-        status: undefined
-      }
+      defaultSort: { prop: "operTime", order: "descending" }
     }
   },
   created() {
     this.getList()
   },
   methods: {
-    /** 查询登录日志 */
-    getList() {
-      this.loading = true
-      list(this.addDateRange(this.queryParams, this.dateRange)).then( response => {
-          this.list = response.rows
-          this.total = response.total
-          this.loading = false
-        }
-      )
-    },
     // 详细按钮操作
     handleDetail(row) {
       this.detailRow = row
       this.detailVisible = true
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.dateRange = []
-      this.resetForm("queryForm")
-      this.queryParams.pageNum = 1
-      this.$refs.tables.sort(this.defaultSort.prop, this.defaultSort.order)
-    },
-    /** 多选框选中数据 */
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.operId)
-      this.multiple = !selection.length
     },
     /** 排序触发事件 */
     handleSortChange(column, prop, order) {

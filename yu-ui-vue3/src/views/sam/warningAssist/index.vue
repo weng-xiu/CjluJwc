@@ -137,18 +137,27 @@
 import { listWarningAssist, getWarningAssist, dispatchWarningAssist, claimWarningAssist, followWarningAssist, finishWarningAssist, delWarningAssist } from "@/api/sam/warningAssist"
 import dialogGuard from "@/utils/dialogGuard"
 import { req } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "WarningAssist",
   dicts: ['sam_assist_status', 'sam_follow_type'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  // 只读列表页：帮扶任务由派发/预警产生，写操作是行内业务动作（认领/跟踪/完结/删除）
+  crud: {
+    readOnly: true,
+    api: { list: listWarningAssist },
+    idKey: "assistId",
+    listKey: "list",
+    entity: "帮扶任务",
+    query: { studentNo: null, studentName: null, warningLevel: null, assistStatus: null, helperUserId: null },
+    // helperUserId 不在查询表单里，resetFields 覆盖不到，需单独清空
+    afterResetQuery() { this.queryParams.helperUserId = null }
+  },
   // 派发对话框模型为 dispatchForm（非默认 form），显式纳入脏检查基线
   guardWatch: ['dispatchForm'],
   data() {
     return {
-      loading: true, total: 0, list: [], showSearch: true,
-      // U3 加载失败态
-      loadError: false,
       warningTypeOptions: [
         { value: '0', label: '成绩预警' }, { value: '1', label: '学分预警' },
         { value: '2', label: '出勤预警' }, { value: '3', label: '综合预警' }
@@ -156,7 +165,6 @@ export default {
       warningLevelOptions: [
         { value: '0', label: '一般' }, { value: '1', label: '严重' }, { value: '2', label: '高危' }
       ],
-      queryParams: { pageNum: 1, pageSize: 10, studentNo: null, studentName: null, warningLevel: null, assistStatus: null, helperUserId: null },
       dispatchOpen: false,
       dispatchForm: {},
       dispatchRules: {
@@ -172,13 +180,6 @@ export default {
   },
   created() { this.getList() },
   methods: {
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listWarningAssist(this.queryParams).then(r => { this.list = r.rows; this.total = r.total; this.loading = false }).catch(() => { this.loadError = true; this.loading = false })
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.queryParams.helperUserId = null; this.resetForm("queryForm"); this.handleQuery() },
     handleMyTask() {
       this.queryParams.helperUserId = this.$store.getters.id
       this.queryParams.assistStatus = null

@@ -19,7 +19,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="todoList">
+    <app-error-state v-if="loadError && !todoList.length" @retry="getList" />
+    <el-table v-else v-loading="loading" :data="todoList">
       <el-table-column label="公文ID" align="center" prop="documentId" width="80" />
       <el-table-column label="标题" align="center" prop="title" :show-overflow-tooltip="true" />
       <el-table-column label="公文类型" align="center" prop="documentType" width="100">
@@ -112,51 +113,36 @@
 // slot-scope → #default；slot="footer" → <template #footer>；:visible.sync → v-model；.sync → v-model:xxx；
 // type="text" → link；size mini → small；::v-deep → :deep()。审批逻辑与 Vue2 保持一致。
 import { listTodoDocument, getDocument, approveDocument, rejectDocument } from "@/api/oa/document"
+import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "OaDocumentTodo",
+  mixins: [crudPage],
+  // 只读列表页：待办公文由流程流转产生，前端只查询与审批，不提供新增改删
+  crud: {
+    readOnly: true,
+    api: { list: listTodoDocument },
+    idKey: "documentId",
+    listKey: "todoList",
+    entity: "公文待办",
+    query: { title: null, documentType: null }
+  },
   dicts: ['oa_document_type', 'oa_secret_level', 'oa_urgent_level', 'oa_document_status'],
   data() {
     return {
-      loading: true,
-      showSearch: true,
-      total: 0,
-      todoList: [],
       approveOpen: false,
       approveTitle: "",
       approveAction: "approve",
       approveForm: {},
       viewOpen: false,
       viewForm: {},
-      viewRow: {},
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        title: undefined,
-        documentType: undefined
-      }
+      viewRow: {}
     }
   },
   created() {
     this.getList()
   },
   methods: {
-    getList() {
-      this.loading = true
-      listTodoDocument(this.queryParams).then(response => {
-        this.todoList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
     /** 审批前查看公文详情 */
     handleView(row) {
       this.viewRow = row

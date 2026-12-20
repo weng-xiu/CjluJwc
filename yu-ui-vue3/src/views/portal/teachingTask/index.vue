@@ -60,27 +60,31 @@
 import { listTeachingTask } from '@/api/portal/teachingTask'
 import { listYear } from '@/api/brm/year'
 import { listSemester } from '@/api/brm/semester'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'PortalTeachingTask',
   dicts: ['tpm_offering_status'],
+  mixins: [crudPage],
+  // 只读列表页：教学任务由教务下达，教师端只做查询
+  crud: {
+    readOnly: true,
+    api: { list: listTeachingTask },
+    idKey: 'offeringId',
+    listKey: 'taskList',
+    entity: '教学任务',
+    query: { semesterId: null, courseName: null },
+    // 学年不在 queryParams 里（仅用于联动学期下拉），resetForm 清不掉，需单独复位
+    afterResetQuery() {
+      this.selectedYearId = undefined
+      this.semesterList = []
+    }
+  },
   data() {
     return {
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      showSearch: true,
-      total: 0,
-      taskList: [],
       yearList: [],
       semesterList: [],
-      selectedYearId: undefined,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        semesterId: undefined,
-        courseName: undefined
-      }
+      selectedYearId: undefined
     }
   },
   created() {
@@ -103,31 +107,6 @@ export default {
           this.semesterList = r.rows
         })
       }
-    },
-    /** 查询教学任务列表（教师端） */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listTeachingTask(this.queryParams).then((response) => {
-        this.taskList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => {
-        this.loadError = true
-        this.loading = false
-      })
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.selectedYearId = undefined
-      this.semesterList = []
-      this.resetForm('queryForm')
-      this.handleQuery()
     }
   }
 }

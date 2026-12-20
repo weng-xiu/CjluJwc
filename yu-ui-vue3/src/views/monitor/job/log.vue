@@ -101,7 +101,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="jobLogList" @selection-change="handleSelectionChange">
+    <app-error-state v-if="loadError && !jobLogList.length" @retry="getList" />
+    <el-table v-else v-loading="loading" :data="jobLogList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="日志编号" width="80" align="center" prop="jobLogId" />
       <el-table-column label="任务名称" align="center" prop="jobName" :show-overflow-tooltip="true" />
@@ -156,39 +157,28 @@
 import { getJob } from "@/api/monitor/job"
 import { listJobLog, delJobLog, cleanJobLog } from "@/api/monitor/jobLog"
 import JobLogDetail from './detail.vue'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: "JobLog",
   components: { JobLogDetail },
   dicts: ['sys_common_status', 'sys_job_group'],
+  mixins: [crudPage],
+  // 只读列表页：调度日志由任务执行产生，删除/清空/导出是页面自有业务动作
+  crud: {
+    readOnly: true,
+    api: { list: listJobLog },
+    idKey: 'jobLogId',
+    listKey: 'jobLogList',
+    entity: '调度日志',
+    query: { jobName: undefined, jobGroup: undefined, status: undefined },
+    buildParams() { return this.addDateRange(this.queryParams, this.dateRange) },
+    afterResetQuery() { this.dateRange = [] }
+  },
   data() {
     return {
-      // 遮罩层
-      loading: true,
-      // 选中数组
-      ids: [],
-      // 非多个禁用
-      multiple: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 调度日志表格数据
-      jobLogList: [],
-      // 是否显示弹出层
-      open: false,
       // 日期范围
-      dateRange: [],
-      // 表单参数
-      form: {},
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        jobName: undefined,
-        jobGroup: undefined,
-        status: undefined
-      }
+      dateRange: []
     }
   },
   created() {
@@ -204,36 +194,10 @@ export default {
     }
   },
   methods: {
-    /** 查询调度日志列表 */
-    getList() {
-      this.loading = true
-      listJobLog(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
-          this.jobLogList = response.rows
-          this.total = response.total
-          this.loading = false
-        }
-      )
-    },
     // 返回按钮
     handleClose() {
       const obj = { path: "/monitor/job" }
       this.$tab.closeOpenPage(obj)
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.dateRange = []
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.jobLogId)
-      this.multiple = !selection.length
     },
     /** 详细按钮操作 */
     handleView(row) {

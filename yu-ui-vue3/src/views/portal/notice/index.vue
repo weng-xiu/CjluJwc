@@ -71,55 +71,30 @@
 // 提供（portal_notice_type 未入 sys_dict_data，Vue2 侧因漏声明 dicts 一直渲染空白）。查询逻辑与 Vue2 一致。
 import { listNotice } from '@/api/portal/notice'
 import { PORTAL_NOTICE_TYPE } from '@/views/portal/dicts'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'PortalNotice',
+  mixins: [crudPage],
+  // 只读列表页：通知由教务后台发布，门户只做查询 + 详情查看
+  crud: {
+    readOnly: true,
+    api: { list: listNotice },
+    idKey: 'noticeId',
+    listKey: 'noticeList',
+    entity: '教务通知',
+    query: { noticeTitle: null, noticeType: null }
+  },
   data() {
     return {
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      showSearch: true,
-      total: 0,
-      open: false,
-      noticeList: [],
       currentNotice: {},
-      noticeTypeOptions: PORTAL_NOTICE_TYPE,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        noticeTitle: undefined,
-        noticeType: undefined
-      }
+      noticeTypeOptions: PORTAL_NOTICE_TYPE
     }
   },
   created() {
     this.getList()
   },
   methods: {
-    /** 查询教务通知列表 */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listNotice(this.queryParams).then((response) => {
-        this.noticeList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => {
-        this.loadError = true
-        this.loading = false
-      })
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
-    },
     /** 查看详情 */
     handleDetail(row) {
       this.currentNotice = row

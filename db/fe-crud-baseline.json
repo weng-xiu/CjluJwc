@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-20",
-  "note": "D13 CRUD 页面盘面基线：L=完整 CRUD（查询+表格+弹窗+增删改），M=半 CRUD 未接入，MAdopted=半 CRUD 已按只读列表形态接入 crudPage，S=非 CRUD。fullCrudPages 与 M 只减不增，接入 crudPage 的页面数（adopted / MAdopted / readOnlyPages）只增不减。评级口径：已接入完整 crudPage 的页面，增删改由 mixin 提供，按「具备能力」计（否则接入后本地方法消失会被误降级）。2026-12-20（V8.8）：yu-ui 25 个 L 级页面全部接入 crudPage（aem 4、brm 4、sam 6、system 3、tpm 3、dis 2、oa 2、portal 1），adopted 53→78；另有 5 个 L 页判定不接入而跳过：system/menu 与 system/dept（树表 + 同级排序落库）、system/student（弹窗标题与字段命名自定义）、tpm/plan（聚合表单 saveWithChildren）、sam/certReissue（无 update 接口）。yu-ui-vue3 同为只读形态的 3 个页面接入，adopted 48→51、M 47→44。",
+  "note": "D13 CRUD 页面盘面基线：L=完整 CRUD（查询+表格+弹窗+增删改），M=半 CRUD 未接入，MAdopted=半 CRUD 已按只读列表形态接入（crudPage 的 readOnly: true，或门户栈的 listPage），S=非 CRUD。fullCrudPages 与 M 只减不增，接入数（adopted / MAdopted / readOnlyPages）只增不减。评级口径：已接入完整 crudPage 的页面，增删改由 mixin 提供，按「具备能力」计。2026-12-20（V8.8）：yu-ui 25 个 L 页全部接入（aem 4、brm 4、sam 6、system 3、tpm 3、dis 2、oa 2、portal 1），adopted 53→78；另有 5 个 L 页判定不接入而跳过：system/menu、system/dept（树表 + 同级排序落库）、system/student（弹窗命名自定义）、tpm/plan（聚合表单 saveWithChildren）、sam/certReissue（无 update 接口）。yu-ui-vue3 3 个只读页接入，adopted 48→51、M 47→44。2026-12-20（V8.9）：门户双栈新建 src/mixins/listPage.js（只收列表能力，不提供写方法），各接入 7 个 M 页（exam/grade/notice/schedule/teacherSchedule/adjustment/borrow），adopted 0→7、M 13→6；yu-ui-vue3 接入 19 个只读 M 页（portal 11、monitor 4、oa 2、dis 1、sam 1），adopted 51→70、M 44→25、MAdopted 3→22。monitor/online 因分页用独立 pageNum/pageSize 且前端切片分页，判定不接入。",
   "stacks": {
     "yu-ui": {
       "total": 181,
@@ -100,10 +100,10 @@
     "yu-ui-vue3": {
       "total": 160,
       "S": 34,
-      "M": 44,
-      "MAdopted": 3,
+      "M": 25,
+      "MAdopted": 22,
       "L": 79,
-      "adopted": 51,
+      "adopted": 70,
       "fullCrudPages": [
         "aem/evaluationResult/index.vue",
         "aem/examPlan/index.vue",
@@ -186,6 +186,25 @@
         "tpm/teacherForbidden/index.vue"
       ],
       "readOnlyPages": [
+        "dis/exchangeLog/index.vue",
+        "monitor/dataAudit/index.vue",
+        "monitor/job/log.vue",
+        "monitor/logininfor/index.vue",
+        "monitor/operlog/index.vue",
+        "oa/document/todo.vue",
+        "oa/instance/index.vue",
+        "portal/adjustment/index.vue",
+        "portal/borrow/index.vue",
+        "portal/evaluation/index.vue",
+        "portal/exam/index.vue",
+        "portal/grade/index.vue",
+        "portal/invigilation/index.vue",
+        "portal/notice/index.vue",
+        "portal/selection/index.vue",
+        "portal/teacherSchedule/index.vue",
+        "portal/teachingTask/index.vue",
+        "portal/warning/index.vue",
+        "sam/warningAssist/index.vue",
         "system/credential/index.vue",
         "system/msgcenter/message.vue",
         "system/msgcenter/todo.vue"
@@ -194,22 +213,38 @@
     "yu-portal-ui": {
       "total": 39,
       "S": 26,
-      "M": 13,
-      "MAdopted": 0,
+      "M": 6,
+      "MAdopted": 7,
       "L": 0,
-      "adopted": 0,
+      "adopted": 7,
       "fullCrudPages": [],
-      "readOnlyPages": []
+      "readOnlyPages": [
+        "adjustment/index.vue",
+        "borrow/index.vue",
+        "exam/index.vue",
+        "grade/index.vue",
+        "notice/index.vue",
+        "schedule/index.vue",
+        "teacherSchedule/index.vue"
+      ]
     },
     "yu-portal-ui-vue3": {
       "total": 39,
       "S": 26,
-      "M": 13,
-      "MAdopted": 0,
+      "M": 6,
+      "MAdopted": 7,
       "L": 0,
-      "adopted": 0,
+      "adopted": 7,
       "fullCrudPages": [],
-      "readOnlyPages": []
+      "readOnlyPages": [
+        "adjustment/index.vue",
+        "borrow/index.vue",
+        "exam/index.vue",
+        "grade/index.vue",
+        "notice/index.vue",
+        "schedule/index.vue",
+        "teacherSchedule/index.vue"
+      ]
     }
   }
 }

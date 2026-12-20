@@ -141,35 +141,31 @@
 import { listMyBorrow, listBorrowClassrooms, applyBorrow, cancelBorrow, checkBorrowConflict } from '@/api/portal/borrow'
 import { PORTAL_BORROW_APPROVE_STATUS } from '@/views/portal/dicts'
 import dialogGuard from '@/utils/dialogGuard'
+import crudPage from '@/mixins/crudPage'
 import { req } from '@/utils/validate'
 
 const CLASSROOM_FETCH_SIZE = 500
 
 export default {
   name: 'PortalBorrow',
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  // 只读列表页：借用申请由本人在对话框提交，列表侧只有查询/审批留痕/撤销
+  crud: {
+    readOnly: true,
+    api: { list: listMyBorrow },
+    idKey: 'borrowId',
+    listKey: 'borrowList',
+    entity: '教室借用申请',
+    query: { purpose: null, approveStatus: null }
+  },
   data() {
     return {
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      showSearch: true,
-      total: 0,
-      borrowList: [],
       approveStatusOptions: PORTAL_BORROW_APPROVE_STATUS,
-      open: false,
       classroomLoading: false,
       classroomList: [],
       conflictLoading: false,
       traceOpen: false,
       traceRow: null,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        purpose: undefined,
-        approveStatus: undefined
-      },
-      form: {},
       rules: {
         classroomId: [{ required: true, message: '请选择借用教室', trigger: 'change' }],
         borrowDate: [{ required: true, message: '请选择借用日期', trigger: 'change' }],
@@ -182,18 +178,6 @@ export default {
     this.getList()
   },
   methods: {
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listMyBorrow(this.queryParams).then((response) => {
-        this.borrowList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => {
-        this.loadError = true
-        this.loading = false
-      })
-    },
     loadClassrooms() {
       this.classroomLoading = true
       listBorrowClassrooms({ pageNum: 1, pageSize: CLASSROOM_FETCH_SIZE })
@@ -222,10 +206,6 @@ export default {
     isPending(status) {
       return status === '0' || status === '1'
     },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
     reset() {
       this.form = {
         classroomId: undefined,
@@ -237,14 +217,6 @@ export default {
         purpose: undefined
       }
       this.resetForm('formRef')
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
     },
     handleAdd() {
       this.reset()

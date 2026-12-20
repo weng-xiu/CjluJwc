@@ -156,23 +156,25 @@
 import { listAdjustment, addAdjustment, cancelAdjustment, listMyAdjustSources } from '@/api/portal/adjustment'
 import { PORTAL_ADJUST_TYPE, PORTAL_APPROVE_STATUS } from '@/views/portal/dicts'
 import dialogGuard from '@/utils/dialogGuard'
+import crudPage from '@/mixins/crudPage'
 import { req, reqChange } from '@/utils/validate'
 
 const SOURCE_FETCH_SIZE = 200
 
 export default {
   name: 'PortalAdjustment',
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  // 只读列表页：申请由本人手写表单提交，列表侧只有查询/撤回，无编辑与删除
+  crud: {
+    readOnly: true,
+    api: { list: listAdjustment },
+    idKey: 'adjustId',
+    listKey: 'adjustmentList',
+    entity: '调停课申请',
+    query: { courseName: null, adjustType: null, approveStatus: null }
+  },
   data() {
     return {
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      showSearch: true,
-      total: 0,
-      adjustmentList: [],
-      title: '',
-      open: false,
       sourceLoading: false,
       sourceList: [],
       selectedSource: {},
@@ -188,14 +190,6 @@ export default {
         { value: 7, label: '周日' }
       ],
       periodOptions: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        courseName: undefined,
-        adjustType: undefined,
-        approveStatus: undefined
-      },
-      form: {},
       rules: {
         scheduleId: [{ required: true, message: '请选择要调整的课程', trigger: 'change' }],
         adjustType: [reqChange('调整类型')],
@@ -218,19 +212,6 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询调停课申请列表（教师端，后端强制收敛为本人申请） */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listAdjustment(this.queryParams).then((response) => {
-        this.adjustmentList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => {
-        this.loadError = true
-        this.loading = false
-      })
-    },
     /** 加载本人任课排课作为申请源 */
     loadSources() {
       this.sourceLoading = true
@@ -285,11 +266,6 @@ export default {
       const place = row.newClassName ? '@ ' + row.newClassName : ''
       return [date, week, period, place].filter(Boolean).join(' ')
     },
-    // 取消按钮
-    cancel() {
-      this.open = false
-      this.reset()
-    },
     /** 表单重置 */
     reset() {
       this.form = {
@@ -304,16 +280,6 @@ export default {
       }
       this.selectedSource = {}
       this.resetForm('formRef')
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
     },
     /** 新增按钮操作 */
     handleAdd() {

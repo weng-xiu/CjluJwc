@@ -139,81 +139,43 @@
 // el-icon-* → 图标组件名；size mini → small；right-toolbar/pagination .sync → v-model:xxx。
 // 排序触发、解锁、清空等业务逻辑不变。
 import { list, delLogininfor, cleanLogininfor, unlockLogininfor } from "@/api/monitor/logininfor"
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: "Logininfor",
   dicts: ['sys_common_status'],
+  mixins: [crudPage],
+  // 只读列表页：登录日志由系统写入，删除/清空/解锁/导出是页面自有业务动作
+  crud: {
+    readOnly: true,
+    api: { list },
+    idKey: 'infoId',
+    listKey: 'list',
+    entity: '登录日志',
+    query: { ipaddr: undefined, userName: undefined, status: undefined },
+    buildParams() { return this.addDateRange(this.queryParams, this.dateRange) },
+    afterResetQuery() {
+      this.dateRange = []
+      this.queryParams.pageNum = 1
+      this.$refs.tables.sort(this.defaultSort.prop, this.defaultSort.order)
+    },
+    // 解锁按钮依赖勾选行的用户名，多选变化时同步
+    afterSelectionChange(selection) { this.selectName = selection.map(item => item.userName) }
+  },
   data() {
     return {
-      // 遮罩层
-      loading: true,
-      // U3 错误态：列表加载失败时展示可重试占位
-      loadError: false,
-      // 选中数组
-      ids: [],
-      // 非单个禁用
-      single: true,
-      // 非多个禁用
-      multiple: true,
       // 选择用户名
       selectName: "",
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 表格数据
-      list: [],
       // 日期范围
       dateRange: [],
       // 默认排序
-      defaultSort: { prop: "loginTime", order: "descending" },
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        ipaddr: undefined,
-        userName: undefined,
-        status: undefined
-      }
+      defaultSort: { prop: "loginTime", order: "descending" }
     }
   },
   created() {
     this.getList()
   },
   methods: {
-    /** 查询登录日志列表 */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      list(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
-          this.list = response.rows
-          this.total = response.total
-          this.loading = false
-        }
-      ).catch(() => {
-        this.loadError = true
-        this.loading = false
-      })
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.dateRange = []
-      this.resetForm("queryForm")
-      this.queryParams.pageNum = 1
-      this.$refs.tables.sort(this.defaultSort.prop, this.defaultSort.order)
-    },
-    /** 多选框选中数据 */
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.infoId)
-      this.single = selection.length!=1
-      this.multiple = !selection.length
-      this.selectName = selection.map(item => item.userName)
-    },
     /** 排序触发事件 */
     handleSortChange(column, prop, order) {
       this.queryParams.orderByColumn = column.prop

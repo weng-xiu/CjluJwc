@@ -8,7 +8,8 @@
         </div>
       </template>
 
-      <el-table v-loading="loading" :data="borrowList" border stripe>
+      <app-error-state v-if="loadError && !borrowList.length" @retry="getList" />
+      <el-table v-else v-loading="loading" :data="borrowList" border stripe>
         <el-table-column label="教室" min-width="150" show-overflow-tooltip>
           <template #default="scope">
             {{ scope.row.classroomName || ('教室#' + scope.row.classroomId) }}
@@ -106,15 +107,14 @@
 
 <script>
 import { listMyBorrow, listBorrowClassrooms, applyBorrow, cancelBorrow, borrowTrace, checkBorrowConflict } from '@/api/portal/borrow'
+import listPage from '@/mixins/listPage'
 
 export default {
   name: 'ClassroomBorrow',
+  mixins: [listPage],
+  listPage: { api: { list: listMyBorrow }, listKey: 'borrowList' },
   data() {
     return {
-      loading: false,
-      total: 0,
-      borrowList: [],
-      queryParams: { pageNum: 1, pageSize: 10 },
       applyOpen: false,
       submitting: false,
       classrooms: [],
@@ -157,13 +157,6 @@ export default {
       const p = n => String(n).padStart(2, '0')
       const map = { y: d.getFullYear(), m: p(d.getMonth() + 1), d: p(d.getDate()), h: p(d.getHours()), i: p(d.getMinutes()) }
       return (fmt || '{y}-{m}-{d}').replace(/\{([ymdhi])\}/g, (_, k) => map[k])
-    },
-    getList() {
-      this.loading = true
-      listMyBorrow(this.queryParams).then(r => {
-        this.borrowList = r.rows || []
-        this.total = r.total || 0
-      }).finally(() => { this.loading = false })
     },
     statusText(v) {
       return { '0': '待院系审核', '1': '待教务处审核', '2': '已通过', '3': '已驳回', '4': '已撤销' }[v] || v
