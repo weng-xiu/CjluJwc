@@ -2,6 +2,7 @@ package com.yu.sam.controller;
 
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -22,6 +23,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.sam.domain.SamStudentIntervention;
+import com.yu.sam.controller.dto.SamStudentInterventionForm;
 import com.yu.sam.service.impl.SamStudentInterventionServiceImpl;
 
 /**
@@ -74,8 +76,10 @@ public class SamStudentInterventionController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:intervention:add')")
     @Log(title = "学生干预台账", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SamStudentIntervention record)
+    public AjaxResult add(@Validated @RequestBody SamStudentInterventionForm form)
     {
+        SamStudentIntervention record = new SamStudentIntervention();
+        BeanUtils.copyProperties(form, record);
         record.setCreateBy(getUsername());
         return toAjax(interventionService.insertIntervention(record));
     }
@@ -83,8 +87,10 @@ public class SamStudentInterventionController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:intervention:edit')")
     @Log(title = "学生干预台账", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SamStudentIntervention record)
+    public AjaxResult edit(@Validated @RequestBody SamStudentInterventionForm form)
     {
+        SamStudentIntervention record = new SamStudentIntervention();
+        BeanUtils.copyProperties(form, record);
         record.setUpdateBy(getUsername());
         return toAjax(interventionService.updateIntervention(record));
     }

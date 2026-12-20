@@ -3,6 +3,7 @@ package com.yu.sam.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,6 +24,7 @@ import com.yu.common.exception.ServiceException;
 import com.yu.common.office.OfficeTask;
 import com.yu.common.office.OfficeTaskService;
 import com.yu.sam.domain.SamStudent;
+import com.yu.sam.controller.dto.SamStudentForm;
 import com.yu.sam.service.impl.SamStudentServiceImpl;
 import com.yu.sam.task.SamStudentImportTaskHandler;
 import com.yu.common.utils.poi.ExcelUtil;
@@ -73,16 +75,20 @@ public class SamStudentController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:student:add')")
     @Log(title = "学生学籍", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SamStudent samStudent)
+    public AjaxResult add(@Validated @RequestBody SamStudentForm form)
     {
+        SamStudent samStudent = new SamStudent();
+        BeanUtils.copyProperties(form, samStudent);
         return toAjax(samStudentService.insertSamStudent(samStudent));
     }
 
     @PreAuthorize("@ss.hasPermi('sam:student:edit')")
     @Log(title = "学生学籍", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SamStudent samStudent)
+    public AjaxResult edit(@Validated @RequestBody SamStudentForm form)
     {
+        SamStudent samStudent = new SamStudent();
+        BeanUtils.copyProperties(form, samStudent);
         return toAjax(samStudentService.updateSamStudent(samStudent));
     }
 

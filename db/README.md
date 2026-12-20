@@ -146,6 +146,30 @@ Flyway 社区版不提供 `undo`，因此约定：**每个 `db/migration/Vx__d.s
 - 本地验证命令：先 `flyway:migrate`，再按顺序执行 2–4 步，最后跑
   `mvn -o -pl yu-admin test -Dexcluded.groups= -Dgroups=integration`。
 
+## 慢 SQL 基线（P-1）
+
+`db/slow-sql-baseline.json` 是慢查询指纹基线，脚本为 `bin/slow-sql-report.js`。
+
+| 环节 | 做法 |
+|---|---|
+| 阈值一致性 | `thresholds.absoluteMs` 必须等于 `application-druid.yml` 的 `slow-sql-millis`（默认 1000）；`--check-config` 会拦不一致 |
+| CI 门禁 | 只跑 `node bin/slow-sql-report.js --check-config`（静态校验采集通道，无流量也能跑） |
+| 回归判定 | 同一指纹样本数 ≥ `minSamples`(3) 且 p95 > 基线 p95 × `regressionRatio`(1.5) → FAIL |
+| 新指纹 | 基线里没有的指纹只 WARN，不判失败（否则新功能一上线就把门禁打红） |
+
+**固化流程（必须在生产/预发跑足流量后做，不要在本地空库上做）**：
+
+1. 让环境先跑一轮日常流量，**排除冷启动**——连接池首次建连、JIT 预热产生的单次慢查询
+   不代表真实耗时（实测 `select count(?)` 在 0 行的表上出现 1464ms 就是这一类）。
+2. `node bin/slow-sql-report.js` 查看聚合结果，逐条确认 WARN 的新指纹不是真回归。
+3. `node bin/slow-sql-report.js --write-baseline` 固化。
+   - 样本数 < `minSamples` 的指纹会被**跳过**并提示，不会把噪声钉成基线；
+     若被跳过，补足流量后重跑，不要手改 JSON。
+4. 提交 baseline 变更时，在 PR 说明数据来源（哪个环境、什么时间窗口、多少样本）。
+
+> 已知现状（2026-12-20）：`fingerprints` 为空。本地仅有的 2 条样本是冷启动噪声，
+> 已由 `minSamples` 护栏跳过，待生产流量到位后再固化。
+
 ## 如何执行
 
 Flyway 配置在 `yu-admin/src/main/resources/application.yml`，**A-8 起默认开启**：

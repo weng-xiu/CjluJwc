@@ -3,6 +3,7 @@ package com.yu.aem.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,11 +13,13 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.aem.domain.AemGradeWeight;
+import com.yu.aem.controller.dto.AemGradeWeightForm;
 import com.yu.aem.service.impl.AemGradeWeightServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -63,8 +66,10 @@ public class AemGradeWeightController extends BaseController
     @PreAuthorize("@ss.hasPermi('aem:gradeWeight:add')")
     @Log(title = "成绩权重配置", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody AemGradeWeight aemGradeWeight)
+    public AjaxResult add(@Validated @RequestBody AemGradeWeightForm form)
     {
+        AemGradeWeight aemGradeWeight = new AemGradeWeight();
+        BeanUtils.copyProperties(form, aemGradeWeight);
         aemGradeWeight.setCreateBy(getUsername());
         return toAjax(aemGradeWeightService.insertAemGradeWeight(aemGradeWeight));
     }
@@ -72,8 +77,10 @@ public class AemGradeWeightController extends BaseController
     @PreAuthorize("@ss.hasPermi('aem:gradeWeight:edit')")
     @Log(title = "成绩权重配置", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody AemGradeWeight aemGradeWeight)
+    public AjaxResult edit(@Validated @RequestBody AemGradeWeightForm form)
     {
+        AemGradeWeight aemGradeWeight = new AemGradeWeight();
+        BeanUtils.copyProperties(form, aemGradeWeight);
         aemGradeWeight.setUpdateBy(getUsername());
         return toAjax(aemGradeWeightService.updateAemGradeWeight(aemGradeWeight));
     }

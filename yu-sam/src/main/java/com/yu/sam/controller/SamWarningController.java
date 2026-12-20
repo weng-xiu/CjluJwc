@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -21,6 +22,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.sam.domain.SamWarning;
+import com.yu.sam.controller.dto.SamWarningForm;
 import com.yu.sam.service.impl.SamWarningServiceImpl;
 import com.yu.sam.service.impl.AcademicWarningEngine;
 import com.yu.common.utils.poi.ExcelUtil;
@@ -52,12 +54,12 @@ public class SamWarningController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:warning:add')")
     @Log(title = "学籍预警", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SamWarning samWarning) { return toAjax(samWarningService.insertSamWarning(samWarning)); }
+    public AjaxResult add(@Validated @RequestBody SamWarningForm form) { SamWarning samWarning = new SamWarning(); BeanUtils.copyProperties(form, samWarning); return toAjax(samWarningService.insertSamWarning(samWarning)); }
 
     @PreAuthorize("@ss.hasPermi('sam:warning:edit')")
     @Log(title = "学籍预警", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SamWarning samWarning) { return toAjax(samWarningService.updateSamWarning(samWarning)); }
+    public AjaxResult edit(@Validated @RequestBody SamWarningForm form) { SamWarning samWarning = new SamWarning(); BeanUtils.copyProperties(form, samWarning); return toAjax(samWarningService.updateSamWarning(samWarning)); }
 
     @PreAuthorize("@ss.hasPermi('sam:warning:remove')")
     @Log(title = "学籍预警", businessType = BusinessType.DELETE)
