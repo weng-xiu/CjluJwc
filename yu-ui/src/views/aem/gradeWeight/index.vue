@@ -22,7 +22,9 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
     <el-alert title="总评权重按「课程级 > 课程类别级 > 全局默认」优先级匹配；两者均未配置的科目按平时30% + 考试70% 计算。" type="info" show-icon :closable="false" class="mb8"/>
-    <app-skeleton :loading="loading && !weightList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !weightList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !weightList.length" :rows="6">
     <el-table v-loading="loading" :data="weightList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="配置ID" align="center" prop="weightId" width="80" />

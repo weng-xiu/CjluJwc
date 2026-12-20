@@ -13,7 +13,9 @@
       <el-col :span="1.5"><el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" v-hasPermi="['aem:evaluationResult:export']">导出</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !evaluationResultList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !evaluationResultList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !evaluationResultList.length" :rows="6">
     <el-table v-loading="loading" :data="evaluationResultList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="问卷ID" align="center" prop="questionnaireId" />

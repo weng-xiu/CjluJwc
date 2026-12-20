@@ -57,7 +57,9 @@
       title="登记口径即落地口径：台账与运行期的 @Sensitive 脱敏、字段加密相互印证，导出即为等保数据安全交付物。"
     />
 
-    <app-skeleton :loading="loading && !dataClassList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !dataClassList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !dataClassList.length" :rows="6">
     <el-table v-loading="loading" :data="dataClassList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="编号" align="center" prop="classId" width="70" />

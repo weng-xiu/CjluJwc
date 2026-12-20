@@ -3,6 +3,7 @@ package com.yu.brm.controller;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -18,6 +19,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.brm.domain.BrmTeacherQualification;
+import com.yu.brm.controller.dto.BrmTeacherQualificationForm;
 import com.yu.brm.service.impl.BrmTeacherQualificationServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -58,16 +60,20 @@ public class BrmTeacherQualificationController extends BaseController
     @PreAuthorize("@ss.hasPermi('brm:qualification:add')")
     @Log(title = "教师授课资格", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody BrmTeacherQualification brmTeacherQualification)
+    public AjaxResult add(@Validated @RequestBody BrmTeacherQualificationForm form)
     {
+        BrmTeacherQualification brmTeacherQualification = new BrmTeacherQualification();
+        BeanUtils.copyProperties(form, brmTeacherQualification);
         return toAjax(brmTeacherQualificationService.insertBrmTeacherQualification(brmTeacherQualification));
     }
 
     @PreAuthorize("@ss.hasPermi('brm:qualification:edit')")
     @Log(title = "教师授课资格", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody BrmTeacherQualification brmTeacherQualification)
+    public AjaxResult edit(@Validated @RequestBody BrmTeacherQualificationForm form)
     {
+        BrmTeacherQualification brmTeacherQualification = new BrmTeacherQualification();
+        BeanUtils.copyProperties(form, brmTeacherQualification);
         return toAjax(brmTeacherQualificationService.updateBrmTeacherQualification(brmTeacherQualification));
     }
 

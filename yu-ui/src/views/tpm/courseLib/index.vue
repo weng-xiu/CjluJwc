@@ -24,7 +24,9 @@
       <el-col :span="1.5"><el-button type="info" plain icon="el-icon-upload2" size="mini" @click="handleImport" v-hasPermi="['tpm:course:import']">导入</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !courseLibList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !courseLibList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !courseLibList.length" :rows="6">
     <el-table v-loading="loading" :data="courseLibList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="课程编码" align="center" prop="courseCode" width="120" />

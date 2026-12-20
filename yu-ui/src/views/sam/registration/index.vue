@@ -44,7 +44,7 @@
           <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
 
-        <app-skeleton :loading="loading && !list.length" :rows="6">
+        <app-skeleton :loading="loading && !list.length" :rows="6" header :columns="[55, 140, 100, '8%', '9%', 140, 80, 100, 160, 100, '9%', 220]">
         <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55" align="center"/>
           <el-table-column label="学号" align="center" prop="studentNo" width="140"/>

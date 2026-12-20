@@ -31,7 +31,9 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !supportList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !supportList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !supportList.length" :rows="6">
     <el-table v-loading="loading" :data="supportList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="课程名称" align="center" prop="courseName" min-width="180" show-overflow-tooltip>

@@ -25,7 +25,7 @@
       <el-col :span="1.5"><el-button type="primary" plain icon="el-icon-date" size="mini" @click="openWeekView" v-hasPermi="['tpm:schedule:list']">周课表视图</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !scheduleList.length" :rows="6">
+    <app-skeleton :loading="loading && !scheduleList.length" :rows="6" header :columns="[55, 140, 100, 120, 110, 180, 90, 70, 160, 180]">
     <el-table v-loading="loading" :data="scheduleList" @selection-change="handleSelectionChange" :row-class-name="tableRowClassName">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="课程名称" align="center" prop="courseName" min-width="140" show-overflow-tooltip />

@@ -37,7 +37,9 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !forbiddenList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !forbiddenList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !forbiddenList.length" :rows="6">
     <el-table v-loading="loading" :data="forbiddenList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="教师" align="center" prop="teacherName" min-width="100" show-overflow-tooltip>
