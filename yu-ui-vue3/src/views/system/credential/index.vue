@@ -43,7 +43,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !recordList.length" :rows="6">
+    <app-error-state v-if="loadError && !recordList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !recordList.length" :rows="6">
     <el-table v-loading="loading" :data="recordList">
       <el-table-column label="凭证ID" align="center" prop="recordId" width="70" />
       <el-table-column label="类型" align="center" prop="bizType" width="100">
@@ -176,27 +177,26 @@ import { listCredential, renderCredential, issueCredential, batchIssueCredential
 import { listSemester } from '@/api/brm/semester'
 import { listExamPlan } from '@/api/aem/examPlan'
 import { req, reqChange } from '@/utils/validate'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'Credential',
+  mixins: [crudPage],
+  // 只读列表页：凭证由发放动作产生，列表只查询/导出；作废、打印、验真是独立业务动作
+  crud: {
+    readOnly: true,
+    api: { list: listCredential },
+    idKey: 'recordId',
+    listKey: 'recordList',
+    entity: '凭证',
+    query: { bizType: null, title: null, serialNo: null, receiveName: null, status: null },
+    exportUrl: 'system/credential/export'
+  },
   dicts: ['sys_print_biz_type'],
   data() {
     return {
-      loading: true,
-      showSearch: true,
-      total: 0,
-      recordList: [],
       semesterOptions: [],
       examOptions: [],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        bizType: null,
-        title: null,
-        serialNo: null,
-        receiveName: null,
-        status: null
-      },
       // 单张发放
       issueOpen: false,
       issueLoading: false,
@@ -248,22 +248,6 @@ export default {
     listExamPlan({ pageNum: 1, pageSize: 1000 }).then(res => { this.examOptions = res.rows || [] })
   },
   methods: {
-    getList() {
-      this.loading = true
-      listCredential(this.queryParams).then(response => {
-        this.recordList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
-    },
     openIssue() {
       this.issueForm = { bizType: null, bizId: null, semesterId: null }
       this.issueOpen = true
@@ -348,11 +332,6 @@ export default {
       verifyCredential(this.verifyForm.serialNo, this.verifyForm.verifyCode).then(res => {
         this.verifyResult = res.data
       }).finally(() => { this.verifyLoading = false })
-    },
-    handleExport() {
-      this.download('system/credential/export', {
-        ...this.queryParams
-      }, `credential_${new Date().getTime()}.xlsx`)
     }
   }
 }

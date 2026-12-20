@@ -63,14 +63,17 @@ function detect(text) {
   const hasQuery = /\bqueryParams\b/.test(text) && /<el-form[\s\S]{0,200}?queryParams/.test(text);
   const hasTable = /<el-table[\s>]/.test(text);
   const hasDialog = /<el-dialog[\s>]/.test(text);
-  const hasAdd = /\bhandleAdd\s*\(/.test(text);
-  const hasUpdate = /\bhandleUpdate\s*\(/.test(text) || /\bhandleEdit\s*\(/.test(text);
-  const hasDelete = /\bhandleDelete\s*\(/.test(text) || /\bhandleRemove\s*\(/.test(text) || /\bhandleDel\s*\(/.test(text);
   const hasExport = /\bhandleExport\s*\(/.test(text) || /this\.download\(/.test(text);
   const hasSelection = /@selection-change/.test(text);
   const hasRules = /:rules=/.test(text);
   const adoptsCrud = /from\s+['"]@\/mixins\/crudPage['"]/.test(text);
   const readOnlyCrud = adoptsCrud && /\breadOnly\s*:\s*true/.test(text);
+  // 已接入完整 crudPage 的页面，增删改由 mixin 提供（页面里已删掉本地同名方法），
+  // 评级按「具备能力」计，否则接入后反而被降级，指标会自相矛盾
+  const byMixin = adoptsCrud && !readOnlyCrud;
+  const hasAdd = byMixin || /\bhandleAdd\s*\(/.test(text);
+  const hasUpdate = byMixin || /\bhandleUpdate\s*\(/.test(text) || /\bhandleEdit\s*\(/.test(text);
+  const hasDelete = byMixin || /\bhandleDelete\s*\(/.test(text) || /\bhandleRemove\s*\(/.test(text) || /\bhandleDel\s*\(/.test(text);
   return { hasQuery, hasTable, hasDialog, hasAdd, hasUpdate, hasDelete, hasExport, hasSelection, hasRules, adoptsCrud, readOnlyCrud };
 }
 

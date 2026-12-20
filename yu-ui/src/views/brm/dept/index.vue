@@ -28,7 +28,9 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !deptList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !deptList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !deptList.length" :rows="6">
     <el-table
       v-if="refreshTable"
       v-loading="loading"
@@ -131,27 +133,30 @@ import Treeselect from "@riophae/vue-treeselect"
 import "@riophae/vue-treeselect/dist/vue-treeselect.css"
 
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "Dept",
   dicts: ['sys_normal_disable'],
   components: { Treeselect },
+  crud: {
+    api: { list: listDept, get: getDept, add: addDept, update: updateDept, del: delDept },
+    idKey: 'deptId',
+    listKey: 'deptList',
+    entity: '院系',
+    query: { deptName: null, status: null },
+    form: () => ({ deptId: undefined, parentId: undefined, deptCode: undefined, deptName: undefined, orderNum: undefined, leader: undefined, phone: undefined, email: undefined, status: "0" }),
+    // 树表不分页：查询参数只保留筛选条件，列表返回后转成树结构
+    buildParams() { return { deptName: this.queryParams.deptName, status: this.queryParams.status } },
+    afterList() { this.deptList = this.handleTree(this.deptList, 'deptId') },
+    onOpen() { listDept().then(response => { this.deptOptions = this.handleTree(response.data, 'deptId') }) }
+  },
   data() {
     return {
-      loading: true,
-      showSearch: true,
-      deptList: [],
       deptOptions: [],
-      title: "",
-      open: false,
       isExpandAll: true,
       refreshTable: true,
-      queryParams: {
-        deptName: undefined,
-        status: undefined
-      },
-      form: {},
       rules: {
         parentId: [req("上级院系")],
         deptName: [req("院系名称")],
@@ -162,13 +167,6 @@ export default {
   },
   created() { this.getList() },
   methods: {
-    getList() {
-      this.loading = true
-      listDept(this.queryParams).then(response => {
-        this.deptList = this.handleTree(response.data, "deptId")
-        this.loading = false
-      }).catch(() => { this.loading = false })
-    },
     normalizer(node) {
       if (node.children && !node.children.length) {
         delete node.children
@@ -179,23 +177,6 @@ export default {
         children: node.children
       }
     },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = {
-        deptId: undefined,
-        parentId: undefined,
-        deptCode: undefined,
-        deptName: undefined,
-        orderNum: undefined,
-        leader: undefined,
-        phone: undefined,
-        email: undefined,
-        status: "0"
-      }
-      this.resetForm("form")
-    },
-    handleQuery() { this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
     handleAdd(row) {
       this.reset()
       if (row != undefined) {
@@ -220,36 +201,6 @@ export default {
         this.$modal.msgSuccess("同步成功")
         this.getList()
       }).catch(() => {})
-    },
-    handleUpdate(row) {
-      this.reset()
-      getDept(row.deptId).then(response => {
-        this.form = response.data
-        this.open = true; this.captureDialogSnapshot()
-        this.title = "修改院系"
-        listDept().then(response => {
-          this.deptOptions = this.handleTree(response.data, "deptId")
-        })
-      })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.deptId != undefined) {
-            updateDept(this.form).then(() => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addDept(this.form).then(() => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
     },
     handleDelete(row) {
       this.$modal.confirm('是否确认删除名称为"' + row.deptName + '"的数据项？').then(function() {

@@ -1,6 +1,6 @@
 {
   "updatedAt": "2026-12-20",
-  "note": "D13 CRUD 页面盘面基线：L=完整 CRUD（查询+表格+弹窗+增删改），M=半 CRUD 未接入，MAdopted=半 CRUD 已按只读列表形态接入 crudPage，S=非 CRUD。fullCrudPages 与 M 只减不增，接入 crudPage 的页面数（adopted / MAdopted / readOnlyPages）只增不减。2026-12-20（V8.7）：M 口径拆成 M/MAdopted，yu-ui 系统域 3 个只读列表页（system/msgcenter/message、system/msgcenter/todo、system/credential）以 readOnly: true 接入 crudPage，M 47→44、adopted 50→53。L 基线 80（含 system/aiEval、system/dataClass 两个已接入页面）。",
+  "note": "D13 CRUD 页面盘面基线：L=完整 CRUD（查询+表格+弹窗+增删改），M=半 CRUD 未接入，MAdopted=半 CRUD 已按只读列表形态接入 crudPage，S=非 CRUD。fullCrudPages 与 M 只减不增，接入 crudPage 的页面数（adopted / MAdopted / readOnlyPages）只增不减。评级口径：已接入完整 crudPage 的页面，增删改由 mixin 提供，按「具备能力」计（否则接入后本地方法消失会被误降级）。2026-12-20（V8.8）：yu-ui 25 个 L 级页面全部接入 crudPage（aem 4、brm 4、sam 6、system 3、tpm 3、dis 2、oa 2、portal 1），adopted 53→78；另有 5 个 L 页判定不接入而跳过：system/menu 与 system/dept（树表 + 同级排序落库）、system/student（弹窗标题与字段命名自定义）、tpm/plan（聚合表单 saveWithChildren）、sam/certReissue（无 update 接口）。yu-ui-vue3 同为只读形态的 3 个页面接入，adopted 48→51、M 47→44。",
   "stacks": {
     "yu-ui": {
       "total": 181,
@@ -8,7 +8,7 @@
       "M": 44,
       "MAdopted": 3,
       "L": 80,
-      "adopted": 53,
+      "adopted": 78,
       "fullCrudPages": [
         "aem/evaluationResult/index.vue",
         "aem/examPlan/index.vue",
@@ -100,10 +100,10 @@
     "yu-ui-vue3": {
       "total": 160,
       "S": 34,
-      "M": 47,
-      "MAdopted": 0,
+      "M": 44,
+      "MAdopted": 3,
       "L": 79,
-      "adopted": 48,
+      "adopted": 51,
       "fullCrudPages": [
         "aem/evaluationResult/index.vue",
         "aem/examPlan/index.vue",
@@ -185,7 +185,11 @@
         "tpm/schedule/index.vue",
         "tpm/teacherForbidden/index.vue"
       ],
-      "readOnlyPages": []
+      "readOnlyPages": [
+        "system/credential/index.vue",
+        "system/msgcenter/message.vue",
+        "system/msgcenter/todo.vue"
+      ]
     },
     "yu-portal-ui": {
       "total": 39,

@@ -15,7 +15,9 @@
       <el-col v-if="importTaskId" :span="1.5"><el-button type="info" plain icon="el-icon-refresh" size="mini" @click="openStudentImportProgress">导入进度</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !studentList.length" :rows="6" header :columns="[55, '12%', '10%', '8%', '12%', '12%', '12%', 180]">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !studentList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !studentList.length" :rows="6" header :columns="[55, '12%', '10%', '8%', '12%', '12%', '12%', 180]">
     <el-table v-loading="loading" :data="studentList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="学号" align="center" prop="studentNo" />
@@ -85,14 +87,24 @@ import { listStudent, getStudent, delStudent, addStudent, updateStudent } from "
 import ExcelImportDialog from "@/components/ExcelImportDialog"
 import { getOfficeTask } from "@/api/common/officeTask"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "Student", dicts: ['sys_normal_disable'],
   components: { ExcelImportDialog },
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, studentList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, studentNo: null, studentName: null, studentStatus: null },
-    form: {}, rules: { studentNo: [req("学号")], studentName: [req("姓名")] },
+  crud: {
+    api: { list: listStudent, get: getStudent, add: addStudent, update: updateStudent, del: delStudent },
+    idKey: 'studentId',
+    listKey: 'studentList',
+    entity: '学籍',
+    query: { studentNo: null, studentName: null, studentStatus: null },
+    form: () => ({ studentId: null, studentNo: null, studentName: null, gender: "0", birthDate: null, idCard: null, majorId: null, deptId: null, classId: null, enrollmentYear: null, educationLevel: null, studentStatus: "0", status: "0" }),
+    titles: { add: "添加学生学籍", edit: "修改学生学籍" },
+    exportUrl: 'sam/student/export'
+  },
+  data() { return {
+    rules: { studentNo: [req("学号")], studentName: [req("姓名")] },
     batchProgressOpen: false, batchRunning: false, batchTotal: 0, batchDone: 0, batchSuccess: 0, batchFailed: 0,
     batchProgressTip: "正在处理，请勿关闭窗口…", batchResultMessage: "",
     importTaskId: null, importTimer: null, importPollFailures: 0 }
@@ -100,17 +112,6 @@ export default {
   created() { this.getList() },
   beforeDestroy() { this.clearStudentImportPolling() },
   methods: {
-    getList() { this.loading = true; listStudent(this.queryParams).then(response => { this.studentList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { studentId: null, studentNo: null, studentName: null, gender: "0", birthDate: null, idCard: null, majorId: null, deptId: null, classId: null, enrollmentYear: null, educationLevel: null, studentStatus: "0", status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.studentId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加学生学籍" },
-    handleUpdate(row) { this.reset(); const studentId = row.studentId || this.ids; getStudent(studentId).then(response => { this.form = response.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改学生学籍" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.studentId != null) { updateStudent(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addStudent(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const studentIds = row.studentId || this.ids; this.$modal.confirm('是否确认删除学籍编号为"' + studentIds + '"的数据项？').then(function() { return delStudent(studentIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('sam/student/export', { ...this.queryParams }, `student_${new Date().getTime()}.xlsx`) },
     /** P7：打开导入对话框 */
     handleImport() { this.$refs.importStudentRef.open() },
     /** 异步导入提交成功：打开进度层并轮询通用任务端点。 */

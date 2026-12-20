@@ -33,7 +33,9 @@
       <el-col :span="1.5"><el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" v-hasPermi="['tpm:enroll:export']">导出</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !enrollList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !enrollList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !enrollList.length" :rows="6">
     <el-table v-loading="loading" :data="enrollList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="学生" align="center" prop="studentName" width="160">
@@ -151,26 +153,33 @@ import { listStudent } from "@/api/sam/student"
 import RemoteSelect from "@/components/RemoteSelect"
 
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { reqChange } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "Enroll",
   dicts: ['tpm_lottery_result', 'tpm_enroll_result'],
   components: { RemoteSelect },
   // 抽签框与改选框都不是主编辑框，各自绑裸标量：用命名槽位采集
   // （与 guardWatch 一样放在组件级选项，不放 data，避免两种写法混用）
   guardSlots: { lottery: ['lotteryRoundId', 'lotterySeed'], swap: ['swapNewOfferingId'] },
+  crud: {
+    api: { list: listEnroll, get: getEnroll, add: addEnroll, update: updateEnroll, del: delEnroll },
+    idKey: 'enrollId',
+    listKey: 'enrollList',
+    entity: '选课名单',
+    query: { roundId: null, studentId: null, resultStatus: null, lotteryResult: null },
+    form: () => ({ enrollId: null, roundId: null, studentId: null, courseOfferingId: null, selectTime: null, priority: null, lotteryResult: "0", resultStatus: "1", dropTime: null }),
+    titles: { add: "添加选课名单" },
+    exportUrl: 'tpm/enroll/export'
+  },
   data() {
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0,
-      enrollList: [], roundOptions: [], apiListStudent: listStudent, apiListOffering: listOffering,
-      title: "", open: false,
+      roundOptions: [], apiListStudent: listStudent, apiListOffering: listOffering,
       lotteryOpen: false, lotteryRoundId: null, lotterySeed: null,
       // T-5：抽签为异步任务，需保存任务快照与轮询定时器
       lotteryTask: null, lotteryTimer: null,
       swapOpen: false, swapRow: {}, swapNewOfferingId: null,
-      queryParams: { pageNum: 1, pageSize: 10, roundId: null, studentId: null, resultStatus: null, lotteryResult: null },
-      form: {},
       rules: {
         roundId: [reqChange("轮次")],
         studentId: [reqChange("学生")],
@@ -204,22 +213,9 @@ export default {
   methods: {
     fmtStudent(row) { return (row.studentNo || row.studentCode || '') + ' ' + (row.studentName || '') },
     fmtOffering(row) { return (row.courseName || '') + '-' + (row.teacherName || '') },
-    getList() {
-      this.loading = true
-      listEnroll(this.queryParams).then(response => { this.enrollList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false })
-    },
     getRounds() {
       listRound({ pageNum: 1, pageSize: 1000 }).then(response => { this.roundOptions = response.rows || [] })
     },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { enrollId: null, roundId: null, studentId: null, courseOfferingId: null, selectTime: null, priority: null, lotteryResult: "0", resultStatus: "1", dropTime: null }
-      this.resetForm("form")
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.enrollId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加选课名单" },
     handleUpdate(row) {
       this.reset()
       const enrollId = row.enrollId || this.ids
@@ -232,21 +228,6 @@ export default {
         this.form.teacherName = this.form.teacherName || src.teacherName
         this.open = true; this.captureDialogSnapshot(); this.title = "修改选课名单"
       })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.enrollId != null) {
-            updateEnroll(this.form).then(() => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() })
-          } else {
-            addEnroll(this.form).then(() => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const enrollIds = row.enrollId || this.ids
-      this.$modal.confirm('是否确认删除选课名单编号为"' + enrollIds + '"的数据项？').then(function() { return delEnroll(enrollIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
     },
     handleDrop(row) {
       this.$modal.confirm('是否确认退课？退课后将回补课程容量。').then(() => dropCourse(row.enrollId)).then(() => { this.$modal.msgSuccess("退课成功"); this.getList() }).catch(() => {})
@@ -329,8 +310,7 @@ export default {
           this.$alert(d.message || '递补完成', '候补递补结果', { confirmButtonText: '确定' })
           this.getList()
         }).catch(() => {})
-    },
-    handleExport() { this.download('tpm/enroll/export', { ...this.queryParams }, `enroll_${new Date().getTime()}.xlsx`) }
+    }
   }
 }
 </script>

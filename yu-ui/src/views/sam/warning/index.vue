@@ -60,7 +60,9 @@
       <el-col :span="1.5"><el-button type="success" plain icon="el-icon-s-custom" size="mini" @click="goToAssist" v-hasPermi="['sam:warningAssist:list']">帮扶管理</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !list.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !list.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !list.length" :rows="6">
     <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="学生ID" align="center" prop="studentId" />
@@ -131,22 +133,37 @@ import { listWarning, getWarning, delWarning, addWarning, updateWarning, getWarn
 import { listYear } from "@/api/brm/year"
 import { listSemester, getSemester } from "@/api/brm/semester"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
   name: "Warning",
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   // 学年下拉直接绑在 formYearId 上（不在 form 内），必须显式纳入主框比对；
   // formSemesterList 是学年派生出来的候选项，不纳入：它只随 formYearId 变化，
   // 把它算进去只会在"切学年后列表晚到"时制造一条无意义的未保存提示
   guardWatch: ['formYearId'],
   // 手动生成框绑 generateForm + generateYearId，与主框无关：单独一个命名槽位
   guardSlots: { generate: ['generateForm', 'generateYearId'] },
+  crud: {
+    api: { list: listWarning, get: getWarning, add: addWarning, update: updateWarning, del: delWarning },
+    idKey: 'warningId',
+    listKey: 'list',
+    entity: '学籍预警',
+    query: { studentId: null, semesterId: null, warningType: null, warningLevel: null },
+    form: () => ({ warningId: null, studentId: null, semesterId: null, warningType: null, warningLevel: null, warningReason: null, warningDate: null, isResolved: "0", resolveDate: null, resolveRemark: null, status: "0" }),
+    titles: { add: "添加学籍预警" },
+    deleteConfirm: () => '是否确认删除？',
+    afterReset() { this.formYearId = null; this.formSemesterList = [] },
+    afterResetQuery() { this.selectedYearId = null; this.semesterList = [] },
+    afterSubmit() { this.loadStats() },
+    afterDelete() { this.loadStats() },
+    exportUrl: 'sam/warning/export'
+  },
   data() { return {
-    loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, list: [], title: "", open: false, semesterNameMap: {},
+    semesterNameMap: {},
     stats: null, generateOpen: false, generateLoading: false,
     generateForm: { semesterId: null },
-    queryParams: { pageNum: 1, pageSize: 10, studentId: null, semesterId: null, warningType: null, warningLevel: null },
-    form: {}, rules: { studentId: [req("学生ID")] },
+    rules: { studentId: [req("学生ID")] },
     yearList: [],
     selectedYearId: null, semesterList: [],
     formYearId: null, formSemesterList: [],
@@ -178,21 +195,11 @@ export default {
         listSemester({ academicYearId: yearId, pageNum: 1, pageSize: 50 }).then(r => { this.generateSemesterList = r.rows })
       }
     },
-    getList() { this.loading = true; listWarning(this.queryParams).then(response => { this.list = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
     loadStats() {
       const sid = this.queryParams.semesterId || 1
       getWarningStatistics(sid).then(response => { this.stats = response.data })
     },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { warningId: null, studentId: null, semesterId: null, warningType: null, warningLevel: null, warningReason: null, warningDate: null, isResolved: "0", resolveDate: null, resolveRemark: null, status: "0" }
-      this.formYearId = null; this.formSemesterList = []
-      this.resetForm("form")
-    },
     handleQuery() { this.queryParams.pageNum = 1; this.getList(); this.loadStats() },
-    resetQuery() { this.selectedYearId = null; this.semesterList = []; this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.warningId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加学籍预警"; this.captureDialogSnapshot() },
     handleUpdate(row) {
       this.reset()
       const id = row.warningId || this.ids
@@ -217,9 +224,6 @@ export default {
         }
       })
     },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.warningId != null) { updateWarning(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList(); this.loadStats() }) } else { addWarning(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList(); this.loadStats() }) } } }) },
-    handleDelete(row) { const ids = row.warningId || this.ids; this.$modal.confirm('是否确认删除？').then(function() { return delWarning(ids) }).then(() => { this.getList(); this.loadStats(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('sam/warning/export', { ...this.queryParams }, `warning_${new Date().getTime()}.xlsx`) },
     handleGenerate() {
       this.generateYearId = this.selectedYearId || null
       this.generateSemesterList = this.selectedYearId ? [...this.semesterList] : []

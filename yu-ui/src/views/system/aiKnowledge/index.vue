@@ -56,7 +56,9 @@
           <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
 
-        <app-skeleton :loading="loading && !knowledgeList.length" :rows="6">
+        <!-- U3 加载失败态：接口异常时提供重试入口 -->
+        <app-error-state v-if="loadError && !knowledgeList.length" @retry="getList" />
+        <app-skeleton v-else :loading="loading && !knowledgeList.length" :rows="6">
         <el-table v-loading="loading" :data="knowledgeList" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="ID" align="center" prop="knowledgeId" width="60" />
@@ -258,25 +260,31 @@ import { listAiKnowledge, getAiKnowledge, addAiKnowledge, updateAiKnowledge, del
 
 import dialogGuard from "@/utils/dialogGuard"
 import { getOfficeTask } from "@/api/common/officeTask"
+import crudPage from "@/mixins/crudPage"
 import { reqChange, req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "AiKnowledge",
   dicts: ['sys_ai_category', 'sys_ai_answer_source'],
   // 问答自测框的输入是裸标量 askQuestion，与主框的 form 无关：命名槽位单独采集
   guardSlots: { ask: ['askQuestion'] },
+  crud: {
+    api: { list: listAiKnowledge, get: getAiKnowledge, add: addAiKnowledge, update: updateAiKnowledge, del: delAiKnowledge },
+    idKey: 'knowledgeId',
+    listKey: 'knowledgeList',
+    entity: '知识条目',
+    query: { title: null, category: null, status: null },
+    form: () => ({ knowledgeId: null, category: null, title: null, keywords: null, content: null, source: null, refUrl: null, orderNum: 0, status: "0", remark: null }),
+    titles: { add: "新增知识条目" },
+    deleteConfirm: (ids) => '是否确认删除知识条目编号为"' + ids + '"的数据项？删除后历史问答留痕仍会保留其引用记录。',
+    afterSubmit() { this.loadEngine(); this.statLoaded = false },
+    afterDelete() { this.loadEngine(); this.statLoaded = false },
+    exportName: 'ai_knowledge',
+    exportUrl: 'system/aiKnowledge/export'
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
       activeTab: "list",
-      knowledgeList: [],
-      title: "",
-      open: false,
       detailOpen: false,
       detail: {},
       askOpen: false,
@@ -290,14 +298,6 @@ export default {
       stat: { categoryStat: [], hotKnowledge: [] },
       statLoading: false,
       statLoaded: false,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        title: null,
-        category: null,
-        status: null
-      },
-      form: {},
       rules: {
         category: [reqChange("知识分类")],
         title: [
@@ -324,14 +324,6 @@ export default {
     this.stopAskPolling()
   },
   methods: {
-    getList() {
-      this.loading = true
-      listAiKnowledge(this.queryParams).then(response => {
-        this.knowledgeList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => { this.loading = false })
-    },
     loadEngine() {
       getAiEngine().then(response => {
         this.engine = response.data || {}
@@ -366,43 +358,6 @@ export default {
       if (hits === 0) return "暂无提问"
       return "覆盖良好"
     },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        knowledgeId: null,
-        category: null,
-        title: null,
-        keywords: null,
-        content: null,
-        source: null,
-        refUrl: null,
-        orderNum: 0,
-        status: "0",
-        remark: null
-      }
-      this.resetForm("form")
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.knowledgeId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true; this.captureDialogSnapshot()
-      this.title = "新增知识条目"
-    },
     handleUpdate(row) {
       this.reset()
       const knowledgeId = row.knowledgeId || this.ids[0]
@@ -433,45 +388,6 @@ export default {
       }).catch(() => {
         row.status = row.status === "0" ? "1" : "0"
       })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.knowledgeId != null) {
-            updateAiKnowledge(this.form).then(() => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-              this.loadEngine()
-              this.statLoaded = false
-            })
-          } else {
-            addAiKnowledge(this.form).then(() => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-              this.loadEngine()
-              this.statLoaded = false
-            })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const knowledgeIds = row.knowledgeId || this.ids
-      this.$modal.confirm('是否确认删除知识条目编号为"' + knowledgeIds + '"的数据项？删除后历史问答留痕仍会保留其引用记录。').then(() => {
-        return delAiKnowledge(knowledgeIds)
-      }).then(() => {
-        this.getList()
-        this.loadEngine()
-        this.statLoaded = false
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
-    },
-    handleExport() {
-      this.download('system/aiKnowledge/export', {
-        ...this.queryParams
-      }, `ai_knowledge_${new Date().getTime()}.xlsx`)
     },
     handleAskOpen() {
       this.stopAskPolling()

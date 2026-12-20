@@ -12,7 +12,9 @@
       <el-col :span="1.5"><el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" v-hasPermi="['aem:questionnaire:export']">导出</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !questionnaireList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !questionnaireList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !questionnaireList.length" :rows="6">
     <el-table ref="questionnaireTable" v-loading="loading" :data="questionnaireList" @selection-change="handleSelectionChange" :row-key="getRowKey" @expand-change="handleExpandChange">
       <el-table-column type="expand">
         <template slot-scope="props">
@@ -87,15 +89,34 @@ import { listYear } from "@/api/brm/year"
 import { listSemester, getSemester } from "@/api/brm/semester"
 import MasterDetailPanel from "../components/MasterDetailPanel"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "Questionnaire",
   components: { MasterDetailPanel },
   dicts: ['aem_eval_status', 'aem_is_anonymous', 'aem_question_type'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, questionnaireList: [], title: "", open: false, semesterNameMap: {},
-    queryParams: { pageNum: 1, pageSize: 10, title: null, evalStatus: null },
-    form: {}, rules: { title: [req("问卷标题")] },
+  crud: {
+    api: { list: listQuestionnaire, get: getQuestionnaire, add: addQuestionnaire, update: updateQuestionnaire, del: delQuestionnaire },
+    idKey: 'questionnaireId',
+    listKey: 'questionnaireList',
+    entity: '评教问卷',
+    query: { title: null, evalStatus: null },
+    form: () => ({ questionnaireId: null, semesterId: null, title: null, description: null, questionCount: null, fullScore: null, startTime: null, endTime: null, evalStatus: "0", isAnonymous: "0" }),
+    exportUrl: 'aem/questionnaire/export',
+    afterReset() { this.formYearId = null; this.formSemesterList = [] },
+    onOpen(action) {
+      if (action !== 'edit' || !this.form.semesterId) return
+      getSemester(this.form.semesterId).then(res => {
+        if (res.data && res.data.academicYearId) {
+          this.formYearId = res.data.academicYearId
+          listSemester({ academicYearId: this.formYearId, pageNum: 1, pageSize: 50 }).then(r => { this.formSemesterList = r.rows })
+        }
+      })
+    }
+  },
+  data() { return { semesterNameMap: {},
+    rules: { title: [req("问卷标题")] },
     yearList: [], formYearId: null, formSemesterList: [],
     questionColumns: [
       { prop: 'questionType', label: '题目类型', width: 110, type: 'dict', dict: 'aem_question_type', required: true },
@@ -127,7 +148,6 @@ export default {
     getSemesterName(semesterId) {
       return this.semesterNameMap[semesterId] || semesterId
     },
-    getList() { this.loading = true; listQuestionnaire(this.queryParams).then(response => { this.questionnaireList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
     getRowKey(row) { return row.questionnaireId },
     handleExpandChange() { /* 由 MasterDetailPanel 内部 watch masterId 自动加载 */ },
     toggleExpand(row) { this.$refs.questionnaireTable && this.$refs.questionnaireTable.toggleRowExpansion(row) },
@@ -135,33 +155,7 @@ export default {
       return listQuestion({ questionnaireId, pageNum: 1, pageSize: 1000 }).then(res => res.rows)
     },
     // 子表变更后刷新主表列表（题目数量回写）
-    handleDetailChange() { this.getList() },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { questionnaireId: null, semesterId: null, title: null, description: null, questionCount: null, fullScore: null, startTime: null, endTime: null, evalStatus: "0", isAnonymous: "0" }; this.formYearId = null; this.formSemesterList = []; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.questionnaireId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "添加评教问卷" },
-    handleUpdate(row) {
-      this.reset()
-      const questionnaireId = row.questionnaireId || this.ids
-      getQuestionnaire(questionnaireId).then(response => {
-        this.form = response.data
-        this.open = true; this.captureDialogSnapshot()
-        this.title = "修改评教问卷"
-        if (this.form.semesterId) {
-          getSemester(this.form.semesterId).then(res => {
-            if (res.data && res.data.academicYearId) {
-              this.formYearId = res.data.academicYearId
-              listSemester({ academicYearId: this.formYearId, pageNum: 1, pageSize: 50 }).then(r => { this.formSemesterList = r.rows })
-            }
-          })
-        }
-      })
-    },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.questionnaireId != null) { updateQuestionnaire(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addQuestionnaire(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const questionnaireIds = row.questionnaireId || this.ids; this.$modal.confirm('是否确认删除评教问卷编号为"' + questionnaireIds + '"的数据项？').then(function() { return delQuestionnaire(questionnaireIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('aem/questionnaire/export', { ...this.queryParams }, `questionnaire_${new Date().getTime()}.xlsx`) }
+    handleDetailChange() { this.getList() }
   }
 }
 </script>

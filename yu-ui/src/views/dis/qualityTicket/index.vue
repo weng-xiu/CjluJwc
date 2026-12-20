@@ -15,7 +15,9 @@
       <el-col :span="1.5"><el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" v-hasPermi="['dis:qualityTicket:export']">导出</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !ticketList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !ticketList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !ticketList.length" :rows="6">
     <el-table v-loading="loading" :data="ticketList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="工单ID" align="center" prop="ticketId" width="70" />
@@ -80,15 +82,27 @@
 <script>
 import { listQualityTicket, getQualityTicket, addQualityTicket, updateQualityTicket, delQualityTicket, detectAnomaly } from "@/api/dis/qualityTicket"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { reqChange } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "DisQualityTicket",
+  crud: {
+    api: { list: listQualityTicket, get: getQualityTicket, add: addQualityTicket, update: updateQualityTicket, del: delQualityTicket },
+    idKey: 'ticketId',
+    listKey: 'ticketList',
+    entity: '质量工单',
+    query: { taskName: null, anomalyType: null, severity: null, status: null, assignee: null },
+    form: () => ({ ticketId: null, taskId: null, taskName: null, anomalyType: null, severity: null, anomalyDetail: null, status: "0", assignee: null, resolution: null, remark: null }),
+    exportUrl: 'dis/qualityTicket/export',
+    titles: { add: '登记质量异常工单' },
+    afterSelectionChange(selection) { this.selectedIds = selection.map(item => item.ticketId) },
+    deleteConfirm(ids) { return '是否确认删除选中的 ' + (Array.isArray(ids) ? ids.length : 1) + ' 条工单？' }
+  },
   data() {
     return {
-      loading: true, total: 0, ticketList: [],
-      showSearch: true, multiple: true, selectedIds: [],
-      title: "", open: false, viewOpen: false, viewForm: null, detectLoading: false,
+      selectedIds: [],
+      viewOpen: false, viewForm: null, detectLoading: false,
       anomalyTypeOptions: [
         { value: "0", label: "失败率超标" },
         { value: "1", label: "连续失败" },
@@ -106,8 +120,6 @@ export default {
         { value: "2", label: "已解决" },
         { value: "3", label: "已关闭" }
       ],
-      queryParams: { pageNum: 1, pageSize: 10, taskName: null, anomalyType: null, severity: null, status: null, assignee: null },
-      form: {},
       rules: {
         anomalyType: [reqChange("异常类型")],
         severity: [reqChange("严重程度")],
@@ -117,18 +129,11 @@ export default {
   },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listQualityTicket(this.queryParams).then(res => { this.ticketList = res.rows; this.total = res.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { ticketId: null, taskId: null, taskName: null, anomalyType: null, severity: null, anomalyDetail: null, status: "0", assignee: null, resolution: null, remark: null }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.selectedIds = selection.map(item => item.ticketId); this.multiple = !selection.length },
     anomalyTypeLabel(v) { const o = this.anomalyTypeOptions.find(i => i.value === v); return o ? o.label : (v || '—') },
     severityLabel(v) { const o = this.severityOptions.find(i => i.value === v); return o ? o.label : '—' },
     statusLabel(v) { const o = this.statusOptions.find(i => i.value === v); return o ? o.label : '—' },
     severityTag(v) { return v === '2' ? 'danger' : v === '1' ? 'warning' : 'info' },
     statusTag(v) { return v === '2' ? 'success' : v === '3' ? 'info' : v === '1' ? 'warning' : 'danger' },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "登记质量异常工单" },
     handleUpdate(row) {
       this.reset()
       getQualityTicket(row.ticketId).then(res => {
@@ -159,12 +164,7 @@ export default {
         this.$modal.msgSuccess(res.msg || "异常检测完成")
         this.getList()
       }).catch(() => { this.detectLoading = false })
-    },
-    handleDelete(row) {
-      const ticketIds = row.ticketId ? [row.ticketId] : this.selectedIds
-      this.$modal.confirm('是否确认删除选中的 ' + ticketIds.length + ' 条工单？').then(() => delQualityTicket(ticketIds)).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    },
-    handleExport() { this.download('dis/qualityTicket/export', { ...this.queryParams }, `qualityTicket_${new Date().getTime()}.xlsx`) }
+    }
   }
 }
 </script>

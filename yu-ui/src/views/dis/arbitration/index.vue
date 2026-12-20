@@ -15,7 +15,9 @@
         <el-col :span="1.5"><el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd" v-hasPermi="['dis:priority:add']">新增</el-button></el-col>
         <el-col :span="1.5"><el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" v-hasPermi="['dis:priority:export']">导出</el-button></el-col>
       </el-row>
-      <app-skeleton :loading="loading && !priorityList.length" :rows="6">
+      <!-- U3 加载失败态：接口异常时提供重试入口 -->
+      <app-error-state v-if="loadError && !priorityList.length" @retry="getList" />
+      <app-skeleton v-else :loading="loading && !priorityList.length" :rows="6">
       <el-table v-loading="loading" :data="priorityList">
         <el-table-column label="源编码" align="center" prop="sourceCode" />
         <el-table-column label="源名称" align="center" prop="sourceName" />
@@ -77,16 +79,24 @@
 <script>
 import { listPriority, getPriority, delPriority, addPriority, updatePriority, previewArbitration } from "@/api/dis/priority"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "DisArbitration",
   dicts: ['sys_normal_disable'],
+  crud: {
+    api: { list: listPriority, get: getPriority, add: addPriority, update: updatePriority, del: delPriority },
+    idKey: 'priorityId',
+    listKey: 'priorityList',
+    entity: '数据源优先级',
+    query: { sourceCode: null, status: null },
+    form: () => ({ priorityId: null, sourceCode: null, sourceName: null, priority: 0, status: "0", remark: null }),
+    exportUrl: 'dis/priority/export',
+    titles: { add: '新增数据源优先级', edit: '修改数据源优先级' }
+  },
   data() {
     return {
-      loading: true, total: 0, priorityList: [], title: "", open: false,
-      queryParams: { pageNum: 1, pageSize: 10, sourceCode: null, status: null },
-      form: {},
       rules: {
         sourceCode: [req("来源系统编码")],
         priority: [req("优先级")]
@@ -98,13 +108,6 @@ export default {
   },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listPriority(this.queryParams).then(res => { this.priorityList = res.rows; this.total = res.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { priorityId: null, sourceCode: null, sourceName: null, priority: 0, status: "0", remark: null }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "新增数据源优先级" },
-    handleUpdate(row) { this.reset(); getPriority(row.priorityId).then(res => { this.form = res.data; this.open = true; this.captureDialogSnapshot(); this.title = "修改数据源优先级" }) },
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (!valid) return
@@ -115,7 +118,6 @@ export default {
     handleDelete(row) {
       this.$modal.confirm('是否确认删除源"' + row.sourceCode + '"的优先级配置？').then(() => delPriority(row.priorityId)).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
     },
-    handleExport() { this.download('dis/priority/export', { ...this.queryParams }, `priority_${new Date().getTime()}.xlsx`) },
     addCandidate() { this.pv.candidates.push({ sourceCode: "", updateTime: "" }) },
     removeCandidate(i) { if (this.pv.candidates.length > 1) this.pv.candidates.splice(i, 1) },
     handlePreview() {

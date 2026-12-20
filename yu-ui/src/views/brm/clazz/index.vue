@@ -15,7 +15,9 @@
       <el-col :span="1.5"><el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" v-hasPermi="['brm:class:export']">导出</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !clazzList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !clazzList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !clazzList.length" :rows="6">
     <el-table v-loading="loading" :data="clazzList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="班级编码" align="center" prop="classCode" />
@@ -63,16 +65,26 @@ import { listDept } from "@/api/brm/dept"
 import { listMajor, getMajor } from "@/api/brm/major"
 import { required, requiredSelect } from "@/utils/validateRules"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "Clazz", dicts: ['sys_normal_disable', 'brm_grade'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, clazzList: [], deptList: [], majorList: [], queryMajorList: [], selectedDeptId: null, queryDeptId: null, title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, className: null, majorId: null, grade: null, status: null },
-    form: {}, rules: { classCode: [required("班级编码")], className: [required("班级名称")], majorId: [requiredSelect("专业")] } }
+  crud: {
+    api: { list: listClazz, get: getClazz, add: addClazz, update: updateClazz, del: delClazz },
+    idKey: 'classId',
+    listKey: 'clazzList',
+    entity: '班级',
+    query: { className: null, majorId: null, grade: null, status: null },
+    form: () => ({ classId: null, classCode: null, className: null, majorId: null, grade: null, studentCount: 0, status: "0" }),
+    exportUrl: 'brm/clazz/export',
+    afterResetQuery() { this.queryDeptId = null; this.queryMajorList = [] },
+    onOpen() { this.selectedDeptId = null; this.majorList = [] }
+  },
+  data() { return { deptList: [], majorList: [], queryMajorList: [], selectedDeptId: null, queryDeptId: null,
+    rules: { classCode: [required("班级编码")], className: [required("班级名称")], majorId: [requiredSelect("专业")] } }
   },
   created() { this.loadDepts(); this.getList() },
   methods: {
-    getList() { this.loading = true; listClazz(this.queryParams).then(response => { this.clazzList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
     loadDepts() { listDept({ pageNum: 1, pageSize: 200 }).then(response => { this.deptList = response.data }) },
     handleQueryDeptChange(deptId) {
       this.queryParams.majorId = null
@@ -88,12 +100,6 @@ export default {
         listMajor({ deptId: deptId, pageNum: 1, pageSize: 200 }).then(response => { this.majorList = response.rows })
       }
     },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { classId: null, classCode: null, className: null, majorId: null, grade: null, studentCount: 0, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.queryDeptId = null; this.queryMajorList = []; this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.classId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.selectedDeptId = null; this.majorList = []; this.open = true; this.captureDialogSnapshot(); this.title = "添加班级" },
     handleUpdate(row) {
       this.reset(); this.selectedDeptId = null; this.majorList = [];
       const classId = row.classId || this.ids;
@@ -111,10 +117,7 @@ export default {
           this.open = true; this.captureDialogSnapshot(); this.title = "修改班级";
         }
       });
-    },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.classId != null) { updateClazz(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addClazz(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const classIds = row.classId || this.ids; this.$modal.confirm('是否确认删除班级编号为"' + classIds + '"的数据项？').then(function() { return delClazz(classIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('brm/clazz/export', { ...this.queryParams }, `clazz_${new Date().getTime()}.xlsx`) }
+    }
   }
 }
 </script>

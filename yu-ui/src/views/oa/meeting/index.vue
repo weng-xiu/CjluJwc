@@ -41,7 +41,9 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !meetingList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !meetingList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !meetingList.length" :rows="6">
     <el-table v-loading="loading" :data="meetingList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="会议ID" align="center" prop="meetingId" width="80" />
@@ -194,40 +196,37 @@ import { listMeeting, getMeeting, delMeeting, addMeeting, updateMeeting, checkMe
 import { listMeetingRoom } from "@/api/oa/meetingRoom"
 import { listUser } from "@/api/system/user"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 
 export default {
   name: "OaMeeting",
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   // 会议纪要框绑 minutesForm（富文本），与主框 form 无关：命名槽位单独采集
   guardSlots: { minutes: ['minutesForm'] },
   dicts: ['oa_meeting_type', 'oa_meeting_status', 'oa_attend_status'],
+  crud: {
+    api: { list: listMeeting, get: getMeeting, add: addMeeting, update: updateMeeting, del: delMeeting },
+    idKey: 'meetingId',
+    listKey: 'meetingList',
+    entity: '会议',
+    query: { meetingTheme: undefined, roomId: undefined, meetingType: undefined, meetingStatus: undefined },
+    form: () => ({ meetingId: undefined, meetingTheme: undefined, roomId: undefined, roomName: undefined, startTime: undefined, endTime: undefined, meetingType: "0", meetingStatus: "0", content: undefined, participantList: [] }),
+    exportUrl: 'oa/meeting/export',
+    afterReset() { this.selectedParticipantIds = [] },
+    onOpen(action) {
+      if (action !== 'edit' || !this.form.participantList) return
+      this.selectedParticipantIds = this.form.participantList.map(p => p.userId)
+    }
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      meetingList: [],
       roomOptions: [],
       userOptions: [],
-      title: "",
-      open: false,
       minutesOpen: false,
       viewOpen: false,
       viewForm: {},
       selectedParticipantIds: [],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        meetingTheme: undefined,
-        roomId: undefined,
-        meetingType: undefined,
-        meetingStatus: undefined
-      },
-      form: {},
       minutesForm: {},
       rules: {
         meetingTheme: [req("会议主题")],
@@ -244,14 +243,6 @@ export default {
     this.getUserOptions()
   },
   methods: {
-    getList() {
-      this.loading = true
-      listMeeting(this.queryParams).then(response => {
-        this.meetingList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => { this.loading = false })
-    },
     getRoomOptions() {
       listMeetingRoom({ pageSize: 1000 }).then(response => {
         this.roomOptions = response.rows || []
@@ -272,63 +263,11 @@ export default {
         return { userId: id, userName: user ? (user.nickName || user.userName) : undefined, attendStatus: '0' }
       })
     },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        meetingId: undefined,
-        meetingTheme: undefined,
-        roomId: undefined,
-        roomName: undefined,
-        startTime: undefined,
-        endTime: undefined,
-        meetingType: "0",
-        meetingStatus: "0",
-        content: undefined,
-        participantList: []
-      }
-      this.selectedParticipantIds = []
-      this.resetForm("form")
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.meetingId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
     /** 查看会议详情（含参会人员与纪要） */
     handleView(row) {
       getMeeting(row.meetingId).then(response => {
         this.viewForm = response.data || {}
         this.viewOpen = true
-      })
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.captureDialogSnapshot()
-      this.title = "添加会议"
-    },
-    handleUpdate(row) {
-      this.reset()
-      const meetingId = row.meetingId || this.ids
-      getMeeting(meetingId).then(response => {
-        this.form = response.data
-        if (this.form.participantList) {
-          this.selectedParticipantIds = this.form.participantList.map(p => p.userId)
-        }
-        this.open = true
-        this.captureDialogSnapshot()
-        this.title = "修改会议"
       })
     },
     submitForm() {
@@ -365,18 +304,6 @@ export default {
           })
         }
       })
-    },
-    handleDelete(row) {
-      const meetingIds = row.meetingId || this.ids
-      this.$modal.confirm('是否确认删除会议编号为"' + meetingIds + '"的数据项？').then(function() {
-        return delMeeting(meetingIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
-    },
-    handleExport() {
-      this.download('oa/meeting/export', { ...this.queryParams }, `meeting_${new Date().getTime()}.xlsx`)
     },
     handleMinutes(row) {
       this.minutesForm = {

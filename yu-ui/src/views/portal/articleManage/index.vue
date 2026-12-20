@@ -24,7 +24,9 @@
       <el-col :span="1.5"><el-button type="danger" plain icon="el-icon-delete" size="mini" :disabled="multiple" @click="handleDelete" v-hasPermi="['portal:article:remove']">删除</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !articleList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !articleList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !articleList.length" :rows="6">
     <el-table v-loading="loading" :data="articleList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="文章标题" align="center" prop="title" show-overflow-tooltip />
@@ -155,36 +157,28 @@
 import { listArticle, getArticle, delArticle, addArticle, updateArticle, publishArticle, submitArticle, approveArticle, rejectArticle, withdrawArticle } from "@/api/portal/article"
 import { listColumn } from "@/api/portal/column"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 
 export default {
   name: "PortalArticleManage",
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   // 审核框绑 reviewForm，与主框 form 无关：命名槽位单独采集
   guardSlots: { review: ['reviewForm'] },
   dicts: ['portal_article_status', 'sys_yes_no'],
+  crud: {
+    api: { list: listArticle, get: getArticle, add: addArticle, update: updateArticle, del: delArticle },
+    idKey: 'articleId',
+    listKey: 'articleList',
+    entity: '文章',
+    query: { title: null, columnId: null, publishStatus: null },
+    form: () => ({ articleId: null, title: null, columnId: null, summary: null, coverUrl: null, content: null, source: null, author: null, isTop: "0", isFeatured: "0", publishStatus: "0", remark: null })
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      articleList: [],
       columnOptions: [],
-      title: "",
-      open: false,
       reviewOpen: false,
       reviewForm: {},
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        title: null,
-        columnId: null,
-        publishStatus: null
-      },
-      form: {},
       rules: {
         title: [req("文章标题")],
         columnId: [reqChange("所属栏目")],
@@ -197,15 +191,6 @@ export default {
     this.getColumnOptions()
   },
   methods: {
-    /** 查询文章列表 */
-    getList() {
-      this.loading = true
-      listArticle(this.queryParams).then(response => {
-        this.articleList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => { this.loading = false })
-    },
     /** 获取栏目下拉列表 */
     getColumnOptions() {
       listColumn({ pageNum: 1, pageSize: 1000 }).then(response => {
@@ -222,92 +207,6 @@ export default {
       const dict = this.dict.type.portal_article_status
       const item = dict.find(d => d.value === status)
       return item ? item.label : '未知'
-    },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    /** 表单重置 */
-    reset() {
-      this.form = {
-        articleId: null,
-        title: null,
-        columnId: null,
-        summary: null,
-        coverUrl: null,
-        content: null,
-        source: null,
-        author: null,
-        isTop: "0",
-        isFeatured: "0",
-        publishStatus: "0",
-        remark: null
-      }
-      this.resetForm("form")
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    /** 多选框选中数据 */
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.articleId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.captureDialogSnapshot()
-      this.title = "添加文章"
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset()
-      const articleId = row.articleId || this.ids
-      getArticle(articleId).then(response => {
-        this.form = response.data
-        this.open = true
-        this.captureDialogSnapshot()
-        this.title = "修改文章"
-      })
-    },
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.articleId != null) {
-            updateArticle(this.form).then(response => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addArticle(this.form).then(response => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const articleIds = row.articleId || this.ids
-      this.$modal.confirm('是否确认删除文章编号为"' + articleIds + '"的数据项？').then(function() {
-        return delArticle(articleIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
     },
     /** 提交审核 */
     handleSubmit(row) {
