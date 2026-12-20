@@ -6,7 +6,8 @@
       <el-form-item label="状态" prop="status"><el-select v-model="queryParams.status" placeholder="请选择" clearable><el-option label="待办" value="0"/><el-option label="已办" value="1"/></el-select></el-form-item>
       <el-form-item><el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button><el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button></el-form-item>
     </el-form>
-    <app-skeleton :loading="loading && !list.length" :rows="6">
+    <app-error-state v-if="loadError && !list.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !list.length" :rows="6">
     <el-table v-loading="loading" :data="list">
       <el-table-column label="待办标题" align="center" prop="title" :show-overflow-tooltip="true" />
       <el-table-column label="类型" align="center" prop="todoType" width="90"><template slot-scope="scope"><dict-tag :options="todoTypeOptions" :value="scope.row.todoType"/></template></el-table-column>
@@ -28,20 +29,26 @@
 </template>
 <script>
 import { listTodo, completeTodo } from "@/api/system/msgCenter"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "MyTodo",
+  mixins: [crudPage],
+  // 只读列表页：待办由各业务流转产生，前端只查询、办结与跳转处理
+  crud: {
+    readOnly: true,
+    api: { list: listTodo },
+    idKey: "todoId",
+    listKey: "list",
+    entity: "待办",
+    query: { title: null, todoType: null, status: null }
+  },
   data() { return {
-    loading: true, total: 0, list: [],
     todoTypeOptions: [{ value: "0", label: "预警" }, { value: "1", label: "审批" }, { value: "2", label: "变更" }, { value: "3", label: "通知" }],
     // 业务类型 → 前端路由映射（用于"去处理"跳转）
-    routeMap: { statusChange: "/sam/statusChange" },
-    queryParams: { pageNum: 1, pageSize: 10, title: null, todoType: null, status: null }
+    routeMap: { statusChange: "/sam/statusChange" }
   } },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listTodo(this.queryParams).then(res => { this.list = res.rows; this.total = res.total; this.loading = false }).catch(() => { this.loading = false }) },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
     businessLabel(bt) { const map = { statusChange: "学籍异动" }; return map[bt] || (bt || "—") },
     handleGo(row) {
       const path = this.routeMap[row.businessType];

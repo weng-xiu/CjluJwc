@@ -11,12 +11,15 @@
  *   M（半 CRUD）  ：有表格，但只具备部分增删改/查询能力（如只读列表、只有新增）；
  *   S（非 CRUD）  ：详情页、看板、静态页，不在这批治理范围内。
  * 同时统计已接入 @/mixins/crudPage 的页面数，用于"改造只减不增"的门禁口径。
+ * M 级再按"是否已接入"拆开：M=半 CRUD 未接入（待收敛），MAdopted=半 CRUD 已按
+ * 只读列表形态接入 crudPage（读取 readOnly: true）。M 只减不增、MAdopted 只增不减，
+ * 这样"接一个少一个"在基线里是可见的，而不是接完仍记在 M 里看不出进展。
  *
  * 用法：
  *   node bin/fe-crud-inventory.js            # 人读报告
  *   node bin/fe-crud-inventory.js --json     # 机器可读（stdout）
  *   node bin/fe-crud-inventory.js --write    # 刷新 db/fe-crud-baseline.json
- *   node bin/fe-crud-inventory.js --check    # 与基线比对，L 级页面只减不增
+ *   node bin/fe-crud-inventory.js --check    # 与基线比对，L / M 只减不增
  */
 'use strict';
 const fs = require('fs');
@@ -67,7 +70,8 @@ function detect(text) {
   const hasSelection = /@selection-change/.test(text);
   const hasRules = /:rules=/.test(text);
   const adoptsCrud = /from\s+['"]@\/mixins\/crudPage['"]/.test(text);
-  return { hasQuery, hasTable, hasDialog, hasAdd, hasUpdate, hasDelete, hasExport, hasSelection, hasRules, adoptsCrud };
+  const readOnlyCrud = adoptsCrud && /\breadOnly\s*:\s*true/.test(text);
+  return { hasQuery, hasTable, hasDialog, hasAdd, hasUpdate, hasDelete, hasExport, hasSelection, hasRules, adoptsCrud, readOnlyCrud };
 }
 
 function grade(f) {
@@ -83,7 +87,7 @@ STACKS.forEach((s) => {
     .filter((rel) => !/(^|\/)components\//.test(rel))
     .map((rel) => {
       const f = detect(fs.readFileSync(path.join(viewsRoot, rel), 'utf8'));
-      return { path: rel, grade: grade(f), adoptsCrud: f.adoptsCrud };
+      return { path: rel, grade: grade(f), adoptsCrud: f.adoptsCrud, readOnlyCrud: f.readOnlyCrud };
     })
     .sort((a, b) => a.path.localeCompare(b.path));
 
@@ -91,16 +95,19 @@ STACKS.forEach((s) => {
   stacks[s.key] = {
     total: pages.length,
     S: count('S'),
-    M: count('M'),
+    // M 只统计"还没接 crudPage"的半 CRUD 页，接入后转入 MAdopted，进展才可见
+    M: pages.filter((p) => p.grade === 'M' && !p.adoptsCrud).length,
+    MAdopted: pages.filter((p) => p.grade === 'M' && p.adoptsCrud).length,
     L: count('L'),
     adopted: pages.filter((p) => p.adoptsCrud).length,
-    fullCrudPages: pages.filter((p) => p.grade === 'L').map((p) => p.path)
+    fullCrudPages: pages.filter((p) => p.grade === 'L').map((p) => p.path),
+    readOnlyPages: pages.filter((p) => p.readOnlyCrud).map((p) => p.path)
   };
 });
 
 const snapshot = {
   updatedAt: new Date().toISOString().slice(0, 10),
-  note: 'D13 CRUD 页面盘面基线：L=完整 CRUD（查询+表格+弹窗+增删改），M=半 CRUD，S=非 CRUD。fullCrudPages 只减不增，接入 @/mixins/crudPage 的页面数只增不减。',
+  note: 'D13 CRUD 页面盘面基线：L=完整 CRUD（查询+表格+弹窗+增删改），M=半 CRUD 未接入，MAdopted=半 CRUD 已按只读列表形态接入 crudPage，S=非 CRUD。fullCrudPages 与 M 只减不增，接入 crudPage 的页面数（adopted / MAdopted / readOnlyPages）只增不减。',
   stacks
 };
 
@@ -116,7 +123,9 @@ if (doCheck) {
     const was = base.stacks[key];
     if (!now) return;
     if (now.L > was.L) problems.push(`${key}：完整 CRUD 页面由 ${was.L} 增至 ${now.L}（新增页面未接入 crudPage）`);
+    if (now.M > (was.M == null ? 0 : was.M)) problems.push(`${key}：未接入的半 CRUD 页面由 ${was.M} 增至 ${now.M}（新增表格页应直接接 crudPage，只读列表声明 readOnly: true）`);
     if (now.adopted < was.adopted) problems.push(`${key}：crudPage 接入数由 ${was.adopted} 降至 ${now.adopted}`);
+    if (now.MAdopted < (was.MAdopted == null ? 0 : was.MAdopted)) problems.push(`${key}：已接入的半 CRUD 页面由 ${was.MAdopted} 降至 ${now.MAdopted}`);
     const wasSet = new Set(was.fullCrudPages || []);
     const added = now.fullCrudPages.filter((p) => !wasSet.has(p));
     if (added.length) problems.push(`${key}：新增完整 CRUD 页面 ${added.length} 个 —— ${added.slice(0, 5).join('、')}${added.length > 5 ? ' …' : ''}`);
@@ -138,11 +147,11 @@ if (asJson) {
   Object.keys(stacks).forEach((key) => {
     const s = stacks[key];
     console.log(`\n${key}`);
-    console.log(`  业务页面 ${s.total} 个 | L（完整 CRUD）${s.L} | M（半 CRUD）${s.M} | S（非 CRUD）${s.S}`);
-    console.log(`  已接入 crudPage ${s.adopted} 个`);
+    console.log(`  业务页面 ${s.total} 个 | L（完整 CRUD）${s.L} | M（半 CRUD 未接入）${s.M} | MAdopted（只读接入）${s.MAdopted} | S（非 CRUD）${s.S}`);
+    console.log(`  已接入 crudPage ${s.adopted} 个（其中只读列表 ${(s.readOnlyPages || []).length} 个）`);
   });
   const totalL = Object.keys(stacks).reduce((n, k) => n + stacks[k].L, 0);
   const totalAdopted = Object.keys(stacks).reduce((n, k) => n + stacks[k].adopted, 0);
   console.log(`\n合计：完整 CRUD 页面 ${totalL} 个，已接入 crudPage ${totalAdopted} 个`);
-  console.log('口径：L 级页面数量只减不增（新增页面必须直接接 crudPage 或说明理由），M 级后续按批收敛。');
+  console.log('口径：L 与 M（半 CRUD 未接入）只减不增（新增页面必须直接接 crudPage——只读列表声明 readOnly: true——或在台账说明理由）。');
 }

@@ -32,9 +32,20 @@
  *     created() { this.getList() }
  *   }
  *
+ * 只读列表页（D13 M 级第一批"半 CRUD"）：页面只有查询 + 表格 + 分页（+ 导出），
+ * 没有新增/修改对话框，写操作是行内的业务动作（标记已读、作废、去处理）。这类页面
+ * 声明 `readOnly: true` 后，crud.api 只需提供 list：
+ *
+ *   crud: { readOnly: true, api: { list: listMessage }, idKey: 'messageId',
+ *           listKey: 'list', entity: '消息', query: { title: null } }
+ *
+ * readOnly 页面若误调新增/修改/删除，会抛出显式错误而不是发一个 undefined 请求；
+ * 导出仍走 exportUrl 配置，和完整 CRUD 页面同一套命名推导。
+ *
  * 可覆盖钩子：
  *   - handleValidateFail()：校验不通过时的处理，默认联动 scrollToError mixin
  *     （未接入 scrollToError 的页面自动退化为无操作）；
+ *   - afterList()：列表加载成功后回调（如联动刷新未读角标），失败不触发；
  *   - reset()/cancel()/submitForm() 等仍可在页面 methods 中覆盖，mixin 方法会被组件
  *     自带的同名方法覆盖，符合 Vue 选项合并规则。
  *
@@ -71,10 +82,22 @@ function crudConfig(vm) {
   if (!cfg || !cfg.api || !cfg.listKey || !cfg.idKey) {
     throw new Error('crudPage：组件缺少 crud 配置（至少需要 api{list,get,add,update,del}、listKey、idKey）')
   }
-  if (!cfg.api.list || !cfg.api.get || !cfg.api.add || !cfg.api.update || !cfg.api.del) {
-    throw new Error('crudPage：crud.api 必须同时提供 list / get / add / update / del')
+  if (!cfg.api.list) {
+    throw new Error('crudPage：crud.api 必须提供 list')
+  }
+  // 只读列表页只有 list；完整 CRUD 页要求五件套齐全
+  if (!cfg.readOnly && (!cfg.api.get || !cfg.api.add || !cfg.api.update || !cfg.api.del)) {
+    throw new Error('crudPage：crud.api 必须同时提供 list / get / add / update / del（只读列表页请声明 readOnly: true）')
   }
   return cfg
+}
+
+/** 写操作入口的守卫：只读页面误调时给出可定位的错误，避免拼出 undefined 请求 */
+function writeApi(cfg) {
+  if (cfg.readOnly) {
+    throw new Error(`crudPage：${cfg.entity || '该页面'}是只读列表页（readOnly: true），不支持新增/修改/删除`)
+  }
+  return cfg.api
 }
 
 export default {
@@ -110,6 +133,7 @@ export default {
           this[cfg.listKey] = rows
           this.total = total
           this.loading = false
+          if (cfg.afterList) cfg.afterList.call(this)
         })
         .catch(() => { this.loading = false; this.loadError = true })
     },
@@ -143,6 +167,7 @@ export default {
     },
     handleAdd() {
       const cfg = crudConfig(this)
+      writeApi(cfg)
       this.reset()
       if (cfg.onOpen) cfg.onOpen.call(this, 'add')
       this.open = true
@@ -152,8 +177,9 @@ export default {
     },
     handleUpdate(row) {
       const cfg = crudConfig(this)
+      const api = writeApi(cfg)
       this.reset()
-      cfg.api.get(resolveId(row, this.ids, cfg.idKey)).then((response) => {
+      api.get(resolveId(row, this.ids, cfg.idKey)).then((response) => {
         this.form = response.data
         if (cfg.onOpen) cfg.onOpen.call(this, 'edit')
         this.open = true
@@ -163,6 +189,7 @@ export default {
     },
     submitForm() {
       const cfg = crudConfig(this)
+      const api = writeApi(cfg)
       const formRef = this.$refs[cfg.formRef || 'form']
       if (!formRef) return
       formRef.validate((valid) => {
@@ -173,7 +200,7 @@ export default {
         const edit = isEditForm(this.form, cfg.idKey)
         // 页面可选拦截：返回 false 终止提交（如业务字段联动校验）
         if (cfg.beforeSubmit && cfg.beforeSubmit.call(this, this.form) === false) return
-        const request = edit ? cfg.api.update(this.form) : cfg.api.add(this.form)
+        const request = edit ? api.update(this.form) : api.add(this.form)
         request.then(() => {
           this.$modal.msgSuccess(edit ? '修改成功' : '新增成功')
           this.open = false
@@ -188,12 +215,13 @@ export default {
     },
     handleDelete(row) {
       const cfg = crudConfig(this)
+      const api = writeApi(cfg)
       const ids = resolveId(row, this.ids, cfg.idKey)
       const message = cfg.deleteConfirm
         ? cfg.deleteConfirm.call(this, ids)
         : `是否确认删除${cfg.entity || ''}编号为"${ids}"的数据项？`
       this.$modal.confirm(message)
-        .then(() => cfg.api.del(ids))
+        .then(() => api.del(ids))
         .then(() => {
           this.getList()
           this.$modal.msgSuccess('删除成功')

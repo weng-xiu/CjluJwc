@@ -11,7 +11,8 @@
       <el-col :span="1.5"><span style="line-height:26px;color:var(--dt-text-secondary)">未读 {{ unread }} 条</span></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !list.length" :rows="6">
+    <app-error-state v-if="loadError && !list.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !list.length" :rows="6">
     <el-table v-loading="loading" :data="list">
       <el-table-column label="标题" align="center" prop="title" :show-overflow-tooltip="true">
         <template slot-scope="scope"><el-badge is-dot :hidden="scope.row.readStatus !== '0'" class="msg-badge">{{ scope.row.title }}</el-badge></template>
@@ -33,19 +34,27 @@
 </template>
 <script>
 import { listMessage, markMessageRead, markAllMessageRead, getUnreadCount } from "@/api/system/msgCenter"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "MyMessage",
+  mixins: [crudPage],
+  // 只读列表页：消息由后端产生，前端只做查询/标记已读，不提供新增改删
+  crud: {
+    readOnly: true,
+    api: { list: listMessage },
+    idKey: "messageId",
+    listKey: "list",
+    entity: "消息",
+    query: { title: null, msgType: null, readStatus: null },
+    afterList() { this.loadUnread() }
+  },
   data() { return {
-    loading: true, showSearch: true, total: 0, list: [], unread: 0,
-    msgTypeOptions: [{ value: "0", label: "预警" }, { value: "1", label: "审批" }, { value: "2", label: "变更" }, { value: "3", label: "通知" }],
-    queryParams: { pageNum: 1, pageSize: 10, title: null, msgType: null, readStatus: null }
+    unread: 0,
+    msgTypeOptions: [{ value: "0", label: "预警" }, { value: "1", label: "审批" }, { value: "2", label: "变更" }, { value: "3", label: "通知" }]
   } },
-  created() { this.getList(); this.loadUnread() },
+  created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listMessage(this.queryParams).then(res => { this.list = res.rows; this.total = res.total; this.loading = false }).catch(() => { this.loading = false }) },
-    loadUnread() { getUnreadCount().then(res => { this.unread = res.data || 0 }) },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
+    loadUnread() { getUnreadCount().then(res => { this.unread = res.data || 0 }).catch(() => {}) },
     handleRead(row) { markMessageRead(row.messageId).then(() => { this.$modal.msgSuccess("已标记为已读"); this.getList(); this.loadUnread() }) },
     handleReadAll() { this.$modal.confirm('是否将全部未读消息标记为已读？').then(() => markAllMessageRead()).then(() => { this.$modal.msgSuccess("操作成功"); this.getList(); this.loadUnread() }).catch(() => {}) }
   }

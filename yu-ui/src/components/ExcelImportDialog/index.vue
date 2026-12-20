@@ -1,6 +1,6 @@
 <template>
   <el-dialog :title="title" :visible.sync="visible" :width="width" append-to-body @close="handleClose">
-    <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="headers" :action="uploadUrl" :disabled="isUploading" :on-progress="handleProgress" :on-success="handleSuccess" :auto-upload="false" drag>
+    <el-upload ref="uploadRef" :limit="1" accept=".xlsx, .xls" :headers="headers" :action="uploadUrl" :disabled="isUploading" :on-progress="handleProgress" :on-success="handleSuccess" :on-error="handleError" :auto-upload="false" drag>
       <i class="el-icon-upload"></i>
       <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
       <div class="el-upload__tip text-center" slot="tip">
@@ -106,6 +106,21 @@ export default {
       }
       this.$alert("<div style='overflow:auto;overflow-x:hidden;max-height:70vh;padding:10px 20px 0;'>" + response.msg + '</div>', '导入结果', { dangerouslyUseHTMLString: true })
       this.$emit('success', response)
+    },
+    // 上传失败（接口 500 / 超时 / 网络断开）：必须给出可读反馈并复位，否则对话框会卡在"上传中"
+    handleError(err) {
+      this.isUploading = false
+      if (this.$refs.uploadRef) {
+        this.$refs.uploadRef.clearFiles()
+      }
+      let message = '导入失败，请稍后重试'
+      try {
+        const body = JSON.parse(err.message)
+        if (body && body.msg) message = body.msg
+      } catch (e) {
+        // 非 JSON 响应（网关/超时页）沿用默认文案
+      }
+      this.$modal.msgError(message)
     },
     // 提交上传
     handleSubmit() {

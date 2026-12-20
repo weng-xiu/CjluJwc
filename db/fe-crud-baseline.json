@@ -1,13 +1,14 @@
 {
   "updatedAt": "2026-12-20",
-  "note": "D13 CRUD 页面盘面基线：L=完整 CRUD（查询+表格+弹窗+增删改），M=半 CRUD，S=非 CRUD。fullCrudPages 只减不增，接入 @/mixins/crudPage 的页面数只增不减。2026-12-20：新增 system/aiEval、system/dataClass 两个 L 级页面，已接入 crudPage，L 基线 78 → 80。",
+  "note": "D13 CRUD 页面盘面基线：L=完整 CRUD（查询+表格+弹窗+增删改），M=半 CRUD 未接入，MAdopted=半 CRUD 已按只读列表形态接入 crudPage，S=非 CRUD。fullCrudPages 与 M 只减不增，接入 crudPage 的页面数（adopted / MAdopted / readOnlyPages）只增不减。2026-12-20（V8.7）：M 口径拆成 M/MAdopted，yu-ui 系统域 3 个只读列表页（system/msgcenter/message、system/msgcenter/todo、system/credential）以 readOnly: true 接入 crudPage，M 47→44、adopted 50→53。L 基线 80（含 system/aiEval、system/dataClass 两个已接入页面）。",
   "stacks": {
     "yu-ui": {
       "total": 181,
       "S": 54,
-      "M": 47,
+      "M": 44,
+      "MAdopted": 3,
       "L": 80,
-      "adopted": 50,
+      "adopted": 53,
       "fullCrudPages": [
         "aem/evaluationResult/index.vue",
         "aem/examPlan/index.vue",
@@ -89,12 +90,18 @@
         "tpm/rule/index.vue",
         "tpm/schedule/index.vue",
         "tpm/teacherForbidden/index.vue"
+      ],
+      "readOnlyPages": [
+        "system/credential/index.vue",
+        "system/msgcenter/message.vue",
+        "system/msgcenter/todo.vue"
       ]
     },
     "yu-ui-vue3": {
       "total": 160,
       "S": 34,
       "M": 47,
+      "MAdopted": 0,
       "L": 79,
       "adopted": 48,
       "fullCrudPages": [
@@ -177,23 +184,28 @@
         "tpm/rule/index.vue",
         "tpm/schedule/index.vue",
         "tpm/teacherForbidden/index.vue"
-      ]
+      ],
+      "readOnlyPages": []
     },
     "yu-portal-ui": {
       "total": 39,
       "S": 26,
       "M": 13,
+      "MAdopted": 0,
       "L": 0,
       "adopted": 0,
-      "fullCrudPages": []
+      "fullCrudPages": [],
+      "readOnlyPages": []
     },
     "yu-portal-ui-vue3": {
       "total": 39,
       "S": 26,
       "M": 13,
+      "MAdopted": 0,
       "L": 0,
       "adopted": 0,
-      "fullCrudPages": []
+      "fullCrudPages": [],
+      "readOnlyPages": []
     }
   }
 }

@@ -43,7 +43,8 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !recordList.length" :rows="6">
+    <app-error-state v-if="loadError && !recordList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !recordList.length" :rows="6">
     <el-table v-loading="loading" :data="recordList">
       <el-table-column label="凭证ID" align="center" prop="recordId" width="70" />
       <el-table-column label="类型" align="center" prop="bizType" width="100">
@@ -161,30 +162,29 @@ import { listCredential, renderCredential, issueCredential, batchIssueCredential
 import { listSemester } from "@/api/brm/semester"
 import { listExamPlan } from "@/api/aem/examPlan"
 import RemoteSelect from "@/components/RemoteSelect"
+import crudPage from "@/mixins/crudPage"
 import { reqChange, req } from "@/utils/validate"
 
 export default {
   name: "Credential",
+  mixins: [crudPage],
+  // 只读列表页：凭证由发放动作产生，列表只查询/导出；作废、打印、验真是独立业务动作
+  crud: {
+    readOnly: true,
+    api: { list: listCredential },
+    idKey: "recordId",
+    listKey: "recordList",
+    entity: "凭证",
+    query: { bizType: null, title: null, serialNo: null, receiveName: null, status: null },
+    exportUrl: "system/credential/export"
+  },
   components: { RemoteSelect },
   dicts: ['sys_print_biz_type'],
   data() {
     return {
-      loading: true,
-      showSearch: true,
-      total: 0,
-      recordList: [],
       semesterOptions: [],
       // A7/N7：考试计划随学期累积，改 RemoteSelect 远程搜索（原 pageSize:1000 全量拉取已移除）；学期为小体量字典保留全量
       apiExam: listExamPlan,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        bizType: null,
-        title: null,
-        serialNo: null,
-        receiveName: null,
-        status: null
-      },
       // 单张发放
       issueOpen: false,
       issueLoading: false,
@@ -235,22 +235,6 @@ export default {
     listSemester({ pageNum: 1, pageSize: 1000 }).then(res => { this.semesterOptions = res.rows || [] })
   },
   methods: {
-    getList() {
-      this.loading = true
-      listCredential(this.queryParams).then(response => {
-        this.recordList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => { this.loading = false })
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
     openIssue() {
       this.issueForm = { bizType: null, bizId: null, semesterId: null }
       this.issueOpen = true
@@ -335,11 +319,6 @@ export default {
       verifyCredential(this.verifyForm.serialNo, this.verifyForm.verifyCode).then(res => {
         this.verifyResult = res.data
       }).finally(() => { this.verifyLoading = false })
-    },
-    handleExport() {
-      this.download('system/credential/export', {
-        ...this.queryParams
-      }, `credential_${new Date().getTime()}.xlsx`)
     }
   }
 }
