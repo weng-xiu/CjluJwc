@@ -23,7 +23,8 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !instanceList.length" :rows="6">
+    <app-error-state v-if="loadError && !instanceList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !instanceList.length" :rows="6">
     <el-table v-loading="loading" :data="instanceList">
       <el-table-column label="流程实例ID" align="center" prop="processInstanceId" :show-overflow-tooltip="true" width="200" />
       <el-table-column label="流程名称" align="center" prop="processDefinitionName" />
@@ -134,50 +135,34 @@
 <script>
 import { listInstance, getInstanceDetail, cancelInstance, getProcessDiagram } from "@/api/oa/workflow"
 import ProcessDiagram from "@/components/ProcessDiagram"
+import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "OaInstance",
   components: { ProcessDiagram },
+  mixins: [crudPage],
   dicts: ["oa_cosign_mode", "oa_cosign_vote", "oa_cosign_status"],
+  // 只读列表页：流程实例由工作流引擎产生，本页只查询、查看详情与终止
+  crud: {
+    readOnly: true,
+    api: { list: listInstance },
+    idKey: "processInstanceId",
+    listKey: "instanceList",
+    entity: "流程实例",
+    query: { processDefinitionName: null, startUserId: null, status: null }
+  },
   data() {
     return {
-      loading: true,
-      showSearch: true,
-      total: 0,
-      instanceList: [],
       detailOpen: false,
       detail: {},
       diagram: {},
-      countersigns: [],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        processDefinitionName: undefined,
-        startUserId: undefined,
-        status: undefined
-      }
+      countersigns: []
     }
   },
   created() {
     this.getList()
   },
   methods: {
-    getList() {
-      this.loading = true
-      listInstance(this.queryParams).then(response => {
-        this.instanceList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => { this.loading = false })
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
     statusTag(row) {
       if (!row.endTime) return { text: "运行中", type: "primary" }
       if (row.deleteReason) return { text: "已终止", type: "danger" }

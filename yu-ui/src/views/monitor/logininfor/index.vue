@@ -98,7 +98,9 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !list.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !list.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !list.length" :rows="6">
     <el-table ref="tables" v-loading="loading" :data="list" @selection-change="handleSelectionChange" :default-sort="defaultSort" @sort-change="handleSortChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="访问编号" align="center" prop="infoId" />
@@ -133,76 +135,50 @@
 </template>
 
 <script>
-import { list, delLogininfor, cleanLogininfor, unlockLogininfor } from "@/api/monitor/logininfor"
+import { list as listLogininfor, delLogininfor, cleanLogininfor, unlockLogininfor } from "@/api/monitor/logininfor"
+import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "Logininfor",
   dicts: ['sys_common_status'],
+  mixins: [crudPage],
+  // 只读列表页：登录日志由登录流程写入，页面只查询/删除/清空/导出/解锁
+  crud: {
+    readOnly: true,
+    api: { list: listLogininfor },
+    idKey: "infoId",
+    listKey: "list",
+    entity: "登录日志",
+    query: { ipaddr: null, userName: null, status: null },
+    // 查询参数须叠加 dateRange（addDateRange 挂在 Vue.prototype 上）
+    buildParams() {
+      return this.addDateRange(this.queryParams, this.dateRange)
+    },
+    afterResetQuery() {
+      this.dateRange = []
+      this.queryParams.pageNum = 1
+      // 重置后回到默认排序（会触发 sort-change → getList）
+      this.$refs.tables.sort(this.defaultSort.prop, this.defaultSort.order)
+    },
+    // 解锁按钮需要用户名，随多选同步
+    afterSelectionChange(selection) {
+      this.selectName = selection.map(item => item.userName)
+    }
+  },
   data() {
     return {
-      // 遮罩层
-      loading: true,
-      // 选中数组
-      ids: [],
-      // 非单个禁用
-      single: true,
-      // 非多个禁用
-      multiple: true,
       // 选择用户名
       selectName: "",
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 表格数据
-      list: [],
       // 日期范围
       dateRange: [],
       // 默认排序
-      defaultSort: { prop: "loginTime", order: "descending" },
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        ipaddr: undefined,
-        userName: undefined,
-        status: undefined
-      }
+      defaultSort: { prop: "loginTime", order: "descending" }
     }
   },
   created() {
     this.getList()
   },
   methods: {
-    /** 查询登录日志列表 */
-    getList() {
-      this.loading = true
-      list(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
-          this.list = response.rows
-          this.total = response.total
-          this.loading = false
-        }
-      ).catch(() => { this.loading = false })
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.dateRange = []
-      this.resetForm("queryForm")
-      this.queryParams.pageNum = 1
-      this.$refs.tables.sort(this.defaultSort.prop, this.defaultSort.order)
-    },
-    /** 多选框选中数据 */
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.infoId)
-      this.single = selection.length!=1
-      this.multiple = !selection.length
-      this.selectName = selection.map(item => item.userName)
-    },
     /** 排序触发事件 */
     handleSortChange(column, prop, order) {
       this.queryParams.orderByColumn = column.prop

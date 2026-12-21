@@ -93,21 +93,29 @@
 // value-format 用 yyyy-MM-dd HH:mm:ss（element-ui 2.x 基于 fecha 解析，不认大写 YYYY）、:default-time 用 ['00:00:00','23:59:59']、
 // right-toolbar/pagination 用 :showSearch.sync / :page.sync / :limit.sync。
 import { listDataAudit } from "@/api/monitor/dataAudit"
+import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "DataAudit",
+  mixins: [crudPage],
+  // 只读列表页：流水由后端业务事务自动写入，本页只查询、不提供增删改
+  crud: {
+    readOnly: true,
+    api: { list: listDataAudit },
+    idKey: "auditId",
+    listKey: "list",
+    entity: "数据变更流水",
+    query: { entityType: null, bizId: null, operName: null },
+    // 查询参数须叠加 dateRange（addDateRange 挂在 Vue.prototype 上）
+    buildParams() {
+      return this.addDateRange(this.queryParams, this.dateRange)
+    },
+    afterResetQuery() {
+      this.dateRange = []
+    }
+  },
   data() {
     return {
-      // 遮罩层
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 变更流水表格数据
-      list: [],
       // 日期范围
       dateRange: [],
       // 已接入留痕的实体类型（与后端接线保持一致）
@@ -115,42 +123,11 @@ export default {
         { value: "aem_grade_record", label: "成绩记录" },
         { value: "sam_student", label: "学生学籍" },
         { value: "sys_user", label: "系统用户" }
-      ],
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        entityType: undefined,
-        bizId: undefined,
-        operName: undefined
-      }
+      ]
     }
   },
   created() {
     this.getList()
-  },
-  methods: {
-    /** 查询变更流水列表 */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listDataAudit(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
-        this.list = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => { this.loadError = true; this.loading = false })
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.dateRange = []
-      this.resetForm("queryForm")
-      this.handleQuery()
-    }
   }
 }
 </script>

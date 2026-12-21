@@ -19,7 +19,8 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !todoList.length" :rows="6">
+    <app-error-state v-if="loadError && !todoList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !todoList.length" :rows="6">
     <el-table v-loading="loading" :data="todoList">
       <el-table-column label="公文ID" align="center" prop="documentId" width="80" />
       <el-table-column label="标题" align="center" prop="title" :show-overflow-tooltip="true" />
@@ -108,51 +109,36 @@
 
 <script>
 import { listTodoDocument, getDocument, approveDocument, rejectDocument } from "@/api/oa/document"
+import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "OaDocumentTodo",
+  mixins: [crudPage],
   dicts: ['oa_document_type', 'oa_secret_level', 'oa_urgent_level', 'oa_document_status'],
+  // 只读列表页：待办公文由流程引擎产生，本页只查询、查看与审批，不提供新增改删
+  crud: {
+    readOnly: true,
+    api: { list: listTodoDocument },
+    idKey: "documentId",
+    listKey: "todoList",
+    entity: "待办公文",
+    query: { title: null, documentType: null }
+  },
   data() {
     return {
-      loading: true,
-      showSearch: true,
-      total: 0,
-      todoList: [],
       approveOpen: false,
       approveTitle: "",
       approveAction: "approve",
       approveForm: {},
       viewOpen: false,
       viewForm: {},
-      viewRow: {},
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        title: undefined,
-        documentType: undefined
-      }
+      viewRow: {}
     }
   },
   created() {
     this.getList()
   },
   methods: {
-    getList() {
-      this.loading = true
-      listTodoDocument(this.queryParams).then(response => {
-        this.todoList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => { this.loading = false })
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
     /** 审批前查看公文详情 */
     handleView(row) {
       this.viewRow = row

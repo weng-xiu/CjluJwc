@@ -12,7 +12,8 @@
       <el-col :span="1.5"><el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" v-hasPermi="['dis:exchangeLog:export']">导出</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !logList.length" :rows="6">
+    <app-error-state v-if="loadError && !logList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !logList.length" :rows="6">
     <el-table v-loading="loading" :data="logList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="日志ID" align="center" prop="logId" width="80" />
@@ -60,22 +61,27 @@
 </template>
 <script>
 import { listExchangeLog, getExchangeLog, delExchangeLog, cleanExchangeLog } from "@/api/dis/exchangeLog"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "DisExchangeLog", dicts: ['sys_common_status'],
-  data() { return { loading: true, ids: [], multiple: true, showSearch: true, total: 0, logList: [], open: false,
-    queryParams: { pageNum: 1, pageSize: 10, systemId: null, requestMethod: null, status: null },
-    form: {} }
+  mixins: [crudPage],
+  // 只读列表页：交换日志由接口调用产生，只有删除/清空两个运维动作
+  crud: {
+    readOnly: true,
+    api: { list: listExchangeLog },
+    idKey: "logId",
+    listKey: "logList",
+    entity: "交换日志",
+    query: { systemId: null, requestMethod: null, status: null },
+    exportUrl: "dis/exchange/export",
+    exportName: "exchangeLog"
   },
+  data() { return { open: false, form: {} } },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listExchangeLog(this.queryParams).then(response => { this.logList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.logId); this.multiple = !selection.length },
     handleDetail(row) { getExchangeLog(row.logId).then(response => { this.form = response.data; this.open = true }) },
     handleDelete(row) { const logIds = row.logId || this.ids; this.$modal.confirm('是否确认删除交换日志编号为"' + logIds + '"的数据项？').then(function() { return delExchangeLog(logIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleClean() { this.$modal.confirm('是否确认清空所有数据交换日志？').then(function() { return cleanExchangeLog() }).then(() => { this.getList(); this.$modal.msgSuccess("清空成功") }).catch(() => {}) },
-    handleExport() { this.download('dis/exchange/export', { ...this.queryParams }, `exchangeLog_${new Date().getTime()}.xlsx`) }
+    handleClean() { this.$modal.confirm('是否确认清空所有数据交换日志？').then(function() { return cleanExchangeLog() }).then(() => { this.getList(); this.$modal.msgSuccess("清空成功") }).catch(() => {}) }
   }
 }
 </script>

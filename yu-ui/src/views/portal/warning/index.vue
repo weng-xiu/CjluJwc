@@ -80,6 +80,7 @@
 <script>
 import { listMyWarning, myWarningStatistics } from '@/api/portal/warning'
 import { listSemester } from '@/api/brm/semester'
+import crudPage from '@/mixins/crudPage'
 
 // 预警类型/级别枚举与 SamWarning readConverterExp 口径一致（未入 sys_dict_data，内置常量）
 const WARNING_TYPE = [
@@ -96,13 +97,20 @@ const WARNING_LEVEL = [
 
 export default {
   name: 'PortalWarning',
+  mixins: [crudPage],
+  // 只读列表页：预警由教务规则生成，学生端只查询本人预警
+  crud: {
+    readOnly: true,
+    api: { list: listMyWarning },
+    idKey: 'warningId',
+    listKey: 'warningList',
+    entity: '学业预警',
+    query: { semesterId: null },
+    // 列表加载成功后同步刷新顶部统计卡片
+    afterList() { this.loadStats() }
+  },
   data() {
     return {
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      total: 0,
-      warningList: [],
       stats: null,
       semesterOptions: [],
       warningTypeOptions: WARNING_TYPE,
@@ -110,12 +118,7 @@ export default {
       resolvedOptions: [
         { value: '0', label: '否', raw: { listClass: 'info', cssClass: '' } },
         { value: '1', label: '是', raw: { listClass: 'success', cssClass: '' } }
-      ],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        semesterId: undefined
-      }
+      ]
     }
   },
   created() {
@@ -128,33 +131,15 @@ export default {
         this.semesterOptions = res.rows || []
       })
     },
-    semesterName(id) {
-      const s = this.semesterOptions.find(x => x.semesterId === id)
-      return s ? s.semesterName : (id ? id : '全部学期')
-    },
-    /** 查询本人预警列表 + 同步刷新统计 */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listMyWarning(this.queryParams).then((response) => {
-        this.warningList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => {
-        this.loadError = true
-        this.loading = false
-      })
+    /** 统计口径与列表查询同一学期：随列表刷新 */
+    loadStats() {
       myWarningStatistics(this.queryParams.semesterId).then((res) => {
         this.stats = res.data
       })
     },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
+    semesterName(id) {
+      const s = this.semesterOptions.find(x => x.semesterId === id)
+      return s ? s.semesterName : (id ? id : '全部学期')
     }
   }
 }

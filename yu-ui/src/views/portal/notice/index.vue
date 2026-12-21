@@ -5,7 +5,8 @@
       <el-form-item label="通知类型" prop="noticeType"><el-select v-model="queryParams.noticeType" placeholder="请选择" clearable><el-option label="选课通知" value="1"/><el-option label="考试通知" value="2"/><el-option label="学籍通知" value="3"/><el-option label="综合通知" value="4"/></el-select></el-form-item>
       <el-form-item><el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button><el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button></el-form-item>
     </el-form>
-    <app-skeleton :loading="loading && !noticeList.length" :rows="6">
+    <app-error-state v-if="loadError && !noticeList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !noticeList.length" :rows="6">
     <el-table v-loading="loading" :data="noticeList">
       <el-table-column label="序号" type="index" width="60" align="center" />
       <el-table-column label="通知标题" align="center" prop="noticeTitle">
@@ -34,17 +35,23 @@
 </template>
 <script>
 import { listNotice } from "@/api/portal/notice"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "PortalNotice",
-  dicts: ['portal_notice_type'],
-  data() { return { loading: true, showSearch: true, total: 0, open: false, noticeList: [], currentNotice: {},
-    queryParams: { pageNum: 1, pageSize: 10, noticeTitle: null, noticeType: null } }
+  mixins: [crudPage],
+  // 只读列表页：门户通知由管理部门发布，学生端只查询 + 查看详情
+  crud: {
+    readOnly: true,
+    api: { list: listNotice },
+    idKey: "noticeId",
+    listKey: "noticeList",
+    entity: "通知",
+    query: { noticeTitle: null, noticeType: null }
   },
+  dicts: ['portal_notice_type'],
+  data() { return { currentNotice: {} } },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listNotice(this.queryParams).then(response => { this.noticeList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
     handleDetail(row) { this.currentNotice = row; this.open = true }
   }
 }

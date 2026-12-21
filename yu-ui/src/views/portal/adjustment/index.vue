@@ -9,7 +9,8 @@
       <el-col :span="1.5"><el-button type="primary" plain icon="el-icon-plus" size="mini" @click="handleAdd" v-hasPermi="['portal:adjustment:add']">提交申请</el-button></el-col>
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !adjustmentList.length" :rows="6">
+    <app-error-state v-if="loadError && !adjustmentList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !adjustmentList.length" :rows="6">
     <el-table v-loading="loading" :data="adjustmentList">
       <el-table-column label="课程名称" align="center" prop="courseName" />
       <el-table-column label="原上课时间" align="center" prop="originTime" />
@@ -40,20 +41,25 @@ import { listAdjustment, addAdjustment } from "@/api/portal/adjustment"
 import { PORTAL_ADJUST_TYPE, PORTAL_APPROVE_STATUS } from "../dicts"
 import dialogGuard from "@/utils/dialogGuard"
 import { req } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "PortalAdjustment",
-  data() { return { PORTAL_ADJUST_TYPE, PORTAL_APPROVE_STATUS, loading: true, showSearch: true, total: 0, adjustmentList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, courseName: null, approveStatus: null },
-    form: {}, rules: { courseName: [req("课程")], originTime: [req("原上课时间")], newTime: [req("调整后时间")], reason: [req("申请原因")] } }
+  // 只读列表页：申请走本页对话框提交（addAdjustment），列表侧只做查询
+  crud: {
+    readOnly: true,
+    api: { list: listAdjustment },
+    idKey: "adjustId",
+    listKey: "adjustmentList",
+    entity: "调停课申请",
+    query: { courseName: null, approveStatus: null },
+    form: () => ({ courseName: null, originTime: null, newTime: null, adjustType: "1", reason: null })
+  },
+  data() {
+    return { PORTAL_ADJUST_TYPE, PORTAL_APPROVE_STATUS, rules: { courseName: [req("课程")], originTime: [req("原上课时间")], newTime: [req("调整后时间")], reason: [req("申请原因")] } }
   },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listAdjustment(this.queryParams).then(response => { this.adjustmentList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { courseName: null, originTime: null, newTime: null, adjustType: "1", reason: null }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
     handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "调停课申请" },
     submitForm() { this.$refs["form"].validate(valid => { if (valid) { addAdjustment(this.form).then(response => { this.$modal.msgSuccess("申请提交成功"); this.open = false; this.getList() }) } }) }
   }

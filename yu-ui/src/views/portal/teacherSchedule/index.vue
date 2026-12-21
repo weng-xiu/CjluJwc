@@ -17,7 +17,8 @@
     <el-row :gutter="10" class="mb8">
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !scheduleList.length" :rows="6">
+    <app-error-state v-if="loadError && !scheduleList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !scheduleList.length" :rows="6">
     <el-table v-loading="loading" :data="scheduleList">
       <el-table-column label="课程名称" align="center" prop="courseName" />
       <el-table-column label="班级" align="center" prop="className" />
@@ -38,12 +39,24 @@
 import { listTeacherSchedule } from "@/api/portal/schedule"
 import { listYear } from "@/api/brm/year"
 import { listSemester } from "@/api/brm/semester"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "PortalTeacherSchedule",
-  data() { return { loading: true, showSearch: true, total: 0, scheduleList: [],
-    yearList: [], semesterList: [], selectedYearId: null,
-    queryParams: { pageNum: 1, pageSize: 10, semesterId: null, weekNo: null } }
+  mixins: [crudPage],
+  // 只读列表页：教师课表由排课结果产生，教师端只查询
+  crud: {
+    readOnly: true,
+    api: { list: listTeacherSchedule },
+    idKey: "scheduleId",
+    listKey: "scheduleList",
+    entity: "教师课表",
+    query: { semesterId: null, weekNo: null },
+    // 学年是页面的联动状态（不在 queryParams 里），重置时一并清空
+    afterResetQuery() { this.selectedYearId = null; this.semesterList = [] }
   },
+  data() { return {
+    yearList: [], semesterList: [], selectedYearId: null
+  } },
   created() { this.loadYears(); this.getList() },
   methods: {
     loadYears() {
@@ -55,10 +68,7 @@ export default {
       if (yearId) {
         listSemester({ academicYearId: yearId, pageNum: 1, pageSize: 50 }).then(r => { this.semesterList = r.rows })
       }
-    },
-    getList() { this.loading = true; listTeacherSchedule(this.queryParams).then(response => { this.scheduleList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.selectedYearId = null; this.semesterList = []; this.resetForm("queryForm"); this.handleQuery() }
+    }
   }
 }
 </script>

@@ -5,7 +5,8 @@
       <el-form-item label="日期" prop="examDate"><el-date-picker clearable v-model="queryParams.examDate" type="date" value-format="yyyy-MM-dd" placeholder="请选择日期" /></el-form-item>
       <el-form-item><el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button><el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button></el-form-item>
     </el-form>
-    <app-skeleton :loading="loading && !invigilationList.length" :rows="6">
+    <app-error-state v-if="loadError && !invigilationList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !invigilationList.length" :rows="6">
     <el-table v-loading="loading" :data="invigilationList">
       <el-table-column label="考试名称" align="center" prop="examName" />
       <el-table-column label="教室" align="center" prop="classroomName" />
@@ -22,16 +23,20 @@
 import { listInvigilation } from "@/api/portal/exam"
 // 监考职责沿用 Vue3 口径的前端内置枚举（portal_duty_type 未入库）
 import { PORTAL_DUTY_TYPE } from "../dicts"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "PortalInvigilation",
-  data() { return { PORTAL_DUTY_TYPE, loading: true, showSearch: true, total: 0, invigilationList: [],
-    queryParams: { pageNum: 1, pageSize: 10, examName: null, examDate: null } }
+  mixins: [crudPage],
+  // 只读列表页：监考安排由教务发布，门户只做查询
+  crud: {
+    readOnly: true,
+    api: { list: listInvigilation },
+    idKey: "invigilationId",
+    listKey: "invigilationList",
+    entity: "监考安排",
+    query: { examName: null, examDate: null }
   },
-  created() { this.getList() },
-  methods: {
-    getList() { this.loading = true; listInvigilation(this.queryParams).then(response => { this.invigilationList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() }
-  }
+  data() { return { PORTAL_DUTY_TYPE } },
+  created() { this.getList() }
 }
 </script>

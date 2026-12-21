@@ -5,7 +5,8 @@
       <el-form-item label="状态" prop="status"><el-select v-model="queryParams.status" placeholder="请选择" clearable><el-option label="未完成" value="0"/><el-option label="已完成" value="1"/></el-select></el-form-item>
       <el-form-item><el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button><el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button></el-form-item>
     </el-form>
-    <app-skeleton :loading="loading && !questionnaireList.length" :rows="6">
+    <app-error-state v-if="loadError && !questionnaireList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !questionnaireList.length" :rows="6">
     <el-table v-loading="loading" :data="questionnaireList">
       <el-table-column label="问卷标题" align="center" prop="title" />
       <el-table-column label="被评教师" align="center" prop="teacherName" />
@@ -28,16 +29,22 @@
 import { listQuestionnaire } from "@/api/portal/evaluation"
 // 问卷完成状态用门户内置枚举（未完成/已完成），不复用 sys_normal_disable（正常/停用语义错位）
 import { PORTAL_EVAL_STATUS } from "../dicts"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "PortalEvaluation",
-  data() { return { PORTAL_EVAL_STATUS, loading: true, showSearch: true, total: 0, questionnaireList: [],
-    queryParams: { pageNum: 1, pageSize: 10, title: null, status: null } }
+  mixins: [crudPage],
+  // 只读列表页：评教提交在行内入口完成，列表侧只做查询
+  crud: {
+    readOnly: true,
+    api: { list: listQuestionnaire },
+    idKey: "questionnaireId",
+    listKey: "questionnaireList",
+    entity: "评教问卷",
+    query: { title: null, status: null }
   },
+  data() { return { PORTAL_EVAL_STATUS } },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listQuestionnaire(this.queryParams).then(response => { this.questionnaireList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
     handleEvaluate(row) { this.$modal.msgSuccess("正在进入评教页面，问卷：" + row.title) }
   }
 }

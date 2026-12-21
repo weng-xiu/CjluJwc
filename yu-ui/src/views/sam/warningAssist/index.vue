@@ -26,7 +26,8 @@
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !list.length" :rows="6">
+    <app-error-state v-if="loadError && !list.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !list.length" :rows="6">
     <el-table v-loading="loading" :data="list">
       <el-table-column label="学号" align="center" prop="studentNo" width="130"/>
       <el-table-column label="姓名" align="center" prop="studentName" width="100"/>
@@ -129,13 +130,26 @@
 <script>
 import { listWarningAssist, getWarningAssist, dispatchWarningAssist, claimWarningAssist, followWarningAssist, finishWarningAssist, delWarningAssist } from "@/api/sam/warningAssist"
 import { req } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "WarningAssist",
+  mixins: [crudPage],
   dicts: ['sam_assist_status', 'sam_follow_type'],
+  // 只读列表页：帮扶任务由预警派发产生，写操作是行内的认领/跟踪/完结/删除
+  crud: {
+    readOnly: true,
+    api: { list: listWarningAssist },
+    idKey: "assistId",
+    listKey: "list",
+    entity: "帮扶任务",
+    query: { studentNo: null, studentName: null, warningLevel: null, assistStatus: null, helperUserId: null },
+    exportUrl: "sam/warningAssist/export",
+    // helperUserId 不在查询表单里，resetForm 清不掉，需单独回空
+    afterResetQuery() { this.queryParams.helperUserId = null }
+  },
   data() {
     return {
-      loading: true, total: 0, list: [], showSearch: true,
       warningTypeOptions: [
         { value: '0', label: '成绩预警' }, { value: '1', label: '学分预警' },
         { value: '2', label: '出勤预警' }, { value: '3', label: '综合预警' }
@@ -143,7 +157,6 @@ export default {
       warningLevelOptions: [
         { value: '0', label: '一般' }, { value: '1', label: '严重' }, { value: '2', label: '高危' }
       ],
-      queryParams: { pageNum: 1, pageSize: 10, studentNo: null, studentName: null, warningLevel: null, assistStatus: null, helperUserId: null },
       dispatchOpen: false,
       dispatchForm: {},
       dispatchRules: {
@@ -159,12 +172,6 @@ export default {
   },
   created() { this.getList() },
   methods: {
-    getList() {
-      this.loading = true
-      listWarningAssist(this.queryParams).then(r => { this.list = r.rows; this.total = r.total; this.loading = false }).catch(() => { this.loading = false })
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.queryParams.helperUserId = null; this.resetForm("queryForm"); this.handleQuery() },
     handleMyTask() {
       this.queryParams.helperUserId = this.$store.getters.id
       this.queryParams.assistStatus = null
@@ -209,7 +216,6 @@ export default {
       this.$modal.confirm('是否确认删除该帮扶任务？').then(() => delWarningAssist(row.assistId))
         .then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
     },
-    handleExport() { this.download('sam/warningAssist/export', { ...this.queryParams }, `warningAssist_${new Date().getTime()}.xlsx`) },
     followTypeName(v) {
       const map = { '0': '面谈', '1': '电话', '2': '线上', '3': '家访' }
       return map[v] || v

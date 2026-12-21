@@ -17,7 +17,8 @@
     <el-row :gutter="10" class="mb8">
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !gradeList.length" :rows="6">
+    <app-error-state v-if="loadError && !gradeList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !gradeList.length" :rows="6">
     <el-table v-loading="loading" :data="gradeList" show-summary :summary-method="getSummaries">
       <el-table-column label="课程名称" align="center" prop="courseName" />
       <el-table-column label="课程代码" align="center" prop="courseCode" />
@@ -37,12 +38,22 @@
 import { listGrade } from "@/api/portal/grade"
 import { listYear } from "@/api/brm/year"
 import { listSemester } from "@/api/brm/semester"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "PortalGrade",
-  data() { return { loading: true, showSearch: true, total: 0, gradeList: [],
-    yearList: [], semesterList: [], selectedYearId: null,
-    queryParams: { pageNum: 1, pageSize: 10, semesterId: null, courseName: null } }
+  mixins: [crudPage],
+  // 只读列表页：成绩由教师录入，门户只做查询与统计
+  crud: {
+    readOnly: true,
+    api: { list: listGrade },
+    idKey: "gradeId",
+    listKey: "gradeList",
+    entity: "个人成绩",
+    query: { semesterId: null, courseName: null },
+    // 学年下拉不参与 queryParams，重置时单独清空联动学期列表
+    afterResetQuery() { this.selectedYearId = null; this.semesterList = [] }
   },
+  data() { return { yearList: [], semesterList: [], selectedYearId: null } },
   created() { this.loadYears(); this.getList() },
   methods: {
     loadYears() {
@@ -55,9 +66,6 @@ export default {
         listSemester({ academicYearId: yearId, pageNum: 1, pageSize: 50 }).then(r => { this.semesterList = r.rows })
       }
     },
-    getList() { this.loading = true; listGrade(this.queryParams).then(response => { this.gradeList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.selectedYearId = null; this.semesterList = []; this.resetForm("queryForm"); this.handleQuery() },
     getSummaries(param) { const { columns, data } = param; const sums = []; columns.forEach((col, idx) => { if (idx === 0) { sums[idx] = '合计'; return } const values = data.map(item => Number(item[col.property])); if (!values.every(v => isNaN(v))) { sums[idx] = values.reduce((prev, curr) => prev + curr, 0) } else { sums[idx] = '' } }); return sums }
   }
 }

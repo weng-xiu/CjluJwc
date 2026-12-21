@@ -8,7 +8,8 @@
     <el-row :gutter="10" class="mb8">
       <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !courseList.length" :rows="6">
+    <app-error-state v-if="loadError && !courseList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !courseList.length" :rows="6">
     <el-table v-loading="loading" :data="courseList">
       <el-table-column label="课程名称" align="center" prop="courseName" />
       <el-table-column label="课程代码" align="center" prop="courseCode" />
@@ -32,16 +33,21 @@
 </template>
 <script>
 import { listCourse, enroll } from "@/api/portal/selection"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "PortalSelection",
-  data() { return { loading: true, showSearch: true, total: 0, courseList: [],
-    queryParams: { pageNum: 1, pageSize: 10, courseName: null, teacherName: null } }
+  mixins: [crudPage],
+  // 只读列表页：可选课程由开课计划产生，学生端只查询 + 行内选课
+  crud: {
+    readOnly: true,
+    api: { list: listCourse },
+    idKey: "offeringId",
+    listKey: "courseList",
+    entity: "选课",
+    query: { courseName: null, teacherName: null }
   },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listCourse(this.queryParams).then(response => { this.courseList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
     handleEnroll(row) { this.$modal.confirm('确认选择课程"' + row.courseName + '"？').then(() => { enroll({ courseOfferingId: row.offeringId }).then(response => { this.$modal.msgSuccess("选课成功"); this.getList() }) }).catch(() => {}) }
   }
 }

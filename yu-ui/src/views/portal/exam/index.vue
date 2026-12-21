@@ -5,7 +5,8 @@
       <el-form-item label="考试类型" prop="examType"><el-select v-model="queryParams.examType" placeholder="请选择" clearable><el-option label="期末考试" value="0"/><el-option label="补考" value="1"/><el-option label="重修考试" value="2"/></el-select></el-form-item>
       <el-form-item><el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button><el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button></el-form-item>
     </el-form>
-    <app-skeleton :loading="loading && !examList.length" :rows="6">
+    <app-error-state v-if="loadError && !examList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !examList.length" :rows="6">
     <el-table v-loading="loading" :data="examList">
       <el-table-column label="考试名称" align="center" prop="examName" />
       <el-table-column label="课程名称" align="center" prop="courseName" />
@@ -24,16 +25,20 @@
 import { listExam } from "@/api/portal/exam"
 // 考试类型沿用 Vue3 口径的前端内置枚举（portal_exam_type 未入库，且本页无 dicts 声明）
 import { PORTAL_EXAM_TYPE } from "../dicts"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "PortalExam",
-  data() { return { PORTAL_EXAM_TYPE, loading: true, showSearch: true, total: 0, examList: [],
-    queryParams: { pageNum: 1, pageSize: 10, examName: null, examType: null } }
+  mixins: [crudPage],
+  // 只读列表页：考试安排由教务发布，门户只做查询
+  crud: {
+    readOnly: true,
+    api: { list: listExam },
+    idKey: "examId",
+    listKey: "examList",
+    entity: "考试安排",
+    query: { examName: null, examType: null }
   },
-  created() { this.getList() },
-  methods: {
-    getList() { this.loading = true; listExam(this.queryParams).then(response => { this.examList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() }
-  }
+  data() { return { PORTAL_EXAM_TYPE } },
+  created() { this.getList() }
 }
 </script>
