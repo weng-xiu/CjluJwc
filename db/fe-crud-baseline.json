@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-21",
-  "note": "D13 CRUD 页面盘面基线：L=完整 CRUD（查询+表格+弹窗+增删改），M=半 CRUD 未接入，MAdopted=半 CRUD 已按只读列表形态接入（crudPage 的 readOnly: true，或门户栈的 listPage），S=非 CRUD。fullCrudPages 与 M 只减不增，接入数（adopted / MAdopted / readOnlyPages）只增不减。评级口径：已接入完整 crudPage 的页面，增删改由 mixin 提供，按「具备能力」计。2026-12-20（V8.8）：yu-ui 25 个 L 页全部接入，adopted 53→78；另有 5 个 L 页判定不接入而跳过：system/menu、system/dept（树表 + 同级排序落库）、system/student（弹窗命名自定义）、tpm/plan（聚合表单 saveWithChildren）、sam/certReissue（无 update 接口）。2026-12-20（V8.9）：门户双栈新建 src/mixins/listPage.js，各接入 7 个 M 页，adopted 0→7、M 13→6；yu-ui-vue3 接入 19 个只读 M 页，M 44→25。2026-12-21（V8.9 收尾/双栈对齐）：yu-ui 按与 vue3 完全相同的判定接入 19 个只读 M 页，adopted 78→97、M 44→25，两栈 M 水位一致。2026-12-21（V8.10 第一批）：① crudPage.resetQuery 支持 afterResetQuery 返回 true 跳过默认 handleQuery，双栈 monitor/logininfor、operlog 重置由 2 次 list 降为 1 次；② monitor/online 双栈接入 crudPage 只读形态（分页变量统一到 queryParams，保留前端切片分页），yu-ui/yu-ui-vue3 M 各 25→24、MAdopted 各 22→23、adopted 97→98 / 70→71；③ 门户双栈 evaluation、studentStatus、gradeEntry、evalResult 接入 listPage，yu-portal-ui/yu-portal-ui-vue3 M 各 6→2、MAdopted 各 7→11、adopted 各 7→11。剩余 M：两管理端 24 页同因（弹窗子组件、BPMN、代码生成器、多表统计页等），门户各 2 页（credential、thesis：多表 / Tab 内表单，待单独立项）。",
+  "updatedAt": "2026-12-22",
+  "note": "D13 CRUD 页面盘面基线：L=完整 CRUD（查询+表格+弹窗+增删改），M=半 CRUD 未接入，MAdopted=半 CRUD 已按只读列表形态接入（crudPage 的 readOnly: true，或门户栈的 listPage），S=非 CRUD。fullCrudPages 与 M 只减不增，接入数（adopted / MAdopted / readOnlyPages）只增不减。评级口径：已接入完整 crudPage 的页面，增删改由 mixin 提供，按「具备能力」计。2026-12-20（V8.8）：yu-ui 25 个 L 页全部接入，adopted 53→78；另有 5 个 L 页判定不接入而跳过：system/menu、system/dept（树表 + 同级排序落库）、system/student（弹窗命名自定义）、tpm/plan（聚合表单 saveWithChildren）、sam/certReissue（无 update 接口）。2026-12-20（V8.9）：门户双栈新建 src/mixins/listPage.js，各接入 7 个 M 页，adopted 0→7、M 13→6；yu-ui-vue3 接入 19 个只读 M 页，M 44→25。2026-12-21（V8.9 收尾/双栈对齐）：yu-ui 按与 vue3 完全相同的判定接入 19 个只读 M 页，adopted 78→97、M 44→25，两栈 M 水位一致。2026-12-21（V8.10 第一批）：① crudPage.resetQuery 支持 afterResetQuery 返回 true 跳过默认 handleQuery，双栈 monitor/logininfor、operlog 重置由 2 次 list 降为 1 次；② monitor/online 双栈接入 crudPage 只读形态（分页变量统一到 queryParams，保留前端切片分页），yu-ui/yu-ui-vue3 M 各 25→24、MAdopted 各 22→23、adopted 97→98 / 70→71；③ 门户双栈 evaluation、studentStatus、gradeEntry、evalResult 接入 listPage，yu-portal-ui/yu-portal-ui-vue3 M 各 6→2、MAdopted 各 7→11、adopted 各 7→11。2026-12-22（V8.10 第二批）：门户双栈 credential（我的凭证 tab 列表）与 thesis（指导的论文列表）接入 listPage（页面内多表 / 学生侧流程表单保持自管），两栈 M 各 2→0、MAdopted 11→13、adopted 11→13，门户两栈已无未接入的半 CRUD 页；余管理端两栈各 24 个 M 页（弹窗/子组件、BPMN 设计器、代码生成器、多表统计页等）。",
   "stacks": {
     "yu-ui": {
       "total": 181,
@@ -234,14 +234,15 @@
     "yu-portal-ui": {
       "total": 39,
       "S": 26,
-      "M": 2,
-      "MAdopted": 11,
+      "M": 0,
+      "MAdopted": 13,
       "L": 0,
-      "adopted": 11,
+      "adopted": 13,
       "fullCrudPages": [],
       "readOnlyPages": [
         "adjustment/index.vue",
         "borrow/index.vue",
+        "credential/index.vue",
         "evalResult/index.vue",
         "evaluation/index.vue",
         "exam/index.vue",
@@ -250,20 +251,22 @@
         "notice/index.vue",
         "schedule/index.vue",
         "studentStatus/index.vue",
-        "teacherSchedule/index.vue"
+        "teacherSchedule/index.vue",
+        "thesis/index.vue"
       ]
     },
     "yu-portal-ui-vue3": {
       "total": 39,
       "S": 26,
-      "M": 2,
-      "MAdopted": 11,
+      "M": 0,
+      "MAdopted": 13,
       "L": 0,
-      "adopted": 11,
+      "adopted": 13,
       "fullCrudPages": [],
       "readOnlyPages": [
         "adjustment/index.vue",
         "borrow/index.vue",
+        "credential/index.vue",
         "evalResult/index.vue",
         "evaluation/index.vue",
         "exam/index.vue",
@@ -272,7 +275,8 @@
         "notice/index.vue",
         "schedule/index.vue",
         "studentStatus/index.vue",
-        "teacherSchedule/index.vue"
+        "teacherSchedule/index.vue",
+        "thesis/index.vue"
       ]
     }
   }

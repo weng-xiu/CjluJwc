@@ -82,7 +82,8 @@
 
         <!-- 我的凭证 -->
         <el-tab-pane label="我的凭证" name="records">
-          <el-table v-loading="recordLoading" :data="recordList" border stripe size="small">
+          <app-error-state v-if="loadError && !recordList.length" @retry="getList" />
+          <el-table v-else v-loading="loading" :data="recordList" border stripe size="small">
             <el-table-column label="类型" width="110" align="center">
               <template #default="scope">{{ bizTypeText(scope.row.bizType) }}</template>
             </el-table-column>
@@ -101,7 +102,7 @@
               </template>
             </el-table-column>
           </el-table>
-          <pagination v-show="recordTotal > 0" :total="recordTotal" v-model:page="recordQuery.pageNum" v-model:limit="recordQuery.pageSize" @pagination="getRecords" />
+          <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
         </el-tab-pane>
       </el-tabs>
     </el-card>
@@ -117,9 +118,13 @@
 <script>
 import { myCertificates, mySeats, myInvigilations, renderCredential, issueCredential, printCredential, myRecords } from '@/api/portal/credential'
 import { hasPermission } from '@/utils/permission'
+import listPage from '@/mixins/listPage'
 
 export default {
   name: 'MyCredential',
+  mixins: [listPage],
+  // 只收编「我的凭证」列表；自助打印区按凭证类型切换 3 张表，由页面自管
+  listPage: { api: { list: myRecords }, listKey: 'recordList' },
   data() {
     return {
       activeTab: 'print',
@@ -133,11 +138,7 @@ export default {
       previewLoading: false,
       issueLoading: false,
       previewOpen: false,
-      previewHtml: '',
-      recordList: [],
-      recordTotal: 0,
-      recordLoading: false,
-      recordQuery: { pageNum: 1, pageSize: 10 }
+      previewHtml: ''
     }
   },
   computed: {
@@ -163,7 +164,7 @@ export default {
     this.onTypeChange(this.bizType)
   },
   watch: {
-    activeTab(val) { if (val === 'records') this.getRecords() }
+    activeTab(val) { if (val === 'records') this.getList() }
   },
   methods: {
     hasPermi(p) { return hasPermission(p) },
@@ -220,13 +221,6 @@ export default {
       issueCredential(bizType, bizId, null)
         .then(r => { this.openPrintWindow(r.data); this.$message.success('发放成功') })
         .finally(() => { this.issueLoading = false })
-    },
-    getRecords() {
-      this.recordLoading = true
-      myRecords(this.recordQuery).then(r => {
-        this.recordList = r.rows || []
-        this.recordTotal = r.total || 0
-      }).finally(() => { this.recordLoading = false })
     },
     handlePrintRecord(row) {
       printCredential(row.recordId).then(r => { this.openPrintWindow(r.data) })

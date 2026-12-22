@@ -113,21 +113,22 @@
 
       <!-- ==================== 教师：指导的论文 ==================== -->
       <el-tab-pane label="指导的论文" name="advisor" v-if="showAdvisorTab">
-        <div v-loading="advisorLoading">
+        <div v-loading="loading">
           <div class="toolbar">
-            <el-input v-model="advQuery.planYear" placeholder="届别" size="small" clearable style="width:110px" @keyup.enter="loadAdvisor" />
-            <el-input v-model="advQuery.studentName" placeholder="学生姓名" size="small" clearable style="width:130px" @keyup.enter="loadAdvisor" />
-            <el-input v-model="advQuery.studentNo" placeholder="学号" size="small" clearable style="width:140px" @keyup.enter="loadAdvisor" />
-            <el-select v-model="advQuery.currentStage" placeholder="当前环节" size="small" clearable style="width:130px">
+            <el-input v-model="queryParams.planYear" placeholder="届别" size="small" clearable style="width:110px" @keyup.enter="getList" />
+            <el-input v-model="queryParams.studentName" placeholder="学生姓名" size="small" clearable style="width:130px" @keyup.enter="getList" />
+            <el-input v-model="queryParams.studentNo" placeholder="学号" size="small" clearable style="width:140px" @keyup.enter="getList" />
+            <el-select v-model="queryParams.currentStage" placeholder="当前环节" size="small" clearable style="width:130px">
               <el-option v-for="item in stageOptions" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
-            <el-select v-model="advQuery.stageStatus" placeholder="环节状态" size="small" clearable style="width:120px">
+            <el-select v-model="queryParams.stageStatus" placeholder="环节状态" size="small" clearable style="width:120px">
               <el-option v-for="item in stageStatusOptions" :key="item.value" :label="item.label" :value="item.value" />
             </el-select>
-            <el-button type="primary" size="small" icon="Search" @click="loadAdvisor">查询</el-button>
-            <el-button size="small" icon="Refresh" @click="resetAdvisor">重置</el-button>
+            <el-button type="primary" size="small" icon="Search" @click="getList">查询</el-button>
+            <el-button size="small" icon="Refresh" @click="resetQuery">重置</el-button>
           </div>
-          <el-table :data="advisorList" border stripe size="small" empty-text="暂无指导的论文">
+          <app-error-state v-if="loadError && !advisorList.length" @retry="getList" />
+          <el-table v-else :data="advisorList" border stripe size="small" empty-text="暂无指导的论文">
             <el-table-column label="届别" prop="planYear" width="70" align="center" />
             <el-table-column label="学号" prop="studentNo" width="120" align="center" />
             <el-table-column label="学生" prop="studentName" width="90" align="center" />
@@ -153,9 +154,9 @@
               </template>
             </el-table-column>
           </el-table>
-          <el-pagination background layout="total, prev, pager, next" :total="advisorTotal"
-                         :page-size="advQuery.pageSize" v-model:current-page="advQuery.pageNum"
-                         @current-change="loadAdvisor" style="margin-top:12px;text-align:right" />
+          <el-pagination background layout="total, prev, pager, next" :total="total"
+                         :page-size="queryParams.pageSize" v-model:current-page="queryParams.pageNum"
+                         @current-change="getList" style="margin-top:12px;text-align:right" />
         </div>
       </el-tab-pane>
     </el-tabs>
@@ -262,15 +263,21 @@
 <script>
 import { listAvailableTopic, chooseTopic, getMyThesis, getThesisDetail, submitStage, listAdvisorThesis, auditStage, recordCheck, archiveGrade, degreePreview } from '@/api/portal/thesis'
 import { hasPermission } from '@/utils/permission'
+import listPage from '@/mixins/listPage'
 export default {
   name: 'PortalThesis',
+  mixins: [listPage],
+  // 只收编教师侧「指导的论文」列表；学生侧多块只读信息与环节表单由页面自管
+  listPage: {
+    api: { list: listAdvisorThesis },
+    listKey: 'advisorList',
+    query: { planYear: null, studentName: null, studentNo: null, currentStage: null, stageStatus: null }
+  },
   data() {
     return {
       activeTab: 'mine',
       mineLoading: false, myThesis: null, myProcesses: [], degree: null,
       topics: [], topicQuery: { topicName: null, topicSource: null, advisorName: null },
-      advisorList: [], advisorTotal: 0, advisorLoading: false,
-      advQuery: { pageNum: 1, pageSize: 10, planYear: null, studentName: null, studentNo: null, currentStage: null, stageStatus: null },
       submitOpen: false, submitForm: { stage: null, title: null, content: null, attachment: null },
       auditOpen: false, auditRow: {}, auditForm: { thesisId: null, stage: null, pass: true, score: null, opinion: null },
       checkOpen: false, checkRow: {}, checkForm: { thesisId: null, score: null, attachment: null, opinion: null },
@@ -316,7 +323,7 @@ export default {
   },
   created() {
     if (this.showMineTab) { this.loadMine(); this.loadTopics() }
-    else { this.activeTab = 'advisor'; this.loadAdvisor() }
+    else { this.activeTab = 'advisor'; this.getList() }
   },
   methods: {
     stageLabel(v) { const i = this.stageOptions.find(s => s.value === v); return i ? i.label : '-' },
@@ -331,7 +338,7 @@ export default {
     resultType(v) { return { '0': 'danger', '1': 'success', '2': 'primary' }[v] || 'info' },
     handleTabClick(tab) {
       // element-plus tab-click 回调参数为 TabsPaneContext，取 paneName
-      if (tab.paneName === 'advisor' && this.advisorList.length === 0) this.loadAdvisor()
+      if (tab.paneName === 'advisor' && this.advisorList.length === 0) this.getList()
       if (tab.paneName === 'mine') this.loadMine()
     },
     /* ---------------- 学生侧 ---------------- */
@@ -369,17 +376,6 @@ export default {
       })
     },
     /* ---------------- 教师侧 ---------------- */
-    loadAdvisor() {
-      this.advisorLoading = true
-      listAdvisorThesis(this.advQuery).then(r => {
-        this.advisorList = r.rows || []
-        this.advisorTotal = r.total || 0
-      }).finally(() => { this.advisorLoading = false })
-    },
-    resetAdvisor() {
-      this.advQuery = { pageNum: 1, pageSize: 10, planYear: null, studentName: null, studentNo: null, currentStage: null, stageStatus: null }
-      this.loadAdvisor()
-    },
     openAdvDetail(row) {
       this.advDetail = {}
       getThesisDetail(row.thesisId).then(r => {
@@ -393,7 +389,7 @@ export default {
       this.auditOpen = true
     },
     doAudit() {
-      auditStage(this.auditForm).then(() => { this.$message.success('审核完成'); this.auditOpen = false; this.loadAdvisor() })
+      auditStage(this.auditForm).then(() => { this.$message.success('审核完成'); this.auditOpen = false; this.getList() })
     },
     openCheck(row) {
       this.checkRow = row
@@ -402,7 +398,7 @@ export default {
     },
     doCheck() {
       if (this.checkForm.score == null) { this.$message.error('请填写查重重复率'); return }
-      recordCheck(this.checkForm).then(() => { this.$message.success('查重结果已登记'); this.checkOpen = false; this.loadAdvisor() })
+      recordCheck(this.checkForm).then(() => { this.$message.success('查重结果已登记'); this.checkOpen = false; this.getList() })
     },
     openArchive(row) {
       this.archiveRow = row
@@ -411,7 +407,7 @@ export default {
     },
     doArchive() {
       if (this.archiveForm.totalScore == null) { this.$message.error('请填写总评成绩'); return }
-      archiveGrade(this.archiveForm).then(() => { this.$message.success('成绩已归档'); this.archiveOpen = false; this.loadAdvisor() })
+      archiveGrade(this.archiveForm).then(() => { this.$message.success('成绩已归档'); this.archiveOpen = false; this.getList() })
     }
   }
 }
