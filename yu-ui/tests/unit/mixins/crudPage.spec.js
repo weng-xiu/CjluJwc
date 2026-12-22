@@ -252,6 +252,21 @@ describe('mixins/crudPage', () => {
 
     wrapper.vm.resetQuery()
     expect(afterResetQuery).toHaveBeenCalledTimes(1)
+    // 钩子未返回 true：仍走默认 handleQuery 加载列表
+    expect(api.list).toHaveBeenCalledTimes(2)
     await flush()
+  })
+
+  it('afterResetQuery 返回 true 时视为已自行刷新，跳过默认 handleQuery 避免重复请求', () => {
+    const afterResetQuery = jest.fn(function () {
+      this.getList()
+      return true
+    })
+    const { wrapper, api } = mountPage({ afterResetQuery })
+
+    wrapper.vm.resetQuery()
+    expect(afterResetQuery).toHaveBeenCalledTimes(1)
+    expect(api.list).toHaveBeenCalledTimes(1)
+    expect(wrapper.vm.queryParams.pageNum).toBe(1)
   })
 })

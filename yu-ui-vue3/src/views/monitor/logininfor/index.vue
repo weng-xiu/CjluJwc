@@ -157,7 +157,9 @@ export default {
     afterResetQuery() {
       this.dateRange = []
       this.queryParams.pageNum = 1
+      // sort() 触发 sort-change → getList；返回 true 告知 mixin 已自行刷新，跳过默认 handleQuery
       this.$refs.tables.sort(this.defaultSort.prop, this.defaultSort.order)
+      return true
     },
     // 解锁按钮依赖勾选行的用户名，多选变化时同步
     afterSelectionChange(selection) { this.selectName = selection.map(item => item.userName) }

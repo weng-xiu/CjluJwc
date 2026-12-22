@@ -43,7 +43,8 @@
       <template #header>
         <div class="card-header"><el-icon><Notebook /></el-icon> 分课程评教结果</div>
       </template>
-      <el-table v-loading="loading" :data="evalResults" border stripe>
+      <app-error-state v-if="loadError && !evalResults.length" @retry="getList" />
+      <el-table v-else v-loading="loading" :data="evalResults" border stripe>
         <el-table-column label="课程名称" prop="courseName" min-width="160" show-overflow-tooltip />
         <el-table-column label="学期" prop="semesterName" width="140" />
         <el-table-column label="参评人数" prop="totalCount" width="90" align="center" />
@@ -76,12 +77,15 @@
 
 <script>
 import { getTeacherEvalResults, getCourseComments, getMyEvalReport } from '@/api/portal/evaluation'
+import listPage from '@/mixins/listPage'
 export default {
   name: 'TeacherEvalResult',
+  mixins: [listPage],
+  listPage: { api: { list: getTeacherEvalResults }, listKey: 'evalResults' },
   data() {
     return {
-      loading: false, reportLoading: false,
-      evalResults: [], summary: {}, distribution: {}, commentAnalysis: {},
+      reportLoading: false,
+      summary: {}, distribution: {}, commentAnalysis: {},
       detailVisible: false, currentDetail: null, commentsLoading: false
     }
   },
@@ -103,11 +107,6 @@ export default {
   },
   created() { this.getList(); this.getReport() },
   methods: {
-    getList() {
-      this.loading = true
-      getTeacherEvalResults().then(r => { this.evalResults = r.data || [] })
-        .finally(() => { this.loading = false })
-    },
     getReport() {
       this.reportLoading = true
       getMyEvalReport().then(r => {

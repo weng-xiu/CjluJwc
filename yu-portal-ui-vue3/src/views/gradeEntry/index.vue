@@ -15,7 +15,8 @@
         </el-form-item>
       </el-form>
       <el-alert v-if="!queryParams.offeringId" title="请先选择课程后再录入成绩" type="info" :closable="false" show-icon style="margin-bottom:12px" />
-      <el-table v-loading="loading" :data="gradeList" border stripe ref="gradeTable">
+      <app-error-state v-if="loadError && !gradeList.length" @retry="getList" />
+      <el-table v-else v-loading="loading" :data="gradeList" border stripe ref="gradeTable">
         <el-table-column label="学号" prop="studentNo" width="140" />
         <el-table-column label="姓名" prop="studentName" width="100" />
         <el-table-column label="平时成绩" width="120" align="center">
@@ -38,15 +39,21 @@
 <script>
 import { listGradeForEntry, submitGrade } from '@/api/portal/grade'
 import { listTeachingTasks } from '@/api/portal/teachingTask'
+import listPage from '@/mixins/listPage'
 export default {
   name: 'TeacherGradeEntry',
+  mixins: [listPage],
+  listPage: {
+    // 未选课程时不发请求，直接返回空列表（避免把 offeringId=null 传给后端）
+    api: { list: (params) => params.offeringId ? listGradeForEntry(params) : Promise.resolve({ rows: [], total: 0 }) },
+    listKey: 'gradeList',
+    pageSize: 100,
+    query: { offeringId: null }
+  },
   data() {
     return {
-      loading: false,
       submitting: false,
-      gradeList: [],
-      myCourses: [],
-      queryParams: { pageNum: 1, pageSize: 100, offeringId: null }
+      myCourses: []
     }
   },
   created() { this.fetchCourses() },
@@ -61,17 +68,6 @@ export default {
         }
       })
     },
-    getList() {
-      if (!this.queryParams.offeringId) {
-        this.gradeList = []
-        return
-      }
-      this.loading = true
-      listGradeForEntry(this.queryParams).then(r => {
-        this.gradeList = r.rows || []
-      }).finally(() => { this.loading = false })
-    },
-    handleQuery() { this.getList() },
     saveGrade(row) {
       submitGrade({
         recordId: row.recordId,

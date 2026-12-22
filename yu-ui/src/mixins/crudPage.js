@@ -60,7 +60,8 @@
  *   - afterSubmit()：新增/修改成功并刷新列表后回调；
  *   - afterDelete()：删除成功并刷新列表后回调；
  *   - buildParams()：自定义列表查询参数（默认使用 queryParams）；
- *   - afterResetQuery()：重置查询条件后、重新加载前回调；
+ *   - afterResetQuery()：重置查询条件后、重新加载前回调；返回 true 表示钩子已自行刷新列表
+ *     （如调用表格 sort 触发 sort-change），此时跳过默认 handleQuery，避免重置一次发两次列表请求；
  *   - afterSelectionChange(selection)：多选变化时回调（用于同步额外主键集合）。
  *
  * 命名槽位不做假设：页面若还有第二/第三个可编辑对话框（审批、审核意见等），
@@ -144,8 +145,9 @@ export default {
     resetQuery() {
       const cfg = crudConfig(this)
       this.resetForm(cfg.queryRef || 'queryForm')
-      if (cfg.afterResetQuery) cfg.afterResetQuery.call(this)
-      this.handleQuery()
+      // 钩子返回 true 表示已自行刷新列表（如调用表格 sort 触发 sort-change），跳过默认查询避免重复请求
+      const refreshed = cfg.afterResetQuery && cfg.afterResetQuery.call(this) === true
+      if (!refreshed) this.handleQuery()
     },
     /** 回到新增初始态：重建 form 并清掉上一次的校验提示 */
     reset() {

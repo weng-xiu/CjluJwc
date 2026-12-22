@@ -5,7 +5,8 @@
         <div class="card-header"><el-icon><StarFilled /></el-icon> 评教入口</div>
       </template>
       <el-alert v-if="evalStatus" :title="evalStatus.message" :type="evalStatus.completed ? 'success' : 'warning'" :closable="false" show-icon style="margin-bottom:16px" />
-      <el-table v-loading="loading" :data="questionnaireList" border stripe>
+      <app-error-state v-if="loadError && !questionnaireList.length" @retry="getList" />
+      <el-table v-else v-loading="loading" :data="questionnaireList" border stripe>
         <el-table-column label="评教问卷" prop="title" min-width="200" />
         <el-table-column label="被评教师" prop="teacherName" width="100" />
         <el-table-column label="课程" prop="courseName" width="150" />
@@ -37,13 +38,15 @@
 </template>
 <script>
 import { listQuestionnaires, getQuestions, submitEvaluation, getEvaluationStatus } from '@/api/portal/evaluation'
+import listPage from '@/mixins/listPage'
 export default {
   name: 'StudentEvaluation',
-  data() { return { loading: false, questionnaireList: [], evalStatus: null, dialogVisible: false, evalForm: { questionnaireId: null, questions: [], suggestion: '' } } },
+  mixins: [listPage],
+  listPage: { api: { list: listQuestionnaires }, listKey: 'questionnaireList' },
+  data() { return { evalStatus: null, dialogVisible: false, evalForm: { questionnaireId: null, questions: [], suggestion: '' } } },
   created() { this.fetchStatus(); this.getList() },
   methods: {
     fetchStatus() { getEvaluationStatus().then(r => { this.evalStatus = r.data || r }) },
-    getList() { this.loading = true; listQuestionnaires().then(r => { this.questionnaireList = r.rows || [] }).finally(() => { this.loading = false }) },
     handleEvaluate(row) {
       getQuestions(row.questionnaireId).then(r => {
         this.evalForm = { questionnaireId: row.questionnaireId, questions: (r.rows || r.data || []).map(q => ({ ...q, score: 0 })), suggestion: '' }

@@ -39,7 +39,8 @@
           </el-form>
         </el-tab-pane>
         <el-tab-pane label="申请记录" name="records">
-          <el-table :data="changeList" border stripe v-loading="recordLoading">
+          <app-error-state v-if="loadError && !changeList.length" @retry="getList" />
+          <el-table v-else :data="changeList" border stripe v-loading="loading">
             <el-table-column label="异动类型" width="100" align="center">
               <template slot-scope="scope">{{ changeTypeText(scope.row.changeType) }}</template>
             </el-table-column>
@@ -58,7 +59,7 @@
               </template>
             </el-table-column>
           </el-table>
-          <el-empty v-if="!recordLoading && !changeList.length" description="暂无异动申请记录" />
+          <el-empty v-if="!loading && !loadError && !changeList.length" description="暂无异动申请记录" />
         </el-tab-pane>
       </el-tabs>
     </el-card>
@@ -88,13 +89,15 @@
 </template>
 <script>
 import { getStudentInfo, applyStatusChange, listStatusChanges, traceStatusChange, cancelStatusChange } from '@/api/portal/studentStatus'
+import listPage from '@/mixins/listPage'
 export default {
   name: 'StudentStatus',
+  mixins: [listPage],
+  listPage: { api: { list: listStatusChanges }, listKey: 'changeList', pageSize: 20 },
   data() {
     return {
       activeTab: 'info', studentInfo: {}, applying: false,
       applyForm: { changeType: '', changeDate: '', reason: '' },
-      changeList: [], recordLoading: false,
       traceOpen: false, traceData: null, traceFallback: '该申请尚未进入审批流程'
     }
   },
@@ -113,17 +116,16 @@ export default {
   created() { this.fetchInfo() },
   methods: {
     fetchInfo() { getStudentInfo().then(r => { this.studentInfo = r.data || {} }) },
-    handleTabClick(tab) { if (tab.name === 'records') this.fetchRecords() },
+    handleTabClick(tab) { if (tab.name === 'records') this.getList() },
     submitApply() {
       if (!this.applyForm.changeType || !this.applyForm.reason) { this.$message.warning('请填写完整信息'); return }
       this.applying = true
       applyStatusChange(this.applyForm).then(() => {
         this.$message.success('申请已提交，已进入审批流程')
         this.applyForm = { changeType: '', changeDate: '', reason: '' }
-        this.activeTab = 'records'; this.fetchRecords()
+        this.activeTab = 'records'; this.getList()
       }).finally(() => { this.applying = false })
     },
-    fetchRecords() { this.recordLoading = true; listStatusChanges({ pageNum: 1, pageSize: 20 }).then(r => { this.changeList = r.rows || [] }).finally(() => { this.recordLoading = false }) },
     openTrace(row) {
       this.traceData = null; this.traceFallback = '该申请尚未进入审批流程'
       traceStatusChange(row.changeId).then(r => {
@@ -133,7 +135,7 @@ export default {
     },
     handleCancel(row) {
       this.$confirm('确认撤销该异动申请吗？撤销后审批流程将终止。', '提示', { type: 'warning' }).then(() => {
-        cancelStatusChange(row.changeId).then(() => { this.$message.success('已撤销'); this.fetchRecords() })
+        cancelStatusChange(row.changeId).then(() => { this.$message.success('已撤销'); this.getList() })
       }).catch(() => {})
     },
     genderText(g) { return { '0': '男', '1': '女' }[g] || '-' },

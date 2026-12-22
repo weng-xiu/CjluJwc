@@ -26,14 +26,15 @@
     <!-- U3 加载失败态：接口异常时提供重试入口 -->
     <app-error-state v-if="loadError && !list.length" @retry="getList" />
     <app-skeleton v-else :loading="loading && !list.length" :rows="6">
+    <!-- 在线用户列表接口一次返回全集，分页沿用前端切片；分页变量统一到 queryParams 以接入 crudPage 只读形态 -->
     <el-table
       v-loading="loading"
-      :data="list.slice((pageNum-1)*pageSize,pageNum*pageSize)"
+      :data="list.slice((queryParams.pageNum-1)*queryParams.pageSize,queryParams.pageNum*queryParams.pageSize)"
       style="width: 100%;"
     >
       <el-table-column label="序号" type="index" align="center">
         <template #default="scope">
-          <span>{{(pageNum - 1) * pageSize + scope.$index + 1}}</span>
+          <span>{{(queryParams.pageNum - 1) * queryParams.pageSize + scope.$index + 1}}</span>
         </template>
       </el-table-column>
       <el-table-column label="会话编号" align="center" prop="tokenId" :show-overflow-tooltip="true" />
@@ -64,7 +65,7 @@
     <app-empty v-if="!loading && !list.length" description="当前无在线用户，可调整查询条件后重试" />
     </app-skeleton>
 
-    <pagination v-show="total>0" v-model:page="pageNum" v-model:limit="pageSize" :total="total" />
+    <pagination v-show="total>0" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" :total="total" />
   </div>
 </template>
 
@@ -73,52 +74,24 @@
 // el-icon-* → 图标组件名；type="text" → link + type="primary"；size mini → small；
 // pagination .sync → v-model:page/limit。在线用户列表前端分页逻辑不变。
 import { list, forceLogout } from "@/api/monitor/online"
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: "Online",
-  data() {
-    return {
-      // 遮罩层
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      // 总条数
-      total: 0,
-      // 表格数据
-      list: [],
-      pageNum: 1,
-      pageSize: 10,
-      // 查询参数
-      queryParams: {
-        ipaddr: undefined,
-        userName: undefined
-      }
-    }
+  mixins: [crudPage],
+  // 只读列表页：在线会话由登录态维护，强退是页面自有业务动作
+  crud: {
+    readOnly: true,
+    api: { list },
+    idKey: 'tokenId',
+    listKey: 'list',
+    entity: '在线用户',
+    query: { ipaddr: undefined, userName: undefined }
   },
   created() {
     this.getList()
   },
   methods: {
-    /** 查询登录日志列表 */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      list(this.queryParams).then(response => {
-        this.list = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => { this.loadError = true; this.loading = false })
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
     /** 强退按钮操作 */
     handleForceLogout(row) {
       this.$modal.confirm('是否确认强退名称为"' + row.userName + '"的用户？').then(function() {
