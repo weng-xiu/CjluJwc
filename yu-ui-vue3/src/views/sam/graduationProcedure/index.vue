@@ -24,7 +24,8 @@
           <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
 
-        <app-skeleton :loading="loading && !procedureList.length" :rows="6">
+        <app-error-state v-if="loadError && !procedureList.length" @retry="getList" />
+        <app-skeleton v-else :loading="loading && !procedureList.length" :rows="6">
         <el-table v-loading="loading" :data="procedureList" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="学号" align="center" prop="studentNo" width="140"/>
@@ -105,17 +106,27 @@
 // el-checkbox :value → :model-value；tab-click 回调 tab.name → tab.paneName；this.$set → 直接赋值；
 // @keyup.enter.native → @keyup.enter。业务逻辑与 Vue2 保持一致。
 import { listGraduationProcedure, delGraduationProcedure, initProcedure, autoCheckProcedure, listProcedureItems, toggleProcedureItem, procedureStatOverview } from '@/api/sam/graduationProcedure'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'GraduationProcedure',
+  mixins: [crudPage],
+  // 只读列表形态：手续由批量初始化/自动判定生成，页面只保留行内办理、删除与导出动作
+  crud: {
+    readOnly: true,
+    api: { list: listGraduationProcedure },
+    idKey: 'procedureId',
+    listKey: 'procedureList',
+    entity: '离校手续',
+    query: { studentNo: undefined, studentName: undefined, procedureStatus: undefined }
+  },
   data() {
     return {
-      loading: true, statLoading: false, ids: [], multiple: true, showSearch: true, total: 0,
-      procedureList: [], activeTab: 'manage', overview: {}, stepStat: [],
+      statLoading: false,
+      activeTab: 'manage', overview: {}, stepStat: [],
       handleOpen: false, itemLoading: false, items: [], curProcedureId: null,
       // U3 批量操作进度反馈（初始化/自动判定共用一个进度层）
-      batchProgressOpen: false, batchProgressTitle: '批量处理', batchRunning: false, batchTotal: 0, batchSuccess: 0, batchFailed: 0, batchTipText: '',
-      queryParams: { pageNum: 1, pageSize: 10, studentNo: undefined, studentName: undefined, procedureStatus: undefined }
+      batchProgressOpen: false, batchProgressTitle: '批量处理', batchRunning: false, batchTotal: 0, batchSuccess: 0, batchFailed: 0, batchTipText: ''
     }
   },
   created() { this.getList() },
@@ -123,18 +134,13 @@ export default {
     statusFormat(s) { return { '0': '未办理', '1': '办理中', '2': '已完成' }[s] || s },
     rateColor(p) { return p >= 100 ? '#67C23A' : p >= 50 ? '#E6A23C' : '#F56C6C' },
     pct(row) { const t = Number(row.total || 0); return t === 0 ? 0 : Math.round(Number(row.doneCount || 0) * 100 / t) },
-    getList() {
-      this.loading = true
-      listGraduationProcedure(this.queryParams).then(res => { this.procedureList = res.rows; this.total = res.total }).finally(() => { this.loading = false })
-    },
     loadStat() {
       this.statLoading = true
       procedureStatOverview().then(res => { const d = res.data || {}; this.overview = d.procedure || {}; this.stepStat = d.steps || [] }).finally(() => { this.statLoading = false })
     },
     handleTabClick(tab) { if (tab.paneName === 'stat') this.loadStat() },
+    // 统计页签依赖同一套查询条件，覆盖 handleQuery 以便同时刷新统计卡片
     handleQuery() { this.queryParams.pageNum = 1; this.getList(); if (this.activeTab === 'stat') this.loadStat() },
-    resetQuery() { this.resetForm('queryForm'); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.procedureId); this.multiple = !selection.length },
     handleInit() {
       this.$modal.confirm('将为全部已毕业（学籍状态=毕业）且尚无离校手续的学生初始化手续及环节明细（已存在自动跳过），是否继续？').then(() => {
         this.startBatchProgress('初始化离校手续', '正在为已毕业学生批量初始化离校手续，请勿关闭窗口…')

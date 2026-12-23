@@ -95,6 +95,8 @@
     <!-- 历史统计快照 -->
     <el-card shadow="never" style="margin-top:12px">
       <div slot="header"><span>统计快照</span></div>
+      <app-error-state v-if="loadError && !gradeStatisticsList.length" @retry="getList" />
+      <app-skeleton v-else :loading="loading && !gradeStatisticsList.length" :rows="6">
       <el-table v-loading="loading" :data="gradeStatisticsList" size="small">
         <el-table-column label="课程ID" align="center" prop="courseId" width="90"/>
         <el-table-column label="学期ID" align="center" prop="semesterId" width="90"/>
@@ -109,6 +111,8 @@
         <el-table-column label="优秀率(%)" align="center" prop="excellentRate" width="90"/>
         <el-table-column label="统计时间" align="center" prop="statTime" width="160"/>
       </el-table>
+      <app-empty v-if="!loading && !gradeStatisticsList.length" description="暂无统计快照，可点击「刷新学期统计」生成聚合结果" />
+      </app-skeleton>
       <pagination v-show="total>0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList"/>
     </el-card>
   </div>
@@ -116,13 +120,22 @@
 <script>
 import * as echarts from 'echarts'
 import { listGradeStatistics, aggregateSemester as aggSemester, scoreDistribution, semesterOverview, courseRanking, statByClass, statByTeacher, statByMajor, gradeTrend } from "@/api/aem/gradeStatistics"
+import crudPage from '@/mixins/crudPage'
 export default {
   name: "GradeStatistics",
   dicts: [],
+  mixins: [crudPage],
+  // 只读统计页：上方为学期聚合分析（图表与快照生成），下方统计快照走统一列表形态
+  crud: {
+    readOnly: true,
+    api: { list: listGradeStatistics },
+    idKey: 'statId',
+    listKey: 'gradeStatisticsList',
+    entity: '成绩统计',
+    query: { courseId: null, semesterId: null, classId: null }
+  },
   data() {
     return {
-      loading: false, showSearch: true, total: 0, gradeStatisticsList: [],
-      queryParams: { pageNum: 1, pageSize: 10, courseId: null, semesterId: null, classId: null },
       analysis: { semesterId: null, courseId: null },
       overview: {}, overviewLoading: false,
       chartLoading: false, rankLoading: false, rankingList: [],
@@ -142,12 +155,6 @@ export default {
     if (this.trendChart) { this.trendChart.dispose(); this.trendChart = null }
   },
   methods: {
-    getList() {
-      this.loading = true
-      listGradeStatistics(this.queryParams).then(response => {
-        this.gradeStatisticsList = response.rows; this.total = response.total; this.loading = false
-      }).catch(() => { this.loading = false })
-    },
     loadAnalysis() {
       if (!this.analysis.semesterId) { this.$modal.msgWarning("请先输入学期ID"); return }
       this.loadOverview()

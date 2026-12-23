@@ -119,15 +119,22 @@
 </template>
 <script>
 import { listGradeStatistics, aggregateGrade, aggregateSemester as aggSemester, scoreDistribution, semesterOverview, courseRanking, statByClass, statByTeacher, statByMajor, gradeTrend } from "@/api/aem/gradeStatistics"
+import crudPage from '@/mixins/crudPage'
 export default {
   name: "GradeStatistics",
   dicts: [],
+  mixins: [crudPage],
+  // 只读统计页：上方为学期聚合分析（图表与快照生成），下方统计快照走统一列表形态
+  crud: {
+    readOnly: true,
+    api: { list: listGradeStatistics },
+    idKey: 'statId',
+    listKey: 'gradeStatisticsList',
+    entity: '成绩统计',
+    query: { courseId: null, semesterId: null, classId: null }
+  },
   data() {
     return {
-      loading: false, showSearch: true, total: 0, gradeStatisticsList: [],
-      // U3 加载失败态
-      loadError: false,
-      queryParams: { pageNum: 1, pageSize: 10, courseId: null, semesterId: null, classId: null },
       analysis: { semesterId: null, courseId: null },
       overview: {}, overviewLoading: false,
       chartLoading: false, rankLoading: false, rankingList: [],
@@ -141,13 +148,6 @@ export default {
   },
   created() { this.getList() },
   methods: {
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listGradeStatistics(this.queryParams).then(response => {
-        this.gradeStatisticsList = response.rows; this.total = response.total; this.loading = false
-      }).catch(() => { this.loadError = true; this.loading = false })
-    },
     loadAnalysis() {
       if (!this.analysis.semesterId) { this.$modal.msgWarning("请先输入学期ID"); return }
       this.loadOverview()

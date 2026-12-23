@@ -114,6 +114,8 @@
       </el-col>
     </el-row>
 
+    <app-error-state v-if="loadError && !chatList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !chatList.length" :rows="6">
     <el-table v-loading="loading" :data="chatList">
       <el-table-column label="记录ID" align="center" prop="recordId" width="80" />
       <el-table-column label="提问用户" align="center" width="140">
@@ -143,6 +145,8 @@
         </template>
       </el-table-column>
     </el-table>
+    <app-empty v-if="!loading && !chatList.length" description="暂无问答留痕，可调整筛选条件或稍后刷新" />
+    </app-skeleton>
 
     <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
 
@@ -178,6 +182,7 @@
 <script>
 import * as echarts from 'echarts'
 import { listAiChat, getAiChat, getAiChatStat } from '@/api/system/aiChat'
+import crudPage from '@/mixins/crudPage'
 
 const SOURCE_LABEL = { LLM: '大模型生成', EXTRACT: '本地抽取', NONE: '未命中', ERROR: '调用失败', UNKNOWN: '未知' }
 const SOURCE_COLOR = { LLM: '#67c23a', EXTRACT: '#409eff', NONE: '#909399', ERROR: '#f56c6c', UNKNOWN: '#c0c4cc' }
@@ -185,22 +190,20 @@ const SOURCE_COLOR = { LLM: '#67c23a', EXTRACT: '#409eff', NONE: '#909399', ERRO
 export default {
   name: 'AiChatStat',
   dicts: ['sys_ai_answer_source'],
+  mixins: [crudPage],
+  // 只读统计页：上方为问答统计看板，下方留痕列表走统一列表形态（查询条件含日期区间）
+  crud: {
+    readOnly: true,
+    api: { list: listAiChat },
+    idKey: 'recordId',
+    listKey: 'chatList',
+    entity: '问答留痕',
+    query: { userName: null, question: null, answerSource: null, scene: null, beginTime: null, endTime: null },
+    buildParams() { return this.buildQuery() }
+  },
   data() {
     return {
-      loading: true,
-      total: 0,
-      chatList: [],
       daterange: [],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        userName: null,
-        question: null,
-        answerSource: null,
-        scene: null,
-        beginTime: null,
-        endTime: null
-      },
       trendDays: 14,
       unmatchedLimit: 10,
       statLoading: false,
@@ -243,15 +246,6 @@ export default {
       q.beginTime = this.daterange && this.daterange.length ? this.daterange[0] : null
       q.endTime = this.daterange && this.daterange.length ? this.daterange[1] : null
       return q
-    },
-    getList() {
-      this.loading = true
-      const q = this.buildQuery()
-      listAiChat(q).then(response => {
-        this.chatList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => { this.loading = false })
     },
     loadStat() {
       this.statLoading = true
