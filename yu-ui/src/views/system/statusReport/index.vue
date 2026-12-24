@@ -95,9 +95,9 @@
 
       <!-- ==================== 批次管理 ==================== -->
       <el-tab-pane label="上报批次管理" name="batch">
-        <el-form :model="batchQuery" ref="batchForm" size="small" :inline="true">
+        <el-form :model="queryParams" ref="batchForm" size="small" :inline="true">
           <el-form-item label="上报类型">
-            <el-select v-model="batchQuery.reportType" placeholder="全部" clearable>
+            <el-select v-model="queryParams.reportType" placeholder="全部" clearable>
               <el-option
                 v-for="dict in dict.type.sys_status_report_type"
                 :key="dict.value"
@@ -107,12 +107,12 @@
             </el-select>
           </el-form-item>
           <el-form-item label="上报年度">
-            <el-select v-model="batchQuery.reportYear" placeholder="全部" clearable>
+            <el-select v-model="queryParams.reportYear" placeholder="全部" clearable>
               <el-option v-for="year in yearOptions" :key="year" :label="year + ' 年'" :value="year" />
             </el-select>
           </el-form-item>
           <el-form-item label="批次状态">
-            <el-select v-model="batchQuery.batchStatus" placeholder="全部" clearable>
+            <el-select v-model="queryParams.batchStatus" placeholder="全部" clearable>
               <el-option
                 v-for="dict in dict.type.sys_status_report_status"
                 :key="dict.value"
@@ -122,15 +122,15 @@
             </el-select>
           </el-form-item>
           <el-form-item label="批次名称">
-            <el-input v-model="batchQuery.reportName" placeholder="请输入批次名称" clearable @keyup.enter.native="handleBatchQuery" />
+            <el-input v-model="queryParams.reportName" placeholder="请输入批次名称" clearable @keyup.enter.native="handleQuery" />
           </el-form-item>
           <el-form-item>
-            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleBatchQuery">搜索</el-button>
-            <el-button icon="el-icon-refresh" size="mini" @click="resetBatchQuery">重置</el-button>
+            <el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button>
+            <el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button>
           </el-form-item>
         </el-form>
 
-        <el-table v-loading="batchLoading" :data="batchList" border size="small">
+        <el-table v-loading="loading" :data="batchList" border size="small">
           <el-table-column label="批次号" prop="batchId" width="80" align="center" />
           <el-table-column label="上报类型" width="120" align="center">
             <template slot-scope="scope">
@@ -191,11 +191,11 @@
           </el-table-column>
         </el-table>
         <pagination
-          v-show="batchTotal > 0"
-          :total="batchTotal"
-          :page.sync="batchQuery.pageNum"
-          :limit.sync="batchQuery.pageSize"
-          @pagination="loadBatch"
+          v-show="total > 0"
+          :total="total"
+          :page.sync="queryParams.pageNum"
+          :limit.sync="queryParams.pageSize"
+          @pagination="getList"
         />
       </el-tab-pane>
 
@@ -259,10 +259,22 @@
 import { saveAs } from 'file-saver'
 import { listReportFields, getDeptOptions, previewReportData, listReportBatch, generateReport, exportReportAsync, submitReport, cancelReport, delReportBatch } from '@/api/system/statusReport'
 import { getOfficeTask, downloadOfficeTask } from '@/api/common/officeTask'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'StatusReport',
   dicts: ['sys_status_report_type', 'sys_status_report_status'],
+  mixins: [crudPage],
+  // 批次页签只读收编：数据预览与字段映射页签各自分页，仍由页面自管
+  crud: {
+    readOnly: true,
+    api: { list: listReportBatch },
+    idKey: 'batchId',
+    listKey: 'batchList',
+    entity: '上报批次',
+    queryRef: 'batchForm',
+    query: { reportType: undefined, reportYear: undefined, batchStatus: undefined, reportName: undefined }
+  },
   data() {
     const nowYear = new Date().getFullYear()
     return {
@@ -288,18 +300,6 @@ export default {
       fieldTableLoading: false,
       fieldTableList: [],
       fieldQueryType: '01',
-      // 批次
-      batchLoading: false,
-      batchList: [],
-      batchTotal: 0,
-      batchQuery: {
-        pageNum: 1,
-        pageSize: 10,
-        reportType: undefined,
-        reportYear: undefined,
-        batchStatus: undefined,
-        reportName: undefined
-      },
       // 报盘异步导出
       exportTaskId: null,
       exportTimer: null,
@@ -339,7 +339,7 @@ export default {
   methods: {
     handleTabClick(tab) {
       if (tab.name === 'batch') {
-        this.loadBatch()
+        this.getList()
       }
     },
     loadDeptOptions() {
@@ -408,8 +408,8 @@ export default {
         const batch = res.data || {}
         this.$modal.msgSuccess('批次「' + (batch.reportName || '') + '」生成成功，共 ' + (batch.rowCount || 0) + ' 条')
         this.activeTab = 'batch'
-        this.batchQuery.pageNum = 1
-        this.loadBatch()
+        this.queryParams.pageNum = 1
+        this.getList()
       }).catch(() => {})
     },
     deptNameOf(deptId) {
@@ -473,7 +473,7 @@ export default {
       this.exportProgressOpen = false
     },
     handleExportProgressClosed() {
-      if (this.activeTab === 'batch') this.loadBatch()
+      if (this.activeTab === 'batch') this.getList()
     },
     resumeExportTask() {
       if (this.exportTaskId == null) return
@@ -518,7 +518,7 @@ export default {
           this.$modal.msgError(task.errorMsg || '报盘导出失败，请查看任务详情')
         }
         this.stopExportPolling()
-        if (this.activeTab === 'batch') this.loadBatch()
+        if (this.activeTab === 'batch') this.getList()
       }).catch(() => {
         if (this.exportTaskId !== taskId) return
         this.exportPollFailures += 1
@@ -549,36 +549,12 @@ export default {
       if (this.exportTimer) clearTimeout(this.exportTimer)
       this.exportTimer = null
     },
-    loadBatch() {
-      this.batchLoading = true
-      listReportBatch(this.batchQuery).then(res => {
-        this.batchList = res.rows || []
-        this.batchTotal = res.total || 0
-      }).finally(() => {
-        this.batchLoading = false
-      })
-    },
-    handleBatchQuery() {
-      this.batchQuery.pageNum = 1
-      this.loadBatch()
-    },
-    resetBatchQuery() {
-      this.batchQuery = {
-        pageNum: 1,
-        pageSize: this.batchQuery.pageSize,
-        reportType: undefined,
-        reportYear: undefined,
-        batchStatus: undefined,
-        reportName: undefined
-      }
-      this.loadBatch()
-    },
     handleSubmit(row) {
       this.$modal.confirm('确认批次「' + row.reportName + '」已向上级平台完成上报？标记后将不可作废或删除。').then(() => {
         return submitReport(row.batchId)
       }).then(() => {
         this.$modal.msgSuccess('已标记为上报完成')
-        this.loadBatch()
+        this.getList()
       }).catch(() => {})
     },
     handleCancel(row) {
@@ -586,7 +562,7 @@ export default {
         return cancelReport(row.batchId)
       }).then(() => {
         this.$modal.msgSuccess('批次已作废')
-        this.loadBatch()
+        this.getList()
       }).catch(() => {})
     },
     handleDeleteBatch(row) {
@@ -594,7 +570,7 @@ export default {
         return delReportBatch(row.batchId)
       }).then(() => {
         this.$modal.msgSuccess('删除成功')
-        this.loadBatch()
+        this.getList()
       }).catch(() => {})
     },
     dataTypeLabel(type) {

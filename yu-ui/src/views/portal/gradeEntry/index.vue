@@ -56,25 +56,29 @@
 import { listGradeEntry, addGradeEntry, updateGradeEntry } from "@/api/portal/grade"
 import GradeEntryMatrix from "@/components/GradeEntryMatrix"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from '@/mixins/crudPage'
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "PortalGradeEntry", components: { GradeEntryMatrix }, dicts: ['sys_normal_disable'],
-  data() { return { loading: true, ids: [], single: true, showSearch: true, total: 0, gradeList: [], title: "", open: false, matrixOpen: false,
+  // 列表层只读收编：成绩由教师录入/修改，页面保留录入弹窗与矩阵组件等业务动作
+  crud: {
+    readOnly: true,
+    api: { list: listGradeEntry },
+    idKey: 'gradeId',
+    listKey: 'gradeList',
+    entity: '成绩记录',
+    query: { courseName: null, studentName: null }
+  },
+  data() { return { matrixOpen: false,
     examTypeOptions: [ { value: "0", label: "正考" }, { value: "1", label: "补考" }, { value: "2", label: "重修" } ],
-    queryParams: { pageNum: 1, pageSize: 10, courseName: null, studentName: null },
-    form: {}, rules: { regularScore: [req("平时成绩")], examScore: [req("考试成绩")] } }
+    rules: { regularScore: [req("平时成绩")], examScore: [req("考试成绩")] } }
   },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listGradeEntry(this.queryParams).then(response => { this.gradeList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
     submitStatusText(s) { return { '0': '未提交', '1': '已提交待审', '2': '已锁定', '3': '已驳回' }[s || '0'] || '未提交' },
     submitStatusTag(s) { return { '0': 'info', '1': 'warning', '2': 'success', '3': 'danger' }[s || '0'] || 'info' },
-    cancel() { this.open = false; this.reset() },
     reset() { this.form = { gradeId: null, studentId: null, courseId: null, courseName: null, studentName: null, regularScore: null, examScore: null, examType: "0", remark: null }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.gradeId); this.single = selection.length !== 1 },
     handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot(); this.title = "录入成绩" },
     handleUpdate(row) { this.reset(); const gradeId = row.gradeId || this.ids; listGradeEntry({ gradeId }).then(response => { if (response.rows && response.rows.length > 0) { this.form = response.rows[0] } this.open = true; this.captureDialogSnapshot(); this.title = "修改成绩" }) },
     submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.gradeId != null) { updateGradeEntry(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addGradeEntry(this.form).then(response => { this.$modal.msgSuccess("录入成功"); this.open = false; this.getList() }) } } }) }

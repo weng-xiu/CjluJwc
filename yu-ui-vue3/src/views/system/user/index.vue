@@ -128,6 +128,7 @@
 // this.$set(map, k, v) → 直接赋值（Vue3 响应式代理无需 $set）；子组件单文件导入显式带 .vue 后缀。
 // TreePanel/ExcelImportDialog 已在 main.js 全局注册，无需局部引入。Tab 过滤/列显隐等业务逻辑不变。
 import { listUser, delUser, changeUserStatus, deptTreeSelect } from '@/api/system/user'
+import crudPage from '@/mixins/crudPage'
 import UserViewDrawer from './view.vue'
 import UserForm from './UserForm.vue'
 import UserResetPwd from './UserResetPwd.vue'
@@ -137,22 +138,26 @@ export default {
   name: 'User',
   dicts: ['sys_normal_disable', 'sys_user_sex', 'sys_user_category'],
   components: { UserViewDrawer, UserForm, UserResetPwd, LifecycleDialog },
+  mixins: [crudPage],
+  // 列表层只读收编：新增/修改走 user-form 子组件，删除、状态切换、分配角色仍由页面处理
+  crud: {
+    readOnly: true,
+    api: { list: listUser },
+    idKey: 'userId',
+    listKey: 'userList',
+    entity: '用户',
+    query: { userName: undefined, phonenumber: undefined, status: undefined, deptId: undefined },
+    exportUrl: 'system/user/export',
+    buildParams() { return this.addDateRange(this.queryParams, this.dateRange) },
+    // 日期范围与部门树选中不在 queryParams 里，resetForm 清不掉，需单独复位
+    afterResetQuery() {
+      this.dateRange = []
+      this.queryParams.deptId = undefined
+      this.$refs.deptTreeRef.setCurrentKey(null)
+    }
+  },
   data() {
     return {
-      // 遮罩层
-      loading: true,
-      // 选中数组
-      ids: [],
-      // 非单个禁用
-      single: true,
-      // 非多个禁用
-      multiple: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 用户表格数据
-      userList: null,
       // 所有部门树选项
       deptOptions: undefined,
       // 状态切换 loading 映射
@@ -161,15 +166,6 @@ export default {
       dateRange: [],
       // 当前激活的 Tab
       activeTab: 'all',
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        userName: undefined,
-        phonenumber: undefined,
-        status: undefined,
-        deptId: undefined
-      },
       // 列信息
       columns: {
         userId: { label: '用户编号', visible: true },
@@ -189,15 +185,6 @@ export default {
     this.getDeptTree()
   },
   methods: {
-    /** 查询用户列表 */
-    getList() {
-      this.loading = true
-      listUser(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
-        this.userList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
     /** 查询部门下拉树结构 */
     getDeptTree() {
       deptTreeSelect().then(response => {
@@ -222,25 +209,6 @@ export default {
       }).finally(() => {
         this.statusLoadingMap[row.userId] = false
       })
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.dateRange = []
-      this.resetForm('queryForm')
-      this.queryParams.deptId = undefined
-      this.$refs.deptTreeRef.setCurrentKey(null)
-      this.handleQuery()
-    },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.userId)
-      this.single = selection.length != 1
-      this.multiple = !selection.length
     },
     // 更多操作触发
     handleCommand(command, row) {
@@ -301,12 +269,6 @@ export default {
         this.getList()
         this.$modal.msgSuccess('删除成功')
       }).catch(() => {})
-    },
-    /** 导出按钮操作 */
-    handleExport() {
-      this.download('system/user/export', {
-        ...this.queryParams
-      }, `user_${new Date().getTime()}.xlsx`)
     },
     /** 详情按钮操作 */
     handleViewData(row) {

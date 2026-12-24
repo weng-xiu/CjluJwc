@@ -126,6 +126,7 @@ import { listSchedule, listMySchedule } from '@/api/portal/schedule'
 import { listYear } from '@/api/brm/year'
 import { listSemester } from '@/api/brm/semester'
 import TimetableGrid from '@/components/TimetableGrid'
+import crudPage from '@/mixins/crudPage'
 
 /** 网格视图一次取满的条数：整学期课表通常 < 40 节，留足余量即可 */
 const GRID_FETCH_SIZE = 200
@@ -133,14 +134,25 @@ const GRID_FETCH_SIZE = 200
 export default {
   name: 'PortalSchedule',
   components: { TimetableGrid },
+  mixins: [crudPage],
+  // 只读列表页：课表由教务排课产生，门户端只做查询与视图切换
+  crud: {
+    readOnly: true,
+    api: { list: listSchedule },
+    idKey: 'scheduleId',
+    listKey: 'scheduleList',
+    entity: '课表',
+    query: { semesterId: undefined, weekDay: undefined },
+    // 学年不在 queryParams 里（仅用于联动学期下拉），resetForm 清不掉，需单独复位
+    afterResetQuery() {
+      this.selectedYearId = undefined
+      this.semesterList = []
+    }
+  },
   data() {
     return {
-      loading: true,
       gridLoading: false,
-      showSearch: true,
-      total: 0,
       viewMode: 'grid',
-      scheduleList: [],
       gridRows: [],
       yearList: [],
       semesterList: [],
@@ -170,13 +182,7 @@ export default {
         '19:55',
         '20:50',
         '21:45'
-      ],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        semesterId: undefined,
-        weekDay: undefined
-      }
+      ]
     }
   },
   computed: {
@@ -225,14 +231,23 @@ export default {
       }
       return listSchedule(params)
     },
-    /** 查询课表列表（分页表格） */
+    /** 查询课表列表（分页表格）：学生视角必须走本人课表接口，其余角色沿用 crudPage 默认加载 */
     getList() {
+      if (!this.myOnly) {
+        return crudPage.methods.getList.call(this)
+      }
       this.loading = true
-      this.requestSchedule(this.queryParams).then((response) => {
-        this.scheduleList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
+      this.loadError = false
+      return listMySchedule({ semesterId: this.queryParams.semesterId, pageNum: this.queryParams.pageNum, pageSize: this.queryParams.pageSize })
+        .then((response) => {
+          this.scheduleList = response.rows
+          this.total = response.total
+          this.loading = false
+        })
+        .catch(() => {
+          this.loading = false
+          this.loadError = true
+        })
     },
     /** 查询课表列表（网格视图，整学期取满） */
     getGridList() {
@@ -291,17 +306,10 @@ export default {
       this.detailRow = row || {}
       this.detailOpen = true
     },
-    /** 搜索按钮操作 */
+    /** 搜索按钮操作：网格视图需同步刷新，不能只走表格列表 */
     handleQuery() {
       this.queryParams.pageNum = 1
       this.refresh()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.selectedYearId = undefined
-      this.semesterList = []
-      this.resetForm('queryForm')
-      this.handleQuery()
     }
   }
 }

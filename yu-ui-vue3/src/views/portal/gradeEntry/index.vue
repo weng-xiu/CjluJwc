@@ -108,35 +108,28 @@ import { listGradeEntry, addGradeEntry, updateGradeEntry } from '@/api/portal/gr
 import { GRADE_EXAM_TYPE, PORTAL_SUBMIT_STATUS } from '@/views/portal/dicts'
 import GradeEntryMatrix from '@/components/GradeEntryMatrix'
 import dialogGuard from '@/utils/dialogGuard'
+import crudPage from '@/mixins/crudPage'
 import { req } from "@/utils/validate"
 
 export default {
   name: 'PortalGradeEntry',
   components: { GradeEntryMatrix },
   dicts: ['sys_normal_disable'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  // 列表层只读收编：成绩由教师录入/修改，页面保留录入弹窗与矩阵组件等业务动作
+  crud: {
+    readOnly: true,
+    api: { list: listGradeEntry },
+    idKey: 'gradeId',
+    listKey: 'gradeList',
+    entity: '成绩记录',
+    query: { courseName: undefined, studentName: undefined }
+  },
   data() {
     return {
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      ids: [],
-      single: true,
-      showSearch: true,
-      total: 0,
-      gradeList: [],
-      title: '',
-      open: false,
       matrixOpen: false,
       examTypeOptions: GRADE_EXAM_TYPE,
       submitStatusOptions: PORTAL_SUBMIT_STATUS,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        courseName: undefined,
-        studentName: undefined
-      },
-      form: {},
       rules: {
         regularScore: [req("平时成绩")],
         examScore: [req("考试成绩")]
@@ -147,24 +140,6 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询成绩录入列表（教师端） */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listGradeEntry(this.queryParams).then((response) => {
-        this.gradeList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => {
-        this.loadError = true
-        this.loading = false
-      })
-    },
-    // 取消按钮
-    cancel() {
-      this.open = false
-      this.reset()
-    },
     /** 表单重置 */
     reset() {
       this.form = {
@@ -179,21 +154,6 @@ export default {
         remark: undefined
       }
       this.resetForm('formRef')
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
-    },
-    /** 多选框选中数据 */
-    handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.gradeId)
-      this.single = selection.length !== 1
     },
     /** 单条录入按钮操作 */
     handleAdd() {

@@ -44,7 +44,8 @@
           <right-toolbar :showSearch.sync="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
 
-        <app-skeleton :loading="loading && !list.length" :rows="6" header :columns="[55, 140, 100, '8%', '9%', 140, 80, 100, 160, 100, '9%', 220]">
+        <app-error-state v-if="loadError && !list.length" @retry="getList" />
+        <app-skeleton v-else :loading="loading && !list.length" :rows="6" header :columns="[55, 140, 100, '8%', '9%', 140, 80, 100, 160, 100, '9%', 220]">
         <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55" align="center"/>
           <el-table-column label="学号" align="center" prop="studentNo" width="140"/>
@@ -114,18 +115,27 @@
 <script>
 import { listRegistration, initRegistration, batchRegister, delRegistration, getCurrentSemester, statOverview, statByDept } from "@/api/sam/registration"
 import { listSemester } from "@/api/brm/semester"
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: "Registration",
   dicts: ['sam_register_status'],
+  mixins: [crudPage],
+  // 只读列表形态：注册记录由初始化/批量标记维护，页面保留批量、行内、删除与导出动作
+  crud: {
+    readOnly: true,
+    api: { list: listRegistration },
+    idKey: 'registrationId',
+    listKey: 'list',
+    entity: '注册记录',
+    query: { semesterId: null, registerStatus: null, studentNo: null, studentName: null }
+  },
   data() {
     return {
-      loading: false, statLoading: false,
-      ids: [], multiple: true, showSearch: true, total: 0,
-      list: [], semesterOptions: [], activeTab: "manage",
+      statLoading: false,
+      semesterOptions: [], activeTab: "manage",
       overview: {}, deptStat: [],
-      deferOpen: false, deferReason: "",
-      queryParams: { pageNum: 1, pageSize: 10, semesterId: null, registerStatus: null, studentNo: null, studentName: null }
+      deferOpen: false, deferReason: ""
     }
   },
   created() {
@@ -138,19 +148,14 @@ export default {
       listSemester({ pageNum: 1, pageSize: 100 }).then(res => { this.semesterOptions = res.rows || [] })
       getCurrentSemester().then(res => { if (res.data && this.queryParams.semesterId == null) { this.queryParams.semesterId = res.data } })
     },
-    getList() {
-      this.loading = true
-      listRegistration(this.queryParams).then(res => { this.list = res.rows; this.total = res.total; this.loading = false }).catch(() => { this.loading = false })
-    },
     loadStat() {
       this.statLoading = true
       statOverview(this.queryParams.semesterId).then(res => { this.overview = res.data || {}; }).finally(() => { this.statLoading = false })
       statByDept(this.queryParams.semesterId).then(res => { this.deptStat = res.data || [] }).finally(() => { this.statLoading = false })
     },
     handleTabClick(tab) { if (tab.name === 'stat') { this.loadStat() } },
+    // 统计页签依赖同一套查询条件，覆盖 handleQuery 以便同时刷新统计卡片
     handleQuery() { this.queryParams.pageNum = 1; this.getList(); if (this.activeTab === 'stat') this.loadStat() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(i => i.registrationId); this.multiple = !selection.length },
     handleInit() {
       if (this.queryParams.semesterId == null) { this.$modal.msgError("请先选择要初始化报到的学期"); return }
       const sem = this.semesterOptions.find(s => s.semesterId === this.queryParams.semesterId)

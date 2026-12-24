@@ -94,24 +94,26 @@
 // 与 /portal/evaluation/comments/{courseId}，本页改为消费这两个真实契约。
 // 聚合结果为「单教师」小数据集，故一次性取回后在本地做课程/学期筛选，不再分页。
 import { getTeacherResults, getCourseComments } from '@/api/portal/evaluation'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'PortalEvalResult',
+  mixins: [crudPage],
+  // 只读列表页：聚合接口按教师收敛，查询条件在页面内本地过滤
+  crud: {
+    readOnly: true,
+    api: { list: getTeacherResults },
+    idKey: 'courseId',
+    listKey: 'resultList',
+    entity: '评教结果',
+    query: { courseName: undefined, semesterName: undefined }
+  },
   data() {
     return {
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      showSearch: true,
-      resultList: [],
       detailOpen: false,
       detailLoading: false,
       detailRow: {},
-      comments: [],
-      queryParams: {
-        courseName: undefined,
-        semesterName: undefined
-      }
+      comments: []
     }
   },
   computed: {
@@ -128,21 +130,6 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询本人评教聚合结果 */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      getTeacherResults()
-        .then((response) => {
-          this.resultList = response.data || []
-        })
-        .catch(() => {
-          this.loadError = true
-        })
-        .finally(() => {
-          this.loading = false
-        })
-    },
     /** 平均分着色：≥90 优秀、≥75 良好、其余待改进 */
     scoreTagType(score) {
       const value = Number(score)

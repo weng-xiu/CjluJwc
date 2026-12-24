@@ -129,18 +129,18 @@
 
     <!-- 学生提交环节材料 -->
     <el-dialog title="提交环节材料" v-model="submitOpen" width="560px" append-to-body :before-close="guardedBeforeClose">
-      <el-form ref="submitFormRef" :model="submitForm" :rules="submitRules" label-width="90px">
+      <el-form ref="submitMaterialRef" :model="submitMaterial" :rules="submitRules" label-width="90px">
         <el-form-item label="环节">
           <el-input :model-value="stageLabel(myThesis && myThesis.currentStage)" disabled />
         </el-form-item>
         <el-form-item label="材料标题" prop="title">
-          <el-input v-model="submitForm.title" placeholder="请输入材料标题" />
+          <el-input v-model="submitMaterial.title" placeholder="请输入材料标题" />
         </el-form-item>
         <el-form-item label="提交说明" prop="content">
-          <el-input v-model="submitForm.content" type="textarea" :rows="4" placeholder="请填写本环节主要内容 / 说明" />
+          <el-input v-model="submitMaterial.content" type="textarea" :rows="4" placeholder="请填写本环节主要内容 / 说明" />
         </el-form-item>
         <el-form-item label="附件地址" prop="attachment">
-          <el-input v-model="submitForm.attachment" placeholder="可选：粘贴已上传材料的访问地址" />
+          <el-input v-model="submitMaterial.attachment" placeholder="可选：粘贴已上传材料的访问地址" />
         </el-form-item>
       </el-form>
       <template #footer>
@@ -249,15 +249,25 @@ import {
   THESIS_STAGE, THESIS_STAGE_STATUS, THESIS_GRADE_LEVEL, THESIS_TOPIC_SOURCE, THESIS_DIFFICULTY
 } from '@/views/portal/dicts'
 import dialogGuard from '@/utils/dialogGuard'
+import crudPage from '@/mixins/crudPage'
 
 const SUBMITTABLE_STAGES = ['2', '3', '5']
 
 export default {
   name: 'PortalThesis',
   components: { ProcessTable, DegreePreview },
-  mixins: [dialogGuard],
-  // 提交环节材料对话框模型为 submitForm（非默认 form），显式纳入脏检查基线
-  guardWatch: ['submitForm'],
+  mixins: [dialogGuard, crudPage],
+  // 提交环节材料对话框模型为 submitMaterial（非默认 form），显式纳入脏检查基线
+  guardWatch: ['submitMaterial'],
+  // 教师/教务列表层只读收编：审核、查重、归档等业务动作留在页面
+  crud: {
+    readOnly: true,
+    api: { list: listAdvisorThesis },
+    idKey: 'thesisId',
+    listKey: 'thesisList',
+    entity: '毕业论文',
+    query: { studentName: undefined, currentStage: undefined }
+  },
   data() {
     return {
       stageOptions: THESIS_STAGE,
@@ -272,20 +282,13 @@ export default {
       topicTotal: 0,
       topicQuery: { pageNum: 1, pageSize: 10, topicName: undefined },
       submitOpen: false,
-      submitForm: {},
+      submitMaterial: {},
       submitRules: {
         content: [{ required: true, message: '请填写提交说明或材料内容', trigger: 'blur' }]
       },
       degreeOpen: false,
       degreeData: {},
       // 教师
-      loading: false,
-      // U3 加载失败态
-      loadError: false,
-      showSearch: true,
-      thesisList: [],
-      total: 0,
-      queryParams: { pageNum: 1, pageSize: 10, studentName: undefined, currentStage: undefined },
       detailOpen: false,
       detailRow: null,
       auditOpen: false,
@@ -366,19 +369,19 @@ export default {
         .catch(() => {})
     },
     openSubmit() {
-      this.submitForm = { title: this.stageLabel(this.myThesis.currentStage) + '材料', content: undefined, attachment: undefined }
+      this.submitMaterial = { title: this.stageLabel(this.myThesis.currentStage) + '材料', content: undefined, attachment: undefined }
       this.submitOpen = true
       this.captureDialogSnapshot()
     },
     doSubmit() {
-      this.$refs.submitFormRef.validate((valid) => {
+      this.$refs.submitMaterialRef.validate((valid) => {
         if (!valid) return
         submitThesisStage({
           thesisId: this.myThesis.thesisId,
           stage: this.myThesis.currentStage,
-          title: this.submitForm.title,
-          content: this.submitForm.content,
-          attachment: this.submitForm.attachment
+          title: this.submitMaterial.title,
+          content: this.submitMaterial.content,
+          attachment: this.submitMaterial.attachment
         }).then(() => {
           this.$modal.msgSuccess('提交成功，等待审核')
           this.submitOpen = false
@@ -393,31 +396,6 @@ export default {
       })
     },
     /* ---------- 教师 ---------- */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listAdvisorThesis(this.queryParams)
-        .then((response) => {
-          this.thesisList = response.rows
-          this.total = response.total
-        })
-        .catch(() => {
-          this.loadError = true
-        })
-        .finally(() => {
-          this.loading = false
-        })
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.queryParams.studentName = undefined
-      this.queryParams.currentStage = undefined
-      this.handleQuery()
-    },
     canAudit(row) {
       return row.stageStatus === '1' && SUBMITTABLE_STAGES.includes(row.currentStage)
     },

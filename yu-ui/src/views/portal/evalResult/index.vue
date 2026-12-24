@@ -5,7 +5,8 @@
       <el-form-item label="学期" prop="semesterName"><el-input v-model="queryParams.semesterName" placeholder="请输入学期" clearable @keyup.enter.native="handleQuery"/></el-form-item>
       <el-form-item><el-button type="primary" icon="el-icon-search" size="mini" @click="handleQuery">搜索</el-button><el-button icon="el-icon-refresh" size="mini" @click="resetQuery">重置</el-button></el-form-item>
     </el-form>
-    <app-skeleton :loading="loading && !resultList.length" :rows="6">
+    <app-error-state v-if="loadError && !resultList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !resultList.length" :rows="6">
     <el-table v-loading="loading" :data="resultList">
       <el-table-column label="课程名称" align="center" prop="courseName" />
       <el-table-column label="学期" align="center" prop="semesterName" />
@@ -28,16 +29,21 @@
 </template>
 <script>
 import { listEvalResult } from "@/api/portal/evaluation"
+import crudPage from '@/mixins/crudPage'
 export default {
   name: "PortalEvalResult",
-  data() { return { loading: true, showSearch: true, total: 0, resultList: [],
-    queryParams: { pageNum: 1, pageSize: 10, courseName: null, semesterName: null } }
+  mixins: [crudPage],
+  // 只读列表页：评教结果由评教流程生成，页面只保留详情查看
+  crud: {
+    readOnly: true,
+    api: { list: listEvalResult },
+    idKey: 'resultId',
+    listKey: 'resultList',
+    entity: '评教结果',
+    query: { courseName: null, semesterName: null }
   },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listEvalResult(this.queryParams).then(response => { this.resultList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
     handleDetail(row) { this.$modal.msgSuccess("正在加载评教详情，课程：" + row.courseName) }
   }
 }

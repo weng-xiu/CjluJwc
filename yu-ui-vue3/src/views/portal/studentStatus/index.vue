@@ -10,7 +10,7 @@
       <template #header>
         <span>学籍基本信息</span>
       </template>
-      <el-descriptions :column="3" border v-loading="loading">
+      <el-descriptions :column="3" border v-loading="infoLoading">
         <el-descriptions-item label="学号">{{ studentInfo.studentNo || '-' }}</el-descriptions-item>
         <el-descriptions-item label="姓名">{{ studentInfo.studentName || '-' }}</el-descriptions-item>
         <el-descriptions-item label="性别">
@@ -31,9 +31,9 @@
       <template #header>
         <span>我的异动申请</span>
       </template>
-      <app-error-state v-if="changeError && !changeList.length" @retry="getChangeList" />
-      <app-skeleton v-else :loading="changeLoading && !changeList.length" :rows="6">
-      <el-table v-loading="changeLoading" :data="changeList">
+      <app-error-state v-if="loadError && !changeList.length" @retry="getList" />
+      <app-skeleton v-else :loading="loading && !changeList.length" :rows="6">
+      <el-table v-loading="loading" :data="changeList">
         <el-table-column label="异动类型" align="center" prop="changeType" width="110">
           <template #default="scope">
             <dict-tag :options="changeTypeOptions" :value="scope.row.changeType" />
@@ -66,14 +66,14 @@
           </template>
         </el-table-column>
       </el-table>
-      <app-empty v-if="!changeLoading && !changeList.length" description="暂无异动申请记录，可点击异动申请发起" />
+      <app-empty v-if="!loading && !changeList.length" description="暂无异动申请记录，可点击异动申请发起" />
       </app-skeleton>
       <pagination
-        v-show="changeTotal > 0"
-        :total="changeTotal"
-        v-model:page="changeParams.pageNum"
-        v-model:limit="changeParams.pageSize"
-        @pagination="getChangeList"
+        v-show="total > 0"
+        :total="total"
+        v-model:page="queryParams.pageNum"
+        v-model:limit="queryParams.pageSize"
+        @pagination="getList"
       />
     </el-card>
 
@@ -117,28 +117,29 @@
 import { listStudentStatus, addStatusChange, listMyStatusChanges } from '@/api/portal/studentStatus'
 import { PORTAL_STATUS_CHANGE_TYPE_SELF_SERVICE, PORTAL_APPROVE_STATUS, PORTAL_STUDENT_STATUS } from '@/views/portal/dicts'
 import dialogGuard from '@/utils/dialogGuard'
+import crudPage from '@/mixins/crudPage'
 import { req, reqChange } from '@/utils/validate'
 
 export default {
   name: 'PortalStudentStatus',
   dicts: ['sys_user_sex'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  // 列表层只读收编：异动申请表单与提交链路留在页面
+  crud: {
+    readOnly: true,
+    api: { list: listMyStatusChanges },
+    idKey: 'changeId',
+    listKey: 'changeList',
+    entity: '异动申请',
+    query: {}
+  },
   data() {
     return {
-      loading: true,
+      infoLoading: true,
       studentInfo: {},
-      title: '',
-      open: false,
-      changeLoading: false,
-      // U3 加载失败态
-      changeError: false,
-      changeList: [],
-      changeTotal: 0,
-      changeParams: { pageNum: 1, pageSize: 10 },
       changeTypeOptions: PORTAL_STATUS_CHANGE_TYPE_SELF_SERVICE,
       approveStatusOptions: PORTAL_APPROVE_STATUS,
       statusOptions: PORTAL_STUDENT_STATUS,
-      form: {},
       rules: {
         changeType: [reqChange('异动类型')],
         reason: [req('申请原因')]
@@ -147,34 +148,18 @@ export default {
   },
   created() {
     this.getInfo()
-    this.getChangeList()
+    this.getList()
   },
   methods: {
     /** 查询学籍信息（后端强制返回当前登录学生本人） */
     getInfo() {
-      this.loading = true
+      this.infoLoading = true
       listStudentStatus({}).then((response) => {
         if (response.rows && response.rows.length > 0) {
           this.studentInfo = response.rows[0]
         }
-        this.loading = false
+        this.infoLoading = false
       })
-    },
-    /** 查询本人异动申请记录 */
-    getChangeList() {
-      this.changeLoading = true
-      this.changeError = false
-      listMyStatusChanges(this.changeParams)
-        .then((response) => {
-          this.changeList = response.rows || []
-          this.changeTotal = response.total || 0
-        })
-        .catch(() => {
-          this.changeError = true
-        })
-        .finally(() => {
-          this.changeLoading = false
-        })
     },
     /** 异动申请按钮操作 */
     handleChange() {
@@ -204,7 +189,7 @@ export default {
           addStatusChange(this.form).then(() => {
             this.$modal.msgSuccess('申请提交成功')
             this.open = false
-            this.getChangeList()
+            this.getList()
           })
         }
       })

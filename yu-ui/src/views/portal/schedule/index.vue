@@ -37,12 +37,25 @@
 import { listSchedule } from "@/api/portal/schedule"
 import { listYear } from "@/api/brm/year"
 import { listSemester } from "@/api/brm/semester"
+import crudPage from '@/mixins/crudPage'
 export default {
   name: "PortalSchedule",
-  data() { return { loading: true, showSearch: true, total: 0, scheduleList: [],
-    yearList: [], semesterList: [], selectedYearId: null,
-    queryParams: { pageNum: 1, pageSize: 10, semesterId: null, weekNo: null } }
+  mixins: [crudPage],
+  // 只读列表页：课表由教务排课产生，门户端只做查询
+  crud: {
+    readOnly: true,
+    api: { list: listSchedule },
+    idKey: 'scheduleId',
+    listKey: 'scheduleList',
+    entity: '课表',
+    query: { semesterId: null, weekNo: null },
+    // 学年不在 queryParams 里（仅用于联动学期下拉），resetForm 清不掉，需单独复位
+    afterResetQuery() {
+      this.selectedYearId = null
+      this.semesterList = []
+    }
   },
+  data() { return { yearList: [], semesterList: [], selectedYearId: null } },
   created() { this.loadYears(); this.getList() },
   methods: {
     loadYears() {
@@ -54,10 +67,7 @@ export default {
       if (yearId) {
         listSemester({ academicYearId: yearId, pageNum: 1, pageSize: 50 }).then(r => { this.semesterList = r.rows })
       }
-    },
-    getList() { this.loading = true; listSchedule(this.queryParams).then(response => { this.scheduleList = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loading = false }) },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.selectedYearId = null; this.semesterList = []; this.resetForm("queryForm"); this.handleQuery() }
+    }
   }
 }
 </script>
