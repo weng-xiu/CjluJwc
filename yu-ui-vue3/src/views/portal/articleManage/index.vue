@@ -176,34 +176,27 @@
 import { listArticle, getArticle, delArticle, addArticle, updateArticle, publishArticle, submitArticle, approveArticle, rejectArticle, withdrawArticle } from '@/api/portal/article'
 import { listColumn } from '@/api/portal/column'
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 
 export default {
   name: 'PortalArticleManage',
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   dicts: ['portal_article_status', 'sys_yes_no'],
+  crud: {
+    api: { list: listArticle, get: getArticle, add: addArticle, update: updateArticle, del: delArticle },
+    idKey: 'articleId',
+    listKey: 'articleList',
+    entity: '文章',
+    query: { title: null, columnId: null, publishStatus: null },
+    form: () => ({ articleId: null, title: null, columnId: null, summary: null, coverUrl: null, content: null, source: null, author: null, isTop: "0", isFeatured: "0", publishStatus: "0", remark: null }),
+    formRef: 'formRef'
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      articleList: [],
       columnOptions: [],
-      title: '',
-      open: false,
       reviewOpen: false,
       reviewForm: {},
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        title: undefined,
-        columnId: undefined,
-        publishStatus: undefined
-      },
-      form: {},
       rules: {
         title: [req("文章标题")],
         columnId: [reqChange("所属栏目")],
@@ -216,15 +209,6 @@ export default {
     this.getColumnOptions()
   },
   methods: {
-    /** 查询文章列表 */
-    getList() {
-      this.loading = true
-      listArticle(this.queryParams).then((response) => {
-        this.articleList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
     /** 获取栏目下拉列表 */
     getColumnOptions() {
       listColumn({ pageNum: 1, pageSize: 1000 }).then((response) => {
@@ -241,97 +225,6 @@ export default {
       const dict = this.dict.type.portal_article_status || []
       const item = dict.find((d) => d.value === status)
       return item ? item.label : '未知'
-    },
-    // 取消按钮
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    /** 表单重置 */
-    reset() {
-      this.form = {
-        articleId: undefined,
-        title: undefined,
-        columnId: undefined,
-        summary: undefined,
-        coverUrl: undefined,
-        content: undefined,
-        source: undefined,
-        author: undefined,
-        isTop: '0',
-        isFeatured: '0',
-        publishStatus: '0',
-        remark: undefined
-      }
-      this.resetForm('formRef')
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
-    },
-    /** 多选框选中数据 */
-    handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.articleId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = '添加文章'
-      this.captureDialogSnapshot()
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset()
-      const articleId = row.articleId || this.ids
-      getArticle(articleId).then((response) => {
-        this.form = response.data
-        this.open = true
-        this.title = '修改文章'
-        this.captureDialogSnapshot()
-      })
-    },
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          if (this.form.articleId != null) {
-            updateArticle(this.form).then(() => {
-              this.$modal.msgSuccess('修改成功')
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addArticle(this.form).then(() => {
-              this.$modal.msgSuccess('新增成功')
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const articleIds = row.articleId || this.ids
-      this.$modal
-        .confirm('是否确认删除文章编号为"' + articleIds + '"的数据项？')
-        .then(function () {
-          return delArticle(articleIds)
-        })
-        .then(() => {
-          this.getList()
-          this.$modal.msgSuccess('删除成功')
-        })
-        .catch(() => {})
     },
     /** 提交审核 */
     handleSubmit(row) {

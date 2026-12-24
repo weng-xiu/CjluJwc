@@ -143,27 +143,40 @@
 //  type="text" → link；el-radio :label → :value；size mini → small）。业务逻辑与 Vue2 保持一致。
 import { listDept, getDept, delDept, addDept, updateDept, syncFromSys } from "@/api/brm/dept"
 import { req } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "Dept",
   dicts: ['sys_normal_disable'],
+  mixins: [crudPage],
+  crud: {
+    api: { list: listDept, get: getDept, add: addDept, update: updateDept, del: delDept },
+    idKey: 'deptId',
+    listKey: 'deptList',
+    entity: '院系',
+    query: { deptName: undefined, status: undefined },
+    form: () => ({
+      deptId: undefined,
+      parentId: undefined,
+      deptCode: undefined,
+      deptName: undefined,
+      orderNum: undefined,
+      leader: undefined,
+      phone: undefined,
+      email: undefined,
+      status: "0"
+    }),
+    // 树表不分页：查询参数只保留筛选条件
+    buildParams() { return { deptName: this.queryParams.deptName, status: this.queryParams.status } },
+    afterList() { this.deptList = this.handleTree(this.deptList, "deptId") },
+    // 新增与修改都要用全量院系树做上级院系下拉
+    onOpen() { listDept().then(response => { this.deptOptions = this.handleTree(response.data, "deptId") }) }
+  },
   data() {
     return {
-      loading: true,
-      // U3 错误态：列表加载失败时展示可重试占位
-      loadError: false,
-      showSearch: true,
-      deptList: [],
       deptOptions: [],
-      title: "",
-      open: false,
       isExpandAll: true,
       refreshTable: true,
-      queryParams: {
-        deptName: undefined,
-        status: undefined
-      },
-      form: {},
       rules: {
         parentId: [req("上级院系")],
         deptName: [req("院系名称")],
@@ -174,34 +187,6 @@ export default {
   },
   created() { this.getList() },
   methods: {
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listDept(this.queryParams).then(response => {
-        this.deptList = this.handleTree(response.data, "deptId")
-        this.loading = false
-      }).catch(() => {
-        this.loadError = true
-        this.loading = false
-      })
-    },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = {
-        deptId: undefined,
-        parentId: undefined,
-        deptCode: undefined,
-        deptName: undefined,
-        orderNum: undefined,
-        leader: undefined,
-        phone: undefined,
-        email: undefined,
-        status: "0"
-      }
-      this.resetForm("form")
-    },
-    handleQuery() { this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
     handleAdd(row) {
       this.reset()
       if (row != undefined) {
@@ -227,36 +212,7 @@ export default {
         this.getList()
       }).catch(() => {})
     },
-    handleUpdate(row) {
-      this.reset()
-      getDept(row.deptId).then(response => {
-        this.form = response.data
-        this.open = true
-        this.title = "修改院系"
-        listDept().then(response => {
-          this.deptOptions = this.handleTree(response.data, "deptId")
-        })
-      })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.deptId != undefined) {
-            updateDept(this.form).then(() => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addDept(this.form).then(() => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
+    // 删除确认按院系名称提示，故覆盖 mixin 默认实现
     handleDelete(row) {
       this.$modal.confirm('是否确认删除名称为"' + row.deptName + '"的数据项？').then(function() {
         return delDept(row.deptId)

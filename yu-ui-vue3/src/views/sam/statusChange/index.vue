@@ -61,27 +61,28 @@
 <script>
 import { listStatusChange, getStatusChange, delStatusChange, addStatusChange, updateStatusChange, submitStatusChange, approveStatusChange, rejectStatusChange } from "@/api/sam/statusChange"
 import { listTodoTask } from "@/api/oa/workflow"
+import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 export default {
   name: "StatusChange",
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, list: [], title: "", open: false,
+  mixins: [crudPage],
+  crud: {
+    api: { list: listStatusChange, get: getStatusChange, add: addStatusChange, update: updateStatusChange, del: delStatusChange },
+    idKey: 'changeId',
+    listKey: 'list',
+    entity: '学籍异动',
+    query: { studentId: null, changeType: null, approveStatus: null },
+    form: () => ({ changeId: null, studentId: null, changeType: null, changeDate: null, originalStatus: null, newStatus: null, reason: null, applicant: null, approveStatus: "0", approveBy: null, approveTime: null, approveOpinion: null, status: "0" }),
+    titles: { add: "添加学籍异动", edit: "修改学籍异动" },
+    deleteConfirm: () => '是否确认删除？',
+    exportUrl: 'sam/statusChange/export'
+  },
+  data() { return {
     auditOpen: false, auditLoading: false, auditTitle: "", auditComment: "", auditAction: "", auditRow: null,
-    queryParams: { pageNum: 1, pageSize: 10, studentId: null, changeType: null, approveStatus: null },
-    form: {}, rules: { studentId: [req("学生ID")], changeType: [reqChange("异动类型")] } }
+    rules: { studentId: [req("学生ID")], changeType: [reqChange("异动类型")] } }
   },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listStatusChange(this.queryParams).then(response => { this.list = response.rows; this.total = response.total; this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { changeId: null, studentId: null, changeType: null, changeDate: null, originalStatus: null, newStatus: null, reason: null, applicant: null, approveStatus: "0", approveBy: null, approveTime: null, approveOpinion: null, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.changeId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加学籍异动" },
-    handleUpdate(row) { this.reset(); const changeId = row.changeId || this.ids; getStatusChange(changeId).then(response => { this.form = response.data; this.open = true; this.title = "修改学籍异动" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.changeId != null) { updateStatusChange(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addStatusChange(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const ids = row.changeId || this.ids; this.$modal.confirm('是否确认删除？').then(function() { return delStatusChange(ids) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('sam/statusChange/export', { ...this.queryParams }, `statusChange_${new Date().getTime()}.xlsx`) },
     /** S5：提交异动申请并启动流程 */
     handleSubmit(row) {
       this.$modal.confirm('是否提交该异动申请并启动多级审批流程？').then(() => submitStatusChange(row.changeId)).then(() => {

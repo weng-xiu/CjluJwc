@@ -134,15 +134,32 @@
 import { listWarning, getWarning, delWarning, addWarning, updateWarning, getWarningStatistics, generateBatch } from "@/api/sam/warning"
 import { listYear } from "@/api/brm/year"
 import { listSemester, getSemester } from "@/api/brm/semester"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
   name: "Warning",
+  mixins: [crudPage],
+  crud: {
+    api: { list: listWarning, get: getWarning, add: addWarning, update: updateWarning, del: delWarning },
+    idKey: 'warningId',
+    listKey: 'list',
+    entity: '学籍预警',
+    query: { studentId: null, semesterId: null, warningType: null, warningLevel: null },
+    form: () => ({ warningId: null, studentId: null, semesterId: null, warningType: null, warningLevel: null, warningReason: null, warningDate: null, isResolved: "0", resolveDate: null, resolveRemark: null, status: "0" }),
+    titles: { add: "添加学籍预警" },
+    deleteConfirm: () => '是否确认删除？',
+    // 学年下拉（formYearId）与派生学期候选不在 form 内，重开弹窗时一并清空
+    afterReset() { this.formYearId = null; this.formSemesterList = [] },
+    afterResetQuery() { this.selectedYearId = null; this.semesterList = [] },
+    afterSubmit() { this.loadStats() },
+    afterDelete() { this.loadStats() },
+    exportUrl: 'sam/warning/export'
+  },
   data() { return {
-    loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, list: [], title: "", open: false, semesterNameMap: {},
+    semesterNameMap: {},
     stats: null, generateOpen: false, generateLoading: false,
     generateForm: { semesterId: null },
-    queryParams: { pageNum: 1, pageSize: 10, studentId: null, semesterId: null, warningType: null, warningLevel: null },
-    form: {}, rules: { studentId: [req("学生ID")] },
+    rules: { studentId: [req("学生ID")] },
     yearList: [],
     selectedYearId: null, semesterList: [],
     formYearId: null, formSemesterList: [],
@@ -174,21 +191,12 @@ export default {
         listSemester({ academicYearId: yearId, pageNum: 1, pageSize: 50 }).then(r => { this.generateSemesterList = r.rows })
       }
     },
-    getList() { this.loading = true; listWarning(this.queryParams).then(response => { this.list = response.rows; this.total = response.total; this.loading = false }) },
     loadStats() {
       const sid = this.queryParams.semesterId || 1
       getWarningStatistics(sid).then(response => { this.stats = response.data })
     },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { warningId: null, studentId: null, semesterId: null, warningType: null, warningLevel: null, warningReason: null, warningDate: null, isResolved: "0", resolveDate: null, resolveRemark: null, status: "0" }
-      this.formYearId = null; this.formSemesterList = []
-      this.resetForm("form")
-    },
     handleQuery() { this.queryParams.pageNum = 1; this.getList(); this.loadStats() },
-    resetQuery() { this.selectedYearId = null; this.semesterList = []; this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.warningId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加学籍预警" },
+    // 回显时反查学年以填充学期下拉；标题沿用本页文案
     handleUpdate(row) {
       this.reset()
       const id = row.warningId || this.ids
@@ -206,9 +214,6 @@ export default {
         }
       })
     },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.warningId != null) { updateWarning(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList(); this.loadStats() }) } else { addWarning(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList(); this.loadStats() }) } } }) },
-    handleDelete(row) { const ids = row.warningId || this.ids; this.$modal.confirm('是否确认删除？').then(function() { return delWarning(ids) }).then(() => { this.getList(); this.loadStats(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('sam/warning/export', { ...this.queryParams }, `warning_${new Date().getTime()}.xlsx`) },
     handleGenerate() {
       this.generateYearId = this.selectedYearId || null
       this.generateSemesterList = this.selectedYearId ? [...this.semesterList] : []

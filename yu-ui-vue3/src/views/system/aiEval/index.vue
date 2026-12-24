@@ -228,10 +228,33 @@ import {
   runEval, publishCheck, listEvalRun, listEvalResult
 } from '@/api/system/aiEval'
 import { req } from '@/utils/validate'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'AiEval',
   dicts: ['sys_ai_eval_result', 'sys_ai_answer_source', 'sys_ai_moderation_result'],
+  mixins: [crudPage],
+  crud: {
+    api: { list: listEvalCase, get: getEvalCase, add: addEvalCase, update: updateEvalCase, del: delEvalCase },
+    idKey: 'caseId',
+    listKey: 'evalCaseList',
+    entity: '评测用例',
+    query: { question: null, category: null, enabled: null },
+    form: () => ({
+      caseId: null,
+      question: null,
+      expectKnowledgeIds: null,
+      expectKeywords: null,
+      category: null,
+      sort: 0,
+      enabled: '0',
+      remark: null
+    }),
+    formRef: 'formRef',
+    exportUrl: 'system/aiEval/case/export',
+    exportName: 'ai_eval_case',
+    deleteConfirm: (ids) => `是否确认删除该评测用例（编号 ${ids}）？`
+  },
   data() {
     return {
       activeTab: 'run',
@@ -246,23 +269,6 @@ export default {
       curRun: null,
       resultList: [],
       // 用例
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      evalCaseList: [],
-      title: '',
-      open: false,
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        question: undefined,
-        category: undefined,
-        enabled: undefined
-      },
-      form: {},
       rules: {
         question: [req('评测提问')]
       }
@@ -335,94 +341,6 @@ export default {
     },
     handleExportResults(row) {
       this.download('system/aiEval/run/' + row.runId + '/export', {}, `ai_eval_run_${row.runId}_${new Date().getTime()}.xlsx`)
-    },
-    // ---------- 用例 CRUD ----------
-    getList() {
-      this.loading = true
-      listEvalCase(this.queryParams).then((response) => {
-        this.evalCaseList = response.rows
-        this.total = response.total
-        this.loading = false
-      }).catch(() => {
-        this.loading = false
-      })
-    },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        caseId: undefined,
-        question: undefined,
-        expectKnowledgeIds: undefined,
-        expectKeywords: undefined,
-        category: undefined,
-        sort: 0,
-        enabled: '0',
-        remark: undefined
-      }
-      this.resetForm('formRef')
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.caseId)
-      this.single = selection.length != 1
-      this.multiple = !selection.length
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = '添加评测用例'
-    },
-    handleUpdate(row) {
-      this.reset()
-      const caseId = row.caseId || this.ids
-      getEvalCase(caseId).then((response) => {
-        this.form = response.data
-        this.open = true
-        this.title = '修改评测用例'
-      })
-    },
-    submitForm() {
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          if (this.form.caseId != undefined) {
-            updateEvalCase(this.form).then(() => {
-              this.$modal.msgSuccess('修改成功')
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addEvalCase(this.form).then(() => {
-              this.$modal.msgSuccess('新增成功')
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const caseIds = row.caseId || this.ids
-      this.$modal
-        .confirm('是否确认删除该评测用例（编号 ' + caseIds + '）？')
-        .then(() => delEvalCase(caseIds))
-        .then(() => {
-          this.getList()
-          this.$modal.msgSuccess('删除成功')
-        })
-        .catch(() => {})
-    },
-    handleExport() {
-      this.download('system/aiEval/case/export', { ...this.queryParams }, `ai_eval_case_${new Date().getTime()}.xlsx`)
     }
   }
 }

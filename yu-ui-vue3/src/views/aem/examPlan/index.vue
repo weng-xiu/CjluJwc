@@ -119,17 +119,26 @@ import { listExamPlan, getExamPlan, delExamPlan, addExamPlan, updateExamPlan, ge
 import { listExamSeat, addExamSeat, updateExamSeat, delExamSeat } from "@/api/aem/examSeat"
 import { listInvigilation, addInvigilation, updateInvigilation, delInvigilation } from "@/api/aem/invigilation"
 import { req } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 import MasterDetailPanel from "../components/MasterDetailPanel"
 export default {
   name: "ExamPlan",
   components: { MasterDetailPanel },
+  mixins: [crudPage],
   dicts: ['aem_exam_type', 'aem_plan_status', 'aem_duty_type'],
+  crud: {
+    api: { list: listExamPlan, get: getExamPlan, add: addExamPlan, update: updateExamPlan, del: delExamPlan },
+    idKey: 'examId',
+    listKey: 'examPlanList',
+    entity: '考试安排',
+    query: { examName: null, examType: null, planStatus: null },
+    form: () => ({ examId: null, examName: null, semesterId: null, courseId: null, examType: "0", examDate: null, startTime: null, endTime: null, duration: null, totalStudents: null, planStatus: "0" }),
+    exportUrl: 'aem/examPlan/export',
+    deleteConfirm(ids) { return '是否确认删除考试安排编号为"' + ids + '"的数据项？其下座位与监考安排将一并删除。' }
+  },
   data() {
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, examPlanList: [], title: "", open: false,
       activeTab: {}, conflictOpen: false, conflictList: [],
-      queryParams: { pageNum: 1, pageSize: 10, examName: null, examType: null, planStatus: null },
-      form: {},
       rules: { examName: [req("考试名称")] },
       seatColumns: [
         { prop: 'classroomId', label: '教室ID', width: 90, type: 'number', required: true },
@@ -151,7 +160,6 @@ export default {
   },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listExamPlan(this.queryParams).then(response => { this.examPlanList = response.rows; this.total = response.total; this.loading = false }) },
     getRowKey(row) { return row.examId },
     // 展开行时懒加载明细并默认显示第一个标签
     handleExpandChange(row, expandedRows) {
@@ -169,13 +177,6 @@ export default {
     loadInvigilations(examId) {
       return listInvigilation({ examId, pageNum: 1, pageSize: 1000 }).then(res => res.rows)
     },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { examId: null, examName: null, semesterId: null, courseId: null, examType: "0", examDate: null, startTime: null, endTime: null, duration: null, totalStudents: null, planStatus: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.examId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加考试安排" },
-    handleUpdate(row) { this.reset(); const examId = row.examId || this.ids; getExamPlan(examId).then(response => { this.form = response.data; this.open = true; this.title = "修改考试安排" }) },
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (!valid) return
@@ -201,7 +202,6 @@ export default {
         addExamPlan(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
       }
     },
-    handleDelete(row) { const examIds = row.examId || this.ids; this.$modal.confirm('是否确认删除考试安排编号为"' + examIds + '"的数据项？其下座位与监考安排将一并删除。').then(function() { return delExamPlan(examIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
     handleAutoSeat(row) {
       ElMessageBox.prompt('请输入教室ID以自动编排座位', '自动排座', { confirmButtonText: '确定', cancelButtonText: '取消', inputPattern: /^\d+$/, inputErrorMessage: '教室ID必须为数字' })
         .then(({ value }) => {
@@ -235,8 +235,7 @@ export default {
         this.conflictList = res.data || []
         this.conflictOpen = true
       })
-    },
-    handleExport() { this.download('aem/examPlan/export', { ...this.queryParams }, `examPlan_${new Date().getTime()}.xlsx`) }
+    }
   }
 }
 </script>

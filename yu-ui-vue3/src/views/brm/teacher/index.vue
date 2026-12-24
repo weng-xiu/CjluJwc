@@ -107,42 +107,38 @@
 import { listTeacher, getTeacher, delTeacher, addTeacher, updateTeacher } from "@/api/brm/teacher"
 import ExcelImportDialog from "@/components/ExcelImportDialog"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
   name: "Teacher", dicts: ['sys_normal_disable', 'sys_user_sex'],
   components: { ExcelImportDialog },
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   guardWatch: ['positionList', 'qualificationList'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, teacherList: [], title: "", open: false,
-    positionList: [], checkedPosition: [], qualificationList: [], checkedQualification: [],
-    queryParams: { pageNum: 1, pageSize: 10, teacherCode: null, teacherName: null, status: null },
-    form: {}, rules: { teacherCode: [req("教师工号")], teacherName: [req("教师姓名")] } }
+  crud: {
+    api: { list: listTeacher, get: getTeacher, add: addTeacher, update: updateTeacher, del: delTeacher },
+    idKey: 'teacherId',
+    listKey: 'teacherList',
+    entity: '教师',
+    query: { teacherCode: null, teacherName: null, status: null },
+    form: () => ({ teacherId: null, teacherCode: null, teacherName: null, deptId: null, gender: "0", phone: null, email: null, title: null, education: null, status: "0" }),
+    exportUrl: 'brm/teacher/export',
+    // 任职/授课资格两张子表不随 form 重置，打开新弹窗前必须一起清空
+    afterReset() { this.positionList = []; this.qualificationList = [] },
+    onOpen(action) {
+      if (action !== 'edit') return
+      this.positionList = this.form.positionList || []
+      this.qualificationList = this.form.qualificationList || []
+    },
+    beforeSubmit(form) {
+      form.positionList = this.positionList
+      form.qualificationList = this.qualificationList
+    }
+  },
+  data() { return { positionList: [], checkedPosition: [], qualificationList: [], checkedQualification: [],
+    rules: { teacherCode: [req("教师工号")], teacherName: [req("教师姓名")] } }
   },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listTeacher(this.queryParams).then(response => { this.teacherList = response.rows; this.total = response.total; this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { teacherId: null, teacherCode: null, teacherName: null, deptId: null, gender: "0", phone: null, email: null, title: null, education: null, status: "0" }; this.positionList = []; this.qualificationList = []; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.teacherId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加教师"; this.captureDialogSnapshot() },
-    handleUpdate(row) { this.reset(); const teacherId = row.teacherId || this.ids; getTeacher(teacherId).then(response => { this.form = response.data; this.positionList = response.data.positionList || []; this.qualificationList = response.data.qualificationList || []; this.open = true; this.title = "修改教师"; this.captureDialogSnapshot() }) },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          this.form.positionList = this.positionList
-          this.form.qualificationList = this.qualificationList
-          if (this.form.teacherId != null) {
-            updateTeacher(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() })
-          } else {
-            addTeacher(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
-          }
-        }
-      })
-    },
-    handleDelete(row) { const teacherIds = row.teacherId || this.ids; this.$modal.confirm('是否确认删除教师编号为"' + teacherIds + '"的数据项？').then(function() { return delTeacher(teacherIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('brm/teacher/export', { ...this.queryParams }, `teacher_${new Date().getTime()}.xlsx`) },
     /** P7：打开导入对话框 */
     handleImport() { this.$refs.importTeacherRef.open() },
     rowPositionIndex({ row, rowIndex }) { row.index = rowIndex + 1 },

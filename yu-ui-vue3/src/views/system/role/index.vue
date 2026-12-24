@@ -280,31 +280,56 @@ import { listRole, getRole, delRole, addRole, updateRole, dataScope, changeRoleS
 import { treeselect as menuTreeselect, roleMenuTreeselect } from '@/api/system/menu'
 import { req } from '@/utils/validate'
 import { QuestionFilled } from '@element-plus/icons-vue'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'Role',
   components: { QuestionFilled },
   dicts: ['sys_normal_disable'],
+  mixins: [crudPage],
+  crud: {
+    api: { list: listRole, get: getRole, add: addRole, update: updateRole, del: delRole },
+    idKey: 'roleId',
+    listKey: 'roleList',
+    entity: '角色',
+    query: { roleName: null, roleKey: null, status: null },
+    form: () => ({
+      roleId: null,
+      roleName: null,
+      roleKey: null,
+      roleSort: 0,
+      status: '0',
+      menuIds: [],
+      deptIds: [],
+      menuCheckStrictly: true,
+      deptCheckStrictly: true,
+      remark: null
+    }),
+    formRef: 'roleFormRef',
+    titles: { add: '添加角色' },
+    buildParams() { return this.addDateRange(this.queryParams, this.dateRange) },
+    afterResetQuery() { this.dateRange = [] },
+    onOpen(action) {
+      if (action === 'add') this.getMenuTreeselect()
+    },
+    afterReset() {
+      if (this.$refs.menu != undefined) {
+        this.$refs.menu.setCheckedKeys([])
+      }
+      this.menuPlatform = 'admin'
+      this.portalCheckedKeys = []
+      this.adminCheckedKeys = []
+      this.portalMenuOptions = []
+      this.adminMenuOptions = []
+      this.menuExpand = false
+      this.menuNodeAll = false
+      this.deptExpand = true
+      this.deptNodeAll = false
+    },
+    exportUrl: 'system/role/export'
+  },
   data() {
     return {
-      // 遮罩层
-      loading: true,
-      // 选中数组
-      ids: [],
-      // 非单个禁用
-      single: true,
-      // 非多个禁用
-      multiple: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 总条数
-      total: 0,
-      // 角色表格数据
-      roleList: [],
-      // 弹出层标题
-      title: '',
-      // 是否显示弹出层
-      open: false,
       // 是否显示弹出层（数据权限）
       openDataScope: false,
       menuExpand: false,
@@ -350,16 +375,6 @@ export default {
       adminCheckedKeys: [],
       // 部门列表
       deptOptions: [],
-      // 查询参数
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        roleName: undefined,
-        roleKey: undefined,
-        status: undefined
-      },
-      // 表单参数
-      form: {},
       defaultProps: {
         children: 'children',
         label: 'label'
@@ -376,16 +391,6 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询角色列表 */
-    getList() {
-      this.loading = true
-      listRole(this.addDateRange(this.queryParams, this.dateRange)).then(response => {
-          this.roleList = response.rows
-          this.total = response.total
-          this.loading = false
-        }
-      )
-    },
     /** 查询菜单树结构 */
     getMenuTreeselect() {
       menuTreeselect(this.menuPlatform).then(response => {
@@ -485,60 +490,10 @@ export default {
         row.status = row.status === '0' ? '1' : '0'
       })
     },
-    // 取消按钮
-    cancel() {
-      this.open = false
-      this.reset()
-    },
     // 取消按钮（数据权限）
     cancelDataScope() {
       this.openDataScope = false
       this.reset()
-    },
-    // 表单重置
-    reset() {
-      if (this.$refs.menu != undefined) {
-        this.$refs.menu.setCheckedKeys([])
-      }
-      this.menuPlatform = 'admin'
-      this.portalCheckedKeys = []
-      this.adminCheckedKeys = []
-      this.portalMenuOptions = []
-      this.adminMenuOptions = []
-      this.menuExpand = false,
-      this.menuNodeAll = false,
-      this.deptExpand = true,
-      this.deptNodeAll = false,
-      this.form = {
-        roleId: undefined,
-        roleName: undefined,
-        roleKey: undefined,
-        roleSort: 0,
-        status: '0',
-        menuIds: [],
-        deptIds: [],
-        menuCheckStrictly: true,
-        deptCheckStrictly: true,
-        remark: undefined
-      }
-      this.resetForm('roleFormRef')
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.dateRange = []
-      this.resetForm('queryForm')
-      this.handleQuery()
-    },
-    // 多选框选中数据
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.roleId)
-      this.single = selection.length != 1
-      this.multiple = !selection.length
     },
     // 更多操作触发
     handleCommand(command, row) {
@@ -582,13 +537,6 @@ export default {
       } else if (type == 'dept') {
         this.form.deptCheckStrictly = value ? true : false
       }
-    },
-    /** 新增按钮操作 */
-    handleAdd() {
-      this.reset()
-      this.getMenuTreeselect()
-      this.open = true
-      this.title = '添加角色'
     },
     /** 修改按钮操作 */
     handleUpdate(row) {
@@ -680,22 +628,6 @@ export default {
           this.getList()
         })
       }
-    },
-    /** 删除按钮操作 */
-    handleDelete(row) {
-      const roleIds = row.roleId || this.ids
-      this.$modal.confirm('是否确认删除角色编号为"' + roleIds + '"的数据项？').then(function() {
-        return delRole(roleIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess('删除成功')
-      }).catch(() => {})
-    },
-    /** 导出按钮操作 */
-    handleExport() {
-      this.download('system/role/export', {
-        ...this.queryParams
-      }, `role_${new Date().getTime()}.xlsx`)
     }
   }
 }

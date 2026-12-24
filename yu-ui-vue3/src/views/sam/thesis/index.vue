@@ -376,14 +376,28 @@
 // 补录对话框数据字段 submitForm 改名 materialForm（Vue3 中 methods 优先级高于 data，
 // 与同名 submitForm 方法冲突会导致模板取到方法而非数据对象）。业务逻辑与 Vue2 保持一致。
 import { listThesis, getThesis, statThesis, addThesis, updateThesis, delThesis, auditThesisStage, submitThesisStage, recordThesisCheck, archiveThesisGrade, markThesisSample } from "@/api/sam/thesis"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
   name: "Thesis",
+  mixins: [crudPage],
   dicts: ['sam_thesis_stage', 'sam_thesis_stage_status', 'sam_thesis_grade', 'sam_thesis_sample_status'],
+  crud: {
+    api: { list: listThesis, get: getThesis, add: addThesis, update: updateThesis, del: delThesis },
+    idKey: 'thesisId',
+    listKey: 'thesisList',
+    entity: '论文档案',
+    query: { planYear: null, studentNo: null, studentName: null, topicName: null, advisor: null, currentStage: null, stageStatus: null, isQualified: null, sampleStatus: null },
+    form: () => ({ thesisId: null, planYear: String(new Date().getFullYear() + 1), studentId: null, topicName: null, advisor: null, advisorName: null, currentStage: '2', stageStatus: '0', remark: null }),
+    titles: { add: "新增论文档案", edit: "修改论文档案" },
+    deleteConfirm: () => '是否确认删除选中的论文档案？删除将同时释放选题名额并清空环节留痕。',
+    afterSubmit() { this.getStat() },
+    afterDelete() { this.getStat() },
+    exportUrl: 'sam/thesis/export'
+  },
   data() {
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0,
-      thesisList: [], title: "", open: false, checkRateLimit: 30,
+      checkRateLimit: 30,
       summary: {}, stageRows: [],
       detailOpen: false, detail: {}, processes: [],
       auditOpen: false, auditRow: {}, auditForm: { thesisId: null, stage: null, pass: true, score: null, opinion: null },
@@ -391,8 +405,6 @@ export default {
       archiveOpen: false, archiveRow: {}, archiveForm: { thesisId: null, totalScore: null, defenseScore: null, opinion: null },
       sampleOpen: false, sampleRow: {}, sampleForm: { thesisId: null, sampleStatus: '1', opinion: null },
       submitOpen: false, submitRow: {}, materialForm: { thesisId: null, stage: null, title: null, content: null, attachment: null },
-      queryParams: { pageNum: 1, pageSize: 10, planYear: null, studentNo: null, studentName: null, topicName: null, advisor: null, currentStage: null, stageStatus: null, isQualified: null, sampleStatus: null },
-      form: {},
       rules: {
         planYear: [req("届别")],
         studentId: [req("学生ID")],
@@ -433,10 +445,6 @@ export default {
     auditable(row) {
       return ['2', '3', '5'].indexOf(row.currentStage) >= 0 && row.stageStatus === '1'
     },
-    getList() {
-      this.loading = true
-      listThesis(this.queryParams).then(response => { this.thesisList = response.rows; this.total = response.total; this.loading = false })
-    },
     getStat() {
       statThesis({ planYear: this.queryParams.planYear, advisor: this.queryParams.advisor }).then(res => {
         const data = res.data || {}
@@ -445,30 +453,10 @@ export default {
         this.checkRateLimit = data.checkRateLimit == null ? 30 : data.checkRateLimit
       })
     },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { thesisId: null, planYear: String(new Date().getFullYear() + 1), studentId: null, topicName: null, advisor: null, advisorName: null, currentStage: '2', stageStatus: '0', remark: null }
-      this.resetForm("form")
-    },
     handleQuery() { this.queryParams.pageNum = 1; this.getList(); this.getStat() },
     handleStageFilter(stage) {
       this.queryParams.currentStage = this.queryParams.currentStage === stage ? null : stage
       this.handleQuery()
-    },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.thesisId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "新增论文档案" },
-    handleUpdate(row) {
-      this.reset()
-      getThesis(row.thesisId).then(response => { this.form = response.data; this.open = true; this.title = "修改论文档案" })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.thesisId != null) { updateThesis(this.form).then(() => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) }
-          else { addThesis(this.form).then(() => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList(); this.getStat() }) }
-        }
-      })
     },
     handleDetail(row) {
       this.detail = {}; this.processes = []
@@ -533,14 +521,6 @@ export default {
       submitThesisStage(this.materialForm).then(() => {
         this.$modal.msgSuccess("材料已补录"); this.submitOpen = false; this.getList(); this.getStat()
       })
-    },
-    handleDelete(row) {
-      const thesisIds = row.thesisId || this.ids
-      this.$modal.confirm('是否确认删除选中的论文档案？删除将同时释放选题名额并清空环节留痕。').then(function() { return delThesis(thesisIds) })
-        .then(() => { this.getList(); this.getStat(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    },
-    handleExport() {
-      this.download('sam/thesis/export', { ...this.queryParams }, 'thesis_' + new Date().getTime() + '.xlsx')
     }
   }
 }

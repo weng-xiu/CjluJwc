@@ -176,10 +176,20 @@ import { listCampus } from "@/api/brm/campus"
 import { listPlan } from "@/api/tpm/plan"
 import { listDept } from "@/api/brm/dept"
 import { reqChange } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "Offering", dicts: ['sys_normal_disable', 'tpm_offering_status'],
+  mixins: [crudPage],
+  crud: {
+    api: { list: listOffering, get: getOffering, add: addOffering, update: updateOffering, del: delOffering },
+    idKey: 'offeringId',
+    listKey: 'offeringList',
+    entity: '开课计划',
+    query: { semesterId: null, courseId: null, teacherId: null, offeringStatus: null, status: null },
+    form: () => ({ offeringId: null, semesterId: null, courseId: null, teacherId: null, campusId: null, classCount: 1, maxStudents: 30, offeringStatus: "0", status: "0" }),
+    exportUrl: 'tpm/offering/export'
+  },
   data() { return {
-    loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, offeringList: [], title: "", open: false,
     semesterOptions: [], courseOptions: [], teacherOptions: [], campusOptions: [],
     planOptions: [], deptOptions: [],
     batchOpen: false, batchLoading: false, batchResult: null,
@@ -187,8 +197,7 @@ export default {
     batchProgressOpen: false, batchRunning: false, batchTotal: 0, batchSuccess: 0, batchFailed: 0,
     batchForm: { planId: null, semesterId: null, semesterOrder: null, campusId: null, teacherDeptId: null, defaultCapacity: null, classCount: 1, skipExisting: true },
     batchRules: { planId: [reqChange("培养方案")], semesterId: [reqChange("学期")] },
-    queryParams: { pageNum: 1, pageSize: 10, semesterId: null, courseId: null, teacherId: null, offeringStatus: null, status: null },
-    form: {}, rules: { semesterId: [reqChange("学期")], courseId: [reqChange("课程")] }
+    rules: { semesterId: [reqChange("学期")], courseId: [reqChange("课程")] }
   } },
   created() { this.getList(); this.loadOptions() },
   methods: {
@@ -200,23 +209,12 @@ export default {
       listPlan({ pageNum: 1, pageSize: 1000 }).then(res => { this.planOptions = res.rows || [] })
       listDept().then(res => { this.deptOptions = res.data || [] })
     },
-    getList() { this.loading = true; listOffering(this.queryParams).then(response => { this.offeringList = response.rows; this.total = response.total; this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { offeringId: null, semesterId: null, courseId: null, teacherId: null, campusId: null, classCount: 1, maxStudents: 30, offeringStatus: "0", status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.offeringId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加开课计划" },
-    handleUpdate(row) { this.reset(); const offeringId = row.offeringId || this.ids; getOffering(offeringId).then(response => { this.form = response.data; this.open = true; this.title = "修改开课计划" }) },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.offeringId != null) { updateOffering(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addOffering(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const offeringIds = row.offeringId || this.ids; this.$modal.confirm('是否确认删除开课计划编号为"' + offeringIds + '"的数据项？').then(function() { return delOffering(offeringIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
     handleConfirm(row) {
       this.$modal.confirm('是否确认开课编号为"' + row.offeringId + '"的开课计划？确认后状态将置为"已确认"。').then(() => confirmOffering(row.offeringId)).then(() => { this.getList(); this.$modal.msgSuccess("确认开课成功") }).catch(() => {})
     },
     handleCancel(row) {
       this.$modal.confirm('是否取消开课编号为"' + row.offeringId + '"的开课计划？取消后状态将置为"已取消"。').then(() => cancelOffering(row.offeringId)).then(() => { this.getList(); this.$modal.msgSuccess("取消开课成功") }).catch(() => {})
     },
-    handleExport() { this.download('tpm/offering/export', { ...this.queryParams }, `offering_${new Date().getTime()}.xlsx`) },
     /** T4：打开批量生成对话框 */
     handleBatchGenerate() {
       this.batchResult = null;

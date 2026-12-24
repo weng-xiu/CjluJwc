@@ -231,20 +231,26 @@ import { listBorrow, getBorrow, delBorrow, addBorrow, updateBorrow,
          submitBorrow, deptApproveBorrow, aaApproveBorrow, cancelBorrow,
          checkBorrowConflict, borrowOccupancy, borrowTrace } from "@/api/brm/borrow"
 import { listClassroom } from "@/api/brm/classroom"
+import crudPage from "@/mixins/crudPage"
 import { reqChange, req } from "@/utils/validate"
 
 export default {
   name: "Borrow",
+  mixins: [crudPage],
+  crud: {
+    api: { list: listBorrow, get: getBorrow, add: addBorrow, update: updateBorrow, del: delBorrow },
+    idKey: 'borrowId',
+    listKey: 'borrowList',
+    entity: '借用',
+    query: { applicant: null, approveStatus: null },
+    form: () => ({ borrowId: null, classroomId: null, applicant: null, applicantDept: null, borrowDate: null, startTime: null, endTime: null, purpose: null, contactPhone: null, attendeeCount: 0, approveStatus: "0", status: "0" }),
+    exportUrl: 'brm/borrow/export',
+    titles: { add: '新增教室借用申请', edit: '修改教室借用申请' },
+    // 弹窗复位时清掉上一次的冲突预检提示
+    afterReset() { this.conflictTips = [] }
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      borrowList: [],
-      title: "",
-      open: false,
       classroomOptions: [],
       statusOptions: [
         { label: "待院系审核", value: "0" },
@@ -253,8 +259,6 @@ export default {
         { label: "已驳回", value: "3" },
         { label: "已撤销", value: "4" }
       ],
-      queryParams: { pageNum: 1, pageSize: 10, applicant: null, approveStatus: null },
-      form: {},
       conflictTips: [],
       // 审批
       approveOpen: false,
@@ -288,14 +292,6 @@ export default {
     })
   },
   methods: {
-    getList() {
-      this.loading = true
-      listBorrow(this.queryParams).then(response => {
-        this.borrowList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
     statusText(v) {
       const s = this.statusOptions.find(x => x.value === v)
       return s ? s.label : (v == null ? "待提交" : v)
@@ -314,44 +310,6 @@ export default {
     },
     canEdit(row) {
       return row.approveStatus === "0" && !row.procInstId
-    },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        borrowId: null, classroomId: null, applicant: null, applicantDept: null,
-        borrowDate: null, startTime: null, endTime: null, purpose: null,
-        contactPhone: null, attendeeCount: 0, approveStatus: "0", status: "0"
-      }
-      this.conflictTips = []
-      this.resetForm("form")
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.borrowId)
-      this.multiple = !selection.length
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = "新增教室借用申请"
-    },
-    handleUpdate(row) {
-      this.reset()
-      getBorrow(row.borrowId).then(response => {
-        this.form = response.data
-        this.open = true
-        this.title = "修改教室借用申请"
-      })
     },
     // 冲突预检（表单内提示，不阻断保存）
     preCheckConflict() {
@@ -445,20 +403,6 @@ export default {
       }).then(r => {
         this.occupancy = r.data || {}
       })
-    },
-    handleDelete(row) {
-      const borrowIds = row.borrowId || this.ids
-      this.$modal.confirm('是否确认删除借用编号为"' + borrowIds + '"的数据项？').then(function() {
-        return delBorrow(borrowIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
-    },
-    handleExport() {
-      this.download('brm/borrow/export', {
-        ...this.queryParams
-      }, `borrow_${new Date().getTime()}.xlsx`)
     }
   }
 }

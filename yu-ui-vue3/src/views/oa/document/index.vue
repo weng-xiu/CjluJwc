@@ -221,40 +221,49 @@ import { listDocument, getDocument, delDocument, addDocument, updateDocument, su
 import { listUser, deptTreeSelect } from "@/api/system/user"
 import FileUpload from "@/components/FileUpload"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 
 export default {
   name: "OaDocument",
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   guardWatch: ['selectedCopyUserIds'],
   dicts: ['oa_document_type', 'oa_secret_level', 'oa_urgent_level', 'oa_document_status'],
   components: { FileUpload },
+  crud: {
+    api: { list: listDocument, get: getDocument, add: addDocument, update: updateDocument, del: delDocument },
+    idKey: 'documentId',
+    listKey: 'documentList',
+    entity: '公文',
+    query: { title: undefined, documentNo: undefined, documentType: undefined, urgentLevel: undefined, documentStatus: undefined },
+    form: () => ({ documentId: undefined, documentNo: undefined, title: undefined, documentType: "0", secretLevel: "0", urgentLevel: "0", content: undefined, attachments: undefined, originDeptId: undefined, originDeptName: undefined, documentStatus: "0", status: "0" }),
+    exportUrl: 'oa/document/export',
+    // 抄送人员是独立选中集，不随 form 重置
+    afterReset() { this.selectedCopyUserIds = [] },
+    onOpen(action) {
+      if (action !== 'edit') return
+      if (this.form.copyList) this.selectedCopyUserIds = this.form.copyList.map(c => c.userId)
+      if (this.form.attachList) this.form.attachments = this.form.attachList.map(a => a.fileUrl).join(',')
+    },
+    beforeSubmit(form) {
+      form.attachList = this.buildAttachList()
+      if (this.selectedCopyUserIds.length > 0) {
+        form.copyList = this.selectedCopyUserIds.map(id => {
+          const user = this.userOptions.find(item => item.userId === id)
+          return { userId: id, userName: user ? (user.nickName || user.userName) : undefined }
+        })
+      } else {
+        form.copyList = []
+      }
+    }
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      documentList: [],
-      title: "",
-      open: false,
       viewOpen: false,
       viewForm: {},
       userOptions: [],
       deptOptions: [],
       selectedCopyUserIds: [],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        title: undefined,
-        documentNo: undefined,
-        documentType: undefined,
-        urgentLevel: undefined,
-        documentStatus: undefined
-      },
-      form: {},
       rules: {
         title: [req("公文标题")],
         documentNo: [req("文号")],
@@ -270,14 +279,6 @@ export default {
     this.getDeptTree()
   },
   methods: {
-    getList() {
-      this.loading = true
-      listDocument(this.queryParams).then(response => {
-        this.documentList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
     getUserOptions() {
       listUser({ pageSize: 1000 }).then(response => {
         this.userOptions = response.rows || []
@@ -300,47 +301,12 @@ export default {
       }
       return undefined
     },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        documentId: undefined,
-        documentNo: undefined,
-        title: undefined,
-        documentType: "0",
-        secretLevel: "0",
-        urgentLevel: "0",
-        content: undefined,
-        attachments: undefined,
-        originDeptId: undefined,
-        originDeptName: undefined,
-        documentStatus: "0",
-        status: "0"
-      }
-      this.selectedCopyUserIds = []
-      this.resetForm("form")
-    },
     buildAttachList() {
       if (!this.form.attachments) {
         return []
       }
       const arr = Array.isArray(this.form.attachments) ? this.form.attachments : this.form.attachments.split(',')
       return arr.map(url => ({ fileName: url, fileUrl: url }))
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
-    resetQuery() {
-      this.resetForm("queryForm")
-      this.handleQuery()
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map(item => item.documentId)
-      this.single = selection.length !== 1
-      this.multiple = !selection.length
     },
     /** 查看公文详情 */
     handleView(row) {
@@ -353,65 +319,6 @@ export default {
     attachHref(url) {
       if (!url) return '#'
       return /^https?:\/\//.test(url) ? url : import.meta.env.VITE_APP_BASE_API + url
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = "添加公文"
-      this.captureDialogSnapshot()
-    },
-    handleUpdate(row) {
-      this.reset()
-      const documentId = row.documentId || this.ids
-      getDocument(documentId).then(response => {
-        this.form = response.data
-        if (this.form.copyList) {
-          this.selectedCopyUserIds = this.form.copyList.map(c => c.userId)
-        }
-        if (this.form.attachList) {
-          this.form.attachments = this.form.attachList.map(a => a.fileUrl).join(',')
-        }
-        this.open = true
-        this.title = "修改公文"
-        this.captureDialogSnapshot()
-      })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          this.form.attachList = this.buildAttachList()
-          if (this.selectedCopyUserIds.length > 0) {
-            this.form.copyList = this.selectedCopyUserIds.map(id => {
-              const user = this.userOptions.find(item => item.userId === id)
-              return { userId: id, userName: user ? (user.nickName || user.userName) : undefined }
-            })
-          } else {
-            this.form.copyList = []
-          }
-          if (this.form.documentId != undefined) {
-            updateDocument(this.form).then(() => {
-              this.$modal.msgSuccess("修改成功")
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addDocument(this.form).then(() => {
-              this.$modal.msgSuccess("新增成功")
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const documentIds = row.documentId || this.ids
-      this.$modal.confirm('是否确认删除公文编号为"' + documentIds + '"的数据项？').then(function() {
-        return delDocument(documentIds)
-      }).then(() => {
-        this.getList()
-        this.$modal.msgSuccess("删除成功")
-      }).catch(() => {})
     },
     handleSubmit(row) {
       this.$modal.confirm('是否确认提交公文"' + row.title + '"进行审批？').then(function() {
@@ -428,9 +335,6 @@ export default {
         this.getList()
         this.$modal.msgSuccess("撤回成功")
       }).catch(() => {})
-    },
-    handleExport() {
-      this.download('oa/document/export', { ...this.queryParams }, `document_${new Date().getTime()}.xlsx`)
     }
   }
 }

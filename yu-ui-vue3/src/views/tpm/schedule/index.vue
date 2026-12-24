@@ -261,14 +261,22 @@ import { listSemester } from "@/api/brm/semester"
 import { detectConflicts, findAvailableClassrooms, autoAssignClassrooms, checkSlotConflict, dragAdjust } from "@/api/tpm/scheduleOpt"
 import WeekTimetable from "./components/WeekTimetable"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { reqChange } from "@/utils/validate"
 export default {
   name: "Schedule", components: { WeekTimetable }, dicts: ['sys_normal_disable', 'tpm_schedule_type'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listSchedule, get: getSchedule, add: addSchedule, update: updateSchedule, del: delSchedule },
+    idKey: 'scheduleId',
+    listKey: 'scheduleList',
+    entity: '排课',
+    query: { semesterId: null, offeringId: null, classroomId: null, status: null },
+    form: () => ({ scheduleId: null, offeringId: null, classroomId: null, weekDay: null, startPeriod: null, endPeriod: null, startWeek: null, endWeek: null, scheduleType: "manual", status: "0" }),
+    exportUrl: 'tpm/schedule/export'
+  },
   data() {
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0,
-      scheduleList: [], title: "", open: false,
       // 下拉选项
       offeringOptions: [], classroomOptions: [], semesterOptions: [],
       // 冲突相关
@@ -306,8 +314,6 @@ export default {
         { value: 1, label: '周一' }, { value: 2, label: '周二' }, { value: 3, label: '周三' },
         { value: 4, label: '周四' }, { value: 5, label: '周五' }, { value: 6, label: '周六' }, { value: 7, label: '周日' }
       ],
-      queryParams: { pageNum: 1, pageSize: 10, semesterId: null, offeringId: null, classroomId: null, status: null },
-      form: {},
       rules: { offeringId: [reqChange("开课")] }
     }
   },
@@ -338,45 +344,6 @@ export default {
     tableRowClassName({ row }) {
       return this.conflictIds.has(row.scheduleId) ? 'conflict-row' : ''
     },
-    getList() {
-      this.loading = true
-      listSchedule(this.queryParams).then(response => {
-        this.scheduleList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { scheduleId: null, offeringId: null, classroomId: null, weekDay: null, startPeriod: null, endPeriod: null, startWeek: null, endWeek: null, scheduleType: "manual", status: "0" }
-      this.resetForm("form")
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.scheduleId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加排课"; this.captureDialogSnapshot() },
-    handleUpdate(row) {
-      this.reset()
-      const scheduleId = row.scheduleId || this.ids
-      getSchedule(scheduleId).then(response => { this.form = response.data; this.open = true; this.title = "修改排课"; this.captureDialogSnapshot() })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.scheduleId != null) {
-            updateSchedule(this.form).then(() => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() })
-          } else {
-            addSchedule(this.form).then(() => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const scheduleIds = row.scheduleId || this.ids
-      this.$modal.confirm('是否确认删除排课编号为"' + scheduleIds + '"的数据项？').then(() => delSchedule(scheduleIds)).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    },
-    handleExport() { this.download('tpm/schedule/export', { ...this.queryParams }, `schedule_${new Date().getTime()}.xlsx`) },
-
     /** 冲突检测 */
     handleDetectConflicts() {
       this.semesterAction = 'detect'

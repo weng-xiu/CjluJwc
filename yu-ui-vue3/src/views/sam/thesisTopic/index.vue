@@ -188,17 +188,27 @@
 // .sync → v-model:xxx；slot="footer" → <template #footer>；type="text" → link；size mini → small；
 // el-radio :label(true/false) → :value；@keyup.enter.native → @keyup.enter。业务逻辑与 Vue2 保持一致。
 import { listThesisTopic, getThesisTopic, delThesisTopic, addThesisTopic, updateThesisTopic, auditThesisTopic, changeThesisTopicStatus } from "@/api/sam/thesis"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
   name: "ThesisTopic",
+  mixins: [crudPage],
   dicts: ['sam_thesis_topic_source', 'sam_thesis_topic_status'],
+  crud: {
+    api: { list: listThesisTopic, get: getThesisTopic, add: addThesisTopic, update: updateThesisTopic, del: delThesisTopic },
+    idKey: 'topicId',
+    listKey: 'topicList',
+    entity: '毕业论文选题',
+    query: { planYear: null, topicName: null, topicSource: null, advisorName: null, status: null },
+    form: () => ({ topicId: null, planYear: String(new Date().getFullYear() + 1), topicName: null, topicSource: '0', advisor: null, advisorName: null, capacity: 1, difficulty: '2', intro: null, status: '1', deptId: null, majorId: null, remark: null }),
+    titles: { add: "添加毕业论文选题", edit: "修改毕业论文选题" },
+    deleteConfirm: () => '是否确认删除选中的选题？已被学生选定的题目请改为下架。',
+    exportUrl: 'sam/thesisTopic/export'
+  },
   data() {
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0,
-      topicList: [], title: "", open: false, auditOpen: false, auditRow: {},
+      auditOpen: false, auditRow: {},
       difficultyOptions: [{ value: '1', label: '基础' }, { value: '2', label: '中等' }, { value: '3', label: '较高' }],
-      queryParams: { pageNum: 1, pageSize: 10, planYear: null, topicName: null, topicSource: null, advisorName: null, status: null },
-      form: {},
       auditForm: { pass: true, opinion: null },
       rules: {
         planYear: [req("届别")],
@@ -213,29 +223,6 @@ export default {
       const item = this.difficultyOptions.find(i => i.value === v)
       return item ? item.label : '-'
     },
-    getList() { this.loading = true; listThesisTopic(this.queryParams).then(response => { this.topicList = response.rows; this.total = response.total; this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { topicId: null, planYear: this.currentYear(), topicName: null, topicSource: '0', advisor: null, advisorName: null, capacity: 1, difficulty: '2', intro: null, status: '1', deptId: null, majorId: null, remark: null }
-      this.resetForm("form")
-    },
-    currentYear() { return String(new Date().getFullYear() + 1) },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.topicId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加毕业论文选题" },
-    handleUpdate(row) {
-      this.reset()
-      getThesisTopic(row.topicId || this.ids).then(response => { this.form = response.data; this.open = true; this.title = "修改毕业论文选题" })
-    },
-    submitForm() {
-      this.$refs["form"].validate(valid => {
-        if (valid) {
-          if (this.form.topicId != null) { updateThesisTopic(this.form).then(() => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) }
-          else { addThesisTopic(this.form).then(() => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) }
-        }
-      })
-    },
     handleAudit(row) { this.auditRow = row; this.auditForm = { pass: true, opinion: null }; this.auditOpen = true },
     submitAudit() {
       auditThesisTopic(this.auditRow.topicId, this.auditForm.pass, this.auditForm.opinion).then(() => {
@@ -246,14 +233,6 @@ export default {
       const text = status === '1' ? '上架' : '下架'
       this.$modal.confirm('确认' + text + '题目「' + row.topicName + '」？').then(function() { return changeThesisTopicStatus(row.topicId, status) })
         .then(() => { this.$modal.msgSuccess(text + "成功"); this.getList() }).catch(() => {})
-    },
-    handleDelete(row) {
-      const topicIds = row.topicId || this.ids
-      this.$modal.confirm('是否确认删除选中的选题？已被学生选定的题目请改为下架。').then(function() { return delThesisTopic(topicIds) })
-        .then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    },
-    handleExport() {
-      this.download('sam/thesisTopic/export', { ...this.queryParams }, 'thesisTopic_' + new Date().getTime() + '.xlsx')
     }
   }
 }

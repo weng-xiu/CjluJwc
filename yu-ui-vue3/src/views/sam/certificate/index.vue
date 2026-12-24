@@ -106,36 +106,36 @@
 // type="text" → link；size mini → small；el-radio label → value；this.$set → 直接赋值；
 // @keyup.enter.native → @keyup.enter。业务逻辑与 Vue2 保持一致。
 import { listCertificate, getCertificate, delCertificate, addCertificate, updateCertificate, previewNumber, batchGenerate, issueCertificate } from "@/api/sam/certificate"
+import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 export default {
   name: "Certificate",
+  mixins: [crudPage],
   dicts: ['sam_cert_reissue_type'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, list: [], title: "", open: false,
-    // U3 错误态：列表加载失败可重试
-    loadError: false,
+  crud: {
+    api: { list: listCertificate, get: getCertificate, add: addCertificate, update: updateCertificate, del: delCertificate },
+    idKey: 'certId',
+    listKey: 'list',
+    entity: '证书',
+    query: { studentNo: null, studentName: null, certType: null, certNumber: null },
+    form: () => ({ certId: null, studentId: null, certType: null, certNumber: null, certDate: null, majorId: null, educationLevel: null, isIssued: "0", issueDate: null, receiver: null, status: "0" }),
+    exportUrl: 'sam/certificate/export',
+    deleteConfirm() { return '是否确认删除？' }
+  },
+  data() { return {
     genOpen: false, genLoading: false, genForm: { certType: '0', gradYear: null },
-    // U3 批量生成进度反馈
+    // U3 批量生成进度反馈（列表加载失败态由 crudPage 提供）
     genProgressOpen: false, genRunning: false, genTotal: 0, genSuccess: 0, genFailed: 0,
     issueOpen: false, issueForm: { certId: null, receiver: null, issueDate: null },
-    queryParams: { pageNum: 1, pageSize: 10, studentNo: null, studentName: null, certType: null, certNumber: null },
-    form: {}, rules: { studentId: [req("学生ID")], certType: [reqChange("证书类型")] } }
+    rules: { studentId: [req("学生ID")], certType: [reqChange("证书类型")] } }
   },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; this.loadError = false; listCertificate(this.queryParams).then(response => { this.list = response.rows; this.total = response.total; this.loading = false }).catch(() => { this.loadError = true; this.loading = false }) },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { certId: null, studentId: null, certType: null, certNumber: null, certDate: null, majorId: null, educationLevel: null, isIssued: "0", issueDate: null, receiver: null, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.certId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "添加证书" },
-    handleUpdate(row) { this.reset(); const id = row.certId || this.ids[0]; getCertificate(id).then(response => { this.form = response.data; this.open = true; this.title = "修改证书" }) },
     onCertTypeChange() { if (this.form.certId == null) this.handlePreview() },
     handlePreview() {
       if (!this.form.certType) { this.$modal.msgError("请先选择证书类型"); return }
       previewNumber(this.form.certType, null).then(res => { this.form.certNumber = res.data })
     },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.certId != null) { updateCertificate(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addCertificate(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
     openGenerate() { this.genForm = { certType: '0', gradYear: null }; this.genOpen = true },
     submitGenerate() {
       this.genLoading = true
@@ -157,9 +157,7 @@ export default {
       }).finally(() => { this.genLoading = false })
     },
     openIssue(row) { this.issueForm = { certId: row.certId, receiver: row.receiver || null, issueDate: null }; this.issueOpen = true },
-    submitIssue() { issueCertificate(this.issueForm).then(() => { this.$modal.msgSuccess("发放成功"); this.issueOpen = false; this.getList() }) },
-    handleDelete(row) { const ids = row.certId || this.ids; this.$modal.confirm('是否确认删除？').then(function() { return delCertificate(ids) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('sam/certificate/export', { ...this.queryParams }, `certificate_${new Date().getTime()}.xlsx`) }
+    submitIssue() { issueCertificate(this.issueForm).then(() => { this.$modal.msgSuccess("发放成功"); this.issueOpen = false; this.getList() }) }
   }
 }
 </script>

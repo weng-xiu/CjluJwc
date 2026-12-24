@@ -110,11 +110,22 @@ import { ElMessageBox } from 'element-plus'
 import { listGradeReview, getGradeReview, delGradeReview, addGradeReview, updateGradeReview,
          approveReview, submitReview, cancelReview, traceReview } from "@/api/aem/gradeReview"
 import { req } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 export default {
   name: "GradeReview", dicts: ['aem_review_type', 'aem_approve_status'],
-  data() { return { loading: true, ids: [], multiple: true, showSearch: true, total: 0, gradeReviewList: [], title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, studentId: null, courseId: null, reviewType: null, approveStatus: null },
-    form: {}, rules: { gradeId: [req("成绩ID")], studentId: [req("学生ID")], reviewReason: [req("复核原因")] },
+  mixins: [crudPage],
+  crud: {
+    api: { list: listGradeReview, get: getGradeReview, add: addGradeReview, update: updateGradeReview, del: delGradeReview },
+    idKey: 'reviewId',
+    listKey: 'gradeReviewList',
+    entity: '成绩复核',
+    query: { studentId: null, courseId: null, reviewType: null, approveStatus: null },
+    form: () => ({ reviewId: null, gradeId: null, studentId: null, courseId: null, originalScore: null, newScore: null, reviewReason: null, reviewType: "0" }),
+    exportUrl: 'aem/gradeReview/export',
+    titles: { add: '登记成绩变更申请', edit: '修改成绩变更申请' }
+  },
+  data() { return {
+    rules: { gradeId: [req("成绩ID")], studentId: [req("学生ID")], reviewReason: [req("复核原因")] },
     // 审批
     approveOpen: false, approveRow: {}, approveForm: { approved: true, opinion: null },
     // 追溯
@@ -125,7 +136,6 @@ export default {
   },
   created() { this.getList() },
   methods: {
-    getList() { this.loading = true; listGradeReview(this.queryParams).then(response => { this.gradeReviewList = response.rows; this.total = response.total; this.loading = false }) },
     // 可提交进入流程：待审且未进入流程
     canSubmit(row) { return row.approveStatus === '0' && !row.procInstId },
     // 可修改：未提交/未进入流程的待审单
@@ -137,13 +147,6 @@ export default {
     showFlowHelp() {
       ElMessageBox.alert('成绩变更流程：登记申请 → 提交审批 → 课程负责人初审 → 教务处终审。终审通过后自动回写新成绩、置已复核并重算GPA，并向申请人（及学生）推送结果消息。申请人可在办结前撤销。', '成绩变更多级审批流程', { confirmButtonText: '知道了' })
     },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { reviewId: null, gradeId: null, studentId: null, courseId: null, originalScore: null, newScore: null, reviewReason: null, reviewType: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.reviewId); this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.open = true; this.title = "登记成绩变更申请" },
-    handleUpdate(row) { this.reset(); getGradeReview(row.reviewId).then(response => { this.form = response.data; this.open = true; this.title = "修改成绩变更申请" }) },
     submitForm() {
       this.$refs["form"].validate(valid => {
         if (!valid) return
@@ -173,9 +176,7 @@ export default {
     },
     handleTrace(row) {
       traceReview(row.reviewId).then(r => { this.traceTasks = (r.data && r.data.tasks) || []; this.traceOpen = true })
-    },
-    handleDelete(row) { const reviewIds = row.reviewId || this.ids; this.$modal.confirm('是否确认删除成绩复核编号为"' + reviewIds + '"的数据项？').then(function() { return delGradeReview(reviewIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('aem/gradeReview/export', { ...this.queryParams }, `gradeReview_${new Date().getTime()}.xlsx`) }
+    }
   }
 }
 </script>

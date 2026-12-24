@@ -66,18 +66,29 @@ import { listClazz, getClazz, delClazz, addClazz, updateClazz } from "@/api/brm/
 import { listDept } from "@/api/brm/dept"
 import { listMajor, getMajor } from "@/api/brm/major"
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
   name: "Clazz", dicts: ['sys_normal_disable', 'brm_grade'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   guardWatch: ['selectedDeptId'],
-  data() { return { loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, clazzList: [], deptList: [], majorList: [], queryMajorList: [], selectedDeptId: null, queryDeptId: null, title: "", open: false,
-    queryParams: { pageNum: 1, pageSize: 10, className: null, majorId: null, grade: null, status: null },
-    form: {}, rules: { classCode: [req("班级编码")], className: [req("班级名称")], majorId: [{ required: true, message: "请选择专业", trigger: "change" }] } }
+  crud: {
+    api: { list: listClazz, get: getClazz, add: addClazz, update: updateClazz, del: delClazz },
+    idKey: 'classId',
+    listKey: 'clazzList',
+    entity: '班级',
+    query: { className: null, majorId: null, grade: null, status: null },
+    form: () => ({ classId: null, classCode: null, className: null, majorId: null, grade: null, studentCount: 0, status: "0" }),
+    exportUrl: 'brm/clazz/export',
+    // 院系/专业联动下拉不随 queryParams 重置，需单独清空
+    afterResetQuery() { this.queryDeptId = null; this.queryMajorList = [] },
+    onOpen() { this.selectedDeptId = null; this.majorList = [] }
+  },
+  data() { return { deptList: [], majorList: [], queryMajorList: [], selectedDeptId: null, queryDeptId: null,
+    rules: { classCode: [req("班级编码")], className: [req("班级名称")], majorId: [{ required: true, message: "请选择专业", trigger: "change" }] } }
   },
   created() { this.loadDepts(); this.getList() },
   methods: {
-    getList() { this.loading = true; listClazz(this.queryParams).then(response => { this.clazzList = response.rows; this.total = response.total; this.loading = false }) },
     loadDepts() { listDept({ pageNum: 1, pageSize: 200 }).then(response => { this.deptList = response.data }) },
     handleQueryDeptChange(deptId) {
       this.queryParams.majorId = null
@@ -93,12 +104,7 @@ export default {
         listMajor({ deptId: deptId, pageNum: 1, pageSize: 200 }).then(response => { this.majorList = response.rows })
       }
     },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { classId: null, classCode: null, className: null, majorId: null, grade: null, studentCount: 0, status: "0" }; this.resetForm("form") },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.queryDeptId = null; this.queryMajorList = []; this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.classId); this.single = selection.length !== 1; this.multiple = !selection.length },
-    handleAdd() { this.reset(); this.selectedDeptId = null; this.majorList = []; this.open = true; this.title = "添加班级"; this.captureDialogSnapshot() },
+    // 专业是院系的下级：回填表单后要按专业反查院系并重载专业下拉，故覆盖 mixin 默认实现
     handleUpdate(row) {
       this.reset(); this.selectedDeptId = null; this.majorList = [];
       const classId = row.classId || this.ids;
@@ -118,10 +124,7 @@ export default {
           this.captureDialogSnapshot();
         }
       });
-    },
-    submitForm() { this.$refs["form"].validate(valid => { if (valid) { if (this.form.classId != null) { updateClazz(this.form).then(response => { this.$modal.msgSuccess("修改成功"); this.open = false; this.getList() }) } else { addClazz(this.form).then(response => { this.$modal.msgSuccess("新增成功"); this.open = false; this.getList() }) } } }) },
-    handleDelete(row) { const classIds = row.classId || this.ids; this.$modal.confirm('是否确认删除班级编号为"' + classIds + '"的数据项？').then(function() { return delClazz(classIds) }).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {}) },
-    handleExport() { this.download('brm/clazz/export', { ...this.queryParams }, `clazz_${new Date().getTime()}.xlsx`) }
+    }
   }
 }
 </script>

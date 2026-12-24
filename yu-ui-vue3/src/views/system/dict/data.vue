@@ -129,23 +129,41 @@ import { listData, getData, delData, addData, updateData } from '@/api/system/di
 import { optionselect as getDictOptionselect, getType } from '@/api/system/dict/type'
 import { req } from '@/utils/validate'
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 
 export default {
   name: 'Data',
-  mixins: [dialogGuard],
   dicts: ['sys_normal_disable'],
+  mixins: [dialogGuard, crudPage],
+  crud: {
+    api: { list: listData, get: getData, add: addData, update: updateData, del: delData },
+    idKey: 'dictCode',
+    listKey: 'dataList',
+    entity: '字典数据',
+    query: { dictType: null, dictLabel: null, status: null },
+    form: () => ({
+      dictCode: null,
+      dictLabel: null,
+      dictValue: null,
+      cssClass: null,
+      listClass: 'default',
+      dictSort: 0,
+      status: '0',
+      remark: null
+    }),
+    formRef: 'formRef',
+    deleteConfirm: (ids) => '是否确认删除字典编码为"' + ids + '"的数据项？',
+    onOpen(action) {
+      if (action === 'add') this.form.dictType = this.queryParams.dictType
+    },
+    afterResetQuery() { this.queryParams.dictType = this.defaultDictType },
+    afterSubmit() { this.$store.dispatch('dict/removeDict', this.queryParams.dictType) },
+    afterDelete() { this.$store.dispatch('dict/removeDict', this.queryParams.dictType) },
+    exportUrl: 'system/dict/data/export'
+  },
   data() {
     return {
-      loading: true,
-      ids: [],
-      single: true,
-      multiple: true,
-      showSearch: true,
-      total: 0,
-      dataList: [],
       defaultDictType: '',
-      title: '',
-      open: false,
       listClassOptions: [
         { value: 'default', label: '默认' },
         { value: 'primary', label: '主要' },
@@ -155,14 +173,6 @@ export default {
         { value: 'danger', label: '危险' }
       ],
       typeOptions: [],
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        dictType: undefined,
-        dictLabel: undefined,
-        status: undefined
-      },
-      form: {},
       rules: {
         dictLabel: [req('数据标签')],
         dictValue: [req('数据键值')],
@@ -176,6 +186,7 @@ export default {
     this.getTypeList()
   },
   methods: {
+    /** 查询字典类型详细 */
     getType(dictId) {
       getType(dictId).then((response) => {
         this.queryParams.dictType = response.data.dictType
@@ -183,106 +194,16 @@ export default {
         this.getList()
       })
     },
+    /** 查询字典类型列表 */
     getTypeList() {
       getDictOptionselect().then((response) => {
         this.typeOptions = response.data
       })
     },
-    getList() {
-      this.loading = true
-      listData(this.queryParams).then((response) => {
-        this.dataList = response.rows
-        this.total = response.total
-        this.loading = false
-      })
-    },
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    reset() {
-      this.form = {
-        dictCode: undefined,
-        dictLabel: undefined,
-        dictValue: undefined,
-        cssClass: undefined,
-        listClass: 'default',
-        dictSort: 0,
-        status: '0',
-        remark: undefined
-      }
-      this.resetForm('formRef')
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1
-      this.getList()
-    },
+    /** 返回按钮操作 */
     handleClose() {
       const obj = { path: '/system/dict' }
       this.$tab.closeOpenPage(obj)
-    },
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.queryParams.dictType = this.defaultDictType
-      this.handleQuery()
-    },
-    handleAdd() {
-      this.reset()
-      this.open = true
-      this.title = '添加字典数据'
-      this.form.dictType = this.queryParams.dictType
-      this.captureDialogSnapshot()
-    },
-    handleSelectionChange(selection) {
-      this.ids = selection.map((item) => item.dictCode)
-      this.single = selection.length != 1
-      this.multiple = !selection.length
-    },
-    handleUpdate(row) {
-      this.reset()
-      const dictCode = row.dictCode || this.ids
-      getData(dictCode).then((response) => {
-        this.form = response.data
-        this.open = true
-        this.title = '修改字典数据'
-        this.captureDialogSnapshot()
-      })
-    },
-    submitForm() {
-      this.$refs.formRef.validate((valid) => {
-        if (valid) {
-          if (this.form.dictCode != undefined) {
-            updateData(this.form).then(() => {
-              this.$store.dispatch('dict/removeDict', this.queryParams.dictType)
-              this.$modal.msgSuccess('修改成功')
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addData(this.form).then(() => {
-              this.$store.dispatch('dict/removeDict', this.queryParams.dictType)
-              this.$modal.msgSuccess('新增成功')
-              this.open = false
-              this.getList()
-            })
-          }
-        }
-      })
-    },
-    handleDelete(row) {
-      const dictCodes = row.dictCode || this.ids
-      this.$modal
-        .confirm('是否确认删除字典编码为"' + dictCodes + '"的数据项？')
-        .then(() => delData(dictCodes))
-        .then(() => {
-          this.getList()
-          this.$modal.msgSuccess('删除成功')
-          this.$store.dispatch('dict/removeDict', this.queryParams.dictType)
-        })
-        .catch(() => {})
-    },
-    handleExport() {
-      this.download('system/dict/data/export', { ...this.queryParams }, `data_${new Date().getTime()}.xlsx`)
     }
   }
 }
