@@ -198,38 +198,56 @@ import { listDept, getDept, delDept, addDept, updateDept, updateDeptSort, listDe
 import { syncFromSys } from '@/api/brm/dept'
 import { req } from '@/utils/validate'
 import dialogGuard from '@/utils/dialogGuard'
+import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'Dept',
   dicts: ['sys_normal_disable'],
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
+  // 树表页：列表接口直接返回整棵树（无分页），只借用 mixin 的列表/弹窗骨架
+  crud: {
+    api: { list: listDept, get: getDept, add: addDept, update: updateDept, del: delDept },
+    idKey: 'deptId',
+    listKey: 'deptList',
+    entity: '部门',
+    query: { deptName: undefined, status: undefined },
+    form: () => ({
+      deptId: undefined,
+      parentId: undefined,
+      deptName: undefined,
+      orderNum: undefined,
+      leader: undefined,
+      phone: undefined,
+      email: undefined,
+      status: '0'
+    }),
+    formRef: 'formRef',
+    // 树接口给的是扁平 data 数组：先转树，再记录原始排序供「保存排序」对比变更
+    afterList() {
+      this.deptList = this.handleTree(this.deptList, 'deptId')
+      this.recordOriginalOrders(this.deptList)
+    },
+    // 修改时上级部门要排除自身及子部门；新增分支在 handleAdd 里单独拉全量树
+    onOpen() {
+      listDeptExcludeChild(this.form.deptId).then(response => {
+        this.deptOptions = this.buildDeptTreeOptions(this.handleTree(response.data, 'deptId'))
+        if (this.deptOptions.length == 0) {
+          const noResultsOptions = { id: this.form.parentId, label: this.form.parentName, children: [] }
+          this.deptOptions.push(noResultsOptions)
+        }
+      })
+    }
+  },
   data() {
     return {
-      // 遮罩层
-      loading: true,
-      // 显示搜索条件
-      showSearch: true,
-      // 表格树数据
-      deptList: [],
       // 部门树选项
       deptOptions: [],
-      // 弹出层标题
-      title: '',
-      // 是否显示弹出层
-      open: false,
       // 是否展开，默认全部展开
       isExpandAll: true,
       // 重新渲染表格状态
       refreshTable: true,
       // 记录原始排序，用于对比变更
       originalOrders: {},
-      // 查询参数
-      queryParams: {
-        deptName: undefined,
-        status: undefined
-      },
-      // 表单参数
-      form: {},
       // 表单校验
       rules: {
         parentId: [req('上级部门')],
@@ -256,16 +274,6 @@ export default {
     this.getList()
   },
   methods: {
-    /** 查询部门列表 */
-    getList() {
-      this.loading = true
-      listDept(this.queryParams).then(response => {
-        this.deptList = this.handleTree(response.data, 'deptId')
-        // 记录原始排序值
-        this.recordOriginalOrders(this.deptList)
-        this.loading = false
-      })
-    },
     /** 转换部门树数据结构（el-tree-select 需要 id/label/children） */
     buildDeptTreeOptions(list) {
       const options = []
@@ -275,35 +283,7 @@ export default {
       })
       return options
     },
-    // 取消按钮
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    // 表单重置
-    reset() {
-      this.form = {
-        deptId: undefined,
-        parentId: undefined,
-        deptName: undefined,
-        orderNum: undefined,
-        leader: undefined,
-        phone: undefined,
-        email: undefined,
-        status: '0'
-      }
-      this.resetForm('formRef')
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
-    },
-    /** 新增按钮操作 */
+    /** 新增按钮操作：工具栏新增不设上级，行内新增以该行为上级 */
     handleAdd(row) {
       this.reset()
       if (row != undefined) {
@@ -330,43 +310,6 @@ export default {
       this.isExpandAll = !this.isExpandAll
       this.$nextTick(() => {
         this.refreshTable = true
-      })
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset()
-      getDept(row.deptId).then(response => {
-        this.form = response.data
-        this.open = true
-        this.title = '修改部门'
-        this.captureDialogSnapshot()
-        listDeptExcludeChild(row.deptId).then(response => {
-          this.deptOptions = this.buildDeptTreeOptions(this.handleTree(response.data, 'deptId'))
-          if (this.deptOptions.length == 0) {
-            const noResultsOptions = { id: this.form.parentId, label: this.form.parentName, children: [] }
-            this.deptOptions.push(noResultsOptions)
-          }
-        })
-      })
-    },
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs.formRef.validate(valid => {
-        if (valid) {
-          if (this.form.deptId != undefined) {
-            updateDept(this.form).then(() => {
-              this.$modal.msgSuccess('修改成功')
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addDept(this.form).then(() => {
-              this.$modal.msgSuccess('新增成功')
-              this.open = false
-              this.getList()
-            })
-          }
-        }
       })
     },
     /** 递归记录原始排序 */
@@ -403,7 +346,7 @@ export default {
         this.recordOriginalOrders(this.deptList)
       })
     },
-    /** 删除按钮操作 */
+    /** 删除按钮操作：确认文案带部门名称 */
     handleDelete(row) {
       this.$modal.confirm('是否确认删除名称为"' + row.deptName + '"的数据项？').then(function() {
         return delDept(row.deptId)

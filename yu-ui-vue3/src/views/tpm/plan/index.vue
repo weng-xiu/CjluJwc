@@ -265,15 +265,37 @@ import { listCreditStruct, delCreditStruct } from "@/api/tpm/creditStruct"
 import { listMajor } from "@/api/brm/major"
 import { listDept } from "@/api/brm/dept"
 import { req } from "@/utils/validate"
+import crudPage from "@/mixins/crudPage"
 import ExcelImportDialog from "@/components/ExcelImportDialog"
 
 export default {
   name: "Plan",
   components: { ExcelImportDialog },
+  mixins: [crudPage],
   dicts: ['sys_normal_disable', 'tpm_plan_publish_status', 'tpm_course_type', 'tpm_course_category', 'tpm_assessment', 'tpm_credit_type'],
+  // 列表层只读收编：保存走聚合端点 savePlanWithChildren（主表+课程+学分一次提交），
+  // 与 crudPage 的五件套签名不一致，新增/修改/提交/删除仍由页面驱动
+  crud: {
+    readOnly: true,
+    api: { list: listPlan },
+    idKey: 'planId',
+    listKey: 'planList',
+    entity: '培养方案',
+    query: { planName: null, majorId: null, deptId: null, publishStatus: null, status: null },
+    form: () => ({
+      planId: null, planName: null, majorId: null, deptId: null, educationLevel: null,
+      planYear: null, totalCredits: null, publishStatus: '0', publishDate: null, version: null, status: "0"
+    }),
+    exportUrl: 'tpm/plan/export',
+    // 课程/学分两张子表与当前页签不随 form 重置，打开新弹窗前必须一起清空
+    afterReset() {
+      this.activeTab = 'course'
+      this.courseList = []
+      this.creditList = []
+    }
+  },
   data() {
     return {
-      loading: true, ids: [], single: true, multiple: true, showSearch: true, total: 0, planList: [], title: "", open: false,
       activeTab: 'course',
       courseList: [],
       creditList: [],
@@ -285,8 +307,6 @@ export default {
         { value: '硕士', label: '硕士' },
         { value: '博士', label: '博士' }
       ],
-      queryParams: { pageNum: 1, pageSize: 10, planName: null, majorId: null, deptId: null, publishStatus: null, status: null },
-      form: {},
       rules: { planName: [req("方案名称")] }
     }
   },
@@ -296,27 +316,13 @@ export default {
     this.loadDepts()
   },
   methods: {
-    getList() {
-      this.loading = true
-      listPlan(this.queryParams).then(response => { this.planList = response.rows; this.total = response.total; this.loading = false })
-    },
     loadMajors() {
       listMajor({ pageNum: 1, pageSize: 1000 }).then(response => { this.majorOptions = response.rows || [] })
     },
     loadDepts() {
       listDept().then(response => { this.deptOptions = response.data || [] })
     },
-    cancel() { this.open = false; this.reset() },
-    reset() {
-      this.form = { planId: null, planName: null, majorId: null, deptId: null, educationLevel: null, planYear: null, totalCredits: null, publishStatus: '0', publishDate: null, version: null, status: "0" }
-      this.activeTab = 'course'
-      this.courseList = []
-      this.creditList = []
-      this.resetForm("form")
-    },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(item => item.planId); this.single = selection.length !== 1; this.multiple = !selection.length },
+    // 只读列表页不提供 mixin 的写入口，新增/修改/提交/删除继续由页面驱动
     handleAdd() { this.reset(); this.open = true; this.title = "添加培养方案" },
     handleUpdate(row) {
       this.reset()
@@ -381,7 +387,6 @@ export default {
         return []
       }
     },
-    handleExport() { this.download('tpm/plan/export', { ...this.queryParams }, `plan_${new Date().getTime()}.xlsx`) },
     /** P7：打开导入对话框 */
     handleImport() { this.$refs.importPlanRef.open() },
     handleAddCourse() {

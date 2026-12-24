@@ -72,53 +72,53 @@
     <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
 
     <!-- 新增/修改学生对话框 -->
-    <el-dialog :close-on-click-modal="false" :title="dialogTitle" :visible.sync="dialogVisible" width="600px" append-to-body>
-      <el-form ref="studentForm" :model="studentForm" :rules="studentRules" label-width="100px">
+    <el-dialog :close-on-click-modal="false" :title="title" :visible.sync="open" width="600px" append-to-body>
+      <el-form ref="form" :model="form" :rules="studentRules" label-width="100px">
         <el-row>
           <el-col :span="12">
             <el-form-item label="学号" prop="studentCode">
-              <el-input v-model="studentForm.studentCode" placeholder="请输入学号" :disabled="dialogTitle === '修改学生'" />
+              <el-input v-model="form.studentCode" placeholder="请输入学号" :disabled="form.studentId != null" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="姓名" prop="nickName">
-              <el-input v-model="studentForm.nickName" placeholder="请输入姓名" />
+              <el-input v-model="form.nickName" placeholder="请输入姓名" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="用户名" prop="userName">
-              <el-input v-model="studentForm.userName" placeholder="请输入用户名" :disabled="dialogTitle === '修改学生'" />
+              <el-input v-model="form.userName" placeholder="请输入用户名" :disabled="form.studentId != null" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="年级" prop="grade">
-              <el-input v-model="studentForm.grade" placeholder="如：2024" />
+              <el-input v-model="form.grade" placeholder="如：2024" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="院系" prop="deptId">
-              <treeselect v-model="studentForm.deptId" :options="deptOptions" :normalizer="normalizer" placeholder="请选择院系" />
+              <treeselect v-model="form.deptId" :options="deptOptions" :normalizer="normalizer" placeholder="请选择院系" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="专业" prop="majorId">
-              <el-input v-model="studentForm.majorId" placeholder="请输入专业ID" />
+              <el-input v-model="form.majorId" placeholder="请输入专业ID" />
             </el-form-item>
           </el-col>
         </el-row>
         <el-row>
           <el-col :span="12">
             <el-form-item label="班级" prop="classId">
-              <el-input v-model="studentForm.classId" placeholder="请输入班级ID" />
+              <el-input v-model="form.classId" placeholder="请输入班级ID" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="学历层次" prop="educationLevel">
-              <el-select v-model="studentForm.educationLevel" placeholder="请选择">
+              <el-select v-model="form.educationLevel" placeholder="请选择">
                 <el-option label="本科" value="undergraduate" />
                 <el-option label="硕士" value="master" />
                 <el-option label="博士" value="doctor" />
@@ -129,12 +129,12 @@
         <el-row>
           <el-col :span="12">
             <el-form-item label="入学年份" prop="enrollmentYear">
-              <el-input v-model="studentForm.enrollmentYear" placeholder="如：2024" />
+              <el-input v-model="form.enrollmentYear" placeholder="如：2024" />
             </el-form-item>
           </el-col>
           <el-col :span="12">
             <el-form-item label="学籍状态" prop="studentStatus">
-              <el-select v-model="studentForm.studentStatus" placeholder="请选择">
+              <el-select v-model="form.studentStatus" placeholder="请选择">
                 <el-option label="待入学" value="pending_enrollment" />
                 <el-option label="在读" value="enrolled" />
                 <el-option label="休学" value="suspended" />
@@ -148,7 +148,7 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="dialogVisible = false">取 消</el-button>
+        <el-button @click="cancel">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -159,29 +159,38 @@ import { listStudent, getStudent, addStudent, updateStudent, delStudent, changeS
 import { deptTreeSelect } from "@/api/system/user";
 import Treeselect from "@riophae/vue-treeselect";
 import "@riophae/vue-treeselect/dist/vue-treeselect.css";
+import crudPage from "@/mixins/crudPage";
 import { req } from "@/utils/validate"
 
 export default {
   name: "Student",
   components: { Treeselect },
+  mixins: [crudPage],
+  crud: {
+    api: { list: listStudent, get: getStudent, add: addStudent, update: updateStudent, del: delStudent },
+    idKey: 'studentId',
+    listKey: 'studentList',
+    entity: '学生',
+    query: { studentCode: undefined, nickName: undefined, deptId: undefined, studentStatus: undefined },
+    form: () => ({
+      studentId: undefined,
+      studentCode: undefined,
+      nickName: undefined,
+      userName: undefined,
+      grade: undefined,
+      deptId: undefined,
+      majorId: undefined,
+      classId: undefined,
+      educationLevel: undefined,
+      enrollmentYear: undefined,
+      studentStatus: 'pending_enrollment'
+    }),
+    deleteConfirm: () => '确认要删除该学生账号吗？',
+    exportUrl: 'system/student/export'
+  },
   data() {
     return {
-      loading: true,
-      showSearch: true,
-      studentList: [],
-      total: 0,
       deptOptions: [],
-      dialogVisible: false,
-      dialogTitle: "",
-      studentForm: {},
-      queryParams: {
-        pageNum: 1,
-        pageSize: 10,
-        studentCode: undefined,
-        nickName: undefined,
-        deptId: undefined,
-        studentStatus: undefined
-      },
       studentRules: {
         studentCode: [req("学号")],
         nickName: [req("姓名")],
@@ -194,14 +203,6 @@ export default {
     this.getDeptTree();
   },
   methods: {
-    getList() {
-      this.loading = true;
-      listStudent(this.queryParams).then(response => {
-        this.studentList = response.rows;
-        this.total = response.total;
-        this.loading = false;
-      }).catch(() => { this.loading = false });
-    },
     getDeptTree() {
       deptTreeSelect().then(response => {
         this.deptOptions = response.data;
@@ -213,46 +214,6 @@ export default {
         label: node.label,
         children: node.children && node.children.length > 0 ? node.children : undefined
       };
-    },
-    handleQuery() {
-      this.queryParams.pageNum = 1;
-      this.getList();
-    },
-    resetQuery() {
-      this.resetForm("queryForm");
-      this.handleQuery();
-    },
-    handleAdd() {
-      this.reset();
-      this.dialogTitle = "新增学生";
-      this.dialogVisible = true;
-    },
-    handleUpdate(row) {
-      this.reset();
-      getStudent(row.studentId).then(response => {
-        this.studentForm = response.data;
-        this.dialogTitle = "修改学生";
-        this.dialogVisible = true;
-      });
-    },
-    submitForm() {
-      this.$refs["studentForm"].validate(valid => {
-        if (valid) {
-          if (this.studentForm.studentId) {
-            updateStudent(this.studentForm).then(() => {
-              this.$modal.msgSuccess("修改成功");
-              this.dialogVisible = false;
-              this.getList();
-            });
-          } else {
-            addStudent(this.studentForm).then(() => {
-              this.$modal.msgSuccess("新增成功");
-              this.dialogVisible = false;
-              this.getList();
-            });
-          }
-        }
-      });
     },
     handleStatus(row) {
       const statusOptions = {
@@ -281,33 +242,6 @@ export default {
           this.$message.error("无效的目标状态");
         }
       }).catch(() => {});
-    },
-    handleDelete(row) {
-      this.$modal.confirm('确认要删除该学生账号吗？').then(() => {
-        return delStudent(row.studentId);
-      }).then(() => {
-        this.getList();
-        this.$modal.msgSuccess("删除成功");
-      }).catch(() => {});
-    },
-    handleExport() {
-      this.download('system/student/export', { ...this.queryParams }, `student_${new Date().getTime()}.xlsx`);
-    },
-    reset() {
-      this.studentForm = {
-        studentId: undefined,
-        studentCode: undefined,
-        nickName: undefined,
-        userName: undefined,
-        grade: undefined,
-        deptId: undefined,
-        majorId: undefined,
-        classId: undefined,
-        educationLevel: undefined,
-        enrollmentYear: undefined,
-        studentStatus: 'pending_enrollment'
-      };
-      this.resetForm("studentForm");
     },
     getStatusLabel(status) {
       const map = { 'pending_enrollment': '待入学', 'enrolled': '在读', 'suspended': '休学', 'transferred': '转专业', 'withdrawn': '退学', 'graduated': '已毕业' };

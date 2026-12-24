@@ -85,21 +85,32 @@
 import { listCertReissue, certsOfStudent, submitCertReissue, approveCertReissue, rejectCertReissue, delCertReissue } from "@/api/sam/certReissue"
 
 import dialogGuard from "@/utils/dialogGuard"
+import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  mixins: [dialogGuard],
+  mixins: [dialogGuard, crudPage],
   name: "CertReissue",
   dicts: ['sam_cert_reissue_status'],
+  // 列表层只读收编：补办申请没有修改端点，新增申请与受理意见两个对话框仍由页面处理
+  crud: {
+    readOnly: true,
+    api: { list: listCertReissue },
+    idKey: 'applyId',
+    listKey: 'list',
+    entity: '证书补办申请',
+    query: { studentNo: null, studentName: null, applyStatus: null },
+    form: () => ({ studentId: null, origCertId: null, reason: null }),
+    exportUrl: 'sam/certReissue/export',
+    // 原证书下拉是页内状态、不在 form 里，重置表单时一并清掉
+    afterReset() { this.certOptions = [] }
+  },
   // 受理意见框绑的是裸标量 auditOpinion，不在主框 form 里：
   // 用命名槽位单独采集（V5.20 已实测这类裸标量会被旧盘点判据漏掉）
   guardSlots: { audit: ['auditOpinion'] },
   data() {
     return {
-      loading: true, ids: [], multiple: true, showSearch: true, total: 0, list: [],
-      open: false, certLoading: false, certOptions: [],
+      certLoading: false, certOptions: [],
       auditOpen: false, auditTitle: '', auditOpinion: '', auditAction: '', auditId: null,
-      queryParams: { pageNum: 1, pageSize: 10, studentNo: null, studentName: null, applyStatus: null },
-      form: {},
       rules: {
         studentId: [req("学生ID")],
         origCertId: [{ required: true, message: "请选择原证书", trigger: "change" }],
@@ -110,12 +121,7 @@ export default {
   created() { this.getList() },
   methods: {
     certTypeFormat(t) { return { '0': '毕业证书', '1': '学位证书', '2': '结业证书' }[t] || t },
-    getList() { this.loading = true; listCertReissue(this.queryParams).then(res => { this.list = res.rows; this.total = res.total; this.loading = false }).catch(() => { this.loading = false }) },
-    handleQuery() { this.queryParams.pageNum = 1; this.getList() },
-    resetQuery() { this.resetForm("queryForm"); this.handleQuery() },
-    handleSelectionChange(selection) { this.ids = selection.map(i => i.applyId); this.multiple = !selection.length },
-    cancel() { this.open = false; this.reset() },
-    reset() { this.form = { studentId: null, origCertId: null, reason: null }; this.certOptions = []; this.resetForm("form") },
+    // 只读列表页不提供 mixin 的写入口，新增弹窗由页面自己打开
     handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot() },
     loadCerts() {
       if (!this.form.studentId) { this.$modal.msgError("请先输入学生ID"); return }
@@ -136,11 +142,11 @@ export default {
       const fn = this.auditAction === 'approve' ? approveCertReissue : rejectCertReissue
       fn(payload).then(() => { this.$modal.msgSuccess("操作成功"); this.auditOpen = false; this.resetSlotSnapshot('audit'); this.getList() })
     },
+    // 删除接口按主键数组接收，行内删除也要包成数组交给后端
     handleDelete(row) {
       const applyIds = row.applyId ? [row.applyId] : this.ids
       this.$modal.confirm('是否确认删除选中的补办申请？').then(() => delCertReissue(applyIds)).then(() => { this.getList(); this.$modal.msgSuccess("删除成功") }).catch(() => {})
-    },
-    handleExport() { this.download('sam/certReissue/export', { ...this.queryParams }, `certReissue_${new Date().getTime()}.xlsx`) }
+    }
   }
 }
 </script>

@@ -357,6 +357,7 @@
 // type="text" → link；size mini → small；@keyup.enter.native → @keyup.enter；ref form → menuFormRef。
 // 业务逻辑（列表/保存排序/增删改）与 Vue2 完全一致。
 import { listMenu, getMenu, delMenu, addMenu, updateMenu, updateMenuSort } from '@/api/system/menu'
+import crudPage from '@/mixins/crudPage'
 import { req } from '@/utils/validate'
 import { Search, QuestionFilled } from '@element-plus/icons-vue'
 import IconSelect from '@/components/IconSelect'
@@ -365,35 +366,47 @@ export default {
   name: 'Menu',
   dicts: ['sys_show_hide', 'sys_normal_disable'],
   components: { IconSelect, Search, QuestionFilled },
+  mixins: [crudPage],
+  // 树表页：列表接口直接返回整棵树（无分页），只借用 mixin 的列表/弹窗骨架
+  crud: {
+    api: { list: listMenu, get: getMenu, add: addMenu, update: updateMenu, del: delMenu },
+    idKey: 'menuId',
+    listKey: 'menuList',
+    entity: '菜单',
+    query: { menuName: undefined, visible: undefined },
+    form: () => ({
+      menuId: undefined,
+      parentId: 0,
+      menuName: undefined,
+      icon: undefined,
+      menuType: 'M',
+      orderNum: undefined,
+      isFrame: '1',
+      isCache: '0',
+      visible: '0',
+      status: '0'
+    }),
+    formRef: 'menuFormRef',
+    // 树接口给的是扁平 data 数组：先转树，再记录原始排序供「保存排序」对比变更
+    afterList() {
+      this.menuList = this.handleTree(this.menuList, 'menuId')
+      this.recordOriginalOrders(this.menuList)
+    },
+    // 上级菜单下拉依赖全量菜单树，每次打开弹窗重新拉一次
+    onOpen() {
+      this.getTreeselect()
+    }
+  },
   data() {
     return {
-      // 遮罩层
-      loading: true,
-      // U3 加载失败态
-      loadError: false,
-      // 显示搜索条件
-      showSearch: true,
-      // 菜单表格树数据
-      menuList: [],
       // 菜单树选项（el-tree-select 格式：id/label/children）
       menuOptions: [],
-      // 弹出层标题
-      title: '',
-      // 是否显示弹出层
-      open: false,
       // 是否展开，默认全部折叠
       isExpandAll: false,
       // 重新渲染表格状态
       refreshTable: true,
       // 记录原始排序，用于对比变更
       originalOrders: {},
-      // 查询参数
-      queryParams: {
-        menuName: undefined,
-        visible: undefined
-      },
-      // 表单参数
-      form: {},
       // 表单校验
       rules: {
         menuName: [req('菜单名称')],
@@ -409,17 +422,6 @@ export default {
     // 选择图标
     selected(name) {
       this.form.icon = name
-    },
-    /** 查询菜单列表 */
-    getList() {
-      this.loading = true
-      this.loadError = false
-      listMenu(this.queryParams).then(response => {
-        this.menuList = this.handleTree(response.data, 'menuId')
-        // 记录原始排序值
-        this.recordOriginalOrders(this.menuList)
-        this.loading = false
-      }).catch(() => { this.loadError = true; this.loading = false })
     },
     /** 转换菜单树为 el-tree-select 数据结构（menuId/menuName → id/label） */
     buildMenuTreeOptions(list) {
@@ -438,45 +440,11 @@ export default {
         this.menuOptions = [menu]
       })
     },
-    // 取消按钮
-    cancel() {
-      this.open = false
-      this.reset()
-    },
-    // 表单重置
-    reset() {
-      this.form = {
-        menuId: undefined,
-        parentId: 0,
-        menuName: undefined,
-        icon: undefined,
-        menuType: 'M',
-        orderNum: undefined,
-        isFrame: '1',
-        isCache: '0',
-        visible: '0',
-        status: '0'
-      }
-      this.resetForm('menuFormRef')
-    },
-    /** 搜索按钮操作 */
-    handleQuery() {
-      this.getList()
-    },
-    /** 重置按钮操作 */
-    resetQuery() {
-      this.resetForm('queryForm')
-      this.handleQuery()
-    },
-    /** 新增按钮操作 */
+    /** 新增按钮操作：工具栏新增挂主类目，行内新增挂到该行下 */
     handleAdd(row) {
       this.reset()
+      this.form.parentId = row != null && row.menuId ? row.menuId : 0
       this.getTreeselect()
-      if (row != null && row.menuId) {
-        this.form.parentId = row.menuId
-      } else {
-        this.form.parentId = 0
-      }
       this.open = true
       this.title = '添加菜单'
     },
@@ -486,36 +454,6 @@ export default {
       this.isExpandAll = !this.isExpandAll
       this.$nextTick(() => {
         this.refreshTable = true
-      })
-    },
-    /** 修改按钮操作 */
-    handleUpdate(row) {
-      this.reset()
-      this.getTreeselect()
-      getMenu(row.menuId).then(response => {
-        this.form = response.data
-        this.open = true
-        this.title = '修改菜单'
-      })
-    },
-    /** 提交按钮 */
-    submitForm() {
-      this.$refs.menuFormRef.validate(valid => {
-        if (valid) {
-          if (this.form.menuId != undefined) {
-            updateMenu(this.form).then(() => {
-              this.$modal.msgSuccess('修改成功')
-              this.open = false
-              this.getList()
-            })
-          } else {
-            addMenu(this.form).then(() => {
-              this.$modal.msgSuccess('新增成功')
-              this.open = false
-              this.getList()
-            })
-          }
-        }
       })
     },
     /** 递归记录原始排序 */
@@ -552,7 +490,7 @@ export default {
         this.recordOriginalOrders(this.menuList)
       })
     },
-    /** 删除按钮操作 */
+    /** 删除按钮操作：确认文案带菜单名称 */
     handleDelete(row) {
       this.$modal.confirm('是否确认删除名称为"' + row.menuName + '"的数据项？').then(function() {
         return delMenu(row.menuId)
