@@ -12,7 +12,8 @@
       <el-col :span="1.5"><el-button type="danger" plain icon="Delete" size="small" :disabled="multiple" @click="handleDelete" v-hasPermi="['dis:fieldMapping:remove']">删除</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !mappingList.length" :rows="6">
+    <app-error-state v-if="loadError && !mappingList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !mappingList.length" :rows="6">
     <el-table v-loading="loading" :data="mappingList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="映射ID" align="center" prop="mappingId" width="80" />

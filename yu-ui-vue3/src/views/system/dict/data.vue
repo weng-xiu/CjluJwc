@@ -39,7 +39,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !dataList.length" :rows="6">
+    <app-error-state v-if="loadError && !dataList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !dataList.length" :rows="6">
     <el-table v-loading="loading" :data="dataList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="字典编码" align="center" prop="dictCode" />

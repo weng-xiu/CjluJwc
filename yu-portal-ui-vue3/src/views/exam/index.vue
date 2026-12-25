@@ -7,7 +7,8 @@
         <el-form-item><el-button type="primary" icon="Search" @click="handleQuery">查询</el-button><el-button icon="Refresh" @click="resetQuery">重置</el-button></el-form-item>
       </el-form>
       <app-error-state v-if="loadError && !examList.length" @retry="getList" />
-      <el-table v-else v-loading="loading" :data="examList" border stripe>
+      <app-skeleton v-else :loading="loading && !examList.length" :rows="6">
+      <el-table v-loading="loading" :data="examList" border stripe>
         <el-table-column label="课程名称" prop="courseName" min-width="150" />
         <el-table-column label="考试日期" prop="examDate" width="120" />
         <el-table-column label="考试时间" prop="examTime" width="120" />
@@ -19,6 +20,9 @@
         <el-table-column label="备注" prop="remark" min-width="100" />
       </el-table>
       <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
+      <!-- 空态：加载完成且无数据时给「暂无」提示，避免只剩空表头 -->
+      <app-empty v-if="!loading && !examList.length" description="暂无考试安排" />
+      </app-skeleton>
     </el-card>
   </div>
 </template>

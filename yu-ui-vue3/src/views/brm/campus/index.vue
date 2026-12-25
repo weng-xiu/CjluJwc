@@ -12,7 +12,9 @@
       <el-col :span="1.5"><el-button type="warning" plain icon="Download" size="small" @click="handleExport" v-hasPermi="['brm:campus:export']">导出</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !campusList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !campusList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !campusList.length" :rows="6">
     <el-table v-loading="loading" :data="campusList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="校区名称" align="center" prop="campusName" />
@@ -29,7 +31,7 @@
     <app-empty v-if="!loading && !campusList.length" description="暂无校区数据，可调整查询条件或新增校区" />
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="500px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="500px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="校区名称" prop="campusName"><el-input v-model="form.campusName" placeholder="请输入校区名称" /></el-form-item>
         <el-form-item label="校区地址" prop="campusAddress"><el-input v-model="form.campusAddress" placeholder="请输入校区地址" /></el-form-item>
@@ -37,7 +39,7 @@
         <el-form-item label="状态"><el-radio-group v-model="form.status"><el-radio v-for="dict in dict.type.sys_normal_disable" :key="dict.value" :value="dict.value">{{dict.label}}</el-radio></el-radio-group></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
   </div>
@@ -46,10 +48,11 @@
 // Vue3 迁移：el-icon-* → 图标组件名；@keyup.enter.native → @keyup.enter；slot-scope → #default；
 // :visible.sync → v-model；.sync → v-model:xxx；type="text" → link；el-radio :label → :value；size mini → small。业务逻辑与 Vue2 保持一致。
 import { listCampus, getCampus, delCampus, addCampus, updateCampus } from "@/api/brm/campus"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
-  name: "Campus", dicts: ['sys_normal_disable'], mixins: [crudPage],
+  name: "Campus", dicts: ['sys_normal_disable'], mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listCampus, get: getCampus, add: addCampus, update: updateCampus, del: delCampus },
     idKey: 'campusId',

@@ -84,7 +84,7 @@
 </template>
 <script>
 import { listQuestionnaire, getQuestionnaire, delQuestionnaire, addQuestionnaire, updateQuestionnaire } from "@/api/aem/questionnaire"
-import { listQuestion } from "@/api/aem/evaluationQuestion"
+import { listQuestion, addQuestion, updateQuestion, delQuestion } from "@/api/aem/evaluationQuestion"
 import { listYear } from "@/api/brm/year"
 import { listSemester, getSemester } from "@/api/brm/semester"
 import MasterDetailPanel from "../components/MasterDetailPanel"
@@ -128,6 +128,10 @@ export default {
   }},
   created() { this.loadSemesterNameMap(); this.loadYears(); this.getList() },
   methods: {
+    // 注册为实例方法，模板才能把 API 作为 prop 传给子组件
+    addQuestion,
+    updateQuestion,
+    delQuestion,
     loadYears() {
       listYear({ pageNum: 1, pageSize: 100 }).then(r => { this.yearList = r.rows })
     },

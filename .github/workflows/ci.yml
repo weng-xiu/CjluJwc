@@ -286,6 +286,11 @@ jobs:
       - name: Check dialogGuard slot contract (E7)
         run: node bin/dialog-guard-contract-check.js
 
+      # U3：Options API 模板只能读实例属性，不能把模块级 import 直接作为裸标识符绑定。
+      # 这类失误生产构建不报错，只在交互时失效；用保守的静态规则阻断回归。
+      - name: Check template identifier bindings (U3)
+        run: node bin/template-identifier-check.js
+
       # S-2：业务富文本只允许经 RichTextView 清洗；高亮用途按文件 + 表达式精确豁免。
       # 同时校验四栈组件/工具/注册/依赖一致，防止某一端栈漏改或重新退回 v-html 直出。
       - name: Check rich-text rendering contract (S-2)

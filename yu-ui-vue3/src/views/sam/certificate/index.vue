@@ -40,7 +40,7 @@
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
 
     <!-- 新增/修改对话框 -->
-    <el-dialog :title="title" v-model="open" width="600px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="600px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="学生ID" prop="studentId"><el-input v-model="form.studentId" placeholder="请输入学生ID" /></el-form-item>
         <el-form-item label="证书类型" prop="certType"><el-select v-model="form.certType" @change="onCertTypeChange"><el-option label="毕业证书" value="0"/><el-option label="学位证书" value="1"/><el-option label="结业证书" value="2"/></el-select></el-form-item>
@@ -59,19 +59,19 @@
         <el-form-item label="领取人" prop="receiver"><el-input v-model="form.receiver" placeholder="请输入领取人" /></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
 
     <!-- 批量生成对话框 -->
-    <el-dialog title="批量生成证书" v-model="genOpen" width="460px" append-to-body>
+    <el-dialog title="批量生成证书" v-model="genOpen" width="460px" append-to-body :before-close="done => guardedSlotBeforeClose('gen', done, '生成条件已修改但尚未提交，确定要关闭吗？')">
       <el-form label-width="100px">
         <el-form-item label="证书类型"><el-select v-model="genForm.certType" style="width:100%"><el-option label="毕业证书" value="0"/><el-option label="学位证书" value="1"/><el-option label="结业证书" value="2"/></el-select></el-form-item>
         <el-form-item label="毕业年份"><el-input v-model="genForm.gradYear" placeholder="可选，如 2026，留空不限" /></el-form-item>
       </el-form>
       <div style="color:var(--dt-text-secondary);font-size:12px;padding-left:100px;">将为已通过审核且尚无该类型证书的学生批量生成证书，编号自动唯一分配。</div>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" :loading="genLoading" @click="submitGenerate">确 定</el-button><el-button @click="genOpen=false">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" :loading="genLoading" @click="submitGenerate">确 定</el-button><el-button @click="guardedSlotCancel('gen', cancelGenerate, '生成条件已修改但尚未提交，确定要关闭吗？')">取 消</el-button></div>
       </template>
     </el-dialog>
 
@@ -89,13 +89,13 @@
     />
 
     <!-- 发放登记对话框 -->
-    <el-dialog title="证书发放登记" v-model="issueOpen" width="460px" append-to-body>
+    <el-dialog title="证书发放登记" v-model="issueOpen" width="460px" append-to-body :before-close="done => guardedSlotBeforeClose('issue', done, '发放登记尚未提交，确定要关闭吗？')">
       <el-form label-width="100px">
         <el-form-item label="领取人"><el-input v-model="issueForm.receiver" placeholder="请输入领取人" /></el-form-item>
         <el-form-item label="发放日期"><el-date-picker v-model="issueForm.issueDate" type="date" value-format="YYYY-MM-DD" placeholder="默认今天" style="width:100%"/></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitIssue">确 定</el-button><el-button @click="issueOpen=false">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitIssue">确 定</el-button><el-button @click="guardedSlotCancel('issue', cancelIssue, '发放登记尚未提交，确定要关闭吗？')">取 消</el-button></div>
       </template>
     </el-dialog>
   </div>
@@ -106,11 +106,14 @@
 // type="text" → link；size mini → small；el-radio label → value；this.$set → 直接赋值；
 // @keyup.enter.native → @keyup.enter。业务逻辑与 Vue2 保持一致。
 import { listCertificate, getCertificate, delCertificate, addCertificate, updateCertificate, previewNumber, batchGenerate, issueCertificate } from "@/api/sam/certificate"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 export default {
   name: "Certificate",
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 批量生成框（genForm）与发放登记框（issueForm）与主框 form 平级，各自一个命名槽位
+  guardSlots: { gen: ['genForm'], issue: ['issueForm'] },
   dicts: ['sam_cert_reissue_type'],
   crud: {
     api: { list: listCertificate, get: getCertificate, add: addCertificate, update: updateCertificate, del: delCertificate },
@@ -136,7 +139,8 @@ export default {
       if (!this.form.certType) { this.$modal.msgError("请先选择证书类型"); return }
       previewNumber(this.form.certType, null).then(res => { this.form.certNumber = res.data })
     },
-    openGenerate() { this.genForm = { certType: '0', gradYear: null }; this.genOpen = true },
+    openGenerate() { this.genForm = { certType: '0', gradYear: null }; this.genOpen = true; this.captureSlotSnapshot('gen') },
+    cancelGenerate() { this.genOpen = false },
     submitGenerate() {
       this.genLoading = true
       this.genRunning = true
@@ -144,6 +148,7 @@ export default {
       this.genProgressOpen = true
       batchGenerate(this.genForm.certType, this.genForm.gradYear).then(res => {
         this.genOpen = false
+        this.resetSlotSnapshot('gen')
         // 后端契约：data 含 candidates/generated 统计，转入结果汇总态
         const stat = res.data || {}
         this.genTotal = Number(stat.candidates) || 0
@@ -156,8 +161,9 @@ export default {
         this.genProgressOpen = false
       }).finally(() => { this.genLoading = false })
     },
-    openIssue(row) { this.issueForm = { certId: row.certId, receiver: row.receiver || null, issueDate: null }; this.issueOpen = true },
-    submitIssue() { issueCertificate(this.issueForm).then(() => { this.$modal.msgSuccess("发放成功"); this.issueOpen = false; this.getList() }) }
+    openIssue(row) { this.issueForm = { certId: row.certId, receiver: row.receiver || null, issueDate: null }; this.issueOpen = true; this.captureSlotSnapshot('issue') },
+    cancelIssue() { this.issueOpen = false },
+    submitIssue() { issueCertificate(this.issueForm).then(() => { this.$modal.msgSuccess("发放成功"); this.issueOpen = false; this.resetSlotSnapshot('issue'); this.getList() }) }
   }
 }
 </script>

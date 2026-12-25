@@ -128,7 +128,8 @@
             <el-button size="small" icon="Refresh" @click="resetQuery">重置</el-button>
           </div>
           <app-error-state v-if="loadError && !advisorList.length" @retry="getList" />
-          <el-table v-else :data="advisorList" border stripe size="small" empty-text="暂无指导的论文">
+          <app-skeleton v-else :loading="loading && !advisorList.length" :rows="6">
+          <el-table :data="advisorList" border stripe size="small">
             <el-table-column label="届别" prop="planYear" width="70" align="center" />
             <el-table-column label="学号" prop="studentNo" width="120" align="center" />
             <el-table-column label="学生" prop="studentName" width="90" align="center" />
@@ -157,6 +158,9 @@
           <el-pagination background layout="total, prev, pager, next" :total="total"
                          :page-size="queryParams.pageSize" v-model:current-page="queryParams.pageNum"
                          @current-change="getList" style="margin-top:12px;text-align:right" />
+          <!-- 空态：加载完成且无数据时给「暂无」提示（原表格 empty-text 由这一层接管） -->
+          <app-empty v-if="!loading && !advisorList.length" description="暂无指导的论文" />
+          </app-skeleton>
         </div>
       </el-tab-pane>
     </el-tabs>

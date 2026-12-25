@@ -12,7 +12,9 @@
       <el-col :span="1.5"><el-button type="warning" plain icon="Download" size="small" @click="handleExport" v-hasPermi="['aem:questionnaire:export']">导出</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !questionnaireList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !questionnaireList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !questionnaireList.length" :rows="6">
     <el-table ref="questionnaireTable" v-loading="loading" :data="questionnaireList" @selection-change="handleSelectionChange" :row-key="getRowKey" @expand-change="handleExpandChange">
       <el-table-column type="expand">
         <template #default="props">
@@ -55,7 +57,7 @@
     <app-empty v-if="!loading && !questionnaireList.length" description="暂无评教问卷，可调整查询条件或新增问卷" />
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="650px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="650px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="学年">
           <el-select v-model="formYearId" placeholder="请选择学年" clearable @change="handleFormYearChange" style="width:100%">
@@ -77,7 +79,7 @@
         <el-form-item label="是否匿名" prop="isAnonymous"><el-radio-group v-model="form.isAnonymous"><el-radio v-for="dict in dict.type.aem_is_anonymous" :key="dict.value" :value="dict.value">{{ dict.label }}</el-radio></el-radio-group></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
   </div>
@@ -88,12 +90,13 @@ import { listQuestion, addQuestion, updateQuestion, delQuestion } from "@/api/ae
 import { listYear } from "@/api/brm/year"
 import { listSemester, getSemester } from "@/api/brm/semester"
 import { req } from "@/utils/validate"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 import MasterDetailPanel from "../components/MasterDetailPanel"
 export default {
   name: "Questionnaire",
   components: { MasterDetailPanel },
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   dicts: ['aem_eval_status', 'aem_is_anonymous', 'aem_question_type'],
   crud: {
     api: { list: listQuestionnaire, get: getQuestionnaire, add: addQuestionnaire, update: updateQuestionnaire, del: delQuestionnaire },
@@ -128,6 +131,10 @@ export default {
   }},
   created() { this.loadSemesterNameMap(); this.loadYears(); this.getList() },
   methods: {
+    // 注册为实例方法，模板才能把 API 作为 prop 传给子组件
+    addQuestion,
+    updateQuestion,
+    delQuestion,
     loadYears() {
       listYear({ pageNum: 1, pageSize: 100 }).then(r => { this.yearList = r.rows })
     },

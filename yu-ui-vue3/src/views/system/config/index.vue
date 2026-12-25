@@ -65,7 +65,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !configList.length" :rows="6">
+    <app-error-state v-if="loadError && !configList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !configList.length" :rows="6">
         <el-table v-loading="loading" :data="configList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="参数主键" align="center" prop="configId" />
@@ -102,7 +103,7 @@
     />
 
     <!-- 添加或修改参数配置对话框 -->
-    <el-dialog :title="title" v-model="open" width="500px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="500px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="参数名称" prop="configName">
           <el-input v-model="form.configName" placeholder="请输入参数名称" />
@@ -125,7 +126,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="guardedCancel(cancel)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -138,13 +139,14 @@
 // pagination/right-toolbar 的 .sync → v-model:xxx；type="text" → link；el-radio :label 值 → :value；
 // value-format="yyyy-MM-dd" → "YYYY-MM-DD"。业务逻辑与 Vue2 保持一致。
 import { listConfig, getConfig, delConfig, addConfig, updateConfig, refreshCache } from '@/api/system/config'
+import dialogGuard from '@/utils/dialogGuard'
 import { req } from '@/utils/validate'
 import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'Config',
   dicts: ['sys_yes_no'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listConfig, get: getConfig, add: addConfig, update: updateConfig, del: delConfig },
     idKey: 'configId',

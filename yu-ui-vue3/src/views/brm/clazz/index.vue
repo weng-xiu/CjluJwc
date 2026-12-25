@@ -15,7 +15,9 @@
       <el-col :span="1.5"><el-button type="warning" plain icon="Download" size="small" @click="handleExport" v-hasPermi="['brm:class:export']">导出</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !clazzList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !clazzList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !clazzList.length" :rows="6">
     <el-table v-loading="loading" :data="clazzList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="班级编码" align="center" prop="classCode" />

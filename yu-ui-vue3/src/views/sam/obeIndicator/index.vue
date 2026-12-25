@@ -36,7 +36,9 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !indicatorList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !indicatorList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !indicatorList.length" :rows="6">
       <el-table v-loading="loading" :data="indicatorList" @selection-change="handleSelectionChange">
         <el-table-column type="selection" width="55" align="center" />
         <el-table-column label="编号" align="center" prop="ipCode" width="120" show-overflow-tooltip />
@@ -63,7 +65,7 @@
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
 
-    <el-dialog :title="title" v-model="open" width="640px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="640px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="110px">
         <el-form-item label="培养方案" prop="planId">
           <el-select v-model="form.planId" placeholder="输入方案名搜索" filterable remote reserve-keyword :remote-method="searchPlan" :loading="planLoading" style="width:100%" @change="onFormPlanChange">
@@ -92,7 +94,7 @@
           </el-radio-group>
         </el-form-item>
       </el-form>
-      <template #footer><div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div></template>
+      <template #footer><div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div></template>
     </el-dialog>
   </div>
 </template>
@@ -101,12 +103,13 @@
 import { listIndicator, getIndicator, delIndicator, addIndicator, updateIndicator, listRequirement } from "@/api/sam/obe"
 import { listPlan } from "@/api/tpm/plan"
 import { req, reqChange } from "@/utils/validate"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "ObeIndicator",
   dicts: ['sys_normal_disable'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listIndicator, get: getIndicator, add: addIndicator, update: updateIndicator, del: delIndicator },
     idKey: 'ipId',

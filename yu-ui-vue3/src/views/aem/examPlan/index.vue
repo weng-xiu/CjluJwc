@@ -15,7 +15,9 @@
       <el-col :span="1.5"><el-tooltip content="点击左侧箭头展开可维护座位编排与监考安排" placement="top"><span class="tips-text">点击行首箭头维护明细</span></el-tooltip></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !examPlanList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !examPlanList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !examPlanList.length" :rows="6">
         <el-table ref="examPlanTable" v-loading="loading" :data="examPlanList" @selection-change="handleSelectionChange" :row-key="getRowKey" @expand-change="handleExpandChange">
       <el-table-column type="expand">
         <template #default="props">
@@ -76,7 +78,7 @@
     <app-empty v-if="!loading && !examPlanList.length" description="暂无考试计划，可调整查询条件或点击「新增」创建考试安排" />
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="700px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="700px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="110px">
         <el-form-item label="考试名称" prop="examName"><el-input v-model="form.examName" placeholder="请输入考试名称" /></el-form-item>
         <el-form-item label="学期ID" prop="semesterId"><el-input v-model="form.semesterId" placeholder="请输入学期ID" /></el-form-item>
@@ -90,7 +92,7 @@
         <el-form-item label="安排状态" prop="planStatus"><el-select v-model="form.planStatus" placeholder="请选择安排状态" style="width:100%"><el-option v-for="dict in dict.type.aem_plan_status" :key="dict.value" :label="dict.label" :value="dict.value"/></el-select></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
 
@@ -119,12 +121,13 @@ import { listExamPlan, getExamPlan, delExamPlan, addExamPlan, updateExamPlan, ge
 import { listExamSeat, addExamSeat, updateExamSeat, delExamSeat } from "@/api/aem/examSeat"
 import { listInvigilation, addInvigilation, updateInvigilation, delInvigilation } from "@/api/aem/invigilation"
 import { req } from "@/utils/validate"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 import MasterDetailPanel from "../components/MasterDetailPanel"
 export default {
   name: "ExamPlan",
   components: { MasterDetailPanel },
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   dicts: ['aem_exam_type', 'aem_plan_status', 'aem_duty_type'],
   crud: {
     api: { list: listExamPlan, get: getExamPlan, add: addExamPlan, update: updateExamPlan, del: delExamPlan },
@@ -160,6 +163,13 @@ export default {
   },
   created() { this.getList() },
   methods: {
+    // 注册为实例方法，模板才能把 API 作为 prop 传给子组件
+    addExamSeat,
+    updateExamSeat,
+    delExamSeat,
+    addInvigilation,
+    updateInvigilation,
+    delInvigilation,
     getRowKey(row) { return row.examId },
     // 展开行时懒加载明细并默认显示第一个标签
     handleExpandChange(row, expandedRows) {

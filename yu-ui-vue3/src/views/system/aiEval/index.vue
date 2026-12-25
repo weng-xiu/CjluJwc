@@ -106,7 +106,8 @@
           <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
 
-        <app-skeleton :loading="loading && !evalCaseList.length" :rows="6">
+        <app-error-state v-if="loadError && !evalCaseList.length" @retry="getList" />
+        <app-skeleton v-else :loading="loading && !evalCaseList.length" :rows="6">
           <el-table v-loading="loading" :data="evalCaseList" @selection-change="handleSelectionChange">
             <el-table-column type="selection" width="55" align="center" />
             <el-table-column label="编号" align="center" prop="caseId" width="70" />

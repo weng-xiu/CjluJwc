@@ -41,7 +41,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !meetingList.length" :rows="6">
+    <app-error-state v-if="loadError && !meetingList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !meetingList.length" :rows="6">
         <el-table v-loading="loading" :data="meetingList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="会议ID" align="center" prop="meetingId" width="80" />
@@ -82,7 +83,7 @@
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
 
-    <el-dialog :title="title" v-model="open" width="780px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="780px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="90px">
         <el-row>
           <el-col :span="24">
@@ -131,12 +132,13 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="guardedCancel(cancel)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
 
-    <el-dialog title="会议纪要" v-model="minutesOpen" width="700px" append-to-body>
+    <!-- 会议纪要：正文用富文本编辑器，故靠 $nextTick 采集基线，避“一打开就判脏” -->
+    <el-dialog title="会议纪要" v-model="minutesOpen" width="700px" append-to-body :before-close="done => guardedSlotBeforeClose('minutes', done, '纪要尚未保存，确定要关闭吗？')">
       <el-form ref="minutesForm" :model="minutesForm" label-width="80px">
         <el-form-item label="会议ID">
           <el-input v-model="minutesForm.meetingId" disabled />
@@ -148,7 +150,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitMinutes">保 存</el-button>
-          <el-button @click="minutesOpen = false">取 消</el-button>
+          <el-button @click="guardedSlotCancel('minutes', cancelMinutes, '纪要尚未保存，确定要关闭吗？')">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -195,16 +197,19 @@
 </template>
 
 <script>
-import { listMeeting, getMeeting, delMeeting, addMeeting, updateMeeting, exportMeeting, checkMeetingConflict, saveMinutes } from "@/api/oa/meeting"
+import { listMeeting, getMeeting, delMeeting, addMeeting, updateMeeting, checkMeetingConflict, saveMinutes } from "@/api/oa/meeting"
 import { listMeetingRoom } from "@/api/oa/meetingRoom"
 import { listUser } from "@/api/system/user"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 
 export default {
   name: "OaMeeting",
   dicts: ['oa_meeting_type', 'oa_meeting_status', 'oa_attend_status'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 会议纪要框绑 minutesForm（富文本），与主框 form 无关：命名槽位单独采集
+  guardSlots: { minutes: ['minutesForm'] },
   crud: {
     api: { list: listMeeting, get: getMeeting, add: addMeeting, update: updateMeeting, del: delMeeting },
     idKey: 'meetingId',
@@ -313,11 +318,14 @@ export default {
         content: row.minutes ? row.minutes.content : undefined
       }
       this.minutesOpen = true
+      this.captureSlotSnapshot('minutes')
     },
+    cancelMinutes() { this.minutesOpen = false },
     submitMinutes() {
       saveMinutes(this.minutesForm).then(() => {
         this.$modal.msgSuccess("保存成功")
         this.minutesOpen = false
+        this.resetSlotSnapshot('minutes')
         this.getList()
       })
     }

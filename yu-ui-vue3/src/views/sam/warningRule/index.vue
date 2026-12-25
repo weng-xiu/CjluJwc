@@ -15,7 +15,9 @@
       <el-col :span="1.5"><el-button type="warning" plain icon="Download" size="small" @click="handleExport" v-hasPermi="['sam:warningRule:export']">导出</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !ruleList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !ruleList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !ruleList.length" :rows="6">
     <el-table v-loading="loading" :data="ruleList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="规则代码" align="center" prop="ruleCode" />
@@ -36,7 +38,7 @@
     <app-empty v-if="!loading && !ruleList.length" description="暂无预警规则，可调整查询条件或新增规则" />
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="600px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="600px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="规则代码" prop="ruleCode"><el-input v-model="form.ruleCode" placeholder="请输入规则代码（如GPA_LOW）" /></el-form-item>
         <el-form-item label="规则名称" prop="ruleName"><el-input v-model="form.ruleName" placeholder="请输入规则名称" /></el-form-item>
@@ -59,7 +61,7 @@
         <el-form-item label="备注" prop="remark"><el-input v-model="form.remark" type="textarea" placeholder="请输入备注" /></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
   </div>
@@ -72,10 +74,11 @@ import { listWarningRule, getWarningRule, delWarningRule, addWarningRule, update
 import { listYear } from "@/api/brm/year"
 import { listSemester, getSemester } from "@/api/brm/semester"
 import { req } from "@/utils/validate"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 export default {
   name: "WarningRule",
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listWarningRule, get: getWarningRule, add: addWarningRule, update: updateWarningRule, del: delWarningRule },
     idKey: 'ruleId',

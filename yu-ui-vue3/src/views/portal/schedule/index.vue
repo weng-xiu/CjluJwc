@@ -51,7 +51,8 @@
     />
 
     <template v-else>
-      <app-skeleton :loading="loading && !scheduleList.length" :rows="6">
+      <app-error-state v-if="loadError && !scheduleList.length" @retry="getList" />
+      <app-skeleton v-else :loading="loading && !scheduleList.length" :rows="6">
       <el-table v-loading="loading" :data="scheduleList">
         <el-table-column label="课程名称" align="center" prop="courseName" show-overflow-tooltip />
         <el-table-column label="教师" align="center" prop="teacherName" width="100" />

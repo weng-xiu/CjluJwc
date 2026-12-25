@@ -9,7 +9,8 @@
       </template>
 
       <app-error-state v-if="loadError && !borrowList.length" @retry="getList" />
-      <el-table v-else v-loading="loading" :data="borrowList" border stripe>
+      <app-skeleton v-else :loading="loading && !borrowList.length" :rows="6">
+      <el-table v-loading="loading" :data="borrowList" border stripe>
         <el-table-column label="教室" min-width="150" show-overflow-tooltip>
           <template #default="scope">
             {{ scope.row.classroomName || ('教室#' + scope.row.classroomId) }}
@@ -46,6 +47,9 @@
       <el-pagination background layout="total, prev, pager, next" :total="total"
                      :page-size="queryParams.pageSize" v-model:current-page="queryParams.pageNum"
                      @current-change="getList" style="margin-top:12px;text-align:right" />
+      <!-- 空态：加载完成且无数据时给「暂无」提示，避免只剩空表头 -->
+      <app-empty v-if="!loading && !borrowList.length" description="暂无教室借用申请" />
+      </app-skeleton>
     </el-card>
 
     <!-- 新建申请 -->

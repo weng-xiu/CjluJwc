@@ -35,7 +35,7 @@
     <app-empty v-if="!loading && !evaluationResultList.length" description="暂无评教结果数据，可调整查询条件或新增评教结果" />
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="650px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="650px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="问卷ID" prop="questionnaireId"><el-input v-model="form.questionnaireId" placeholder="请输入问卷ID" /></el-form-item>
         <el-form-item label="课程ID" prop="courseId"><el-input v-model="form.courseId" placeholder="请输入课程ID" /></el-form-item>
@@ -46,17 +46,18 @@
         <el-form-item label="评语建议" prop="comment"><el-input v-model="form.comment" type="textarea" placeholder="请输入评语建议" /></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
   </div>
 </template>
 <script>
 import { listEvaluationResult, getEvaluationResult, delEvaluationResult, addEvaluationResult, updateEvaluationResult } from "@/api/aem/evaluationResult"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 export default {
   name: "EvaluationResult", dicts: [],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listEvaluationResult, get: getEvaluationResult, add: addEvaluationResult, update: updateEvaluationResult, del: delEvaluationResult },
     idKey: 'resultId',

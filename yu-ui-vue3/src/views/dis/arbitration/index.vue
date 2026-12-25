@@ -17,7 +17,8 @@
         <el-col :span="1.5"><el-button type="primary" plain icon="Plus" size="small" @click="handleAdd" v-hasPermi="['dis:priority:add']">新增</el-button></el-col>
         <el-col :span="1.5"><el-button type="warning" plain icon="Download" size="small" @click="handleExport" v-hasPermi="['dis:priority:export']">导出</el-button></el-col>
       </el-row>
-      <app-skeleton :loading="loading && !priorityList.length" :rows="6">
+      <app-error-state v-if="loadError && !priorityList.length" @retry="getList" />
+      <app-skeleton v-else :loading="loading && !priorityList.length" :rows="6">
       <el-table v-loading="loading" :data="priorityList">
         <el-table-column label="源编码" align="center" prop="sourceCode" />
         <el-table-column label="源名称" align="center" prop="sourceName" />

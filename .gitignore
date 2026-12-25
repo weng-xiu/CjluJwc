@@ -96,6 +96,8 @@ bin/
 !/bin/dialog-guard-contract-check.js
 # S-2：富文本输出契约门禁同样由 CI 直接调用，须入库
 !/bin/rich-text-contract-check.js
+# U3：Options API 模板裸标识符绑定点名门禁，CI 直接调用，须入库
+!/bin/template-identifier-check.js
 # A-2：运行期线程池/连接池隔离门禁（CI 直接调用），须入库
 !/bin/runtime-isolation-scan.js
 # E-6：环境变量契约门禁（CI 直接调用），须入库

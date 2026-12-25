@@ -69,7 +69,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !noticeList.length" :rows="6">
+    <app-error-state v-if="loadError && !noticeList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !noticeList.length" :rows="6">
     <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="序号" align="center" prop="noticeId" width="100" />
@@ -135,7 +136,7 @@
     />
 
     <!-- 添加或修改公告对话框 -->
-    <el-dialog :title="title" v-model="open" width="780px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="780px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
         <el-row>
           <el-col :span="12">
@@ -176,7 +177,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="guardedCancel(cancel)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -194,13 +195,14 @@ import NoticeDetailView from '@/layout/components/HeaderNotice/DetailView.vue'
 import ReadUsersDialog from './ReadUsers'
 import { listNotice, getNotice, delNotice, addNotice, updateNotice } from '@/api/system/notice'
 import { req, reqChange } from '@/utils/validate'
+import dialogGuard from '@/utils/dialogGuard'
 import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'Notice',
   components: { NoticeDetailView, ReadUsersDialog },
   dicts: ['sys_notice_status', 'sys_notice_type'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listNotice, get: getNotice, add: addNotice, update: updateNotice, del: delNotice },
     idKey: 'noticeId',

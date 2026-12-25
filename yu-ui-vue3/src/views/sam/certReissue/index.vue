@@ -52,7 +52,7 @@
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
 
     <!-- 新增补办申请对话框 -->
-    <el-dialog title="证书补办申请" v-model="open" width="600px" append-to-body>
+    <el-dialog title="证书补办申请" v-model="open" width="600px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="学生ID" prop="studentId">
           <el-input v-model="form.studentId" placeholder="请输入学生ID后加载其证书" @change="loadCerts">
@@ -71,19 +71,19 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
 
     <!-- 受理意见对话框 -->
-    <el-dialog :title="auditTitle" v-model="auditOpen" width="460px" append-to-body>
+    <el-dialog :title="auditTitle" v-model="auditOpen" width="460px" append-to-body :before-close="done => guardedSlotBeforeClose('audit', done, '受理意见尚未提交，确定要关闭吗？')">
       <el-form label-width="90px">
         <el-form-item label="受理意见">
           <el-input v-model="auditOpinion" type="textarea" :rows="3" placeholder="请填写受理意见（可选）"/>
         </el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitAudit">确 定</el-button><el-button @click="auditOpen=false">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitAudit">确 定</el-button><el-button @click="guardedSlotCancel('audit', cancelAudit, '受理意见尚未提交，确定要关闭吗？')">取 消</el-button></div>
       </template>
     </el-dialog>
   </div>
@@ -94,13 +94,14 @@
 // .sync → v-model:xxx；slot="footer" → <template #footer>；el-input slot="append" → <template #append>；
 // type="text" → link；size mini → small；@keyup.enter.native → @keyup.enter。业务逻辑与 Vue2 保持一致。
 import { listCertReissue, certsOfStudent, submitCertReissue, approveCertReissue, rejectCertReissue, delCertReissue } from "@/api/sam/certReissue"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 
 export default {
   name: "CertReissue",
   dicts: ['sam_cert_reissue_status'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   // 列表层只读收编：补办申请没有修改端点，新增申请与受理意见两个对话框仍由页面处理
   crud: {
     readOnly: true,
@@ -114,6 +115,8 @@ export default {
     // 原证书下拉是页内状态、不在 form 里，重置表单时一并清掉
     afterReset() { this.certOptions = [] }
   },
+  // 受理意见框绑的是裸标量 auditOpinion，不在主框 form 里，需单独命名槽位采集
+  guardSlots: { audit: ['auditOpinion'] },
   data() {
     return {
       certLoading: false, certOptions: [],
@@ -129,7 +132,7 @@ export default {
   methods: {
     certTypeFormat(t) { return { '0': '毕业证书', '1': '学位证书', '2': '结业证书' }[t] || t },
     // 只读列表页不提供 mixin 的写入口，新增弹窗由页面自己打开
-    handleAdd() { this.reset(); this.open = true },
+    handleAdd() { this.reset(); this.open = true; this.captureDialogSnapshot() },
     loadCerts() {
       if (!this.form.studentId) { this.$modal.msgError("请先输入学生ID"); return }
       this.certLoading = true; this.form.origCertId = null
@@ -141,12 +144,13 @@ export default {
         submitCertReissue(this.form).then(() => { this.$modal.msgSuccess("申请已提交"); this.open = false; this.getList() })
       })
     },
-    handleApprove(row) { this.auditAction = 'approve'; this.auditId = row.applyId; this.auditTitle = '受理通过（将自动生成补办证书）'; this.auditOpinion = ''; this.auditOpen = true },
-    handleReject(row) { this.auditAction = 'reject'; this.auditId = row.applyId; this.auditTitle = '驳回申请'; this.auditOpinion = ''; this.auditOpen = true },
+    handleApprove(row) { this.auditAction = 'approve'; this.auditId = row.applyId; this.auditTitle = '受理通过（将自动生成补办证书）'; this.auditOpinion = ''; this.auditOpen = true; this.captureSlotSnapshot('audit') },
+    handleReject(row) { this.auditAction = 'reject'; this.auditId = row.applyId; this.auditTitle = '驳回申请'; this.auditOpinion = ''; this.auditOpen = true; this.captureSlotSnapshot('audit') },
+    cancelAudit() { this.auditOpen = false; },
     submitAudit() {
       const payload = { applyId: this.auditId, auditOpinion: this.auditOpinion }
       const fn = this.auditAction === 'approve' ? approveCertReissue : rejectCertReissue
-      fn(payload).then(() => { this.$modal.msgSuccess("操作成功"); this.auditOpen = false; this.getList() })
+      fn(payload).then(() => { this.$modal.msgSuccess("操作成功"); this.auditOpen = false; this.resetSlotSnapshot('audit'); this.getList() })
     },
     // 删除接口按主键数组接收，行内删除也要包成数组交给后端
     handleDelete(row) {

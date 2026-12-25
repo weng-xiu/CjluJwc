@@ -48,7 +48,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !typeList.length" :rows="6">
+    <app-error-state v-if="loadError && !typeList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !typeList.length" :rows="6">
         <el-table v-loading="loading" :data="typeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="字典编号" align="center" prop="dictId" />
@@ -89,7 +90,7 @@
     />
 
     <!-- 添加或修改字典类型对话框 -->
-    <el-dialog :title="title" v-model="open" width="500px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="500px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="字典名称" prop="dictName">
           <el-input v-model="form.dictName" placeholder="请输入字典名称" />
@@ -115,7 +116,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="guardedCancel(cancel)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -128,13 +129,14 @@
 import { listType, getType, delType, addType, updateType, refreshCache } from '@/api/system/dict/type'
 import { req } from '@/utils/validate'
 import { QuestionFilled } from '@element-plus/icons-vue'
+import dialogGuard from '@/utils/dialogGuard'
 import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'Dict',
   components: { QuestionFilled },
   dicts: ['sys_normal_disable'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listType, get: getType, add: addType, update: updateType, del: delType },
     idKey: 'dictId',

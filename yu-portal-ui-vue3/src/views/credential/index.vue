@@ -83,7 +83,8 @@
         <!-- 我的凭证 -->
         <el-tab-pane label="我的凭证" name="records">
           <app-error-state v-if="loadError && !recordList.length" @retry="getList" />
-          <el-table v-else v-loading="loading" :data="recordList" border stripe size="small">
+          <app-skeleton v-else :loading="loading && !recordList.length" :rows="6">
+          <el-table v-loading="loading" :data="recordList" border stripe size="small">
             <el-table-column label="类型" width="110" align="center">
               <template #default="scope">{{ bizTypeText(scope.row.bizType) }}</template>
             </el-table-column>
@@ -103,6 +104,9 @@
             </el-table-column>
           </el-table>
           <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
+          <!-- 空态：加载完成且无数据时给「暂无」提示，避免只剩空表头 -->
+          <app-empty v-if="!loading && !recordList.length" description="暂无凭证记录" />
+          </app-skeleton>
         </el-tab-pane>
       </el-tabs>
     </el-card>

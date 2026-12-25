@@ -60,7 +60,9 @@
       <el-col :span="1.5"><el-button type="success" plain icon="UserFilled" size="small" @click="goToAssist" v-hasPermi="['sam:warningAssist:list']">帮扶管理</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !list.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !list.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !list.length" :rows="6">
         <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="学生ID" align="center" prop="studentId" />
@@ -86,7 +88,7 @@
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
 
     <!-- 新增/修改对话框 -->
-    <el-dialog :title="title" v-model="open" width="600px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="600px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="学生ID" prop="studentId"><el-input v-model="form.studentId" placeholder="请输入学生ID" /></el-form-item>
         <el-form-item label="学年">
@@ -106,12 +108,12 @@
         <el-form-item label="是否解除"><el-radio-group v-model="form.isResolved"><el-radio value="0">否</el-radio><el-radio value="1">是</el-radio></el-radio-group></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
 
     <!-- 手动生成预警对话框 -->
-    <el-dialog title="手动生成预警" v-model="generateOpen" width="500px" append-to-body>
+    <el-dialog title="手动生成预警" v-model="generateOpen" width="500px" append-to-body :before-close="done => guardedSlotBeforeClose('generate', done, '生成条件已修改但尚未提交，确定要关闭吗？')">
       <el-form ref="generateForm" :model="generateForm" label-width="80px">
         <el-form-item label="学年">
           <el-select v-model="generateYearId" placeholder="请选择学年" clearable @change="handleGenerateYearChange" style="width: 100%">
@@ -125,7 +127,7 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" :loading="generateLoading" @click="submitGenerate">确 定</el-button><el-button @click="generateOpen = false">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" :loading="generateLoading" @click="submitGenerate">确 定</el-button><el-button @click="guardedSlotCancel('generate', cancelGenerate, '生成条件已修改但尚未提交，确定要关闭吗？')">取 消</el-button></div>
       </template>
     </el-dialog>
   </div>
@@ -134,11 +136,16 @@
 import { listWarning, getWarning, delWarning, addWarning, updateWarning, getWarningStatistics, generateBatch } from "@/api/sam/warning"
 import { listYear } from "@/api/brm/year"
 import { listSemester, getSemester } from "@/api/brm/semester"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 import { req } from "@/utils/validate"
 export default {
   name: "Warning",
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 学年下拉绑 formYearId（不在 form 内），必须显式纳入主框比对；学期候选列表由学年派生，不纳入
+  guardWatch: ['formYearId'],
+  // 手动生成框绑 generateForm + generateYearId，与主框无关，单独一个命名槽位
+  guardSlots: { generate: ['generateForm', 'generateYearId'] },
   crud: {
     api: { list: listWarning, get: getWarning, add: addWarning, update: updateWarning, del: delWarning },
     idKey: 'warningId',
@@ -204,11 +211,17 @@ export default {
         this.form = response.data
         this.open = true
         this.title = "修改学籍预警"
+        // 回显链路 form -> formYearId -> formSemesterList：先采一次兜底，最内层再采一次，
+        // 避免下拉列表晚到被当成用户编辑而"一打开就提示未保存"
+        this.captureDialogSnapshot()
         if (this.form.semesterId) {
           getSemester(this.form.semesterId).then(res => {
             if (res.data && res.data.academicYearId) {
               this.formYearId = res.data.academicYearId
-              listSemester({ academicYearId: this.formYearId, pageNum: 1, pageSize: 50 }).then(r => { this.formSemesterList = r.rows })
+              listSemester({ academicYearId: this.formYearId, pageNum: 1, pageSize: 50 }).then(r => {
+                this.formSemesterList = r.rows
+                this.captureDialogSnapshot()
+              })
             }
           })
         }
@@ -219,11 +232,15 @@ export default {
       this.generateSemesterList = this.selectedYearId ? [...this.semesterList] : []
       this.generateForm.semesterId = this.queryParams.semesterId || null
       this.generateOpen = true
+      // 生成框不拉异步数据，打开时直接采基线
+      this.captureSlotSnapshot('generate')
     },
+    cancelGenerate() { this.generateOpen = false },
     submitGenerate() {
       if (!this.generateForm.semesterId) { this.$modal.msgWarning("请选择学期"); return }
       this.generateLoading = true
       generateBatch(this.generateForm.semesterId).then(response => {
+        this.resetSlotSnapshot('generate')
         this.$modal.msgSuccess("预警生成完成：共处理" + response.data.totalStudents + "名学生，生成" + response.data.totalWarnings + "条预警")
         this.generateOpen = false; this.getList(); this.loadStats()
       }).finally(() => { this.generateLoading = false })

@@ -79,7 +79,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !postList.length" :rows="6">
+    <app-error-state v-if="loadError && !postList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !postList.length" :rows="6">
     <el-table v-loading="loading" :data="postList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="岗位编号" align="center" prop="postId" />
@@ -129,7 +130,7 @@
     />
 
     <!-- 添加或修改岗位对话框 -->
-    <el-dialog :title="title" v-model="open" width="500px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="500px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
         <el-form-item label="岗位名称" prop="postName">
           <el-input v-model="form.postName" placeholder="请输入岗位名称" />
@@ -156,7 +157,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="guardedCancel(cancel)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -169,12 +170,13 @@
 // el-radio :label 值 → :value；size mini → small。业务逻辑与 Vue2 保持一致。
 import { listPost, getPost, delPost, addPost, updatePost } from '@/api/system/post'
 import { req } from '@/utils/validate'
+import dialogGuard from '@/utils/dialogGuard'
 import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'Post',
   dicts: ['sys_normal_disable'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listPost, get: getPost, add: addPost, update: updatePost, del: delPost },
     idKey: 'postId',

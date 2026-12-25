@@ -20,8 +20,9 @@
       <el-col :span="1.5"><el-button type="danger" plain icon="Unlock" size="small" :disabled="multiple" @click="handleUnlock" v-hasPermi="['aem:gradeRecord:unlock']">解锁</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <!-- U3 状态反馈接入：首屏骨架占位，检索后空结果给统一空态引导 -->
-    <app-skeleton :loading="loading && !gradeRecordList.length" :rows="8">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !gradeRecordList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !gradeRecordList.length" :rows="8">
       <el-table ref="gradeRecordTable" v-loading="loading" :data="gradeRecordList" @selection-change="handleSelectionChange" :row-key="getRowKey" @expand-change="handleExpandChange">
       <el-table-column type="expand">
         <template #default="props">

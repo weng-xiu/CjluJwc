@@ -25,7 +25,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !columnList.length" :rows="6">
+    <app-error-state v-if="loadError && !columnList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !columnList.length" :rows="6">
     <el-table v-loading="loading" :data="columnList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="栏目名称" align="center" prop="columnName" />

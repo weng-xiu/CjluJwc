@@ -63,7 +63,7 @@
     </app-skeleton>
 
     <!-- 添加或修改院系对话框 -->
-    <el-dialog :title="title" v-model="open" width="600px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="600px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="80px">
         <el-row>
           <el-col :span="24" v-if="form.parentId !== 0">
@@ -129,7 +129,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="guardedCancel(cancel)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -143,12 +143,13 @@
 //  type="text" → link；el-radio :label → :value；size mini → small）。业务逻辑与 Vue2 保持一致。
 import { listDept, getDept, delDept, addDept, updateDept, syncFromSys } from "@/api/brm/dept"
 import { req } from "@/utils/validate"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "Dept",
   dicts: ['sys_normal_disable'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listDept, get: getDept, add: addDept, update: updateDept, del: delDept },
     idKey: 'deptId',
@@ -192,7 +193,7 @@ export default {
       if (row != undefined) {
         this.form.parentId = row.deptId
       }
-      this.open = true
+      this.open = true; this.captureDialogSnapshot()
       this.title = "添加院系"
       listDept().then(response => {
         this.deptOptions = this.handleTree(response.data, "deptId")

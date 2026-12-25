@@ -6,7 +6,8 @@
       </template>
       <div style="margin-bottom:16px"><el-button type="primary" icon="Plus" @click="openApply">新建申请</el-button></div>
       <app-error-state v-if="loadError && !adjustmentList.length" @retry="getList" />
-      <el-table v-else v-loading="loading" :data="adjustmentList" border stripe>
+      <app-skeleton v-else :loading="loading && !adjustmentList.length" :rows="6">
+      <el-table v-loading="loading" :data="adjustmentList" border stripe>
         <el-table-column label="课程名称" prop="courseName" min-width="130" show-overflow-tooltip />
         <el-table-column label="申请类型" width="90" align="center">
           <template #default="scope"><el-tag :type="typeColor(scope.row.adjustType)" size="small">{{ typeText(scope.row.adjustType) }}</el-tag></template>
@@ -38,7 +39,8 @@
         </el-table-column>
       </el-table>
       <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
-      <el-empty v-if="!loading && !adjustmentList.length" description="暂无调停课申请" />
+      <app-empty v-if="!loading && !adjustmentList.length" description="暂无调停课申请" />
+      </app-skeleton>
     </el-card>
     <!-- 新建申请（Vue3 迁移：:visible.sync → v-model，slot="footer" → #footer，el-radio label → value） -->
     <el-dialog title="调停课申请" v-model="dialogVisible" width="560px" :close-on-click-modal="false">

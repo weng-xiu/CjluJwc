@@ -78,7 +78,9 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !thesisList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !thesisList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !thesisList.length" :rows="6">
     <el-table v-loading="loading" :data="thesisList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="届别" align="center" prop="planYear" width="70" />
@@ -185,7 +187,7 @@
     </el-dialog>
 
     <!-- 新增/修改档案 -->
-    <el-dialog :title="title" v-model="open" width="680px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="680px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="12">
@@ -237,13 +239,13 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="guardedCancel(cancel)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 环节审核 -->
-    <el-dialog title="环节审核" v-model="auditOpen" width="560px" append-to-body>
+    <el-dialog title="环节审核" v-model="auditOpen" width="560px" append-to-body :before-close="done => guardedSlotBeforeClose('audit', done, '审核结果尚未提交，确定要关闭吗？')">
       <el-form label-width="90px">
         <el-form-item label="学生">{{ auditRow.studentName }}（{{ auditRow.studentNo }}）</el-form-item>
         <el-form-item label="审核环节">
@@ -266,13 +268,13 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitAudit">确 定</el-button>
-          <el-button @click="auditOpen = false">取 消</el-button>
+          <el-button @click="guardedSlotCancel('audit', cancelAudit, '审核结果尚未提交，确定要关闭吗？')">取 消</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 查重登记 -->
-    <el-dialog title="查重结果登记" v-model="checkOpen" width="560px" append-to-body>
+    <el-dialog title="查重结果登记" v-model="checkOpen" width="560px" append-to-body :before-close="done => guardedSlotBeforeClose('check', done, '查重结果尚未提交，确定要关闭吗？')">
       <el-form label-width="90px">
         <el-form-item label="学生">{{ checkRow.studentName }}（{{ checkRow.studentNo }}）</el-form-item>
         <el-form-item label="重复率">
@@ -289,13 +291,13 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitCheck">确 定</el-button>
-          <el-button @click="checkOpen = false">取 消</el-button>
+          <el-button @click="guardedSlotCancel('check', cancelCheck, '查重结果尚未提交，确定要关闭吗？')">取 消</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 成绩归档 -->
-    <el-dialog title="成绩归档" v-model="archiveOpen" width="560px" append-to-body>
+    <el-dialog title="成绩归档" v-model="archiveOpen" width="560px" append-to-body :before-close="done => guardedSlotBeforeClose('archive', done, '归档成绩尚未提交，确定要关闭吗？')">
       <el-form label-width="90px">
         <el-form-item label="学生">{{ archiveRow.studentName }}（{{ archiveRow.studentNo }}）</el-form-item>
         <el-form-item label="答辩成绩">
@@ -313,13 +315,13 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitArchive">确 定</el-button>
-          <el-button @click="archiveOpen = false">取 消</el-button>
+          <el-button @click="guardedSlotCancel('archive', cancelArchive, '归档成绩尚未提交，确定要关闭吗？')">取 消</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 抽检维护 -->
-    <el-dialog title="论文抽检" v-model="sampleOpen" width="560px" append-to-body>
+    <el-dialog title="论文抽检" v-model="sampleOpen" width="560px" append-to-body :before-close="done => guardedSlotBeforeClose('sample', done, '抽检结论尚未提交，确定要关闭吗？')">
       <el-form label-width="90px">
         <el-form-item label="学生">{{ sampleRow.studentName }}（{{ sampleRow.studentNo }}）</el-form-item>
         <el-form-item label="抽检状态">
@@ -335,13 +337,13 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitSample">确 定</el-button>
-          <el-button @click="sampleOpen = false">取 消</el-button>
+          <el-button @click="guardedSlotCancel('sample', cancelSample, '抽检结论尚未提交，确定要关闭吗？')">取 消</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 材料补录 -->
-    <el-dialog title="环节材料补录" v-model="submitOpen" width="560px" append-to-body>
+    <el-dialog title="环节材料补录" v-model="submitOpen" width="560px" append-to-body :before-close="done => guardedSlotBeforeClose('submit', done, '补录材料尚未提交，确定要关闭吗？')">
       <el-form label-width="90px">
         <el-form-item label="学生">{{ submitRow.studentName }}（{{ submitRow.studentNo }}）</el-form-item>
         <el-form-item label="环节">
@@ -362,7 +364,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitStageMaterial">确 定</el-button>
-          <el-button @click="submitOpen = false">取 消</el-button>
+          <el-button @click="guardedSlotCancel('submit', cancelSubmit, '补录材料尚未提交，确定要关闭吗？')">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -377,10 +379,19 @@
 // 与同名 submitForm 方法冲突会导致模板取到方法而非数据对象）。业务逻辑与 Vue2 保持一致。
 import { listThesis, getThesis, statThesis, addThesis, updateThesis, delThesis, auditThesisStage, submitThesisStage, recordThesisCheck, archiveThesisGrade, markThesisSample } from "@/api/sam/thesis"
 import crudPage from "@/mixins/crudPage"
+import dialogGuard from "@/utils/dialogGuard"
 import { req } from "@/utils/validate"
 export default {
   name: "Thesis",
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 审核/查重/归档/抽检/补录五个弹框各绑独立 data，各占一个槽位；补录框数据在 Vue3 中叫 materialForm
+  guardSlots: {
+    audit: ['auditForm'],
+    check: ['checkForm'],
+    archive: ['archiveForm'],
+    sample: ['sampleForm'],
+    submit: ['materialForm']
+  },
   dicts: ['sam_thesis_stage', 'sam_thesis_stage_status', 'sam_thesis_grade', 'sam_thesis_sample_status'],
   crud: {
     api: { list: listThesis, get: getThesis, add: addThesis, update: updateThesis, del: delThesis },
@@ -472,54 +483,64 @@ export default {
       this.auditRow = row
       this.auditForm = { thesisId: row.thesisId, stage: row.currentStage, pass: true, score: null, opinion: null }
       this.auditOpen = true
+      this.captureSlotSnapshot('audit')
     },
+    cancelAudit() { this.auditOpen = false },
     submitAudit() {
       auditThesisStage(this.auditForm).then(() => {
-        this.$modal.msgSuccess("审核完成"); this.auditOpen = false; this.getList(); this.getStat()
+        this.$modal.msgSuccess("审核完成"); this.auditOpen = false; this.resetSlotSnapshot('audit'); this.getList(); this.getStat()
       })
     },
     handleCheck(row) {
       this.checkRow = row
       this.checkForm = { thesisId: row.thesisId, score: row.checkRate == null ? null : row.checkRate, attachment: null, opinion: null }
       this.checkOpen = true
+      this.captureSlotSnapshot('check')
     },
+    cancelCheck() { this.checkOpen = false },
     submitCheck() {
       if (this.checkForm.score == null) { this.$modal.msgError("请填写查重重复率"); return }
       recordThesisCheck(this.checkForm).then(() => {
-        this.$modal.msgSuccess("查重结果已登记"); this.checkOpen = false; this.getList(); this.getStat()
+        this.$modal.msgSuccess("查重结果已登记"); this.checkOpen = false; this.resetSlotSnapshot('check'); this.getList(); this.getStat()
       })
     },
     handleArchive(row) {
       this.archiveRow = row
       this.archiveForm = { thesisId: row.thesisId, totalScore: row.totalScore == null ? null : row.totalScore, defenseScore: null, opinion: null }
       this.archiveOpen = true
+      this.captureSlotSnapshot('archive')
     },
+    cancelArchive() { this.archiveOpen = false },
     submitArchive() {
       if (this.archiveForm.totalScore == null) { this.$modal.msgError("请填写总评成绩"); return }
       archiveThesisGrade(this.archiveForm).then(() => {
-        this.$modal.msgSuccess("成绩已归档"); this.archiveOpen = false; this.getList(); this.getStat()
+        this.$modal.msgSuccess("成绩已归档"); this.archiveOpen = false; this.resetSlotSnapshot('archive'); this.getList(); this.getStat()
       })
     },
     handleSample(row) {
       this.sampleRow = row
       this.sampleForm = { thesisId: row.thesisId, sampleStatus: row.sampleStatus || '0', opinion: null }
       this.sampleOpen = true
+      this.captureSlotSnapshot('sample')
     },
+    cancelSample() { this.sampleOpen = false },
     submitSample() {
       markThesisSample(this.sampleForm).then(() => {
-        this.$modal.msgSuccess("抽检状态已更新"); this.sampleOpen = false; this.getList(); this.getStat()
+        this.$modal.msgSuccess("抽检状态已更新"); this.sampleOpen = false; this.resetSlotSnapshot('sample'); this.getList(); this.getStat()
       })
     },
     handleSubmitMaterial(row) {
       this.submitRow = row
       this.materialForm = { thesisId: row.thesisId, stage: row.currentStage, title: null, content: null, attachment: null }
       this.submitOpen = true
+      this.captureSlotSnapshot('submit')
     },
+    cancelSubmit() { this.submitOpen = false },
     submitStageMaterial() {
       if (!this.materialForm.stage) { this.$modal.msgError("请选择补录环节"); return }
       if (!this.materialForm.content && !this.materialForm.attachment) { this.$modal.msgError("材料内容与附件至少填写一项"); return }
       submitThesisStage(this.materialForm).then(() => {
-        this.$modal.msgSuccess("材料已补录"); this.submitOpen = false; this.getList(); this.getStat()
+        this.$modal.msgSuccess("材料已补录"); this.submitOpen = false; this.resetSlotSnapshot('submit'); this.getList(); this.getStat()
       })
     }
   }

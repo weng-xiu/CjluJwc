@@ -61,7 +61,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !deptList.length" :rows="6">
+    <app-error-state v-if="loadError && !deptList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !deptList.length" :rows="6">
     <el-table
       v-if="refreshTable"
       v-loading="loading"

@@ -56,7 +56,8 @@
           <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
         </el-row>
 
-        <app-skeleton :loading="loading && !knowledgeList.length" :rows="6">
+        <app-error-state v-if="loadError && !knowledgeList.length" @retry="getList" />
+        <app-skeleton v-else :loading="loading && !knowledgeList.length" :rows="6">
         <el-table v-loading="loading" :data="knowledgeList" @selection-change="handleSelectionChange">
           <el-table-column type="selection" width="55" align="center" />
           <el-table-column label="ID" align="center" prop="knowledgeId" width="60" />

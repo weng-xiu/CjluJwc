@@ -24,7 +24,9 @@
       <el-col :span="1.5"><el-button type="info" plain icon="Upload" size="small" @click="handleImport" v-hasPermi="['tpm:course:import']">导入</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !courseLibList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !courseLibList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !courseLibList.length" :rows="6">
         <el-table v-loading="loading" :data="courseLibList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="课程编码" align="center" prop="courseCode" width="120" />
@@ -53,7 +55,7 @@
         <app-empty v-if="!loading && !courseLibList.length" description="暂无课程库数据，可调整查询条件、点击「新增」或「导入」批量录入课程" />
         </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="720px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="720px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="12"><el-form-item label="课程编码" prop="courseCode"><el-input v-model="form.courseCode" placeholder="请输入课程编码" /></el-form-item></el-col>
@@ -96,7 +98,7 @@
         <el-form-item label="状态"><el-radio-group v-model="form.status"><el-radio v-for="dict in dict.type.sys_normal_disable" :key="dict.value" :value="dict.value">{{dict.label}}</el-radio></el-radio-group></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
 
@@ -118,6 +120,7 @@
 import { listCourseLib, getCourseLib, delCourseLib, addCourseLib, updateCourseLib } from "@/api/tpm/courseLib"
 import { listPlan } from "@/api/tpm/plan"
 import { req } from "@/utils/validate"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 import ExcelImportDialog from "@/components/ExcelImportDialog"
 
@@ -125,7 +128,7 @@ export default {
   name: "CourseLib",
   components: { ExcelImportDialog },
   dicts: ['sys_normal_disable', 'tpm_course_type', 'tpm_course_category', 'tpm_assessment'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listCourseLib, get: getCourseLib, add: addCourseLib, update: updateCourseLib, del: delCourseLib },
     idKey: 'courseId',

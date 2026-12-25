@@ -29,7 +29,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
     <!-- U3 状态反馈接入：首屏骨架占位，检索后空结果给统一空态引导 -->
-    <app-skeleton :loading="loading && !planList.length" :rows="6">
+    <app-error-state v-if="loadError && !planList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !planList.length" :rows="6">
     <el-table v-loading="loading" :data="planList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="方案名称" align="center" prop="planName" :show-overflow-tooltip="true" />
@@ -56,7 +57,7 @@
       <app-empty v-if="!loading && !planList.length" description="暂无培养方案，可通过「新增」创建或「导入」批量生成" />
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="1100px" append-to-body :close-on-click-modal="false">
+    <el-dialog :title="title" v-model="open" width="1100px" append-to-body :close-on-click-modal="false" :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="12">
@@ -196,7 +197,7 @@
         </el-tab-pane>
       </el-tabs>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
 
@@ -265,13 +266,16 @@ import { listCreditStruct, delCreditStruct } from "@/api/tpm/creditStruct"
 import { listMajor } from "@/api/brm/major"
 import { listDept } from "@/api/brm/dept"
 import { req } from "@/utils/validate"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 import ExcelImportDialog from "@/components/ExcelImportDialog"
 
 export default {
   name: "Plan",
   components: { ExcelImportDialog },
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 课程/学分明细是 form 之外的独立子表，且由异步回程写入：须纳入脏检查
+  guardWatch: ['courseList', 'creditList'],
   dicts: ['sys_normal_disable', 'tpm_plan_publish_status', 'tpm_course_type', 'tpm_course_category', 'tpm_assessment', 'tpm_credit_type'],
   // 列表层只读收编：保存走聚合端点 savePlanWithChildren（主表+课程+学分一次提交），
   // 与 crudPage 的五件套签名不一致，新增/修改/提交/删除仍由页面驱动
@@ -323,7 +327,7 @@ export default {
       listDept().then(response => { this.deptOptions = response.data || [] })
     },
     // 只读列表页不提供 mixin 的写入口，新增/修改/提交/删除继续由页面驱动
-    handleAdd() { this.reset(); this.open = true; this.title = "添加培养方案" },
+    handleAdd() { this.reset(); this.open = true; this.title = "添加培养方案"; this.captureDialogSnapshot() },
     handleUpdate(row) {
       this.reset()
       const planId = row.planId || this.ids
@@ -337,6 +341,8 @@ export default {
         ]).then(([courseRes, creditRes]) => {
           this.courseList = courseRes.rows || []
           this.creditList = creditRes.rows || []
+          // 采集点必须在子表回程之后，否则异步填充会被当成用户编辑
+          this.captureDialogSnapshot()
         })
       })
     },

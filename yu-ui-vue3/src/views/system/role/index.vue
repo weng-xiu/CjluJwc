@@ -97,7 +97,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !roleList.length" :rows="6">
+    <app-error-state v-if="loadError && !roleList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !roleList.length" :rows="6">
         <el-table v-loading="loading" :data="roleList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="角色编号" prop="roleId" width="120" />
@@ -165,7 +166,7 @@
     />
 
     <!-- 添加或修改角色配置对话框 -->
-    <el-dialog :title="title" v-model="open" width="500px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="500px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="roleFormRef" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="角色名称" prop="roleName">
           <el-input v-model="form.roleName" placeholder="请输入角色名称" />
@@ -219,7 +220,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="guardedCancel(cancel)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -280,13 +281,14 @@ import { listRole, getRole, delRole, addRole, updateRole, dataScope, changeRoleS
 import { treeselect as menuTreeselect, roleMenuTreeselect } from '@/api/system/menu'
 import { req } from '@/utils/validate'
 import { QuestionFilled } from '@element-plus/icons-vue'
+import dialogGuard from '@/utils/dialogGuard'
 import crudPage from '@/mixins/crudPage'
 
 export default {
   name: 'Role',
   components: { QuestionFilled },
   dicts: ['sys_normal_disable'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listRole, get: getRole, add: addRole, update: updateRole, del: delRole },
     idKey: 'roleId',
@@ -549,7 +551,7 @@ export default {
       });
       getRole(roleId).then(response => {
         this.form = response.data
-        this.open = true
+        this.open = true; this.captureDialogSnapshot()
         this.$nextTick(() => {
           roleMenu.then(res => {
             let checkedKeys = res.checkedKeys

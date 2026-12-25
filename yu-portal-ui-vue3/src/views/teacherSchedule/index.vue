@@ -8,7 +8,8 @@
         <el-form-item><el-button type="primary" icon="Search" @click="handleQuery">查询</el-button><el-button icon="Refresh" @click="resetQuery">重置</el-button></el-form-item>
       </el-form>
       <app-error-state v-if="loadError && !scheduleList.length" @retry="getList" />
-      <el-table v-else v-loading="loading" :data="scheduleList" border stripe>
+      <app-skeleton v-else :loading="loading && !scheduleList.length" :rows="6">
+      <el-table v-loading="loading" :data="scheduleList" border stripe>
         <el-table-column label="课程名称" prop="courseName" min-width="160" />
         <el-table-column label="班级" prop="className" width="140" />
         <el-table-column label="教室" prop="classroomName" width="140" />
@@ -19,6 +20,9 @@
         <el-table-column label="周次范围" prop="weekRange" width="140" />
       </el-table>
       <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
+      <!-- 空态：加载完成且无数据时给「暂无」提示，避免只剩空表头 -->
+      <app-empty v-if="!loading && !scheduleList.length" description="暂无课表数据" />
+      </app-skeleton>
     </el-card>
   </div>
 </template>

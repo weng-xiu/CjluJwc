@@ -51,10 +51,8 @@
           <el-button size="small" link type="primary" icon="ChatLineSquare" @click="handleDetail(scope.row)">查看评语</el-button>
         </template>
       </el-table-column>
-      <template #empty>
-        <div class="eval-empty">暂无评教结果。若已有学生提交，请确认课程是否已归档到任课教师档案。</div>
-      </template>
     </el-table>
+    <app-empty v-if="!loading && !filterItem.length" description="暂无评教结果。若已有学生提交，请确认课程是否已归档到任课教师档案。" />
     </app-skeleton>
 
     <!-- 真实评语列表 -->

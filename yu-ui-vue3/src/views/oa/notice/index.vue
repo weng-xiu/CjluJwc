@@ -37,7 +37,8 @@
     </el-row>
 
     <!-- U3 状态反馈接入：首屏骨架占位，检索后空结果给统一空态引导 -->
-    <app-skeleton :loading="loading && !noticeList.length" :rows="6">
+    <app-error-state v-if="loadError && !noticeList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !noticeList.length" :rows="6">
     <el-table v-loading="loading" :data="noticeList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="公告ID" align="center" prop="noticeId" width="80" />

@@ -31,7 +31,9 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !borrowList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !borrowList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !borrowList.length" :rows="6">
     <el-table v-loading="loading" :data="borrowList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="教室" align="center" min-width="150" show-overflow-tooltip>
@@ -77,7 +79,7 @@
     </app-skeleton>
 
     <!-- 新增/修改申请 -->
-    <el-dialog :title="title" v-model="open" width="620px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="620px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="教室" prop="classroomId">
           <el-select v-model="form.classroomId" filterable placeholder="请选择教室" style="width:100%" @change="preCheckConflict">
@@ -123,13 +125,13 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="guardedCancel(cancel)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 审批对话框 -->
-    <el-dialog :title="approveTitle" v-model="approveOpen" width="520px" append-to-body>
+    <el-dialog :title="approveTitle" v-model="approveOpen" width="520px" append-to-body :before-close="done => guardedSlotBeforeClose('approve', done, '审批意见尚未提交，确定要关闭吗？')">
       <el-descriptions :column="1" border size="small" style="margin-bottom:12px">
         <el-descriptions-item label="教室">{{ approveRow.classroomName || approveRow.classroomId }}</el-descriptions-item>
         <el-descriptions-item label="申请人">{{ approveRow.applicant }}</el-descriptions-item>
@@ -152,7 +154,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="doApprove">确 定</el-button>
-          <el-button @click="approveOpen = false">取 消</el-button>
+          <el-button @click="guardedSlotCancel('approve', cancelApprove, '审批意见尚未提交，确定要关闭吗？')">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -231,12 +233,15 @@ import { listBorrow, getBorrow, delBorrow, addBorrow, updateBorrow,
          submitBorrow, deptApproveBorrow, aaApproveBorrow, cancelBorrow,
          checkBorrowConflict, borrowOccupancy, borrowTrace } from "@/api/brm/borrow"
 import { listClassroom } from "@/api/brm/classroom"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 import { reqChange, req } from "@/utils/validate"
 
 export default {
   name: "Borrow",
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 审批框绑 approveForm（与主框 form 不是同一份 data）：命名槽位单独采集
+  guardSlots: { approve: ['approveForm'] },
   crud: {
     api: { list: listBorrow, get: getBorrow, add: addBorrow, update: updateBorrow, del: delBorrow },
     idKey: 'borrowId',
@@ -364,13 +369,16 @@ export default {
       this.approveStage = stage
       this.approveForm = { approved: true, opinion: null }
       this.approveOpen = true
+      this.captureSlotSnapshot('approve')
     },
+    cancelApprove() { this.approveOpen = false },
     doApprove() {
       const data = { approved: this.approveForm.approved, opinion: this.approveForm.opinion }
       const fn = this.approveStage === 'dept' ? deptApproveBorrow : aaApproveBorrow
       fn(this.approveRow.borrowId, data).then(() => {
         this.$modal.msgSuccess(this.approveForm.approved ? "已通过" : "已驳回")
         this.approveOpen = false
+        this.resetSlotSnapshot('approve')
         this.getList()
       })
     },

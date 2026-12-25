@@ -29,7 +29,9 @@
       <el-col :span="1.5"><el-button type="primary" plain icon="Calendar" size="small" @click="openWeekView" v-hasPermi="['tpm:schedule:list']">周课表视图</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !scheduleList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !scheduleList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !scheduleList.length" :rows="6">
     <el-table v-loading="loading" :data="scheduleList" @selection-change="handleSelectionChange" :row-class-name="tableRowClassName">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="课程名称" align="center" prop="courseName" min-width="140" show-overflow-tooltip />

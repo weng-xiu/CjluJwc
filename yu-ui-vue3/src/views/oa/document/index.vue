@@ -44,7 +44,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !documentList.length" :rows="6">
+    <app-error-state v-if="loadError && !documentList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !documentList.length" :rows="6">
     <el-table v-loading="loading" :data="documentList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="公文ID" align="center" prop="documentId" width="80" />

@@ -22,7 +22,9 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
     <el-alert title="总评权重按「课程级 > 课程类别级 > 全局默认」优先级匹配；两者均未配置的科目按平时30% + 考试70% 计算。" type="info" show-icon :closable="false" class="mb8"/>
-    <app-skeleton :loading="loading && !weightList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !weightList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !weightList.length" :rows="6">
     <el-table v-loading="loading" :data="weightList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="配置ID" align="center" prop="weightId" width="80" />
@@ -49,7 +51,7 @@
     <app-empty v-if="!loading && !weightList.length" description="暂无权重配置，可调整查询条件或新增配置" />
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="600px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="600px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="110px">
         <el-form-item label="课程" prop="courseId">
           <el-select v-model="form.courseId" placeholder="不选则按类别或全局配置" clearable filterable style="width:100%">
@@ -71,7 +73,7 @@
         <el-form-item label="备注" prop="remark"><el-input v-model="form.remark" type="textarea" :rows="2" placeholder="请输入备注" /></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
   </div>
@@ -80,11 +82,12 @@
 import { listGradeWeight, getGradeWeight, delGradeWeight, addGradeWeight, updateGradeWeight } from "@/api/aem/gradeWeight"
 import { listCourseLib } from "@/api/tpm/courseLib"
 import { req } from "@/utils/validate"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 export default {
   name: "GradeWeight",
   dicts: ['sys_normal_disable', 'tpm_course_category'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listGradeWeight, get: getGradeWeight, add: addGradeWeight, update: updateGradeWeight, del: delGradeWeight },
     idKey: 'weightId',

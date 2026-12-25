@@ -20,7 +20,8 @@
     </el-row>
 
     <app-error-state v-if="loadError && !todoList.length" @retry="getList" />
-    <el-table v-else v-loading="loading" :data="todoList">
+    <app-skeleton v-else :loading="loading && !todoList.length" :rows="6">
+    <el-table v-loading="loading" :data="todoList">
       <el-table-column label="公文ID" align="center" prop="documentId" width="80" />
       <el-table-column label="标题" align="center" prop="title" :show-overflow-tooltip="true" />
       <el-table-column label="公文类型" align="center" prop="documentType" width="100">
@@ -49,6 +50,8 @@
         </template>
       </el-table-column>
     </el-table>
+    <app-empty v-if="!loading && !todoList.length" description="暂无待办公文，可调整查询条件后重新查询" />
+    </app-skeleton>
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
 

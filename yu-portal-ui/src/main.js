@@ -13,6 +13,8 @@ import { parseTime } from '@/utils/format'
 import RichTextView from '@/components/RichTextView'
 import Pagination from '@/components/Pagination'
 import AppErrorState from '@/components/AppErrorState'
+import AppSkeleton from '@/components/AppSkeleton'
+import AppEmpty from '@/components/AppEmpty'
 
 initDarkMode()
 
@@ -20,6 +22,9 @@ Vue.use(Element, { size: 'medium' })
 Vue.component('RichTextView', RichTextView)
 Vue.component('Pagination', Pagination)
 Vue.component('AppErrorState', AppErrorState)
+// U3 三态补齐：骨架屏 + 空态（与 AppErrorState 同批全局注册，列表页直接写标签）
+Vue.component('AppSkeleton', AppSkeleton)
+Vue.component('AppEmpty', AppEmpty)
 Vue.prototype.parseTime = parseTime
 Vue.config.productionTip = false
 

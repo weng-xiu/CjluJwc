@@ -13,7 +13,8 @@
       <el-col :span="1.5"><el-button type="warning" plain icon="Download" size="small" @click="handleExport" v-hasPermi="['dis:system:export']">导出</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !systemList.length" :rows="6">
+    <app-error-state v-if="loadError && !systemList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !systemList.length" :rows="6">
     <el-table v-loading="loading" :data="systemList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="系统名称" align="center" prop="systemName" />

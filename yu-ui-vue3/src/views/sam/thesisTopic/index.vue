@@ -42,7 +42,9 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !topicList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !topicList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !topicList.length" :rows="6">
     <el-table v-loading="loading" :data="topicList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="届别" align="center" prop="planYear" width="70" />
@@ -79,7 +81,7 @@
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 添加或修改选题 -->
-    <el-dialog :title="title" v-model="open" width="720px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="720px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="12">
@@ -153,13 +155,13 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="guardedCancel(cancel)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 题目审核 -->
-    <el-dialog title="题目审核" v-model="auditOpen" width="520px" append-to-body>
+    <el-dialog title="题目审核" v-model="auditOpen" width="520px" append-to-body :before-close="done => guardedSlotBeforeClose('audit', done, '审核结果尚未提交，确定要关闭吗？')">
       <el-form label-width="90px">
         <el-form-item label="论文题目">{{ auditRow.topicName }}</el-form-item>
         <el-form-item label="指导教师">{{ auditRow.advisorName || auditRow.advisor }}</el-form-item>
@@ -176,7 +178,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitAudit">确 定</el-button>
-          <el-button @click="auditOpen = false">取 消</el-button>
+          <el-button @click="guardedSlotCancel('audit', cancelAudit, '审核结果尚未提交，确定要关闭吗？')">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -189,10 +191,13 @@
 // el-radio :label(true/false) → :value；@keyup.enter.native → @keyup.enter。业务逻辑与 Vue2 保持一致。
 import { listThesisTopic, getThesisTopic, delThesisTopic, addThesisTopic, updateThesisTopic, auditThesisTopic, changeThesisTopicStatus } from "@/api/sam/thesis"
 import crudPage from "@/mixins/crudPage"
+import dialogGuard from "@/utils/dialogGuard"
 import { req } from "@/utils/validate"
 export default {
   name: "ThesisTopic",
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 审核框绑 auditForm（结论+意见），与主框 form 无关，单独一个命名槽位
+  guardSlots: { audit: ['auditForm'] },
   dicts: ['sam_thesis_topic_source', 'sam_thesis_topic_status'],
   crud: {
     api: { list: listThesisTopic, get: getThesisTopic, add: addThesisTopic, update: updateThesisTopic, del: delThesisTopic },
@@ -223,9 +228,11 @@ export default {
       const item = this.difficultyOptions.find(i => i.value === v)
       return item ? item.label : '-'
     },
-    handleAudit(row) { this.auditRow = row; this.auditForm = { pass: true, opinion: null }; this.auditOpen = true },
+    handleAudit(row) { this.auditRow = row; this.auditForm = { pass: true, opinion: null }; this.auditOpen = true; this.captureSlotSnapshot('audit') },
+    cancelAudit() { this.auditOpen = false },
     submitAudit() {
       auditThesisTopic(this.auditRow.topicId, this.auditForm.pass, this.auditForm.opinion).then(() => {
+        this.resetSlotSnapshot('audit')
         this.$modal.msgSuccess("审核完成"); this.auditOpen = false; this.getList()
       })
     },

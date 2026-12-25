@@ -13,7 +13,8 @@
       <el-col :span="1.5"><el-button type="warning" plain icon="Download" size="small" @click="handleExport" v-hasPermi="['dis:interface:export']">导出</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !interfaceList.length" :rows="6">
+    <app-error-state v-if="loadError && !interfaceList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !interfaceList.length" :rows="6">
     <el-table v-loading="loading" :data="interfaceList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="接口名称" align="center" prop="interfaceName" />
@@ -33,7 +34,7 @@
     <app-empty v-if="!loading && !interfaceList.length" description="暂无接口配置，可调整查询条件或新增接口" />
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="650px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="650px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="所属系统" prop="systemId"><el-input-number v-model="form.systemId" placeholder="请输入系统ID" :min="1" /></el-form-item>
         <el-form-item label="接口名称" prop="interfaceName"><el-input v-model="form.interfaceName" placeholder="请输入接口名称" /></el-form-item>
@@ -49,7 +50,7 @@
         <el-form-item label="状态"><el-radio-group v-model="form.status"><el-radio v-for="dict in dict.type.sys_normal_disable" :key="dict.value" :value="dict.value">{{dict.label}}</el-radio></el-radio-group></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
   </div>
@@ -57,9 +58,10 @@
 <script>
 import { listInterface, getInterface, delInterface, addInterface, updateInterface } from "@/api/dis/interface"
 import { req } from "@/utils/validate"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 export default {
-  name: "DisInterface", dicts: ['sys_normal_disable'], mixins: [crudPage],
+  name: "DisInterface", dicts: ['sys_normal_disable'], mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listInterface, get: getInterface, add: addInterface, update: updateInterface, del: delInterface },
     idKey: 'interfaceId',

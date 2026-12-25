@@ -14,7 +14,9 @@
       <el-col :span="1.5"><el-button type="info" plain icon="Cpu" size="small" @click="handleBatchReview" v-hasPermi="['sam:degreeReview:audit']">批量审核</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !list.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !list.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !list.length" :rows="6">
     <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="学生ID" align="center" prop="studentId" />
@@ -34,7 +36,7 @@
     <app-empty v-if="!loading && !list.length" description="暂无学位审核记录，可调整查询条件或新增审核单" />
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="600px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="600px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" label-width="120px">
         <el-form-item label="学生ID" prop="studentId"><el-input v-model="form.studentId" placeholder="请输入学生ID" /></el-form-item>
         <el-form-item label="毕业审核ID" prop="graduationReviewId"><el-input v-model="form.graduationReviewId" placeholder="请输入毕业审核ID" /></el-form-item>
@@ -49,7 +51,7 @@
         <el-form-item label="审核人" prop="reviewer"><el-input v-model="form.reviewer" placeholder="请输入审核人" /></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
     <!-- S1：批量自动审核对话框与结果 -->
@@ -82,10 +84,11 @@
 // el-radio label → value；this.$alert → ElMessageBox.alert。业务逻辑与 Vue2 保持一致。
 import { ElMessageBox } from 'element-plus'
 import { listDegreeReview, getDegreeReview, delDegreeReview, addDegreeReview, updateDegreeReview, autoReviewDegree, batchReviewDegree } from "@/api/sam/degreeReview"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 export default {
   name: "DegreeReview",
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listDegreeReview, get: getDegreeReview, add: addDegreeReview, update: updateDegreeReview, del: delDegreeReview },
     idKey: 'reviewId',

@@ -14,7 +14,9 @@
       <el-col :span="1.5"><el-button type="info" plain icon="Operation" size="small" @click="showFlowHelp">流程说明</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !gradeReviewList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !gradeReviewList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !gradeReviewList.length" :rows="6">
     <el-table v-loading="loading" :data="gradeReviewList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="编号" align="center" prop="reviewId" width="70" />
@@ -48,7 +50,7 @@
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
 
-    <el-dialog :title="title" v-model="open" width="700px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="700px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="成绩ID" prop="gradeId"><el-input v-model="form.gradeId" placeholder="请输入成绩ID" /></el-form-item>
         <el-form-item label="学生ID" prop="studentId"><el-input v-model="form.studentId" placeholder="请输入学生ID" /></el-form-item>
@@ -59,12 +61,12 @@
         <el-form-item label="复核原因" prop="reviewReason"><el-input v-model="form.reviewReason" type="textarea" placeholder="请输入复核原因" /></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
 
     <!-- 审批对话框（流程按当前阶段自动路由：初审/终审） -->
-    <el-dialog :title="approveTitle" v-model="approveOpen" width="520px" append-to-body>
+    <el-dialog :title="approveTitle" v-model="approveOpen" width="520px" append-to-body :before-close="done => guardedSlotBeforeClose('approve', done, '审批意见尚未提交，确定要关闭吗？')">
       <el-descriptions :column="1" border size="small" style="margin-bottom:12px">
         <el-descriptions-item label="学生ID">{{ approveRow.studentId }}</el-descriptions-item>
         <el-descriptions-item label="课程ID">{{ approveRow.courseId }}</el-descriptions-item>
@@ -85,7 +87,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="doApprove">确 定</el-button>
-          <el-button @click="approveOpen = false">取 消</el-button>
+          <el-button @click="guardedSlotCancel('approve', cancelApprove, '审批意见尚未提交，确定要关闭吗？')">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -109,11 +111,14 @@
 import { ElMessageBox } from 'element-plus'
 import { listGradeReview, getGradeReview, delGradeReview, addGradeReview, updateGradeReview,
          approveReview, submitReview, cancelReview, traceReview } from "@/api/aem/gradeReview"
+import dialogGuard from "@/utils/dialogGuard"
 import { req } from "@/utils/validate"
 import crudPage from "@/mixins/crudPage"
 export default {
   name: "GradeReview", dicts: ['aem_review_type', 'aem_approve_status'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 审批框绑的是 approveForm，与主框的 form 不是同一份 data：命名槽位单独采集
+  guardSlots: { approve: ['approveForm'] },
   crud: {
     api: { list: listGradeReview, get: getGradeReview, add: addGradeReview, update: updateGradeReview, del: delGradeReview },
     idKey: 'reviewId',
@@ -161,13 +166,14 @@ export default {
       this.$modal.confirm('确认提交成绩变更申请（编号' + row.reviewId + '）进入审批流程？').then(() => submitReview(row.reviewId))
         .then(() => { this.$modal.msgSuccess("已提交，等待课程负责人初审"); this.getList() }).catch(() => {})
     },
-    handleApprove(row) { this.approveRow = row; this.approveForm = { approved: true, opinion: null }; this.approveOpen = true },
+    handleApprove(row) { this.approveRow = row; this.approveForm = { approved: true, opinion: null }; this.approveOpen = true; this.captureSlotSnapshot('approve') },
+    cancelApprove() { this.approveOpen = false },
     doApprove() {
       if (!this.approveForm.approved && !(this.approveForm.opinion && this.approveForm.opinion.trim())) {
         this.$modal.msgError("驳回必须填写审批意见"); return
       }
       approveReview(this.approveRow.reviewId, this.approveForm.approved, this.approveForm.opinion || '').then(() => {
-        this.$modal.msgSuccess(this.approveForm.approved ? "已通过" : "已驳回"); this.approveOpen = false; this.getList()
+        this.$modal.msgSuccess(this.approveForm.approved ? "已通过" : "已驳回"); this.approveOpen = false; this.resetSlotSnapshot('approve'); this.getList()
       })
     },
     handleCancel(row) {

@@ -15,6 +15,8 @@ import router from './router'
 import Pagination from '@/components/Pagination/index.vue'
 import RichTextView from '@/components/RichTextView/index.vue'
 import AppErrorState from '@/components/AppErrorState/index.vue'
+import AppSkeleton from '@/components/AppSkeleton/index.vue'
+import AppEmpty from '@/components/AppEmpty/index.vue'
 
 const app = createApp(App)
 
@@ -64,5 +66,8 @@ app.config.globalProperties.$prompt = ElMessageBox.prompt
 app.component('Pagination', Pagination)
 app.component('RichTextView', RichTextView)
 app.component('AppErrorState', AppErrorState)
+// U3 三态补齐：骨架屏 + 空态（与 AppErrorState 同批全局注册，列表页直接写标签）
+app.component('AppSkeleton', AppSkeleton)
+app.component('AppEmpty', AppEmpty)
 
 app.mount('#app')

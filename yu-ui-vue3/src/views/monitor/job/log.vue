@@ -102,7 +102,8 @@
     </el-row>
 
     <app-error-state v-if="loadError && !jobLogList.length" @retry="getList" />
-    <el-table v-else v-loading="loading" :data="jobLogList" @selection-change="handleSelectionChange">
+    <app-skeleton v-else :loading="loading && !jobLogList.length" :rows="6">
+    <el-table v-loading="loading" :data="jobLogList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="日志编号" width="80" align="center" prop="jobLogId" />
       <el-table-column label="任务名称" align="center" prop="jobName" :show-overflow-tooltip="true" />
@@ -136,6 +137,8 @@
         </template>
       </el-table-column>
     </el-table>
+    <app-empty v-if="!loading && !jobLogList.length" description="暂无日志数据，可调整筛选条件后重新查询" />
+    </app-skeleton>
 
     <pagination
       v-show="total>0"

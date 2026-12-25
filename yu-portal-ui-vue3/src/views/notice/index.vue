@@ -3,7 +3,8 @@
     <el-card>
       <template #header><div class="card-header"><el-icon><Message /></el-icon> 教务通知</div></template>
       <app-error-state v-if="loadError && !noticeList.length" @retry="getList" />
-      <el-table v-else v-loading="loading" :data="noticeList" border stripe @row-click="handleDetail">
+      <app-skeleton v-else :loading="loading && !noticeList.length" :rows="6">
+      <el-table v-loading="loading" :data="noticeList" border stripe @row-click="handleDetail">
         <el-table-column label="标题" prop="noticeTitle" min-width="300" show-overflow-tooltip />
         <el-table-column label="类型" width="100" align="center">
           <template #default="scope"><el-tag size="small" :type="noticeTypeColor(scope.row.noticeType)">{{ noticeTypeText(scope.row.noticeType) }}</el-tag></template>
@@ -13,6 +14,9 @@
         <el-table-column label="浏览量" prop="viewCount" width="80" align="center" />
       </el-table>
       <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
+      <!-- 空态：加载完成且无数据时给「暂无」提示，避免只剩空表头 -->
+      <app-empty v-if="!loading && !noticeList.length" description="暂无教务通知" />
+      </app-skeleton>
     </el-card>
     <!-- 通知详情：迁移 :visible.sync → v-model -->
     <el-dialog :title="currentNotice.noticeTitle" v-model="detailVisible" width="700px">

@@ -26,7 +26,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !bannerList.length" :rows="6">
+    <app-error-state v-if="loadError && !bannerList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !bannerList.length" :rows="6">
     <el-table v-loading="loading" :data="bannerList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="缩略图" align="center" prop="imageUrl" width="140">

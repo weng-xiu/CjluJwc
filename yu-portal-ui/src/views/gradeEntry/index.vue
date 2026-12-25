@@ -14,7 +14,8 @@
       </el-form>
       <el-alert v-if="!queryParams.offeringId" title="请先选择课程后再录入成绩" type="info" :closable="false" show-icon style="margin-bottom:12px" />
       <app-error-state v-if="loadError && !gradeList.length" @retry="getList" />
-      <el-table v-else v-loading="loading" :data="gradeList" border stripe ref="gradeTable">
+      <app-skeleton v-else :loading="loading && !gradeList.length" :rows="6">
+      <el-table v-loading="loading" :data="gradeList" border stripe ref="gradeTable">
         <el-table-column label="学号" prop="studentNo" width="140" />
         <el-table-column label="姓名" prop="studentName" width="100" />
         <el-table-column label="平时成绩" width="120" align="center">
@@ -28,9 +29,12 @@
           <template slot-scope="scope"><el-button type="primary" size="small" @click="saveGrade(scope.row)">暂存</el-button></template>
         </el-table-column>
       </el-table>
+      <!-- 空态：加载完成且无数据时给「暂无」提示，避免只剩空表头 -->
+      <app-empty v-if="!loading && !gradeList.length" description="暂无学生成绩记录" />
       <div v-if="gradeList.length > 0" style="margin-top:16px;text-align:right">
         <el-button type="success" :loading="submitting" @click="submitAll">提交全部已修改成绩</el-button>
       </div>
+      </app-skeleton>
     </el-card>
   </div>
 </template>

@@ -14,8 +14,9 @@
       <el-col :span="1.5"><el-button type="info" plain icon="Upload" size="small" @click="handleImport" v-hasPermi="['brm:teacher:import']">导入</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <!-- U3 状态反馈接入：首屏骨架占位，检索后空结果给统一空态引导 -->
-    <app-skeleton :loading="loading && !teacherList.length" :rows="6">
+    <!-- U3 加载失败态：接口异常时提供重试入口 -->
+    <app-error-state v-if="loadError && !teacherList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !teacherList.length" :rows="6">
     <el-table v-loading="loading" :data="teacherList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="教师工号" align="center" prop="teacherCode" />

@@ -32,7 +32,9 @@
       <el-col :span="1.5"><el-button type="info" plain icon="MagicStick" size="small" @click="handleBatchGenerate" v-hasPermi="['tpm:offering:add']">批量生成</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-<app-skeleton :loading="loading && !offeringList.length" :rows="6">
+<!-- U3 加载失败态：接口异常时提供重试入口 -->
+<app-error-state v-if="loadError && !offeringList.length" @retry="getList" />
+<app-skeleton v-else :loading="loading && !offeringList.length" :rows="6">
     <el-table v-loading="loading" :data="offeringList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="学期" align="center" prop="semesterName" :show-overflow-tooltip="true" />
@@ -66,7 +68,7 @@
     <app-empty v-if="!loading && !offeringList.length" description="暂无开课任务，可调整查询条件，或点击「批量生成」从培养方案生成开课" />
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="600px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="600px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-row :gutter="20">
           <el-col :span="12">
@@ -116,11 +118,11 @@
         <el-form-item label="状态"><el-radio-group v-model="form.status"><el-radio v-for="dict in dict.type.sys_normal_disable" :key="dict.value" :value="dict.value">{{dict.label}}</el-radio></el-radio-group></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
     <!-- T4：按培养方案批量生成开课 -->
-    <el-dialog title="批量生成开课计划" v-model="batchOpen" width="620px" append-to-body>
+    <el-dialog title="批量生成开课计划" v-model="batchOpen" width="620px" append-to-body :before-close="done => guardedSlotBeforeClose('batch', done, '生成参数已修改但尚未提交，确定要关闭吗？')">
       <el-form ref="batchForm" :model="batchForm" :rules="batchRules" label-width="120px">
         <el-row :gutter="20">
           <el-col :span="12"><el-form-item label="培养方案" prop="planId"><el-select v-model="batchForm.planId" placeholder="请选择培养方案" filterable clearable style="width:100%"><el-option v-for="item in planOptions" :key="item.planId" :label="item.planName + (item.planYear ? '（' + item.planYear + '）' : '')" :value="item.planId" /></el-select></el-form-item></el-col>
@@ -142,7 +144,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" :loading="batchLoading" @click="submitBatchGenerate">开始生成</el-button>
-          <el-button @click="batchOpen = false">关 闭</el-button>
+          <el-button @click="guardedSlotCancel('batch', cancelBatch, '生成参数已修改但尚未提交，确定要关闭吗？')">关 闭</el-button>
         </div>
       </template>
     </el-dialog>
@@ -176,10 +178,13 @@ import { listCampus } from "@/api/brm/campus"
 import { listPlan } from "@/api/tpm/plan"
 import { listDept } from "@/api/brm/dept"
 import { reqChange } from "@/utils/validate"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 export default {
   name: "Offering", dicts: ['sys_normal_disable', 'tpm_offering_status'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 批量生成框绑 batchForm，与主框 form 无关：命名槽位单独采集
+  guardSlots: { batch: ['batchForm'] },
   crud: {
     api: { list: listOffering, get: getOffering, add: addOffering, update: updateOffering, del: delOffering },
     idKey: 'offeringId',
@@ -220,7 +225,10 @@ export default {
       this.batchResult = null;
       this.batchForm = { planId: null, semesterId: this.queryParams.semesterId, semesterOrder: null, campusId: null, teacherDeptId: null, defaultCapacity: null, classCount: 1, skipExisting: true };
       this.batchOpen = true;
+      // 生成框的候选数据在 created 阶段就已就绪，打开即采集
+      this.captureSlotSnapshot('batch');
     },
+    cancelBatch() { this.batchOpen = false },
     /** T4：提交批量生成 */
     submitBatchGenerate() {
       this.$refs["batchForm"].validate(valid => {
@@ -231,6 +239,7 @@ export default {
         this.batchTotal = 0; this.batchSuccess = 0; this.batchFailed = 0;
         this.batchProgressOpen = true;
         batchGenerateOffering(this.batchForm).then(response => {
+          this.resetSlotSnapshot('batch');
           this.batchResult = response.data;
           this.batchOpen = false;
           if (this.batchForm.semesterId) { this.queryParams.semesterId = this.batchForm.semesterId; }

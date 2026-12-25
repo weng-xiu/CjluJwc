@@ -113,8 +113,8 @@
 </template>
 <script>
 import { listExamPlan, getExamPlan, delExamPlan, addExamPlan, updateExamPlan, getExamPlanDetail, autoArrangeSeat, autoDispatch, autoArrangeExam, detectExamConflicts } from "@/api/aem/examPlan"
-import { listExamSeat } from "@/api/aem/examSeat"
-import { listInvigilation } from "@/api/aem/invigilation"
+import { listExamSeat, addExamSeat, updateExamSeat, delExamSeat } from "@/api/aem/examSeat"
+import { listInvigilation, addInvigilation, updateInvigilation, delInvigilation } from "@/api/aem/invigilation"
 import MasterDetailPanel from "../components/MasterDetailPanel"
 import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
@@ -158,6 +158,13 @@ export default {
   },
   created() { this.getList() },
   methods: {
+    // 注册为实例方法，模板才能把 API 作为 prop 传给子组件
+    addExamSeat,
+    updateExamSeat,
+    delExamSeat,
+    addInvigilation,
+    updateInvigilation,
+    delInvigilation,
     getRowKey(row) { return row.examId },
     // 展开行时懒加载明细并默认显示第一个标签
     handleExpandChange(row, expandedRows) {

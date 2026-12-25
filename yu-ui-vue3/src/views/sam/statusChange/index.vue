@@ -13,7 +13,9 @@
       <el-col :span="1.5"><el-button type="warning" plain icon="Download" size="small" @click="handleExport" v-hasPermi="['sam:statusChange:export']">导出</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-<app-skeleton :loading="loading && !list.length" :rows="6">
+<!-- U3 加载失败态：接口异常时提供重试入口 -->
+<app-error-state v-if="loadError && !list.length" @retry="getList" />
+<app-skeleton v-else :loading="loading && !list.length" :rows="6">
     <el-table v-loading="loading" :data="list" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="学生ID" align="center" prop="studentId" />
@@ -35,7 +37,7 @@
     <app-empty v-if="!loading && !list.length" description="暂无学籍异动记录，可调整查询条件或点击「新增」发起异动申请" />
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="600px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="600px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="学生ID" prop="studentId"><el-input v-model="form.studentId" placeholder="请输入学生ID" /></el-form-item>
         <el-form-item label="异动类型" prop="changeType"><el-select v-model="form.changeType" placeholder="请选择"><el-option label="休学" value="0"/><el-option label="复学" value="1"/><el-option label="转学" value="2"/><el-option label="退学" value="3"/></el-select></el-form-item>
@@ -44,16 +46,16 @@
         <el-form-item label="申请人" prop="applicant"><el-input v-model="form.applicant" placeholder="请输入申请人" /></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
     <!-- S5：审批意见对话框 -->
-    <el-dialog :title="auditTitle" v-model="auditOpen" width="460px" append-to-body>
+    <el-dialog :title="auditTitle" v-model="auditOpen" width="460px" append-to-body :before-close="done => guardedSlotBeforeClose('audit', done, '审批意见尚未提交，确定要关闭吗？')">
       <el-form label-width="80px">
         <el-form-item label="审批意见"><el-input v-model="auditComment" type="textarea" :rows="3" placeholder="请输入审批意见（可选）" /></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" :loading="auditLoading" @click="submitAudit">确 定</el-button><el-button @click="auditOpen = false">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" :loading="auditLoading" @click="submitAudit">确 定</el-button><el-button @click="guardedSlotCancel('audit', cancelAudit, '审批意见尚未提交，确定要关闭吗？')">取 消</el-button></div>
       </template>
     </el-dialog>
   </div>
@@ -61,11 +63,14 @@
 <script>
 import { listStatusChange, getStatusChange, delStatusChange, addStatusChange, updateStatusChange, submitStatusChange, approveStatusChange, rejectStatusChange } from "@/api/sam/statusChange"
 import { listTodoTask } from "@/api/oa/workflow"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 import { req, reqChange } from "@/utils/validate"
 export default {
   name: "StatusChange",
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 审批意见框绑的是裸标量 auditComment，不在主框 form 里，需单独命名槽位采集
+  guardSlots: { audit: ['auditComment'] },
   crud: {
     api: { list: listStatusChange, get: getStatusChange, add: addStatusChange, update: updateStatusChange, del: delStatusChange },
     idKey: 'changeId',
@@ -101,7 +106,9 @@ export default {
     handleReject(row) { this.openAudit("驳回", "reject", row); },
     openAudit(label, action, row) {
       this.auditTitle = "异动审批 - " + label; this.auditAction = action; this.auditRow = row; this.auditComment = ""; this.auditOpen = true;
+      this.captureSlotSnapshot('audit');
     },
+    cancelAudit() { this.auditOpen = false; },
     submitAudit() {
       const row = this.auditRow;
       this.auditLoading = true;
@@ -111,7 +118,7 @@ export default {
         const req = this.auditAction === "approve" ? approveStatusChange(row.changeId, payload) : rejectStatusChange(row.changeId, payload);
         return req.then(() => {
           this.$modal.msgSuccess(this.auditAction === "approve" ? "审批通过（如为末级将自动回写学籍状态）" : "已驳回");
-          this.auditOpen = false; this.getList();
+          this.auditOpen = false; this.resetSlotSnapshot('audit'); this.getList();
         });
       }).catch(() => {}).finally(() => { this.auditLoading = false; });
     }

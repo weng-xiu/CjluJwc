@@ -39,7 +39,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !scheduleList.length" :rows="6">
+    <app-error-state v-if="loadError && !scheduleList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !scheduleList.length" :rows="6">
     <el-table v-loading="loading" :data="scheduleList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="日程ID" align="center" prop="scheduleId" width="80" />
@@ -87,7 +88,7 @@
 
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
 
-    <el-dialog :title="title" v-model="open" width="720px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="720px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="90px">
         <el-row>
           <el-col :span="24">
@@ -172,7 +173,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="guardedCancel(cancel)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -224,12 +225,13 @@
 import { listSchedule, getSchedule, delSchedule, addSchedule, updateSchedule, exportSchedule } from "@/api/oa/schedule"
 import { listUser } from "@/api/system/user"
 import { req, reqChange } from "@/utils/validate"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "OaSchedule",
   dicts: ['oa_schedule_type', 'oa_remind_type', 'oa_schedule_status', 'sys_yes_no', 'sys_normal_disable'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listSchedule, get: getSchedule, add: addSchedule, update: updateSchedule, del: delSchedule },
     idKey: 'scheduleId',

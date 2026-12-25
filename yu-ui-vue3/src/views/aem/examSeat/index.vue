@@ -36,7 +36,7 @@
     <app-empty v-if="!loading && !examSeatList.length" description="暂无考场座位，可调整查询条件、新增或导入座位编排" />
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="600px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="600px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="考试ID" prop="examId"><el-input v-model="form.examId" placeholder="请输入考试ID" /></el-form-item>
         <el-form-item label="教室ID" prop="classroomId"><el-input v-model="form.classroomId" placeholder="请输入教室ID" /></el-form-item>
@@ -46,7 +46,7 @@
         <el-form-item label="列号" prop="colNumber"><el-input-number v-model="form.colNumber" placeholder="请输入列号" :min="1" style="width:100%" /></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
 
@@ -63,12 +63,13 @@
 <script>
 import { listExamSeat, getExamSeat, delExamSeat, addExamSeat, updateExamSeat, importExamSeat } from "@/api/aem/examSeat"
 import ImportExcelDialog from "../components/ImportExcelDialog"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 export default {
   name: "ExamSeat",
   components: { ImportExcelDialog },
   dicts: ['aem_seat_status'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listExamSeat, get: getExamSeat, add: addExamSeat, update: updateExamSeat, del: delExamSeat },
     idKey: 'seatId',
@@ -81,6 +82,8 @@ export default {
   data() { return { rules: {} } },
   created() { this.getList() },
   methods: {
+    // 注册为实例方法，模板才能把导入接口作为 prop 传给子组件
+    importExamSeat,
     handleImport() { this.$refs.importDialog.open() }
   }
 }

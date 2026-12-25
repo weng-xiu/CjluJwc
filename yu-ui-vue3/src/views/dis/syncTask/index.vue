@@ -12,7 +12,8 @@
       <el-col :span="1.5"><el-button type="warning" plain icon="Download" size="small" @click="handleExport" v-hasPermi="['dis:syncTask:export']">导出</el-button></el-col>
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
-    <app-skeleton :loading="loading && !taskList.length" :rows="6">
+    <app-error-state v-if="loadError && !taskList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !taskList.length" :rows="6">
     <el-table v-loading="loading" :data="taskList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="任务名称" align="center" prop="taskName" />
@@ -38,7 +39,7 @@
     <app-empty v-if="!loading && !taskList.length" description="暂无同步任务，可调整查询条件或新增任务" />
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="550px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="550px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="任务名称" prop="taskName"><el-input v-model="form.taskName" placeholder="请输入任务名称" /></el-form-item>
         <el-form-item label="任务编码" prop="taskCode"><el-input v-model="form.taskCode" placeholder="请输入任务编码" /></el-form-item>
@@ -49,7 +50,7 @@
         <el-form-item label="状态"><el-radio-group v-model="form.status"><el-radio v-for="dict in dict.type.sys_normal_disable" :key="dict.value" :value="dict.value">{{dict.label}}</el-radio></el-radio-group></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
     <!-- D1：同步执行结果 -->
@@ -79,9 +80,10 @@
 <script>
 import { listSyncTask, getSyncTask, delSyncTask, addSyncTask, updateSyncTask, executeSyncTask, repushSyncTask } from "@/api/dis/syncTask"
 import { req } from "@/utils/validate"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 export default {
-  name: "DisSyncTask", dicts: ['sys_normal_disable'], mixins: [crudPage],
+  name: "DisSyncTask", dicts: ['sys_normal_disable'], mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listSyncTask, get: getSyncTask, add: addSyncTask, update: updateSyncTask, del: delSyncTask },
     idKey: 'taskId',

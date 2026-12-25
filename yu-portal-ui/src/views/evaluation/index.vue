@@ -4,7 +4,8 @@
       <div slot="header" class="card-header"><i class="el-icon-star-on"></i> 评教入口</div>
       <el-alert v-if="evalStatus" :title="evalStatus.message" :type="evalStatus.completed ? 'success' : 'warning'" :closable="false" show-icon style="margin-bottom:16px" />
       <app-error-state v-if="loadError && !questionnaireList.length" @retry="getList" />
-      <el-table v-else v-loading="loading" :data="questionnaireList" border stripe>
+      <app-skeleton v-else :loading="loading && !questionnaireList.length" :rows="6">
+      <el-table v-loading="loading" :data="questionnaireList" border stripe>
         <el-table-column label="评教问卷" prop="title" min-width="200" />
         <el-table-column label="被评教师" prop="teacherName" width="100" />
         <el-table-column label="课程" prop="courseName" width="150" />
@@ -20,6 +21,9 @@
           </template>
         </el-table-column>
       </el-table>
+      <!-- 空态：加载完成且无数据时给「暂无」提示，避免只剩空表头 -->
+      <app-empty v-if="!loading && !questionnaireList.length" description="暂无待评教问卷" />
+      </app-skeleton>
     </el-card>
     <!-- 评教对话框 -->
     <el-dialog title="教学评价" :visible.sync="dialogVisible" width="600px" :close-on-click-modal="false">

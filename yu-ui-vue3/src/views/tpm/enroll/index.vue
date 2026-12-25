@@ -36,7 +36,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
     <!-- U3 状态反馈接入：首屏骨架占位，检索后空结果给统一空态引导 -->
-    <app-skeleton :loading="loading && !enrollList.length" :rows="6">
+    <app-error-state v-if="loadError && !enrollList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !enrollList.length" :rows="6">
     <el-table v-loading="loading" :data="enrollList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="学生" align="center" prop="studentName" width="160">
@@ -74,7 +75,7 @@
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
 
     <!-- 新增/修改对话框 -->
-    <el-dialog :title="title" v-model="open" width="600px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="600px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="轮次" prop="roundId">
           <el-select v-model="form.roundId" placeholder="请选择轮次" style="width:100%">
@@ -104,12 +105,12 @@
         </el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
 
     <!-- 发起抽签对话框 -->
-    <el-dialog title="发起选课抽签" v-model="lotteryOpen" width="420px" append-to-body>
+    <el-dialog title="发起选课抽签" v-model="lotteryOpen" width="420px" append-to-body :before-close="handleLotteryClose">
       <el-form label-width="80px" :disabled="lotteryRunning">
         <el-form-item label="选择轮次">
           <el-select v-model="lotteryRoundId" placeholder="请选择要抽签的轮次" style="width:100%">
@@ -144,13 +145,16 @@ import { listEnroll, getEnroll, delEnroll, addEnroll, updateEnroll, runLottery, 
 import { listRound } from "@/api/tpm/round"
 import { listOffering } from "@/api/tpm/offering"
 import { listStudent } from "@/api/sam/student"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 import { reqChange } from "@/utils/validate"
 
 export default {
   name: "Enroll",
   dicts: ['tpm_lottery_result', 'tpm_enroll_result'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 抽签框不是主编辑框，绑的是裸标量：用命名槽位采集
+  guardSlots: { lottery: ['lotteryRoundId', 'lotterySeed'] },
   crud: {
     api: { list: listEnroll, get: getEnroll, add: addEnroll, update: updateEnroll, del: delEnroll },
     idKey: 'enrollId',
@@ -207,8 +211,20 @@ export default {
     handleDrop(row) {
       this.$modal.confirm('是否确认退课？退课后将回补课程容量。').then(() => dropCourse(row.enrollId)).then(() => { this.$modal.msgSuccess("退课成功"); this.getList() }).catch(() => {})
     },
-    handleLottery() { this.lotteryRoundId = null; this.lotterySeed = null; this.lotteryTask = null; this.lotteryOpen = true },
+    handleLottery() { this.lotteryRoundId = null; this.lotterySeed = null; this.lotteryTask = null; this.lotteryOpen = true; this.captureSlotSnapshot('lottery') },
     closeLottery() { this.stopLotteryPoll(); this.lotteryOpen = false },
+    /**
+     * 抽签框的关闭拦截：
+     * 1) 任务运行中不允许关：点 X / ESC 会把轮询定时器留成悬空任务；
+     * 2) 未运行但改过参数：二次确认，避免选好轮次/种子后误关。
+     */
+    handleLotteryClose(done) {
+      if (this.lotteryRunning) {
+        this.$modal.msgWarning("抽签任务进行中，请等待完成后再关闭")
+        return
+      }
+      this.guardedSlotBeforeClose('lottery', () => { this.closeLottery(); done() }, '抽签参数尚未提交，确定要关闭吗？')
+    },
     submitLottery() {
       if (this.lotteryRoundId == null) { this.$modal.msgWarning("请选择轮次"); return }
       if (this.lotteryRunning) { return }

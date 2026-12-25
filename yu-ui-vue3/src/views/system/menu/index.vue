@@ -129,7 +129,7 @@
     </app-skeleton>
 
     <!-- 添加或修改菜单对话框 -->
-    <el-dialog :title="title" v-model="open" width="680px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="680px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="menuFormRef" :model="form" :rules="rules" label-width="100px">
         <el-row>
           <el-col :span="24">
@@ -343,7 +343,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="guardedCancel(cancel)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -357,6 +357,7 @@
 // type="text" → link；size mini → small；@keyup.enter.native → @keyup.enter；ref form → menuFormRef。
 // 业务逻辑（列表/保存排序/增删改）与 Vue2 完全一致。
 import { listMenu, getMenu, delMenu, addMenu, updateMenu, updateMenuSort } from '@/api/system/menu'
+import dialogGuard from '@/utils/dialogGuard'
 import crudPage from '@/mixins/crudPage'
 import { req } from '@/utils/validate'
 import { Search, QuestionFilled } from '@element-plus/icons-vue'
@@ -366,7 +367,7 @@ export default {
   name: 'Menu',
   dicts: ['sys_show_hide', 'sys_normal_disable'],
   components: { IconSelect, Search, QuestionFilled },
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   // 树表页：列表接口直接返回整棵树（无分页），只借用 mixin 的列表/弹窗骨架
   crud: {
     api: { list: listMenu, get: getMenu, add: addMenu, update: updateMenu, del: delMenu },
@@ -447,6 +448,7 @@ export default {
       this.getTreeselect()
       this.open = true
       this.title = '添加菜单'
+      this.captureDialogSnapshot()
     },
     /** 展开/折叠操作 */
     toggleExpandAll() {

@@ -33,7 +33,7 @@
     <app-empty v-if="!loading && !questionList.length" description="暂无评教题目，可调整查询条件、新增或导入题目" />
     </app-skeleton>
     <pagination v-show="total>0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList"/>
-    <el-dialog :title="title" v-model="open" width="600px" append-to-body>
+    <el-dialog :title="title" v-model="open" width="600px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="rules" label-width="100px">
         <el-form-item label="问卷ID" prop="questionnaireId"><el-input v-model="form.questionnaireId" placeholder="请输入问卷ID" /></el-form-item>
         <el-form-item label="问题类型" prop="questionType"><el-select v-model="form.questionType" placeholder="请选择问题类型" style="width:100%"><el-option v-for="dict in dict.type.aem_question_type" :key="dict.value" :label="dict.label" :value="dict.value"/></el-select></el-form-item>
@@ -43,7 +43,7 @@
         <el-form-item label="选项JSON" prop="optionsJson"><el-input v-model="form.optionsJson" type="textarea" placeholder='请输入选项JSON,如[{"label":"A","value":"A"}]' /></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="cancel">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitForm">确 定</el-button><el-button @click="guardedCancel(cancel)">取 消</el-button></div>
       </template>
     </el-dialog>
 
@@ -61,12 +61,13 @@
 import { listQuestion, getQuestion, delQuestion, addQuestion, updateQuestion, importQuestion } from "@/api/aem/evaluationQuestion"
 import { req } from "@/utils/validate"
 import ImportExcelDialog from "../components/ImportExcelDialog"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 export default {
   name: "Question",
   components: { ImportExcelDialog },
   dicts: ['aem_question_type'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listQuestion, get: getQuestion, add: addQuestion, update: updateQuestion, del: delQuestion },
     idKey: 'questionId',
@@ -79,6 +80,8 @@ export default {
   data() { return { rules: { questionContent: [req("问题内容")] } } },
   created() { this.getList() },
   methods: {
+    // 注册为实例方法，模板才能把导入接口作为 prop 传给子组件
+    importQuestion,
     handleImport() { this.$refs.importDialog.open() }
   }
 }

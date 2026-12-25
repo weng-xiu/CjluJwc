@@ -30,7 +30,8 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <app-skeleton :loading="loading && !articleList.length" :rows="6">
+    <app-error-state v-if="loadError && !articleList.length" @retry="getList" />
+    <app-skeleton v-else :loading="loading && !articleList.length" :rows="6">
     <el-table v-loading="loading" :data="articleList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="文章标题" align="center" prop="title" show-overflow-tooltip />

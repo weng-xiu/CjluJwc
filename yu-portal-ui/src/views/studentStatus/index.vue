@@ -40,7 +40,8 @@
         </el-tab-pane>
         <el-tab-pane label="申请记录" name="records">
           <app-error-state v-if="loadError && !changeList.length" @retry="getList" />
-          <el-table v-else :data="changeList" border stripe v-loading="loading">
+          <app-skeleton v-else :loading="loading && !changeList.length" :rows="6">
+          <el-table :data="changeList" border stripe v-loading="loading">
             <el-table-column label="异动类型" width="100" align="center">
               <template slot-scope="scope">{{ changeTypeText(scope.row.changeType) }}</template>
             </el-table-column>
@@ -59,7 +60,8 @@
               </template>
             </el-table-column>
           </el-table>
-          <el-empty v-if="!loading && !loadError && !changeList.length" description="暂无异动申请记录" />
+          <app-empty v-if="!loading && !loadError && !changeList.length" description="暂无异动申请记录" />
+          </app-skeleton>
         </el-tab-pane>
       </el-tabs>
     </el-card>

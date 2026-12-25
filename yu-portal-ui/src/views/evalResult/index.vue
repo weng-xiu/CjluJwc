@@ -40,7 +40,8 @@
     <el-card>
       <div slot="header" class="card-header"><i class="el-icon-notebook-2"></i> 分课程评教结果</div>
       <app-error-state v-if="loadError && !evalResults.length" @retry="getList" />
-      <el-table v-else v-loading="loading" :data="evalResults" border stripe>
+      <app-skeleton v-else :loading="loading && !evalResults.length" :rows="6">
+      <el-table v-loading="loading" :data="evalResults" border stripe>
         <el-table-column label="课程名称" prop="courseName" min-width="160" show-overflow-tooltip />
         <el-table-column label="学期" prop="semesterName" width="140" />
         <el-table-column label="参评人数" prop="totalCount" width="90" align="center" />
@@ -55,7 +56,8 @@
           <template slot-scope="scope"><el-button type="primary" size="small" @click="viewDetail(scope.row)">查看评语</el-button></template>
         </el-table-column>
       </el-table>
-      <el-empty v-if="!loading && !evalResults.length" description="暂无评教数据" />
+      <app-empty v-if="!loading && !evalResults.length" description="暂无评教数据" />
+      </app-skeleton>
     </el-card>
 
     <el-dialog title="课程评教评语" :visible.sync="detailVisible" width="700px">
