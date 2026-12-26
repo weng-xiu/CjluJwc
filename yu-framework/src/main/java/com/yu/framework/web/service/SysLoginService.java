@@ -114,10 +114,11 @@ public class SysLoginService
         {
             AuthenticationContextHolder.clearContext();
         }
-        AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.LOGIN_SUCCESS, MessageUtils.message("user.login.success")));
         LoginUser loginUser = (LoginUser) authentication.getPrincipal();
         // K3 MFA 二次鉴别：仅对已启用多因子的用户强制校验 TOTP，未启用者登录行为不变
         verifyMfa(loginUser, username, totpCode);
+        // 二次鉴别也通过后才能记登录成功，避免 MFA 失败同时留下成功与失败两条审计
+        AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.LOGIN_SUCCESS, MessageUtils.message("user.login.success")));
         // 登录成功后清除密码错误计数及用户缓存，防止陈旧缓存干扰下次登录
         redisCache.deleteObject(CacheConstants.PWD_ERR_CNT_KEY + username);
         redisCache.deleteObject(CacheConstants.SYS_USER_NAME_KEY + username);

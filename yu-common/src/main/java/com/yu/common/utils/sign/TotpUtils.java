@@ -5,6 +5,7 @@ import com.yu.common.utils.text.StringUtils;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
+import java.util.Locale;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
@@ -104,7 +105,7 @@ public class TotpUtils
             throw new IllegalStateException("TOTP 计算失败", e);
         }
         int otp = hash % (int) Math.pow(10, DIGITS);
-        return String.format("%0" + DIGITS + "d", otp);
+        return String.format(Locale.ROOT, "%0" + DIGITS + "d", otp);
     }
 
     /**
@@ -210,7 +211,7 @@ public class TotpUtils
     /** RFC 4648 Base32 解码（忽略填充与分隔符，大小写不敏感） */
     public static byte[] base32Decode(String secret)
     {
-        String s = secret.trim().toUpperCase().replace("=", "").replace(" ", "").replace("-", "");
+        String s = secret.trim().toUpperCase(Locale.ROOT).replace("=", "").replace(" ", "").replace("-", "");
         int buffer = 0;
         int bitsLeft = 0;
         byte[] out = new byte[s.length() * 5 / 8 + 1];
