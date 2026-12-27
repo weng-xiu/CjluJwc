@@ -13,13 +13,18 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,6 +36,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import com.yu.common.constant.CacheConstants;
 import com.yu.common.constant.Constants;
+import com.yu.common.core.domain.entity.SysRole;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.core.redis.RedisCache;
@@ -267,6 +273,121 @@ class TokenServiceTest
         assertTrue(ex.getMessage().contains("previousSecret"), "异常信息需指出配置项，实际=" + ex.getMessage());
     }
 
+    @Test
+    @DisplayName("setLoginUser 只刷新持有非空会话标识的用户")
+    void setLoginUser_refreshesOnlyIdentifiedSession()
+    {
+        TokenService tokenService = newService(SECRET, "dev", 30, 720);
+        RedisCache redisCache = (RedisCache) ReflectionTestUtils.getField(tokenService, "redisCache");
+        LoginUser emptyToken = newLoginUser("empty");
+        emptyToken.setToken("");
+
+        tokenService.setLoginUser(null);
+        tokenService.setLoginUser(emptyToken);
+        verifyNoInteractions(redisCache);
+
+        LoginUser identified = newLoginUser("identified");
+        identified.setToken("session-id");
+        tokenService.setLoginUser(identified);
+
+        verify(redisCache).setCacheObject(CacheConstants.LOGIN_TOKEN_KEY + "session-id",
+                identified, 30, TimeUnit.MINUTES);
+        verify(redisCache).setAdd(CacheConstants.LOGIN_TOKEN_INDEX_KEY, "session-id");
+    }
+
+    @Test
+    @DisplayName("verifyToken 仅在剩余有效期不足 20 分钟时滑动续期")
+    void verifyToken_refreshesOnlyNearExpiry()
+    {
+        TokenService tokenService = newService(SECRET, "dev", 30, 720);
+        RedisCache redisCache = (RedisCache) ReflectionTestUtils.getField(tokenService, "redisCache");
+        LoginUser nearExpiry = newLoginUser("near");
+        nearExpiry.setToken("near-session");
+        nearExpiry.setExpireTime(System.currentTimeMillis() + 20 * 60 * 1000L);
+
+        tokenService.verifyToken(nearExpiry);
+
+        verify(redisCache).setCacheObject(CacheConstants.LOGIN_TOKEN_KEY + "near-session",
+                nearExpiry, 30, TimeUnit.MINUTES);
+        verify(redisCache).setAdd(CacheConstants.LOGIN_TOKEN_INDEX_KEY, "near-session");
+        clearInvocations(redisCache);
+
+        LoginUser fresh = newLoginUser("fresh");
+        fresh.setToken("fresh-session");
+        long originalExpiry = System.currentTimeMillis() + 21 * 60 * 1000L;
+        fresh.setExpireTime(originalExpiry);
+        tokenService.verifyToken(fresh);
+
+        assertEquals(originalExpiry, fresh.getExpireTime());
+        verifyNoInteractions(redisCache);
+    }
+
+    @Test
+    @DisplayName("角色权限变更只刷新匹配的在线用户，并清理失效令牌索引")
+    void refreshPermissionByRoleId_refreshesMatchingUsersOnly()
+    {
+        TokenService tokenService = newService(SECRET, "dev", 30, 720);
+        RedisCache redisCache = (RedisCache) ReflectionTestUtils.getField(tokenService, "redisCache");
+        SysPermissionService permissionService = mock(SysPermissionService.class);
+        LoginUser admin = onlineUser(1L, "admin", 7L);
+        LoginUser otherRole = onlineUser(8L, "other", 8L);
+        LoginUser matched = onlineUser(9L, "matched", 7L);
+        LoginUser anonymous = new LoginUser();
+        anonymous.setToken("anonymous");
+        Set<String> tokens = new LinkedHashSet<>(
+                Arrays.asList("stale", "admin", "other", "matched", "anonymous"));
+        when(redisCache.<String>getCacheSet(CacheConstants.LOGIN_TOKEN_INDEX_KEY)).thenReturn(tokens);
+        when(redisCache.getCacheObject(CacheConstants.LOGIN_TOKEN_KEY + "admin")).thenReturn(admin);
+        when(redisCache.getCacheObject(CacheConstants.LOGIN_TOKEN_KEY + "other")).thenReturn(otherRole);
+        when(redisCache.getCacheObject(CacheConstants.LOGIN_TOKEN_KEY + "matched")).thenReturn(matched);
+        when(redisCache.getCacheObject(CacheConstants.LOGIN_TOKEN_KEY + "anonymous")).thenReturn(anonymous);
+        Set<String> refreshedPermissions = new HashSet<>(Arrays.asList("system:user:list", "system:user:query"));
+        when(permissionService.getMenuPermission(matched.getUser())).thenReturn(refreshedPermissions);
+
+        tokenService.refreshPermissionByRoleId(7L, permissionService);
+
+        verify(redisCache).setRemove(CacheConstants.LOGIN_TOKEN_INDEX_KEY, "stale");
+        verify(permissionService).getMenuPermission(matched.getUser());
+        verifyNoMoreInteractions(permissionService);
+        assertSame(refreshedPermissions, matched.getPermissions());
+        verify(redisCache).setCacheObject(CacheConstants.LOGIN_TOKEN_KEY + "matched",
+                matched, 30, TimeUnit.MINUTES);
+        verify(redisCache).setAdd(CacheConstants.LOGIN_TOKEN_INDEX_KEY, "matched");
+        assertNull(admin.getLoginTime());
+        assertNull(otherRole.getLoginTime());
+        assertNull(anonymous.getLoginTime());
+    }
+
+    @Test
+    @DisplayName("在线令牌索引为空时不读取会话或重算权限")
+    void refreshPermissionByRoleId_emptyIndexReturns()
+    {
+        TokenService tokenService = newService(SECRET, "dev", 30, 720);
+        RedisCache redisCache = (RedisCache) ReflectionTestUtils.getField(tokenService, "redisCache");
+        SysPermissionService permissionService = mock(SysPermissionService.class);
+        when(redisCache.<String>getCacheSet(CacheConstants.LOGIN_TOKEN_INDEX_KEY))
+                .thenReturn(null, Collections.emptySet());
+
+        tokenService.refreshPermissionByRoleId(7L, permissionService);
+        tokenService.refreshPermissionByRoleId(7L, permissionService);
+
+        verify(redisCache, never()).getCacheObject(anyString());
+        verifyNoInteractions(permissionService);
+    }
+
+    @Test
+    @DisplayName("从有效令牌声明中读取用户名")
+    void getUsernameFromToken_returnsSubject()
+    {
+        TokenService tokenService = newService(SECRET, "dev", 30, 720);
+        Map<String, Object> claims = new HashMap<>();
+        claims.put(Claims.SUBJECT, "zhangsan");
+        String token = tokenService.createToken(claims,
+                new Date(System.currentTimeMillis() + 60_000L));
+
+        assertEquals("zhangsan", tokenService.getUsernameFromToken(token));
+    }
+
     /** 构造并完成 init 的实例：签发/解析令牌需要已就绪的签名密钥。 */
     private TokenService newService(String secret, String profile, int expireTime, int maxLifetime)
     {
@@ -329,6 +450,22 @@ class TokenServiceTest
         }
         String message = current.getMessage();
         return message == null ? current.getClass().getSimpleName() : message;
+    }
+
+    private LoginUser onlineUser(Long userId, String token, Long roleId)
+    {
+        SysUser user = new SysUser();
+        user.setUserId(userId);
+        user.setUserName("user" + userId);
+        if (roleId != null)
+        {
+            SysRole role = new SysRole();
+            role.setRoleId(roleId);
+            user.setRoles(Collections.singletonList(role));
+        }
+        LoginUser loginUser = new LoginUser(user, new HashSet<>());
+        loginUser.setToken(token);
+        return loginUser;
     }
 
     private LoginUser newLoginUser(String userName)
