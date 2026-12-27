@@ -2,6 +2,7 @@ package com.yu.system.mapper;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 import org.apache.ibatis.annotations.Param;
 import com.yu.common.core.domain.entity.SysOperLog;
 
@@ -50,4 +51,13 @@ public interface SysOperLogMapper
 
     /** 按操作时间分批删除超过保留期的日志。 */
     int deleteExpired(@Param("operBefore") Date operBefore, @Param("limit") int limit);
+
+    /** S-9：查询 sys_oper_log 分区名与上界描述（未分区表返回空列表） */
+    List<Map<String, Object>> selectPartitions();
+
+    /** S-9：删除指定分区（分区名须先经 SqlUtil.assertIdentifierIn 白名单校验） */
+    int dropPartition(@Param("partitionName") String partitionName);
+
+    /** S-9：将 p_max 重组为「当月分区 + p_max」，自动补建当月分区 */
+    int reorganizeMaxPartition(@Param("partitionName") String partitionName, @Param("upperBound") String upperBound);
 }

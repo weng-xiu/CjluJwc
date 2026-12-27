@@ -91,4 +91,28 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         limit #{limit}
     </delete>
 
+    <!-- S-9：按月分区表的清理与自动补建（分区名/日期先经服务层白名单与格式校验）。 -->
+    <resultMap type="java.util.LinkedHashMap" id="OperLogPartitionResult">
+        <result property="partitionName" column="partition_name"/>
+        <result property="partitionDescription" column="partition_description"/>
+    </resultMap>
+
+    <select id="selectPartitions" resultMap="OperLogPartitionResult">
+        select PARTITION_NAME as partition_name, PARTITION_DESCRIPTION as partition_description
+        from information_schema.PARTITIONS
+        where TABLE_SCHEMA = database() and TABLE_NAME = 'sys_oper_log' and PARTITION_NAME is not null
+        order by PARTITION_ORDINAL_POSITION
+    </select>
+
+    <update id="dropPartition">
+        alter table sys_oper_log drop partition ${partitionName}
+    </update>
+
+    <update id="reorganizeMaxPartition">
+        alter table sys_oper_log reorganize partition p_max into (
+            partition ${partitionName} values less than ('${upperBound}'),
+            partition p_max values less than (MAXVALUE)
+        )
+    </update>
+
 </mapper> 

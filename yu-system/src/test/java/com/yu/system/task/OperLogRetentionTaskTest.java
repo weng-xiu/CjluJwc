@@ -3,12 +3,22 @@ package com.yu.system.task;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.YearMonth;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -91,6 +101,71 @@ class OperLogRetentionTaskTest
         when(operLogService.deleteExpired(any(Date.class), eq(2))).thenThrow(failure);
 
         assertSameFailure(failure, () -> task.cleanup(NOW));
+    }
+
+    @Test
+    @DisplayName("S-9 分区表：补建当月分区、DROP 过期分区，跳过未过期与 p_max")
+    void cleanup_partitionedTable_dropsExpiredAndEnsuresCurrentMonth()
+    {
+        Date cutoff = new Date(NOW.getTime() - 180 * DAY_MILLIS);
+        LocalDate cutoffDate = Instant.ofEpochMilli(cutoff.getTime()).atZone(ZoneId.systemDefault()).toLocalDate();
+        String oldUpper = cutoffDate.minusDays(1).format(DateTimeFormatter.ISO_LOCAL_DATE);
+        String freshUpper = cutoffDate.plusDays(10).format(DateTimeFormatter.ISO_LOCAL_DATE);
+        YearMonth currentMonth = YearMonth.from(NOW.toInstant().atZone(ZoneId.systemDefault()).toLocalDate());
+        String currentPartition = "p" + currentMonth.format(DateTimeFormatter.ofPattern("yyyyMM"));
+        String nextMonthUpper = currentMonth.plusMonths(1).atDay(1).format(DateTimeFormatter.ISO_LOCAL_DATE);
+        List<Map<String, Object>> partitions = List.of(
+                Map.of("partitionName", "p_old", "partitionDescription", "'" + oldUpper + "'"),
+                Map.of("partitionName", "p_fresh", "partitionDescription", "'" + freshUpper + "'"),
+                Map.of("partitionName", "p_max", "partitionDescription", "MAXVALUE"));
+        when(operLogService.selectPartitions()).thenReturn(partitions);
+        when(operLogService.deleteExpired(any(Date.class), eq(2))).thenReturn(0);
+
+        task.cleanup(NOW);
+
+        verify(operLogService).reorganizeMaxPartition(eq(currentPartition), eq(nextMonthUpper), anyList());
+        verify(operLogService).dropPartition(eq("p_old"), anyList());
+        verify(operLogService, never()).dropPartition(eq("p_fresh"), anyList());
+        verify(operLogService, never()).dropPartition(eq("p_max"), anyList());
+        verify(operLogService).deleteExpired(cutoff, 2);
+    }
+
+    @Test
+    @DisplayName("S-9 未分区表或分区查询失败：保持原分批 DELETE 行为")
+    void cleanup_unpartitionedOrQueryFailure_fallsBackToDelete()
+    {
+        when(operLogService.selectPartitions()).thenReturn(List.of());
+        when(operLogService.deleteExpired(any(Date.class), eq(2))).thenReturn(1);
+        task.cleanup(NOW);
+        verify(operLogService, never()).dropPartition(any(), anyList());
+        verify(operLogService, never()).reorganizeMaxPartition(any(), any(), anyList());
+
+        when(operLogService.selectPartitions()).thenThrow(new IllegalStateException("no information_schema"));
+        task.cleanup(NOW);
+        verify(operLogService, times(2)).deleteExpired(any(Date.class), eq(2));
+    }
+
+    @Test
+    @DisplayName("S-9 当月分区已存在不重复补建，DROP 失败不阻断后续删除兜底")
+    void cleanup_skipsExistingMonthAndSwallowsDropFailure()
+    {
+        YearMonth currentMonth = YearMonth.from(NOW.toInstant().atZone(ZoneId.systemDefault()).toLocalDate());
+        String currentPartition = "p" + currentMonth.format(DateTimeFormatter.ofPattern("yyyyMM"));
+        Date cutoff = new Date(NOW.getTime() - 180 * DAY_MILLIS);
+        LocalDate cutoffDate = Instant.ofEpochMilli(cutoff.getTime()).atZone(ZoneId.systemDefault()).toLocalDate();
+        String oldUpper = cutoffDate.minusDays(1).format(DateTimeFormatter.ISO_LOCAL_DATE);
+        List<Map<String, Object>> partitions = List.of(
+                Map.of("partitionName", currentPartition, "partitionDescription", "'" + currentMonth.plusMonths(1).atDay(1) + "'"),
+                Map.of("partitionName", "p_old", "partitionDescription", "'" + oldUpper + "'"),
+                Map.of("partitionName", "p_max", "partitionDescription", "MAXVALUE"));
+        when(operLogService.selectPartitions()).thenReturn(partitions);
+        doThrow(new IllegalStateException("lock wait timeout")).when(operLogService).dropPartition(eq("p_old"), anyList());
+        when(operLogService.deleteExpired(any(Date.class), eq(2))).thenReturn(1);
+
+        task.cleanup(NOW);
+
+        verify(operLogService, never()).reorganizeMaxPartition(any(), any(), anyList());
+        verify(operLogService).deleteExpired(cutoff, 2);
     }
 
     private void assertSameFailure(Exception expected, Runnable action)

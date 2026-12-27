@@ -81,6 +81,18 @@
       "count": 1
     },
     {
+      "file": "yu-system/src/main/resources/mapper/system/SysOperLogMapper.xml",
+      "expr": "partitionName",
+      "kind": "VAR",
+      "count": 2
+    },
+    {
+      "file": "yu-system/src/main/resources/mapper/system/SysOperLogMapper.xml",
+      "expr": "upperBound",
+      "kind": "VAR",
+      "count": 1
+    },
+    {
       "file": "yu-system/src/main/resources/mapper/system/SysStudentMapper.xml",
       "expr": "params.dataScope",
       "kind": "DATASCOPE",
