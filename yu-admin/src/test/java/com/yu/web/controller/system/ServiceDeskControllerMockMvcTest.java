@@ -19,8 +19,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import com.yu.system.servicedesk.ServiceDeskServiceImpl;
+import com.yu.oa.facade.OaStatFacade;
+import com.yu.oa.facade.OaTaskStatVo;
 import com.yu.system.servicedesk.ServiceDashboardVo;
+import com.yu.system.servicedesk.ServiceDeskServiceImpl;
+import com.yu.system.servicedesk.ServiceRatingStatVo;
 
 /**
  * 一站式服务大厅控制器契约测试（G5）：锁定事项目录、时效看板、超时催办三条管理端接口契约。
@@ -32,6 +35,9 @@ class ServiceDeskControllerMockMvcTest
 {
     @Mock
     private ServiceDeskServiceImpl serviceDeskService;
+
+    @Mock
+    private OaStatFacade oaStatFacade;
 
     @InjectMocks
     private ServiceDeskController controller;
@@ -92,5 +98,47 @@ class ServiceDeskControllerMockMvcTest
                 .andExpect(jsonPath("$.data").value(3));
 
         verify(serviceDeskService).urgeOverdue();
+    }
+
+    @Test
+    @DisplayName("GET /system/serviceDesk/oaStat：OA 审批时效统计原样序列化")
+    void oaStatSerialisesVo() throws Exception
+    {
+        OaTaskStatVo vo = new OaTaskStatVo();
+        vo.setTotal(10);
+        vo.setPassed(8);
+        vo.setRejected(2);
+        vo.setAvgHandleHours(1.5D);
+        vo.setReturnRate(20.0D);
+        when(oaStatFacade.selectTaskStat()).thenReturn(vo);
+
+        mockMvc.perform(get("/system/serviceDesk/oaStat"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data.total").value(10))
+                .andExpect(jsonPath("$.data.returnRate").value(20.0));
+
+        verify(oaStatFacade).selectTaskStat();
+    }
+
+    @Test
+    @DisplayName("GET /system/serviceDesk/ratingStat：好差评统计原样序列化")
+    void ratingStatSerialisesVo() throws Exception
+    {
+        ServiceRatingStatVo vo = new ServiceRatingStatVo();
+        vo.setTotal(4);
+        vo.setGoodCount(3);
+        vo.setAvgScore(4.25D);
+        vo.setGoodRate(75.0D);
+        when(serviceDeskService.ratingStat()).thenReturn(vo);
+
+        mockMvc.perform(get("/system/serviceDesk/ratingStat"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data.total").value(4))
+                .andExpect(jsonPath("$.data.avgScore").value(4.25))
+                .andExpect(jsonPath("$.data.goodRate").value(75.0));
+
+        verify(serviceDeskService).ratingStat();
     }
 }

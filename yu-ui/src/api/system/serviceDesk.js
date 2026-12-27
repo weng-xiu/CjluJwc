@@ -14,3 +14,13 @@ export function getServiceDeskDashboard() {
 export function urgeOverdue() {
   return request({ url: '/system/serviceDesk/urge', method: 'post' })
 }
+
+// F6：OA 审批任务时效（平均办理时长与退回率）
+export function getServiceDeskOaStat() {
+  return request({ url: '/system/serviceDesk/oaStat', method: 'get' })
+}
+
+// F6：服务大厅好差评统计（总评价数 / 平均分 / 好评率）
+export function getServiceDeskRatingStat() {
+  return request({ url: '/system/serviceDesk/ratingStat', method: 'get' })
+}

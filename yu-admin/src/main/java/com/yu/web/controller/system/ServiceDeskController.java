@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
+import com.yu.oa.facade.OaStatFacade;
 import com.yu.system.servicedesk.ServiceDeskServiceImpl;
 
 /**
@@ -23,6 +24,9 @@ public class ServiceDeskController extends BaseController
 {
     @Autowired
     private ServiceDeskServiceImpl serviceDeskService;
+
+    @Autowired
+    private OaStatFacade oaStatFacade;
 
     /** 事项目录 */
     @PreAuthorize("@ss.hasPermi('system:serviceDesk:view')")
@@ -46,5 +50,21 @@ public class ServiceDeskController extends BaseController
     public AjaxResult urge()
     {
         return AjaxResult.success("催办完成", serviceDeskService.urgeOverdue());
+    }
+
+    /** F6：OA 审批任务时效（平均办理时长与退回率） */
+    @PreAuthorize("@ss.hasPermi('system:serviceDesk:view')")
+    @GetMapping("/oaStat")
+    public AjaxResult oaStat()
+    {
+        return success(oaStatFacade.selectTaskStat());
+    }
+
+    /** F6：服务大厅好差评统计（总评价数 / 平均分 / 好评率） */
+    @PreAuthorize("@ss.hasPermi('system:serviceDesk:view')")
+    @GetMapping("/ratingStat")
+    public AjaxResult ratingStat()
+    {
+        return success(serviceDeskService.ratingStat());
     }
 }

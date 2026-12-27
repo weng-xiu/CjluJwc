@@ -34,3 +34,8 @@ export function completeTodo(todoId) {
 export function getPendingCount() {
   return request({ url: '/portal/msg/todo/pendingCount', method: 'get' })
 }
+
+// F6：待办办结后提交好差评
+export function rateTodo(todoId, score, content) {
+  return request({ url: '/portal/msg/todo/rate/' + todoId, method: 'post', params: { score, content } })
+}

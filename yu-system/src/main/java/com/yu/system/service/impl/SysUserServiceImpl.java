@@ -134,6 +134,14 @@ public class SysUserServiceImpl implements AuthAccountService
     }
 
     /**
+     * 通过手机号查询用户（F8 第三方免登身份回退映射）
+     */
+    public SysUser selectUserByPhonenumber(String phonenumber)
+    {
+        return userMapper.selectUserByPhonenumber(phonenumber);
+    }
+
+    /**
      * 通过用户ID查询用户
      * 
      * @param userId 用户ID

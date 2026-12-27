@@ -67,6 +67,8 @@ class SystemUserFacadeImplTest
 
         facade.selectUserByUserName(null);
         verify(sysUserServiceImpl).selectUserByUserName(null);
+        facade.selectUserByPhonenumber("13800138000");
+        verify(sysUserServiceImpl).selectUserByPhonenumber("13800138000");
 
         facade.selectUserPostGroup(null);
         verify(sysUserServiceImpl).selectUserPostGroup(null);

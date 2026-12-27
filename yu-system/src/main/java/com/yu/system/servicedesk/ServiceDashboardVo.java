@@ -18,6 +18,10 @@ public class ServiceDashboardVo
     private int normalCount;
     private int nearDueCount;
     private int overdueCount;
+    /** F6：已办事项总数 */
+    private int completedCount;
+    /** F6：已办事项平均办理时长（小时，保留 2 位小数） */
+    private double avgHandleHours;
     private List<ItemStat> items = new ArrayList<>();
 
     public Date getGeneratedAt() { return generatedAt; }
@@ -30,6 +34,10 @@ public class ServiceDashboardVo
     public void setNearDueCount(int nearDueCount) { this.nearDueCount = nearDueCount; }
     public int getOverdueCount() { return overdueCount; }
     public void setOverdueCount(int overdueCount) { this.overdueCount = overdueCount; }
+    public int getCompletedCount() { return completedCount; }
+    public void setCompletedCount(int completedCount) { this.completedCount = completedCount; }
+    public double getAvgHandleHours() { return avgHandleHours; }
+    public void setAvgHandleHours(double avgHandleHours) { this.avgHandleHours = avgHandleHours; }
     public List<ItemStat> getItems() { return items; }
     public void setItems(List<ItemStat> items) { this.items = items; }
 
@@ -46,6 +54,10 @@ public class ServiceDashboardVo
         private int overdue;
         /** 最老待办的已挂起小时数，反映积压程度 */
         private long oldestHours;
+        /** F6：该事项已办数量 */
+        private int completedCount;
+        /** F6：该事项已办平均办理时长（小时，保留 2 位小数） */
+        private double avgHandleHours;
 
         public String getCode() { return code; }
         public void setCode(String code) { this.code = code; }
@@ -65,5 +77,9 @@ public class ServiceDashboardVo
         public void setOverdue(int overdue) { this.overdue = overdue; }
         public long getOldestHours() { return oldestHours; }
         public void setOldestHours(long oldestHours) { this.oldestHours = oldestHours; }
+        public int getCompletedCount() { return completedCount; }
+        public void setCompletedCount(int completedCount) { this.completedCount = completedCount; }
+        public double getAvgHandleHours() { return avgHandleHours; }
+        public void setAvgHandleHours(double avgHandleHours) { this.avgHandleHours = avgHandleHours; }
     }
 }

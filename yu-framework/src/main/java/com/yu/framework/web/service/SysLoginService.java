@@ -10,8 +10,10 @@ import org.springframework.stereotype.Component;
 import com.yu.common.constant.CacheConstants;
 import com.yu.common.constant.Constants;
 import com.yu.common.constant.UserConstants;
+import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.core.redis.RedisCache;
+import com.yu.common.enums.UserStatus;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.exception.user.BlackListException;
 import com.yu.common.exception.user.CaptchaException;
@@ -57,6 +59,9 @@ public class SysLoginService
 
     @Autowired
     private MfaService mfaService;
+
+    @Autowired
+    private UserDetailsServiceImpl userDetailsService;
 
     /**
      * 登录验证
@@ -124,6 +129,56 @@ public class SysLoginService
         redisCache.deleteObject(CacheConstants.SYS_USER_NAME_KEY + username);
         recordLoginInfo(loginUser.getUserId());
         // 生成token
+        return tokenService.createToken(loginUser);
+    }
+
+    /**
+     * F8：第三方免登（企业微信 / 钉钉）签发令牌。
+     *
+     * <p>第三方身份已由 OAuth 回调校验，这里不再校验密码与验证码；但为不弱化既有安全策略，
+     * 已启用 MFA 的账号拒绝走免登，必须使用账号密码 + 动态口令登录。</p>
+     *
+     * @param username 已映射到的本地用户名
+     * @param provider 第三方渠道（如 wecom / dingtalk，仅用于审计文案）
+     * @return 令牌
+     */
+    public String loginBySso(String username, String provider)
+    {
+        if (StringUtils.isEmpty(username))
+        {
+            throw new ServiceException("第三方免登账号不能为空");
+        }
+        SysUser user = userService.selectUserByUserNameWithoutCache(username);
+        if (StringUtils.isNull(user))
+        {
+            AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.LOGIN_FAIL,
+                    MessageUtils.message("user.not.exists")));
+            throw new ServiceException(MessageUtils.message("user.not.exists"));
+        }
+        if (UserStatus.DELETED.getCode().equals(user.getDelFlag()))
+        {
+            AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.LOGIN_FAIL,
+                    MessageUtils.message("user.password.delete")));
+            throw new ServiceException(MessageUtils.message("user.password.delete"));
+        }
+        if (UserStatus.DISABLE.getCode().equals(user.getStatus()))
+        {
+            AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.LOGIN_FAIL,
+                    MessageUtils.message("user.blocked")));
+            throw new ServiceException(MessageUtils.message("user.blocked"));
+        }
+        if (mfaService.isEnabled(user.getUserId()))
+        {
+            AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.LOGIN_FAIL,
+                    "MFA 账号不允许免登"));
+            throw new ServiceException("该账号已启用多因子鉴别，请使用账号密码方式登录");
+        }
+        LoginUser loginUser = (LoginUser) userDetailsService.createLoginUser(user);
+        AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.LOGIN_SUCCESS,
+                provider + " 免登成功"));
+        redisCache.deleteObject(CacheConstants.PWD_ERR_CNT_KEY + username);
+        redisCache.deleteObject(CacheConstants.SYS_USER_NAME_KEY + username);
+        recordLoginInfo(loginUser.getUserId());
         return tokenService.createToken(loginUser);
     }
 

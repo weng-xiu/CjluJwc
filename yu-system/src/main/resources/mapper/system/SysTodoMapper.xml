@@ -36,4 +36,20 @@
     <select id="countPending" parameterType="Long" resultType="int">
         select count(1) from sys_todo where receiver_id = #{receiverId} and status = '0'
     </select>
+    <resultMap type="com.yu.system.domain.SysTodoCompletedStat" id="SysTodoCompletedStatResult">
+        <result property="businessType" column="business_type"/>
+        <result property="completedCount" column="completed_count"/>
+        <result property="timedCount" column="timed_count"/>
+        <result property="totalSeconds" column="total_seconds"/>
+    </resultMap>
+    <select id="selectCompletedStats" resultMap="SysTodoCompletedStatResult">
+        select business_type,
+               count(1) as completed_count,
+               sum(case when create_time is not null and complete_time is not null then 1 else 0 end) as timed_count,
+               sum(case when create_time is not null and complete_time is not null and complete_time &gt; create_time
+                        then timestampdiff(second, create_time, complete_time) else 0 end) as total_seconds
+        from sys_todo
+        where status = '1'
+        group by business_type
+    </select>
 </mapper>

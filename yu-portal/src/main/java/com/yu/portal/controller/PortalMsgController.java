@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
@@ -85,6 +86,15 @@ public class PortalMsgController extends BaseController
     public AjaxResult completeTodo(@PathVariable("todoId") Long todoId)
     {
         return toAjax(sysTodoService.completeTodo(todoId, getUserId()));
+    }
+
+    /** F6：办结待办后提交好差评（仅本人已办结待办可评价，同一待办仅一次） */
+    @PostMapping("/todo/rate/{todoId}")
+    public AjaxResult rateTodo(@PathVariable("todoId") Long todoId,
+            @RequestParam("score") Integer score,
+            @RequestParam(value = "content", required = false) String content)
+    {
+        return toAjax(sysTodoService.submitTodoRating(todoId, score, content, getUserId(), getUsername()));
     }
 
     /** 未完成待办数 */

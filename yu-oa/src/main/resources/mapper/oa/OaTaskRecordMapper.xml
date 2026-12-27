@@ -99,4 +99,23 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectDoneInstanceIdsByAssigneeId" parameterType="Long" resultType="Long">
         select distinct instance_id from oa_task_record where assignee_id = #{assigneeId}
     </select>
+
+    <resultMap type="com.yu.oa.facade.OaTaskStatVo" id="OaTaskStatResult">
+        <result property="total" column="total"/>
+        <result property="passed" column="passed"/>
+        <result property="rejected" column="rejected"/>
+        <result property="timedCount" column="timed_count"/>
+        <result property="totalSeconds" column="total_seconds"/>
+    </resultMap>
+    <select id="selectTaskStat" resultMap="OaTaskStatResult">
+        select count(1) as total,
+               coalesce(sum(case when action_type = '0' then 1 else 0 end), 0) as passed,
+               coalesce(sum(case when action_type = '1' then 1 else 0 end), 0) as rejected,
+               coalesce(sum(case when action_type in ('0','1') and start_time is not null and end_time is not null
+                                 then 1 else 0 end), 0) as timed_count,
+               coalesce(sum(case when action_type in ('0','1') and start_time is not null and end_time is not null
+                                      and end_time &gt; start_time
+                                 then timestampdiff(second, start_time, end_time) else 0 end), 0) as total_seconds
+        from oa_task_record
+    </select>
 </mapper>
