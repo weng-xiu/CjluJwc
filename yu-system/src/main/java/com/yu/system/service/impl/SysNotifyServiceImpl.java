@@ -19,6 +19,7 @@ import com.yu.system.domain.SysNotifyLog;
 import com.yu.system.mapper.SysNotifyLogMapper;
 import com.yu.system.mapper.SysUserMapper;
 import com.yu.system.notify.SmsSender;
+import com.yu.system.notify.ThirdPartyNotifySender;
 import com.yu.system.service.impl.SysConfigServiceImpl;
 import com.yu.system.service.impl.SysMessageServiceImpl;
 
@@ -36,6 +37,7 @@ public class SysNotifyServiceImpl
     private static final String CH_SITE = "site";
     private static final String CH_MAIL = "mail";
     private static final String CH_SMS = "sms";
+    private static final String CH_THIRDPARTY = "thirdparty";
 
     /** 发送状态 */
     private static final String ST_SUCCESS = "0";
@@ -53,6 +55,9 @@ public class SysNotifyServiceImpl
 
     @Autowired
     private SmsSender smsSender;
+
+    @Autowired
+    private ThirdPartyNotifySender thirdPartyNotifySender;
 
     @Autowired
     private SysNotifyLogMapper sysNotifyLogMapper;
@@ -75,8 +80,9 @@ public class SysNotifyServiceImpl
 
         boolean mailEnabled = mail && isEnable("sys.notify.mail.enabled");
         boolean smsEnabled = sms && isEnable("sys.notify.sms.enabled");
+        boolean thirdPartyEnabled = isEnable("sys.notify.thirdparty.enabled");
         SysUser user = null;
-        if (mailEnabled || smsEnabled)
+        if (mailEnabled || smsEnabled || thirdPartyEnabled)
         {
             try
             {
@@ -100,6 +106,12 @@ public class SysNotifyServiceImpl
         {
             String phone = user == null ? null : user.getPhonenumber();
             sendSms(receiverUserId, phone, title, content, businessType, businessId);
+        }
+
+        // 4) F8 第三方消息渠道（企业微信 / 钉钉待办与预警推送）
+        if (thirdPartyEnabled)
+        {
+            sendThirdParty(receiverUserId, user, title, content, businessType, businessId);
         }
     }
 
@@ -183,6 +195,28 @@ public class SysNotifyServiceImpl
         {
             log.error("短信发送失败 to={} title={}", phone, title, e);
             writeLog(CH_SMS, receiverUserId, phone, businessType, businessId, title, ST_FAIL, e.getMessage());
+        }
+    }
+
+    private void sendThirdParty(Long receiverUserId, SysUser user, String title, String content,
+                                String businessType, Long businessId)
+    {
+        if (user == null || StringUtils.isEmpty(user.getUserName()))
+        {
+            writeLog(CH_THIRDPARTY, receiverUserId, null, businessType, businessId, title, ST_SKIP, "接收人账号为空");
+            return;
+        }
+        try
+        {
+            String channel = thirdPartyNotifySender.send(user.getUserName(), title, content);
+            writeLog(StringUtils.isNotEmpty(channel) ? channel : CH_THIRDPARTY, receiverUserId, user.getUserName(),
+                    businessType, businessId, title, ST_SUCCESS, null);
+        }
+        catch (Exception e)
+        {
+            log.error("第三方消息推送失败 receiverId={} title={}", receiverUserId, title, e);
+            writeLog(CH_THIRDPARTY, receiverUserId, user.getUserName(), businessType, businessId, title, ST_FAIL,
+                    e.getMessage());
         }
     }
 

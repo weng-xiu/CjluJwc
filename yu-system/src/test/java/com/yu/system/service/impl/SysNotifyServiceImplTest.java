@@ -24,6 +24,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedConstruction;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
@@ -33,6 +35,7 @@ import com.yu.system.domain.SysNotifyLog;
 import com.yu.system.mapper.SysNotifyLogMapper;
 import com.yu.system.mapper.SysUserMapper;
 import com.yu.system.notify.SmsSender;
+import com.yu.system.notify.ThirdPartyNotifySender;
 import com.yu.system.service.impl.SysConfigServiceImpl;
 import com.yu.system.service.impl.SysMessageServiceImpl;
 
@@ -45,6 +48,7 @@ import com.yu.system.service.impl.SysMessageServiceImpl;
  * @author G5
  */
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class SysNotifyServiceImplTest
 {
     @Mock
@@ -58,6 +62,9 @@ class SysNotifyServiceImplTest
 
     @Mock
     private SmsSender smsSender;
+
+    @Mock
+    private ThirdPartyNotifySender thirdPartyNotifySender;
 
     @Mock
     private SysNotifyLogMapper sysNotifyLogMapper;
@@ -91,7 +98,8 @@ class SysNotifyServiceImplTest
         assertEquals(1L, message.getBusinessId());
         assertEquals("system", message.getCreateBy());
         assertEquals("0", onlyLog(1).getStatus());
-        verifyNoInteractions(sysUserMapper, configService, smsSender);
+        verify(configService).selectConfigByKey("sys.notify.thirdparty.enabled");
+        verifyNoInteractions(sysUserMapper, smsSender, thirdPartyNotifySender);
     }
 
     @Test
@@ -282,6 +290,61 @@ class SysNotifyServiceImplTest
         ArgumentCaptor<SysNotifyLog> captor = ArgumentCaptor.forClass(SysNotifyLog.class);
         verify(sysNotifyLogMapper).insertSysNotifyLog(captor.capture());
         assertEquals(480, captor.getValue().getErrorMsg().length());
+    }
+
+    @Test
+    @DisplayName("F8 第三方消息：开启后按收件人账号推送并记录实际渠道")
+    void notifyUser_thirdPartySuccessUsesUserNameAndLogs() throws Exception
+    {
+        SysUser user = new SysUser();
+        user.setUserName("zhangsan");
+        when(sysUserMapper.selectUserById(7L)).thenReturn(user);
+        when(configService.selectConfigByKey("sys.notify.thirdparty.enabled")).thenReturn("true");
+        when(thirdPartyNotifySender.send("zhangsan", "标题", "正文")).thenReturn("wecom");
+
+        notifyService.notifyUserSite(7L, "3", "标题", "正文", "test", 1L);
+
+        List<SysNotifyLog> logs = captureLogs(2);
+        assertEquals("0", channel(logs, "site").getStatus());
+        SysNotifyLog wecom = channel(logs, "wecom");
+        assertEquals("0", wecom.getStatus());
+        assertEquals("zhangsan", wecom.getTarget());
+        verify(thirdPartyNotifySender).send("zhangsan", "标题", "正文");
+    }
+
+    @Test
+    @DisplayName("F8 第三方消息：发送失败写失败留痕且不阻断站内信")
+    void notifyUser_thirdPartyFailureIsLoggedAndSwallowed() throws Exception
+    {
+        SysUser user = new SysUser();
+        user.setUserName("zhangsan");
+        when(sysUserMapper.selectUserById(7L)).thenReturn(user);
+        when(configService.selectConfigByKey("sys.notify.thirdparty.enabled")).thenReturn("true");
+        when(thirdPartyNotifySender.send("zhangsan", "标题", "正文")).thenThrow(new IllegalStateException("wecom down"));
+
+        assertDoesNotThrow(() -> notifyService.notifyUserSite(7L, "3", "标题", "正文", "test", 1L));
+
+        List<SysNotifyLog> logs = captureLogs(2);
+        assertEquals("0", channel(logs, "site").getStatus());
+        SysNotifyLog thirdparty = channel(logs, "thirdparty");
+        assertEquals("1", thirdparty.getStatus());
+        assertEquals("wecom down", thirdparty.getErrorMsg());
+    }
+
+    @Test
+    @DisplayName("F8 第三方消息：收件人账号缺失时写跳过留痕，不调用发送器")
+    void notifyUser_thirdPartyWithoutUserNameIsSkipped()
+    {
+        when(configService.selectConfigByKey("sys.notify.thirdparty.enabled")).thenReturn("true");
+
+        notifyService.notifyUserSite(7L, "3", "标题", "正文", "test", 1L);
+
+        List<SysNotifyLog> logs = captureLogs(2);
+        assertEquals("0", channel(logs, "site").getStatus());
+        SysNotifyLog thirdparty = channel(logs, "thirdparty");
+        assertEquals("2", thirdparty.getStatus());
+        assertEquals("接收人账号为空", thirdparty.getErrorMsg());
+        verifyNoInteractions(thirdPartyNotifySender);
     }
 
     @Test
