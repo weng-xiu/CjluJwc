@@ -44,6 +44,9 @@ public interface SysUserMapper
      */
     public SysUser selectUserByUserName(String userName);
 
+    /** 按手机号查询用户（F8 第三方免登身份回退映射） */
+    public SysUser selectUserByPhonenumber(String phonenumber);
+
     /**
      * 通过用户ID查询用户
      * 

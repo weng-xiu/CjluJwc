@@ -267,6 +267,18 @@ public interface SystemCollaborationFacade
     List<SysTodo> selectTodoList(SysTodo query);
 
     /**
+     * F6：门户待办办结后提交好差评。
+     *
+     * @param todoId    待办 ID
+     * @param score     评分（1~5）
+     * @param content   评价内容（可空）
+     * @param raterId   评价人用户 ID
+     * @param raterName 评价人用户名
+     * @return 影响行数
+     */
+    int submitTodoRating(Long todoId, Integer score, String content, Long raterId, String raterName);
+
+    /**
      * 按用户 ID 查询用户。
      *
      * @param userId 用户 ID

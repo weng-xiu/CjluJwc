@@ -35,6 +35,9 @@ public interface SystemUserFacade
     /** 委托 {@code SysUserServiceImpl#selectUserByUserName}。 */
     SysUser selectUserByUserName(String userName);
 
+    /** 委托 {@code SysUserServiceImpl#selectUserByPhonenumber}。 */
+    SysUser selectUserByPhonenumber(String phonenumber);
+
     /** 委托 {@code SysUserServiceImpl#selectUserPostGroup}。 */
     String selectUserPostGroup(String userName);
 

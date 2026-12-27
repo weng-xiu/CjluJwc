@@ -89,7 +89,7 @@
             </div>
             <div class="task-meta">
               办理人：{{ task.assignee || '未指定' }}
-              <template v-if="task.endTime">　完成时间：{{ parseTime(task.endTime) }}</template>
+              <template v-if="task.endTime">&emsp;完成时间：{{ parseTime(task.endTime) }}</template>
             </div>
             <div v-for="(c, i) in task.comments" :key="i" class="task-comment">
               <i class="el-icon-chat-line-square"></i> {{ c }}

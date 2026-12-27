@@ -54,9 +54,15 @@ public final class OperLogRedactor
     /** 整值掩码占位（定长，不泄露原文长度） */
     public static final String MASK = "******";
 
-    /** JSON 字符串字段：组1 = `"key":`，组2 = key 名，组3 = 值（含转义序列） */
+    /**
+     * JSON 字符串字段：组1 = `"key":`，组2 = key 名，组3 = 值（含转义序列）。
+     *
+     * <p>值部分用展开循环 `[^"\\]*(?:\\.[^"\\]*)*` 而非 `(?:[^"\\]|\\.)*`：
+     * 后者逐字符走正则分支递归，遇到几 KB 的长文本参数（富文本/批量 JSON）会触发
+     * {@link StackOverflowError}，而切面只捕获 Exception，会把整次业务请求带崩。</p>
+     */
     private static final Pattern STRING_FIELD =
-            Pattern.compile("(\"([A-Za-z0-9_$-]+)\"\\s*:\\s*)\"((?:[^\"\\\\]|\\\\.)*)\"");
+            Pattern.compile("(\"([A-Za-z0-9_$-]+)\"\\s*:\\s*)\"([^\"\\\\]*(?:\\\\.[^\"\\\\]*)*)\"");
 
     /** 18 位身份证形态（末位可为 X），保留前 4 与后 4 */
     private static final Pattern ID_CARD =

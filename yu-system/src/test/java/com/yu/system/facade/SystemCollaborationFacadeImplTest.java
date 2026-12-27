@@ -27,6 +27,7 @@ import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysNotice;
 import com.yu.system.domain.SysPrintRecord;
 import com.yu.system.domain.SysTodo;
+import com.yu.system.servicedesk.ServiceDeskServiceImpl;
 import com.yu.system.service.impl.AiChatTaskServiceImpl;
 import com.yu.system.service.impl.AiLlmClientImpl;
 import com.yu.system.service.impl.DataChangeAuditServiceImpl;
@@ -83,6 +84,9 @@ class SystemCollaborationFacadeImplTest
 
     @Mock
     private SysUserServiceImpl sysUserService;
+
+    @Mock
+    private ServiceDeskServiceImpl serviceDeskService;
 
     @InjectMocks
     private SystemCollaborationFacadeImpl facade;
@@ -184,5 +188,15 @@ class SystemCollaborationFacadeImplTest
         assertEquals(1, facade.selectRecordList(new SysPrintRecord()).size());
         assertEquals(5L, facade.selectStudentIdByUserId(4L));
         verify(sysPrintService).issue(eq("GRADE"), eq(1L), eq(2L), eq("pdf"));
+    }
+
+    @Test
+    @DisplayName("F6 好差评提交原样委托")
+    void todoRating_delegates()
+    {
+        when(serviceDeskService.submitRating(5L, 5, "很好", 7L, "zhangsan")).thenReturn(1);
+
+        assertEquals(1, facade.submitTodoRating(5L, 5, "很好", 7L, "zhangsan"));
+        verify(serviceDeskService).submitRating(5L, 5, "很好", 7L, "zhangsan");
     }
 }

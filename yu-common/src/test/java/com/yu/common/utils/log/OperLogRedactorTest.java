@@ -106,4 +106,14 @@ class OperLogRedactorTest
         assertFalse(out.contains(ID_PLAIN), "拼接串也要掩：" + out);
         assertTrue(out.contains("\"x\""), "非敏感片段应原样保留：" + out);
     }
+
+    @Test
+    void handlesLongStringValueWithoutStackOverflow()
+    {
+        // 富文本/批量 JSON 参数可达数 KB：正则值部分若逐字符递归会 StackOverflow，直接带崩请求
+        String longText = "x".repeat(5000);
+        String out = OperLogRedactor.redact("{\"content\":\"" + longText + "\",\"idCard\":\"" + ID_PLAIN + "\"}");
+        assertFalse(out.contains(ID_PLAIN), "长文本旁边的敏感键仍要掩掉：" + out.substring(0, 60));
+        assertTrue(out.contains(longText), "非敏感长文本应原样保留");
+    }
 }

@@ -50,8 +50,14 @@
             <span class="todo-time">{{ fmt(item.createTime) }}</span>
           </div>
         </div>
-        <el-button v-if="item.status === '0'" type="primary" size="mini" plain @click="finishTodo(item)">办结</el-button>
-        <span v-else class="todo-done"><i class="el-icon-check"></i> 已办结</span>
+        <div class="todo-actions">
+          <el-button v-if="item.status === '0'" type="primary" size="mini" plain @click="finishTodo(item)">办结</el-button>
+          <template v-else>
+            <span class="todo-done"><i class="el-icon-check"></i> 已办结</span>
+            <el-button v-if="!item.rated" type="success" size="mini" plain @click="openRating(item)">评价</el-button>
+            <span v-else class="todo-rated">已评价</span>
+          </template>
+        </div>
       </div>
     </template>
 
@@ -68,11 +74,30 @@
         </div>
       </div>
     </div>
+
+    <!-- F6 好差评弹层 -->
+    <el-dialog title="服务评价" :visible.sync="ratingVisible" width="86%" append-to-body>
+      <div class="rating-form">
+        <div class="rating-label">本次服务体验</div>
+        <el-radio-group v-model="ratingForm.score">
+          <el-radio-button :label="1">很差</el-radio-button>
+          <el-radio-button :label="2">较差</el-radio-button>
+          <el-radio-button :label="3">一般</el-radio-button>
+          <el-radio-button :label="4">满意</el-radio-button>
+          <el-radio-button :label="5">非常满意</el-radio-button>
+        </el-radio-group>
+        <el-input v-model="ratingForm.content" type="textarea" :rows="3" maxlength="500" show-word-limit placeholder="可填写评价内容（选填）" class="rating-input" />
+      </div>
+      <div slot="footer" class="dialog-footer">
+        <el-button size="small" @click="ratingVisible = false">取 消</el-button>
+        <el-button type="primary" size="small" :loading="ratingSubmitting" @click="submitRating">提交评价</el-button>
+      </div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listMyMessages, markMessageRead, markAllMessagesRead, getUnreadCount, listMyTodos, completeTodo, getPendingCount } from '@/api/portal/msg'
+import { listMyMessages, markMessageRead, markAllMessagesRead, getUnreadCount, listMyTodos, completeTodo, getPendingCount, rateTodo } from '@/api/portal/msg'
 
 export default {
   name: 'MobileMessages',
@@ -87,7 +112,10 @@ export default {
       msgFilter: '0',
       unread: 0,
       pending: 0,
-      detail: null
+      detail: null,
+      ratingVisible: false,
+      ratingSubmitting: false,
+      ratingForm: { todoId: null, score: 5, content: '' }
     }
   },
   mounted() {
@@ -160,6 +188,24 @@ export default {
       const map = { scheduleAdjust: '/m/adjustment', borrow: '/m/borrow', statusChange: '/m/studentStatus' }
       this.$router.push(map[item.businessType] || '/m/adjustment')
     },
+    openRating(item) {
+      this.ratingForm = { todoId: item.todoId, score: 5, content: '' }
+      this.ratingVisible = true
+    },
+    submitRating() {
+      if (!this.ratingForm.todoId) return
+      if (!this.ratingForm.score) { this.modalMsg('请选择评分'); return }
+      this.ratingSubmitting = true
+      rateTodo(this.ratingForm.todoId, this.ratingForm.score, this.ratingForm.content)
+        .then(() => {
+          const item = this.list.find(i => i.todoId === this.ratingForm.todoId)
+          if (item) this.$set(item, 'rated', true)
+          this.ratingVisible = false
+          this.modalMsg('感谢您的评价')
+        })
+        .catch(() => {})
+        .finally(() => { this.ratingSubmitting = false })
+    },
     preview(c) {
       if (!c) return ''
       return c.length > 60 ? c.substring(0, 60) + '...' : c
@@ -208,6 +254,10 @@ export default {
 .todo-meta { font-size: 12px; color: var(--dt-text-secondary); display: flex; gap: 10px; }
 .todo-type { color: var(--dt-color-primary); }
 .todo-done { font-size: 12px; color: var(--el-color-success); white-space: nowrap; }
+.todo-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.todo-rated { font-size: 12px; color: var(--dt-text-secondary); white-space: nowrap; }
+.rating-label { font-size: 13px; color: var(--dt-text-regular); margin-bottom: 8px; }
+.rating-input { margin-top: 12px; }
 .load-more { text-align: center; font-size: 13px; color: var(--dt-color-primary); padding: 12px 0 20px; cursor: pointer; }
 .msg-mask { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 999; display: flex; align-items: center; justify-content: center; }
 .msg-dialog { width: 86%; max-height: 70vh; overflow-y: auto; background: var(--dt-bg-container); border-radius: 10px; padding: 16px; }

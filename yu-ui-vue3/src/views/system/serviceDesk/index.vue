@@ -29,6 +29,34 @@
       </el-col>
     </el-row>
 
+    <!-- F6 可选增强：已办时效 / OA 审批退回率 / 好差评回收 -->
+    <el-row :gutter="16" class="kpi-row">
+      <el-col :xs="12" :sm="6">
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:var(--el-color-info)"><el-icon><Finished /></el-icon></div>
+          <div class="kpi-body"><div class="kpi-value">{{ dashboard.completedCount }}</div><div class="kpi-label">已办事项总数</div></div>
+        </div>
+      </el-col>
+      <el-col :xs="12" :sm="6">
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:var(--el-color-primary)"><el-icon><Timer /></el-icon></div>
+          <div class="kpi-body"><div class="kpi-value">{{ formatHours(dashboard.avgHandleHours) }}</div><div class="kpi-label">平均办理时长</div></div>
+        </div>
+      </el-col>
+      <el-col :xs="12" :sm="6">
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:var(--el-color-danger)"><el-icon><RefreshLeft /></el-icon></div>
+          <div class="kpi-body"><div class="kpi-value">{{ oaStat.returnRate }}%</div><div class="kpi-label">OA 审批退回率（{{ oaStat.rejected }}/{{ oaStat.passed + oaStat.rejected }}）</div></div>
+        </div>
+      </el-col>
+      <el-col :xs="12" :sm="6">
+        <div class="kpi-card">
+          <div class="kpi-icon" style="background:var(--el-color-success)"><el-icon><StarFilled /></el-icon></div>
+          <div class="kpi-body"><div class="kpi-value">{{ ratingStat.goodRate }}%</div><div class="kpi-label">好差评好评率（均分 {{ ratingStat.avgScore }} / {{ ratingStat.total }} 条）</div></div>
+        </div>
+      </el-col>
+    </el-row>
+
     <el-card shadow="never" class="chart-card">
       <template #header>
         <div class="card-header">
@@ -44,7 +72,7 @@
         <div class="card-header">
           <span>事项时效明细</span>
           <div>
-            <el-button size="small" icon="Refresh" @click="loadDashboard">刷新</el-button>
+            <el-button size="small" icon="Refresh" @click="refreshAll">刷新</el-button>
             <el-button size="small" type="danger" plain icon="Bell" v-hasPermi="['system:serviceDesk:urge']" :loading="urging" @click="handleUrge">一键超时催办</el-button>
           </div>
         </div>
@@ -68,6 +96,10 @@
           <el-table-column label="最老挂起(小时)" prop="oldestHours" width="130" sortable />
           <el-table-column label="超时率" width="100">
             <template #default="scope">{{ overdueRate(scope.row) }}</template>
+          </el-table-column>
+          <el-table-column label="已办数" prop="completedCount" width="90" sortable />
+          <el-table-column label="平均办理(小时)" width="130" sortable>
+            <template #default="scope">{{ formatHours(scope.row.avgHandleHours) }}</template>
           </el-table-column>
         </el-table>
         <app-empty v-if="!loading && !dashboard.items.length" description="暂无在办待办数据" />
@@ -95,18 +127,20 @@
 </template>
 
 <script>
-import { getServiceDeskCatalog, getServiceDeskDashboard, urgeOverdue } from "@/api/system/serviceDesk"
-import { Tickets, CircleCheck, AlarmClock, Warning } from "@element-plus/icons-vue"
+import { getServiceDeskCatalog, getServiceDeskDashboard, urgeOverdue, getServiceDeskOaStat, getServiceDeskRatingStat } from "@/api/system/serviceDesk"
+import { Tickets, CircleCheck, AlarmClock, Warning, Finished, Timer, RefreshLeft, StarFilled } from "@element-plus/icons-vue"
 
 export default {
   name: "ServiceDesk",
-  components: { Tickets, CircleCheck, AlarmClock, Warning },
+  components: { Tickets, CircleCheck, AlarmClock, Warning, Finished, Timer, RefreshLeft, StarFilled },
   data() {
     return {
       loading: false,
       catalogLoading: false,
       urging: false,
-      dashboard: { generatedAt: null, totalPending: 0, normalCount: 0, nearDueCount: 0, overdueCount: 0, items: [] },
+      dashboard: { generatedAt: null, totalPending: 0, normalCount: 0, nearDueCount: 0, overdueCount: 0, completedCount: 0, avgHandleHours: 0, items: [] },
+      oaStat: { total: 0, passed: 0, rejected: 0, avgHandleHours: 0, returnRate: 0 },
+      ratingStat: { total: 0, goodCount: 0, avgScore: 0, goodRate: 0 },
       catalog: []
     }
   },
@@ -130,10 +164,15 @@ export default {
     }
   },
   created() {
-    this.loadDashboard()
+    this.refreshAll()
     this.loadCatalog()
   },
   methods: {
+    refreshAll() {
+      this.loadDashboard()
+      this.loadOaStat()
+      this.loadRatingStat()
+    },
     loadDashboard() {
       this.loading = true
       getServiceDeskDashboard().then(res => {
@@ -144,10 +183,35 @@ export default {
           normalCount: d.normalCount || 0,
           nearDueCount: d.nearDueCount || 0,
           overdueCount: d.overdueCount || 0,
+          completedCount: d.completedCount || 0,
+          avgHandleHours: d.avgHandleHours || 0,
           items: d.items || []
         }
         this.loading = false
       }).catch(() => { this.loading = false })
+    },
+    loadOaStat() {
+      getServiceDeskOaStat().then(res => {
+        const d = res.data || {}
+        this.oaStat = {
+          total: d.total || 0,
+          passed: d.passed || 0,
+          rejected: d.rejected || 0,
+          avgHandleHours: d.avgHandleHours || 0,
+          returnRate: d.returnRate || 0
+        }
+      }).catch(() => {})
+    },
+    loadRatingStat() {
+      getServiceDeskRatingStat().then(res => {
+        const d = res.data || {}
+        this.ratingStat = {
+          total: d.total || 0,
+          goodCount: d.goodCount || 0,
+          avgScore: d.avgScore || 0,
+          goodRate: d.goodRate || 0
+        }
+      }).catch(() => {})
     },
     loadCatalog() {
       this.catalogLoading = true
@@ -162,8 +226,11 @@ export default {
         return urgeOverdue()
       }).then(res => {
         this.$modal.msgSuccess('催办完成，本次催办 ' + (res.data || 0) + ' 项')
-        this.loadDashboard()
+        this.refreshAll()
       }).catch(() => {}).finally(() => { this.urging = false })
+    },
+    formatHours(v) {
+      return v ? v + ' 小时' : '—'
     },
     // 与后端 ServiceItemDef.NEAR_DUE_RATIO=0.7 同口径的展示值（仅用于目录说明列）
     nearDueHours(row) {

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
@@ -32,8 +33,10 @@ import org.springframework.security.core.Authentication;
 
 import com.yu.common.constant.CacheConstants;
 import com.yu.common.constant.Constants;
+import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.core.redis.RedisCache;
+import com.yu.common.enums.UserStatus;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.exception.user.BlackListException;
 import com.yu.common.exception.user.CaptchaException;
@@ -78,6 +81,9 @@ class SysLoginServiceTest
     @Mock
     private MfaService mfaService;
 
+    @Mock
+    private UserDetailsServiceImpl userDetailsService;
+
     private AsyncManager asyncManager;
 
     private SysLoginService loginService;
@@ -98,6 +104,7 @@ class SysLoginServiceTest
         org.springframework.test.util.ReflectionTestUtils.setField(loginService, "configService", configService);
         org.springframework.test.util.ReflectionTestUtils.setField(loginService, "captchaValidator", captchaValidator);
         org.springframework.test.util.ReflectionTestUtils.setField(loginService, "mfaService", mfaService);
+        org.springframework.test.util.ReflectionTestUtils.setField(loginService, "userDetailsService", userDetailsService);
 
         spring = mockStatic(SpringUtils.class);
         ThreadPoolTaskExecutor executor = mock(ThreadPoolTaskExecutor.class);
@@ -222,6 +229,78 @@ class SysLoginServiceTest
 
         assertThrows(BlackListException.class, () -> loginService.loginPreCheck(USERNAME, PASSWORD));
         verify(authenticationManager, never()).authenticate(any());
+    }
+
+    @Test
+    @DisplayName("第三方免登：已映射用户签发令牌、清理缓存并记录免登审计")
+    void loginBySso_success()
+    {
+        SysUser user = ssoUser();
+        LoginUser loginUser = new LoginUser();
+        loginUser.setUserId(9L);
+        when(userService.selectUserByUserNameWithoutCache("zhangsan")).thenReturn(user);
+        when(mfaService.isEnabled(9L)).thenReturn(false);
+        when(userDetailsService.createLoginUser(user)).thenReturn(loginUser);
+        when(tokenService.createToken(loginUser)).thenReturn("sso-token");
+
+        assertEquals("sso-token", loginService.loginBySso("zhangsan", "wecom"));
+
+        verify(redisCache).deleteObject(CacheConstants.PWD_ERR_CNT_KEY + "zhangsan");
+        verify(redisCache).deleteObject(CacheConstants.SYS_USER_NAME_KEY + "zhangsan");
+        verify(userService).updateLoginInfo(eq(9L), eq("127.0.0.1"), any(Date.class));
+        asyncFactory.verify(() -> AsyncFactory.recordLogininfor("zhangsan", Constants.LOGIN_SUCCESS, "wecom 免登成功"));
+    }
+
+    @Test
+    @DisplayName("第三方免登：空账号、用户不存在、已删除/停用均拒绝")
+    void loginBySso_rejectsInvalidUsers()
+    {
+        assertThrows(ServiceException.class, () -> loginService.loginBySso("", "wecom"));
+
+        messages.when(() -> MessageUtils.message("user.not.exists")).thenReturn("用户不存在");
+        ServiceException missing = assertThrows(ServiceException.class,
+                () -> loginService.loginBySso("ghost", "wecom"));
+        assertEquals("用户不存在", missing.getMessage());
+
+        SysUser deleted = ssoUser();
+        deleted.setDelFlag(UserStatus.DELETED.getCode());
+        when(userService.selectUserByUserNameWithoutCache("deleted")).thenReturn(deleted);
+        messages.when(() -> MessageUtils.message("user.password.delete")).thenReturn("用户已删除");
+        assertEquals("用户已删除", assertThrows(ServiceException.class,
+                () -> loginService.loginBySso("deleted", "wecom")).getMessage());
+
+        SysUser disabled = ssoUser();
+        disabled.setStatus(UserStatus.DISABLE.getCode());
+        when(userService.selectUserByUserNameWithoutCache("disabled")).thenReturn(disabled);
+        messages.when(() -> MessageUtils.message("user.blocked")).thenReturn("用户已停用");
+        assertEquals("用户已停用", assertThrows(ServiceException.class,
+                () -> loginService.loginBySso("disabled", "wecom")).getMessage());
+    }
+
+    @Test
+    @DisplayName("第三方免登：启用 MFA 的账号拒绝走免登，不签发令牌")
+    void loginBySso_rejectsMfaEnabledAccount()
+    {
+        SysUser user = ssoUser();
+        when(userService.selectUserByUserNameWithoutCache("zhangsan")).thenReturn(user);
+        when(mfaService.isEnabled(9L)).thenReturn(true);
+
+        ServiceException error = assertThrows(ServiceException.class,
+                () -> loginService.loginBySso("zhangsan", "wecom"));
+
+        assertTrue(error.getMessage().contains("多因子"));
+        verify(tokenService, never()).createToken(any());
+        asyncFactory.verify(() -> AsyncFactory.recordLogininfor("zhangsan", Constants.LOGIN_FAIL, "MFA 账号不允许免登"));
+    }
+
+    private SysUser ssoUser()
+    {
+        SysUser user = new SysUser();
+        user.setUserId(9L);
+        user.setUserName("zhangsan");
+        user.setStatus("0");
+        user.setDelFlag("0");
+        return user;
     }
 
     private LoginUser authenticatedUser()

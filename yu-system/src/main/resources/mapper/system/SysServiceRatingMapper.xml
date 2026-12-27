@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yu.system.mapper.SysServiceRatingMapper">
+    <resultMap type="SysServiceRating" id="SysServiceRatingResult">
+        <id property="ratingId" column="rating_id"/>
+        <result property="todoId" column="todo_id"/>
+        <result property="businessType" column="business_type"/>
+        <result property="businessId" column="business_id"/>
+        <result property="receiverId" column="receiver_id"/>
+        <result property="raterId" column="rater_id"/>
+        <result property="score" column="score"/>
+        <result property="content" column="content"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <resultMap type="com.yu.system.servicedesk.ServiceRatingStatVo" id="ServiceRatingStatResult">
+        <result property="total" column="total"/>
+        <result property="goodCount" column="good_count"/>
+        <result property="totalScore" column="total_score"/>
+    </resultMap>
+
+    <insert id="insertRating" parameterType="SysServiceRating" useGeneratedKeys="true" keyProperty="ratingId">
+        insert into sys_service_rating
+        (todo_id, business_type, business_id, receiver_id, rater_id, score, content, del_flag,
+         create_by, create_time)
+        values
+        (#{todoId}, #{businessType}, #{businessId}, #{receiverId}, #{raterId}, #{score}, #{content}, '0',
+         #{createBy}, #{createTime})
+    </insert>
+
+    <select id="selectByTodoAndRater" resultMap="SysServiceRatingResult">
+        select rating_id, todo_id, business_type, business_id, receiver_id, rater_id, score, content,
+               create_by, create_time, update_by, update_time, remark
+        from sys_service_rating
+        where todo_id = #{todoId} and rater_id = #{raterId} and del_flag = '0'
+        limit 1
+    </select>
+
+    <select id="selectRatedTodoIds" resultType="Long">
+        select todo_id from sys_service_rating
+        where rater_id = #{raterId} and del_flag = '0'
+    </select>
+
+    <select id="selectStat" resultMap="ServiceRatingStatResult">
+        select count(1) as total,
+               coalesce(sum(case when score &gt;= 4 then 1 else 0 end), 0) as good_count,
+               coalesce(sum(score), 0) as total_score
+        from sys_service_rating
+        where del_flag = '0'
+    </select>
+</mapper>

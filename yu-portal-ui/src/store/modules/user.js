@@ -1,4 +1,4 @@
-import { login, logout, getInfo } from '@/api/login'
+import { login, logout, getInfo, ssoLogin } from '@/api/login'
 import { getToken, setToken, removeToken } from '@/utils/auth'
 
 const user = {
@@ -30,6 +30,15 @@ const user = {
           setToken(res.token)
           commit('SET_TOKEN', res.token)
           // 登录成功后立即获取用户信息（含角色/类别）
+          dispatch('GetInfo').then(() => resolve()).catch(error => reject(error))
+        }).catch(error => reject(error))
+      })
+    },
+    SsoLogin({ commit, dispatch }, payload) {
+      return new Promise((resolve, reject) => {
+        ssoLogin(payload.code, payload.state).then(res => {
+          setToken(res.token)
+          commit('SET_TOKEN', res.token)
           dispatch('GetInfo').then(() => resolve()).catch(error => reject(error))
         }).catch(error => reject(error))
       })

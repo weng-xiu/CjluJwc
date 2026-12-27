@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import java.lang.reflect.Method;
@@ -241,6 +242,54 @@ class LogAspectRedactionTest
         assertFalse(aspect.isFilterObject(new String[] { "metadata" }));
         assertFalse(aspect.isFilterObject(Arrays.asList("first", "second")));
         assertFalse(aspect.isFilterObject(Collections.singletonMap("key", "value")));
+    }
+
+    @Test
+    @DisplayName("切面自身异常被吞掉并记日志，不影响业务也不落库半截日志")
+    void swallowsAspectFailure()
+    {
+        LogAspect aspect = new LogAspect();
+        Log controllerLog = controllerLog(true);
+        JoinPoint broken = mock(JoinPoint.class);
+        when(broken.getTarget()).thenThrow(new IllegalStateException("aspect boom"));
+        aspect.doBefore(broken, controllerLog);
+
+        aspect.doAfterReturning(broken, controllerLog, null);
+
+        verifyNoInteractions(asyncManager);
+        asyncFactory.verifyNoInteractions();
+    }
+
+    @Test
+    @DisplayName("超长参数在脱敏后截断到上限，空参数被跳过")
+    void truncatesLongArgsAndSkipsNull() throws Exception
+    {
+        LogAspect aspect = new LogAspect();
+        Object[] params = new Object[] { null, Collections.singletonMap("text", "x".repeat(5000)) };
+        Object[] invokeArgs = new Object[] { params, new String[] {} };
+
+        String out = (String) privateMethod("argsArrayToString", Object[].class, String[].class)
+                .invoke(aspect, invokeArgs);
+
+        assertEquals(2000, out.length(), "超长参数必须在脱敏后截断到 PARAM_MAX_LENGTH");
+    }
+
+    @Test
+    @DisplayName("当前用户缺少部门时跳过部门名，GET 无参数请求走空参数表分支")
+    void handlesUserWithoutDeptAndEmptyGetParams() throws Exception
+    {
+        LogAspect aspect = new LogAspect();
+        SysUser user = new SysUser();
+        user.setUserName("bob");
+        security.when(SecurityUtils::getLoginUser).thenReturn(new LoginUser(user, Collections.emptySet()));
+        request.setMethod("GET");
+
+        aspect.doBefore(joinPoint(), controllerLog(true));
+        aspect.doAfterReturning(joinPoint(), controllerLog(true), null);
+
+        SysOperLog operLog = capturedOperLog();
+        assertNull(operLog.getDeptName(), "无部门用户不应写入部门名");
+        assertEquals("{}", operLog.getOperParam(), "GET 无查询参数时参数表为空对象");
     }
 
     private Log controllerLog(boolean saveData)

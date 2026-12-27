@@ -14,6 +14,7 @@ import com.yu.system.domain.SysMessage;
 import com.yu.system.domain.SysNotice;
 import com.yu.system.domain.SysPrintRecord;
 import com.yu.system.domain.SysTodo;
+import com.yu.system.servicedesk.ServiceDeskServiceImpl;
 import com.yu.system.service.impl.AiChatTaskServiceImpl;
 import com.yu.system.service.impl.AiLlmClientImpl;
 import com.yu.system.service.impl.DataChangeAuditServiceImpl;
@@ -70,6 +71,9 @@ public class SystemCollaborationFacadeImpl implements SystemCollaborationFacade
 
     @Autowired
     private SysUserServiceImpl sysUserService;
+
+    @Autowired
+    private ServiceDeskServiceImpl serviceDeskService;
 
     @Override
     public OfficeTask submit(String question, String scene)
@@ -233,6 +237,12 @@ public class SystemCollaborationFacadeImpl implements SystemCollaborationFacade
     public List<SysTodo> selectTodoList(SysTodo query)
     {
         return sysTodoService.selectTodoList(query);
+    }
+
+    @Override
+    public int submitTodoRating(Long todoId, Integer score, String content, Long raterId, String raterName)
+    {
+        return serviceDeskService.submitRating(todoId, score, content, raterId, raterName);
     }
 
     @Override

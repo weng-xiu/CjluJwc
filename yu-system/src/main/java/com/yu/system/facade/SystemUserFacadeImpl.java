@@ -80,6 +80,12 @@ public class SystemUserFacadeImpl implements SystemUserFacade
     }
 
     @Override
+    public SysUser selectUserByPhonenumber(String phonenumber)
+    {
+        return sysUserServiceImpl.selectUserByPhonenumber(phonenumber);
+    }
+
+    @Override
     public String selectUserPostGroup(String userName)
     {
         return sysUserServiceImpl.selectUserPostGroup(userName);

@@ -36,6 +36,13 @@ export const constantRoutes = [
     hidden: true
   },
   {
+    path: '/sso/callback',
+    component: () => import('@/views/sso/callback'),
+    name: 'SsoCallback',
+    hidden: true,
+    meta: { isPublic: true }
+  },
+  {
     path: '/',
     component: () => import('@/layout/PortalLayout'),
     redirect: '/home',

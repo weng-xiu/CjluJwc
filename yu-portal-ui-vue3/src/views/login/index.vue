@@ -32,13 +32,19 @@
           </el-button>
         </el-form-item>
       </el-form>
+      <div v-if="ssoProviders.length" class="sso-block">
+        <div class="sso-divider"><span>第三方免登</span></div>
+        <el-button v-for="p in ssoProviders" :key="p.code" class="sso-btn" size="default" @click="handleSso(p.code)">
+          {{ p.name }}免登
+        </el-button>
+      </div>
       <div class="login-footer">© 2026 长江大学教务处 版权所有</div>
     </div>
   </div>
 </template>
 
 <script>
-import { getCodeImg } from '@/api/login'
+import { getCodeImg, getSsoProviders, getSsoAuthorizeUrl } from '@/api/login'
 
 export default {
   name: 'Login',
@@ -62,6 +68,7 @@ export default {
       loading: false,
       captchaEnabled: true,
       codeUrl: '',
+      ssoProviders: [],
       redirect: undefined
     }
   },
@@ -71,7 +78,10 @@ export default {
       immediate: true
     }
   },
-  created() { this.getCode() },
+  created() {
+    this.getCode()
+    this.loadSsoProviders()
+  },
   methods: {
     getCode() {
       getCodeImg().then(res => {
@@ -81,6 +91,19 @@ export default {
           this.loginForm.uuid = res.uuid
         }
       })
+    },
+    loadSsoProviders() {
+      getSsoProviders().then(res => {
+        this.ssoProviders = res.data || []
+      }).catch(() => {})
+    },
+    handleSso(provider) {
+      getSsoAuthorizeUrl(provider).then(res => {
+        const url = res.data && res.data.authorizeUrl
+        if (url) {
+          window.location.href = url
+        }
+      }).catch(() => {})
     },
     handleLogin() {
       this.$refs.loginForm.validate(valid => {
@@ -151,6 +174,11 @@ export default {
   margin-left: 5%;
   vertical-align: middle;
 }
+.sso-block { margin-top: 18px; }
+.sso-divider { display: flex; align-items: center; color: #909399; font-size: 12px; margin-bottom: 12px; }
+.sso-divider::before, .sso-divider::after { content: ''; flex: 1; height: 1px; background: #e4e7ed; }
+.sso-divider span { padding: 0 10px; }
+.sso-btn { width: 100%; margin-bottom: 8px; }
 .login-footer {
   text-align: center;
   color: #b0b0b0;

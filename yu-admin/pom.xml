@@ -23,8 +23,10 @@
              接口文档认证方案、演示用户接口、评测发布门禁三态、通用上传下载落盘与越权删除；
              未改生产代码，干净全量复跑（303 例）实测 LINE 80.04%（1143/1428），按「实测 − 2 点」取 0.78。
              仍为零覆盖的大块是 6 个上报 VO（StatusReportField/StatusGradeVo/StatusCourseVo/StatusStudentVo/
-             StatusTeacherVo/StatusReportBatch 共 131 行，纯 @Excel 字段 + getter/setter），不靠棘轮硬测。 -->
-        <jacoco.line.minimum>0.78</jacoco.line.minimum>
+             StatusTeacherVo/StatusReportBatch 共 131 行，纯 @Excel 字段 + getter/setter），不靠棘轮硬测。
+             V8.17 补 F6 服务大厅 OA 时效/好差评端点与 F8 第三方免登（SsoLoginService/SsoHttpClient/SsoController）测试后，
+             干净全量实测 LINE 81.45%（1291/1585），按「实测取整减 2 点」上调到 0.79。 -->
+        <jacoco.line.minimum>0.79</jacoco.line.minimum>
         <!-- JaCoCo BRANCH 防回归棘轮：V6.20 干净全量基线 212/408=51.96%，实测减 2 点取 0.49；
              V6.44 干净全量复跑实测 79.66%（325/408），按「实测 − 2 点」上调到 0.77 -->
         <jacoco.branch.minimum>0.77</jacoco.branch.minimum>

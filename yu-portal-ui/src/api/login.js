@@ -25,3 +25,23 @@ export function getCodeImg() {
     timeout: 20000
   })
 }
+
+// F8：已启用的第三方免登渠道
+export function getSsoProviders() {
+  return request({ url: '/sso/providers', headers: { isToken: false }, method: 'get' })
+}
+
+// F8：获取指定渠道的授权地址（内含一次性 state）
+export function getSsoAuthorizeUrl(provider) {
+  return request({ url: '/sso/authorize/' + provider, headers: { isToken: false }, method: 'get' })
+}
+
+// F8：第三方回调换取令牌
+export function ssoLogin(code, state) {
+  return request({
+    url: '/sso/login',
+    headers: { isToken: false, repeatSubmit: false },
+    method: 'post',
+    params: { code, state }
+  })
+}

@@ -187,4 +187,18 @@ class PortalMsgControllerMockMvcTest {
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data").value(2));
     }
+
+    @Test
+    @DisplayName("rateTodo：透传 todoId、评分、评价内容与登录用户")
+    void rateTodo_success() throws Exception {
+        when(sysTodoService.submitTodoRating(eq(9L), eq(5), eq("办理很快"), eq(1L), eq("tester"))).thenReturn(1);
+
+        mockMvc.perform(post("/portal/msg/todo/rate/9")
+                        .param("score", "5")
+                        .param("content", "办理很快"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200));
+
+        verify(sysTodoService).submitTodoRating(9L, 5, "办理很快", 1L, "tester");
+    }
 }

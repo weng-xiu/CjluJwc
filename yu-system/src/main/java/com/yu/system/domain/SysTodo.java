@@ -36,6 +36,9 @@ public class SysTodo extends BaseEntity
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private Date completeTime;
 
+    /** F6：当前接收人是否已对该待办提交好差评（非持久化字段，列表查询时回填） */
+    private Boolean rated;
+
     public Long getTodoId() { return todoId; }
     public void setTodoId(Long todoId) { this.todoId = todoId; }
     public Long getReceiverId() { return receiverId; }
@@ -52,4 +55,6 @@ public class SysTodo extends BaseEntity
     public void setStatus(String status) { this.status = status; }
     public Date getCompleteTime() { return completeTime; }
     public void setCompleteTime(Date completeTime) { this.completeTime = completeTime; }
+    public Boolean getRated() { return rated; }
+    public void setRated(Boolean rated) { this.rated = rated; }
 }
