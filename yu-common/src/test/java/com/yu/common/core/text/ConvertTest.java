@@ -109,4 +109,56 @@ class ConvertTest
         assertEquals("123", Convert.utf8Str(123));
         assertNull(Convert.utf8Str(null));
     }
+
+    @Test
+    @DisplayName("数值转换：null/空串回落默认值，目标类型直通不重复解析")
+    void numericConversionDefaultsAndPassthrough()
+    {
+        assertEquals(Integer.valueOf(5), Convert.toInt(null, 5));
+        assertEquals(Integer.valueOf(5), Convert.toInt("", 5));
+        assertEquals(Integer.valueOf(5), Convert.toInt("   ", 5));
+        assertEquals(Integer.valueOf(7), Convert.toInt(Integer.valueOf(7)));
+        assertEquals(Integer.valueOf(8), Convert.toInt(Long.valueOf(8L)));
+
+        assertEquals(Long.valueOf(5L), ConvertNumberSupport.toLong(null, 5L));
+        assertEquals(Long.valueOf(5L), ConvertNumberSupport.toLong("", 5L));
+        assertEquals(Long.valueOf(8L), ConvertNumberSupport.toLong(Long.valueOf(8L), 0L));
+        assertEquals(Long.valueOf(9L), ConvertNumberSupport.toLong(Integer.valueOf(9), 0L));
+
+        assertEquals(1.5d, ConvertNumberSupport.toDouble(null, 1.5d), 0.0001d);
+        assertEquals(1.5d, ConvertNumberSupport.toDouble("", 1.5d), 0.0001d);
+        assertEquals(2.5d, ConvertNumberSupport.toDouble(Double.valueOf(2.5d), 0d), 0.0001d);
+        assertEquals(3.0d, ConvertNumberSupport.toDouble(Integer.valueOf(3), 0d), 0.0001d);
+
+        assertEquals(1.5f, ConvertNumberSupport.toFloat(null, 1.5f), 0.0001f);
+        assertEquals(1.5f, ConvertNumberSupport.toFloat("", 1.5f), 0.0001f);
+        assertEquals(2.5f, ConvertNumberSupport.toFloat(Float.valueOf(2.5f), 0f), 0.0001f);
+        assertEquals(3.0f, ConvertNumberSupport.toFloat(Integer.valueOf(3), 0f), 0.0001f);
+
+        assertEquals(BigDecimal.ONE, ConvertNumberSupport.toBigDecimal(null, BigDecimal.ONE));
+        assertEquals(BigDecimal.ONE, ConvertNumberSupport.toBigDecimal("", BigDecimal.ONE));
+        assertEquals(BigDecimal.TEN, ConvertNumberSupport.toBigDecimal(BigDecimal.TEN, BigDecimal.ONE));
+        assertEquals(BigDecimal.valueOf(5L), ConvertNumberSupport.toBigDecimal(5L, BigDecimal.ONE));
+        assertEquals(BigDecimal.valueOf(2.5d), ConvertNumberSupport.toBigDecimal(2.5d, BigDecimal.ONE));
+        assertEquals(BigDecimal.valueOf(3), ConvertNumberSupport.toBigDecimal(3, BigDecimal.ONE));
+    }
+
+    @Test
+    @DisplayName("字符集转换：byte[]/Byte[]/ByteBuffer 与 charset 为空分支")
+    void charsetSupportBranches()
+    {
+        byte[] utf8 = "中文".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        assertEquals("中文", Convert.utf8Str(utf8));
+        assertEquals("中", Convert.utf8Str(new byte[] { (byte) 0xE4, (byte) 0xB8, (byte) 0xAD }));
+        Byte[] boxed = new Byte[] { utf8[0], utf8[1], utf8[2] };
+        assertEquals("中", Convert.utf8Str(boxed));
+        assertEquals("中文", Convert.utf8Str(java.nio.ByteBuffer.wrap(utf8)));
+
+        assertEquals("utf8", ConvertCharsetSupport.str("utf8", java.nio.charset.StandardCharsets.UTF_8));
+        assertNull(ConvertCharsetSupport.str((Object) null, java.nio.charset.StandardCharsets.UTF_8));
+        assertNull(ConvertCharsetSupport.str((byte[]) null, java.nio.charset.StandardCharsets.UTF_8));
+        assertEquals("AB", ConvertCharsetSupport.str(new byte[] { 'A', 'B' }, null));
+        assertEquals("AB", ConvertCharsetSupport.str(java.nio.ByteBuffer.wrap(new byte[] { 'A', 'B' }), null));
+        assertEquals("123", ConvertCharsetSupport.str(123, null));
+    }
 }
