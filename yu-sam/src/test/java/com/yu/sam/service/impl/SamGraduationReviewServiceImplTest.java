@@ -1,7 +1,9 @@
 package com.yu.sam.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -264,5 +266,333 @@ class SamGraduationReviewServiceImplTest {
         when(samWarningDataMapper.selectSnapshotsByStudent(eq(2L))).thenReturn(null);
         assertNotNull(service.planSnapshotsForStudent(2L));
         assertTrue(service.planSnapshotsForStudent(2L).isEmpty());
+    }
+
+    @Test
+    @DisplayName("CRUD 委托：查询透传，新增/修改自动补时间戳")
+    void crudDelegation_setsTimestamps() {
+        SamGraduationReview q = new SamGraduationReview();
+        when(samGraduationReviewMapper.selectSamGraduationReviewByReviewId(1L)).thenReturn(q);
+        when(samGraduationReviewMapper.selectSamGraduationReviewList(q)).thenReturn(Arrays.asList(q));
+        when(samGraduationReviewMapper.insertSamGraduationReview(q)).thenReturn(1);
+        when(samGraduationReviewMapper.updateSamGraduationReview(q)).thenReturn(1);
+        when(samGraduationReviewMapper.deleteSamGraduationReviewByReviewId(1L)).thenReturn(1);
+        when(samGraduationReviewMapper.deleteSamGraduationReviewByReviewIds(any())).thenReturn(2);
+
+        assertSame(q, service.selectSamGraduationReviewByReviewId(1L));
+        assertEquals(1, service.selectSamGraduationReviewList(q).size());
+        assertEquals(1, service.insertSamGraduationReview(q));
+        assertNotNull(q.getCreateTime());
+        assertEquals(1, service.updateSamGraduationReview(q));
+        assertNotNull(q.getUpdateTime());
+        assertEquals(1, service.deleteSamGraduationReviewByReviewId(1L));
+        assertEquals(2, service.deleteSamGraduationReviewByReviewIds(new Long[] {1L, 2L}));
+    }
+
+    @Test
+    @DisplayName("未通过汇总：空学分按0计，不及格与英语/体育未通过分项写入意见")
+    void autoReview_nullCreditsAndFailureItemsInOpinion() {
+        ReflectionTestUtils.setField(service, "usePlanCredit", false);
+        when(samWarningDataMapper.selectStudentEarnedCredits(eq(1L), isNull())).thenReturn(null);
+        when(samWarningDataMapper.selectStudentRequiredCredits(eq(1L), isNull())).thenReturn(null);
+        when(samWarningDataMapper.selectStudentFailCourseCount(eq(1L), isNull())).thenReturn(2);
+        when(samWarningDataMapper.selectPlanIdByStudent(eq(1L))).thenReturn(null);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(1L), isNull(), eq("FOREIGN_LANGUAGE"))).thenReturn(1);
+        when(samWarningDataMapper.countFailByCourseCategory(eq(1L), isNull(), eq("FOREIGN_LANGUAGE"))).thenReturn(1);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(1L), isNull(), eq("PE"))).thenReturn(0);
+        when(samWarningDataMapper.countCoursesByNameKeyword(eq(1L), isNull(), eq("体育"))).thenReturn(2);
+        when(samWarningDataMapper.countFailByCourseNameKeyword(eq(1L), isNull(), eq("体育"))).thenReturn(1);
+
+        SamGraduationReview r = service.autoReview(1L);
+
+        assertEquals(0.0, r.getTotalCreditsEarned(), 0.001);
+        assertEquals(0.0, r.getRequiredCredits(), 0.001);
+        assertEquals("1", r.getIsCreditQualified(), "0/0 视为学分达标");
+        assertEquals("0", r.getIsCourseQualified());
+        assertEquals("0", r.getIsEnglishQualified());
+        assertEquals("0", r.getIsPeQualified());
+        assertEquals("2", r.getReviewStatus());
+        assertTrue(r.getReviewOpinion().contains("有2门不及格课程"));
+        assertTrue(r.getReviewOpinion().contains("英语课程未通过"));
+        assertTrue(r.getReviewOpinion().contains("体育课程未通过"));
+        verify(samGraduationReviewMapper, times(1)).insertSamGraduationReview(r);
+    }
+
+    @Test
+    @DisplayName("方案口径降级：方案未配置应修学分时回退已修学分之和")
+    void autoReview_planCreditFallbackWhenPlanUnconfigured() {
+        ReflectionTestUtils.setField(service, "usePlanCredit", true);
+        when(samWarningDataMapper.selectStudentEarnedCredits(eq(1L), isNull())).thenReturn(100.0);
+        when(samWarningDataMapper.selectPlanIdByStudent(eq(1L))).thenReturn(9L);
+        when(samWarningDataMapper.selectPlanRequiredCredits(eq(9L))).thenReturn(null);
+        when(samWarningDataMapper.selectStudentRequiredCredits(eq(1L), isNull())).thenReturn(120.0);
+        when(samWarningDataMapper.selectStudentFailCourseCount(eq(1L), isNull())).thenReturn(0);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(1L), isNull(), any())).thenReturn(0);
+        when(samWarningDataMapper.countCoursesByNameKeyword(eq(1L), isNull(), any())).thenReturn(0);
+        when(samWarningDataMapper.selectPlanCreditSections(eq(9L))).thenReturn(null);
+
+        SamGraduationReview r = service.autoReview(1L);
+
+        assertEquals("0", r.getIsCreditQualified());
+        assertTrue(r.getReviewOpinion().contains("降级-已修学分之和(方案未配置应修学分)"));
+    }
+
+    @Test
+    @DisplayName("方案口径降级：无匹配培养方案时回退已修学分之和")
+    void autoReview_planCreditFallbackWhenNoPlan() {
+        ReflectionTestUtils.setField(service, "usePlanCredit", true);
+        when(samWarningDataMapper.selectStudentEarnedCredits(eq(1L), isNull())).thenReturn(100.0);
+        when(samWarningDataMapper.selectStudentRequiredCredits(eq(1L), isNull())).thenReturn(100.0);
+        when(samWarningDataMapper.selectStudentFailCourseCount(eq(1L), isNull())).thenReturn(0);
+        when(samWarningDataMapper.selectPlanIdByStudent(eq(1L))).thenReturn(null);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(1L), isNull(), any())).thenReturn(0);
+        when(samWarningDataMapper.countCoursesByNameKeyword(eq(1L), isNull(), any())).thenReturn(0);
+
+        SamGraduationReview r = service.autoReview(1L);
+
+        assertEquals("1", r.getReviewStatus());
+        assertTrue(r.getReviewOpinion().contains("降级-已修学分之和(无匹配方案)"));
+    }
+
+    @Test
+    @DisplayName("英语/体育降级：属性与关键字查询均为空时视为无该项要求")
+    void autoReview_nullTaggedAndKeywordCountsTreatedAsZero() {
+        ReflectionTestUtils.setField(service, "usePlanCredit", false);
+        when(samWarningDataMapper.selectStudentEarnedCredits(eq(1L), isNull())).thenReturn(100.0);
+        when(samWarningDataMapper.selectStudentRequiredCredits(eq(1L), isNull())).thenReturn(100.0);
+        when(samWarningDataMapper.selectStudentFailCourseCount(eq(1L), isNull())).thenReturn(null);
+        when(samWarningDataMapper.selectPlanIdByStudent(eq(1L))).thenReturn(null);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(1L), isNull(), any())).thenReturn(null);
+        when(samWarningDataMapper.countCoursesByNameKeyword(eq(1L), isNull(), any())).thenReturn(null);
+
+        SamGraduationReview r = service.autoReview(1L);
+
+        assertEquals("1", r.getReviewStatus());
+        assertEquals("1", r.getIsCourseQualified());
+        assertEquals("1", r.getIsEnglishQualified());
+        assertEquals("1", r.getIsPeQualified());
+    }
+
+    @Test
+    @DisplayName("按版审核：快照未提供应修学分时判无法判定且不标注版本")
+    void autoReviewBySnapshot_noCreditRequirement() {
+        Map<String, Object> snap = new HashMap<>();
+        snap.put("version", null);
+        snap.put("totalCredit", null);
+        snap.put("creditStructureJson", null);
+        when(samWarningDataMapper.selectPlanSnapshotForReview(eq(95L))).thenReturn(snap);
+        when(samWarningDataMapper.selectStudentEarnedCredits(eq(1L), isNull())).thenReturn(null);
+        when(samWarningDataMapper.selectStudentFailCourseCount(eq(1L), isNull())).thenReturn(null);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(1L), isNull(), any())).thenReturn(null);
+        when(samWarningDataMapper.countCoursesByNameKeyword(eq(1L), isNull(), any())).thenReturn(null);
+
+        SamGraduationReview r = service.autoReviewBySnapshot(1L, 95L);
+
+        assertEquals(0.0, r.getRequiredCredits(), 0.001);
+        assertEquals("0", r.getIsCreditQualified());
+        assertEquals("2", r.getReviewStatus());
+        assertTrue(r.getReviewOpinion().contains("快照未提供应修学分"));
+        assertTrue(r.getReviewOpinion().contains("snapshotId=95"));
+        assertFalse(r.getReviewOpinion().contains("version="));
+    }
+
+    @Test
+    @DisplayName("按版审核：非法学分结构 JSON 抛出业务异常")
+    void autoReviewBySnapshot_invalidJsonThrows() {
+        Map<String, Object> snap = new HashMap<>();
+        snap.put("totalCredit", null);
+        snap.put("creditStructureJson", "not-a-json");
+        when(samWarningDataMapper.selectPlanSnapshotForReview(eq(96L))).thenReturn(snap);
+
+        ServiceException e = assertThrows(ServiceException.class,
+                () -> service.autoReviewBySnapshot(1L, 96L));
+        assertTrue(e.getMessage().contains("学分结构 JSON 解析失败"));
+        verify(samGraduationReviewMapper, times(0)).insertSamGraduationReview(any());
+    }
+
+    @Test
+    @DisplayName("按版审核：分项不达标与课程未通过分项全部写入意见")
+    void autoReviewBySnapshot_failureItemsAndSectionDefaults() {
+        Map<String, Object> snap = new HashMap<>();
+        snap.put("version", "V3");
+        snap.put("totalCredit", 100.0);
+        snap.put("creditStructureJson",
+                "[{\"creditType\":\"GENERAL\",\"requiredCredit\":60.0},"
+                        + "{\"creditType\":\"ELECTIVE\",\"creditTypeName\":\"选修\",\"requiredCredit\":20.0}]");
+        when(samWarningDataMapper.selectPlanSnapshotForReview(eq(97L))).thenReturn(snap);
+        when(samWarningDataMapper.selectStudentEarnedCredits(eq(1L), isNull())).thenReturn(50.0);
+        when(samWarningDataMapper.selectStudentFailCourseCount(eq(1L), isNull())).thenReturn(3);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(1L), isNull(), eq("FOREIGN_LANGUAGE"))).thenReturn(1);
+        when(samWarningDataMapper.countFailByCourseCategory(eq(1L), isNull(), eq("FOREIGN_LANGUAGE"))).thenReturn(2);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(1L), isNull(), eq("PE"))).thenReturn(0);
+        when(samWarningDataMapper.countCoursesByNameKeyword(eq(1L), isNull(), eq("体育"))).thenReturn(1);
+        when(samWarningDataMapper.countFailByCourseNameKeyword(eq(1L), isNull(), eq("体育"))).thenReturn(1);
+        when(samWarningDataMapper.sumEarnedCreditByCourseCategory(eq(1L), isNull(), eq("GENERAL"))).thenReturn(null);
+        when(samWarningDataMapper.sumEarnedCreditByCourseCategory(eq(1L), isNull(), eq("ELECTIVE"))).thenReturn(10.0);
+
+        SamGraduationReview r = service.autoReviewBySnapshot(1L, 97L);
+
+        assertEquals(100.0, r.getRequiredCredits(), 0.001);
+        assertEquals("0", r.getIsCreditQualified());
+        assertEquals("2", r.getReviewStatus());
+        String opinion = r.getReviewOpinion();
+        assertTrue(opinion.contains("学分不达标(50.0/100.0)"));
+        assertTrue(opinion.contains("有3门不及格课程"));
+        assertTrue(opinion.contains("英语课程未通过"));
+        assertTrue(opinion.contains("体育课程未通过"));
+        assertTrue(opinion.contains("分项(按版)：GENERAL:0.0/60.0✗ 选修:10.0/20.0✗"));
+    }
+
+    @Test
+    @DisplayName("批量审核：跳过空ID，单个学生异常转 error 明细不影响其他学生")
+    void batchAutoReview_skipsNullAndCapturesException() {
+        ReflectionTestUtils.setField(service, "usePlanCredit", false);
+        when(samWarningDataMapper.selectStudentEarnedCredits(eq(1L), isNull()))
+                .thenThrow(new RuntimeException("db down"));
+        when(samWarningDataMapper.selectStudentEarnedCredits(eq(2L), isNull())).thenReturn(100.0);
+        when(samWarningDataMapper.selectStudentRequiredCredits(eq(2L), isNull())).thenReturn(100.0);
+        when(samWarningDataMapper.selectStudentFailCourseCount(eq(2L), isNull())).thenReturn(0);
+        when(samWarningDataMapper.selectPlanIdByStudent(eq(2L))).thenReturn(null);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(2L), isNull(), any())).thenReturn(0);
+        when(samWarningDataMapper.countCoursesByNameKeyword(eq(2L), isNull(), any())).thenReturn(0);
+
+        Map<String, Object> result = service.batchAutoReview(Arrays.asList(null, 1L, 2L));
+
+        assertEquals(2, result.get("total"));
+        assertEquals(1, result.get("passed"));
+        assertEquals(1, result.get("rejected"));
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> details = (List<Map<String, Object>>) result.get("details");
+        assertEquals(2, details.size());
+        assertEquals("error", details.get(0).get("reviewStatus"));
+        assertEquals("db down", details.get(0).get("reviewOpinion"));
+        assertEquals("1", details.get(1).get("reviewStatus"));
+    }
+
+    @Test
+    @DisplayName("毕业预审：全部合格时预计毕业，分项达标无差距")
+    void preReview_allQualified() {
+        when(samWarningDataMapper.selectStudentEarnedCredits(eq(1L), isNull())).thenReturn(160.0);
+        when(samWarningDataMapper.selectStudentFailCourseCount(eq(1L), isNull())).thenReturn(0);
+        when(samWarningDataMapper.selectPlanIdByStudent(eq(1L))).thenReturn(9L);
+        when(samWarningDataMapper.selectPlanRequiredCredits(eq(9L))).thenReturn(160.0);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(1L), isNull(), eq("FOREIGN_LANGUAGE"))).thenReturn(1);
+        when(samWarningDataMapper.countFailByCourseCategory(eq(1L), isNull(), eq("FOREIGN_LANGUAGE"))).thenReturn(0);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(1L), isNull(), eq("PE"))).thenReturn(1);
+        when(samWarningDataMapper.countFailByCourseCategory(eq(1L), isNull(), eq("PE"))).thenReturn(0);
+        Map<String, Object> sec = new HashMap<>();
+        sec.put("creditType", "GENERAL");
+        sec.put("creditTypeName", "通识");
+        sec.put("requiredCredit", 60.0);
+        when(samWarningDataMapper.selectPlanCreditSections(eq(9L))).thenReturn(Arrays.asList(sec));
+        when(samWarningDataMapper.sumEarnedCreditByCourseCategory(eq(1L), isNull(), eq("GENERAL"))).thenReturn(70.0);
+
+        Map<String, Object> result = service.preReview(1L);
+
+        @SuppressWarnings("unchecked")
+        Map<String, Object> summary = (Map<String, Object>) result.get("summary");
+        assertEquals(0.0, summary.get("creditGap"));
+        assertEquals(100.0, summary.get("creditPercent"));
+        assertEquals("培养方案", summary.get("creditSource"));
+        assertEquals(Boolean.TRUE, result.get("willGraduate"));
+        assertTrue(String.valueOf(result.get("conclusion")).contains("预计满足毕业条件"));
+        @SuppressWarnings("unchecked")
+        List<String> gaps = (List<String>) result.get("gaps");
+        assertTrue(gaps.isEmpty());
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> items = (List<Map<String, Object>>) result.get("items");
+        assertEquals(4, items.size());
+        // 再次调用保持只读，不写审核表
+        verify(samGraduationReviewMapper, times(0)).insertSamGraduationReview(any());
+    }
+
+    @Test
+    @DisplayName("毕业预审：多项不达标时生成差距清单与分项差距")
+    void preReview_gapsAndSectionUnqualified() {
+        when(samWarningDataMapper.selectStudentEarnedCredits(eq(1L), isNull())).thenReturn(80.0);
+        when(samWarningDataMapper.selectStudentFailCourseCount(eq(1L), isNull())).thenReturn(2);
+        when(samWarningDataMapper.selectPlanIdByStudent(eq(1L))).thenReturn(9L);
+        when(samWarningDataMapper.selectPlanRequiredCredits(eq(9L))).thenReturn(100.0);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(1L), isNull(), eq("FOREIGN_LANGUAGE"))).thenReturn(1);
+        when(samWarningDataMapper.countFailByCourseCategory(eq(1L), isNull(), eq("FOREIGN_LANGUAGE"))).thenReturn(1);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(1L), isNull(), eq("PE"))).thenReturn(0);
+        when(samWarningDataMapper.countCoursesByNameKeyword(eq(1L), isNull(), eq("体育"))).thenReturn(1);
+        when(samWarningDataMapper.countFailByCourseNameKeyword(eq(1L), isNull(), eq("体育"))).thenReturn(1);
+        Map<String, Object> sec = new HashMap<>();
+        sec.put("creditType", "GENERAL");
+        sec.put("requiredCredit", 60.0);
+        Map<String, Object> zeroSec = new HashMap<>();
+        zeroSec.put("creditType", "X");
+        zeroSec.put("creditTypeName", "X类");
+        zeroSec.put("requiredCredit", null);
+        when(samWarningDataMapper.selectPlanCreditSections(eq(9L))).thenReturn(Arrays.asList(sec, zeroSec));
+        when(samWarningDataMapper.sumEarnedCreditByCourseCategory(eq(1L), isNull(), eq("GENERAL"))).thenReturn(null);
+        when(samWarningDataMapper.sumEarnedCreditByCourseCategory(eq(1L), isNull(), eq("X"))).thenReturn(null);
+
+        Map<String, Object> result = service.preReview(1L);
+
+        assertEquals(Boolean.FALSE, result.get("willGraduate"));
+        assertTrue(String.valueOf(result.get("conclusion")).contains("暂不满足毕业条件"));
+        @SuppressWarnings("unchecked")
+        List<String> gaps = (List<String>) result.get("gaps");
+        assertEquals(5, gaps.size());
+        assertTrue(gaps.contains("总学分还差 20.0 学分"));
+        assertTrue(gaps.contains("尚有 2 门不及格课程需重修/补考"));
+        assertTrue(gaps.contains("英语类课程未全部通过"));
+        assertTrue(gaps.contains("体育类课程未全部通过"));
+        assertTrue(gaps.contains("GENERAL还差 60.0 学分"));
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> sections = (List<Map<String, Object>>) result.get("sections");
+        assertEquals(2, sections.size());
+        assertEquals("GENERAL", sections.get(0).get("creditTypeName"), "缺省名称回退为学分类型");
+        assertEquals(Boolean.TRUE, sections.get(1).get("qualified"));
+    }
+
+    @Test
+    @DisplayName("毕业预审：无培养方案且学分/不及格为空时安全兜底")
+    void preReview_noPlanAndNullInputs() {
+        when(samWarningDataMapper.selectStudentEarnedCredits(eq(1L), isNull())).thenReturn(null);
+        when(samWarningDataMapper.selectStudentFailCourseCount(eq(1L), isNull())).thenReturn(null);
+        when(samWarningDataMapper.selectPlanIdByStudent(eq(1L))).thenReturn(null);
+        when(samWarningDataMapper.selectStudentRequiredCredits(eq(1L), isNull())).thenReturn(null);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(1L), isNull(), any())).thenReturn(null);
+        when(samWarningDataMapper.countCoursesByNameKeyword(eq(1L), isNull(), any())).thenReturn(null);
+
+        Map<String, Object> result = service.preReview(1L);
+
+        @SuppressWarnings("unchecked")
+        Map<String, Object> summary = (Map<String, Object>) result.get("summary");
+        assertEquals(0.0, summary.get("earnedCredits"));
+        assertEquals(0.0, summary.get("requiredCredits"));
+        assertEquals(100.0, summary.get("creditPercent"), "应修为0时进度按100%兜底");
+        assertEquals(0, summary.get("failCourseCount"));
+        assertEquals("已修学分之和（无匹配培养方案）", summary.get("creditSource"));
+        assertEquals(Boolean.TRUE, result.get("willGraduate"));
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> sections = (List<Map<String, Object>>) result.get("sections");
+        assertTrue(sections.isEmpty());
+    }
+
+    @Test
+    @DisplayName("毕业预审：方案应修未配置时回退，方案分项为空返回空分项")
+    void preReview_planFallbackAndNullSections() {
+        when(samWarningDataMapper.selectStudentEarnedCredits(eq(1L), isNull())).thenReturn(50.0);
+        when(samWarningDataMapper.selectStudentFailCourseCount(eq(1L), isNull())).thenReturn(0);
+        when(samWarningDataMapper.selectPlanIdByStudent(eq(1L))).thenReturn(9L);
+        when(samWarningDataMapper.selectPlanRequiredCredits(eq(9L))).thenReturn(0.0);
+        when(samWarningDataMapper.selectStudentRequiredCredits(eq(1L), isNull())).thenReturn(50.0);
+        when(samWarningDataMapper.countCoursesByCourseCategory(eq(1L), isNull(), any())).thenReturn(null);
+        when(samWarningDataMapper.countCoursesByNameKeyword(eq(1L), isNull(), any())).thenReturn(null);
+        when(samWarningDataMapper.selectPlanCreditSections(eq(9L))).thenReturn(null);
+
+        Map<String, Object> result = service.preReview(1L);
+
+        @SuppressWarnings("unchecked")
+        Map<String, Object> summary = (Map<String, Object>) result.get("summary");
+        assertEquals("已修学分之和（方案未配置应修学分）", summary.get("creditSource"));
+        assertEquals(Boolean.TRUE, result.get("willGraduate"));
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> sections = (List<Map<String, Object>>) result.get("sections");
+        assertTrue(sections.isEmpty());
     }
 }

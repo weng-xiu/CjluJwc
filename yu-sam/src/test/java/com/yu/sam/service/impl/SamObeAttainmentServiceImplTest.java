@@ -208,4 +208,165 @@ class SamObeAttainmentServiceImplTest
         assertEquals(0, service.deleteRequirementByGrIds(new Long[0]));
         verify(requirementMapper, never()).deleteSamObeGraduationRequirementByGrIds(any());
     }
+
+    @Test
+    @DisplayName("毕业要求 CRUD 委托与无指标点时的级联删除")
+    void requirementCrud_andCascadeWithoutIndicators()
+    {
+        SamObeGraduationRequirement query = new SamObeGraduationRequirement();
+        SamObeGraduationRequirement record = gr(1L, 1L, 0.7);
+        when(requirementMapper.selectSamObeGraduationRequirementList(query)).thenReturn(List.of(record));
+        when(requirementMapper.selectSamObeGraduationRequirementByGrId(1L)).thenReturn(record);
+        when(requirementMapper.insertSamObeGraduationRequirement(record)).thenReturn(1);
+        when(requirementMapper.updateSamObeGraduationRequirement(record)).thenReturn(1);
+        when(indicatorMapper.selectByGrId(1L)).thenReturn(new ArrayList<>());
+        when(indicatorMapper.deleteByGrIds(any())).thenReturn(0);
+        when(requirementMapper.deleteSamObeGraduationRequirementByGrIds(any())).thenReturn(1);
+
+        assertEquals(1, service.selectRequirementList(query).size());
+        assertEquals(record, service.selectRequirementByGrId(1L));
+        assertEquals(1, service.insertRequirement(record));
+        assertNotNull(record.getCreateTime());
+        assertEquals(1, service.updateRequirement(record));
+        assertNotNull(record.getUpdateTime());
+        assertEquals(0, service.deleteRequirementByGrIds(null));
+        assertEquals(1, service.deleteRequirementByGrIds(new Long[] {1L}));
+        verify(supportMapper, never()).deleteByIpIds(any());
+        verify(indicatorMapper).deleteByGrIds(eq(new Long[] {1L}));
+    }
+
+    @Test
+    @DisplayName("指标点/课程支撑 CRUD 与方案回填分支")
+    void indicatorAndSupportCrud_backfillBranches()
+    {
+        SamObeIndicatorPoint query = new SamObeIndicatorPoint();
+        SamObeIndicatorPoint ip = ip(10L, 1L, 1.0, 0.7);
+        when(indicatorMapper.selectSamObeIndicatorPointList(query)).thenReturn(List.of(ip));
+        when(indicatorMapper.selectSamObeIndicatorPointByIpId(10L)).thenReturn(ip);
+        when(indicatorMapper.insertSamObeIndicatorPoint(any())).thenReturn(1);
+        when(indicatorMapper.updateSamObeIndicatorPoint(ip)).thenReturn(1);
+        when(supportMapper.deleteByIpIds(any())).thenReturn(1);
+        when(indicatorMapper.deleteSamObeIndicatorPointByIpIds(any())).thenReturn(1);
+        when(requirementMapper.selectSamObeGraduationRequirementByGrId(5L)).thenReturn(null);
+
+        assertEquals(1, service.selectIndicatorList(query).size());
+        assertEquals(ip, service.selectIndicatorByIpId(10L));
+
+        // planId 已有：不回查毕业要求
+        SamObeIndicatorPoint withPlan = ip(11L, 1L, 1.0, 0.7);
+        withPlan.setPlanId(99L);
+        service.insertIndicator(withPlan);
+        verify(requirementMapper, never()).selectSamObeGraduationRequirementByGrId(1L);
+
+        // planId 缺省且毕业要求不存在：planId 保持为空
+        SamObeIndicatorPoint noGr = ip(12L, 5L, 1.0, 0.7);
+        noGr.setPlanId(null);
+        service.insertIndicator(noGr);
+        assertEquals(null, noGr.getPlanId());
+
+        // grId 也为空：跳过回查
+        SamObeIndicatorPoint noKey = ip(13L, 1L, 1.0, 0.7);
+        noKey.setPlanId(null);
+        noKey.setGrId(null);
+        service.insertIndicator(noKey);
+        assertEquals(null, noKey.getPlanId());
+
+        assertEquals(1, service.updateIndicator(ip));
+        assertNotNull(ip.getUpdateTime());
+        assertEquals(0, service.deleteIndicatorByIpIds(null));
+        assertEquals(1, service.deleteIndicatorByIpIds(new Long[] {10L}));
+        verify(supportMapper).deleteByIpIds(eq(new Long[] {10L}));
+
+        // 课程支撑
+        SamObeCourseSupport supportQuery = new SamObeCourseSupport();
+        SamObeCourseSupport support = support(10L, 100L, 1.0);
+        when(supportMapper.selectSamObeCourseSupportList(supportQuery)).thenReturn(List.of(support));
+        when(supportMapper.selectSamObeCourseSupportBySupportId(1L)).thenReturn(support);
+        when(supportMapper.insertSamObeCourseSupport(any())).thenReturn(1);
+        when(supportMapper.updateSamObeCourseSupport(support)).thenReturn(1);
+        when(supportMapper.deleteSamObeCourseSupportBySupportIds(any())).thenReturn(2);
+        SamObeIndicatorPoint ipWithPlan = ip(12L, 1L, 1.0, 0.7);
+        ipWithPlan.setPlanId(77L);
+        when(indicatorMapper.selectSamObeIndicatorPointByIpId(12L)).thenReturn(ipWithPlan);
+        when(indicatorMapper.selectSamObeIndicatorPointByIpId(11L)).thenReturn(null);
+
+        assertEquals(1, service.selectSupportList(supportQuery).size());
+        assertEquals(support, service.selectSupportBySupportId(1L));
+
+        SamObeCourseSupport fillPlan = support(12L, 100L, 1.0);
+        fillPlan.setPlanId(null);
+        service.insertSupport(fillPlan);
+        assertEquals(77L, fillPlan.getPlanId(), "由指标点回填方案ID");
+
+        SamObeCourseSupport noPlan = support(11L, 100L, 1.0);
+        noPlan.setPlanId(null);
+        service.insertSupport(noPlan);
+        assertEquals(null, noPlan.getPlanId(), "指标点不存在时保持为空");
+
+        SamObeCourseSupport hasPlan = support(10L, 100L, 1.0);
+        hasPlan.setPlanId(88L);
+        service.insertSupport(hasPlan);
+        assertEquals(88L, hasPlan.getPlanId());
+        verify(indicatorMapper, org.mockito.Mockito.times(3)).selectSamObeIndicatorPointByIpId(anyLong());
+
+        assertEquals(1, service.updateSupport(support));
+        assertNotNull(support.getUpdateTime());
+        assertEquals(0, service.deleteSupportBySupportIds(new Long[0]));
+        assertEquals(2, service.deleteSupportBySupportIds(new Long[] {1L, 2L}));
+    }
+
+    @Test
+    @DisplayName("达成度：无毕业要求与空成绩时安全返回空结果与零看板")
+    void calculateAndDashboard_emptyPlanAndNullScores()
+    {
+        when(requirementMapper.selectByPlanId(1L)).thenReturn(null);
+
+        Map<String, Object> dash = service.dashboard(1L, null);
+
+        assertEquals(0, dash.get("totalRequirements"));
+        assertEquals(0, dash.get("achievedRequirements"));
+        assertEquals(0.0, dash.get("achievedRate"));
+        assertEquals(0.0, dash.get("averageAttainment"));
+        assertEquals(0, ((List<?>) dash.get("requirements")).size());
+
+        // 空成绩与名称映射空值/空行兜底
+        when(requirementMapper.selectByPlanId(2L)).thenReturn(List.of(gr(1L, 2L, 0.7)));
+        when(indicatorMapper.selectByPlanId(2L)).thenReturn(List.of(ip(10L, 1L, 1.0, 0.7)));
+        when(supportMapper.selectByPlanId(2L)).thenReturn(List.of(support(10L, 100L, 1.0)));
+        when(dataMapper.selectStudentCourseScores(9L)).thenReturn(new ArrayList<>());
+        List<Map<String, Object>> names = new ArrayList<>();
+        Map<String, Object> noId = new java.util.HashMap<>();
+        noId.put("courseId", null);
+        noId.put("courseName", "忽略");
+        names.add(noId);
+        Map<String, Object> noName = new java.util.HashMap<>();
+        noName.put("courseId", 100);
+        noName.put("courseName", null);
+        names.add(noName);
+        when(dataMapper.selectCourseNames()).thenReturn(names);
+
+        List<ObeAttainmentVo> res = service.calculateByStudent(2L, 9L);
+
+        assertEquals(1, res.size());
+        assertEquals(0.0, res.get(0).getAttainment(), 1e-9);
+        assertEquals("0", res.get(0).getAchieved());
+        assertEquals("student", res.get(0).getScope());
+    }
+
+    @Test
+    @DisplayName("达成度：空课程编号/空成绩的得分行被忽略")
+    void buildScoreMap_ignoresNullFields()
+    {
+        when(requirementMapper.selectByPlanId(3L)).thenReturn(List.of(gr(1L, 3L, 0.7)));
+        when(indicatorMapper.selectByPlanId(3L)).thenReturn(List.of(ip(10L, 1L, 1.0, 0.7)));
+        when(supportMapper.selectByPlanId(3L)).thenReturn(List.of(support(10L, 100L, 1.0)));
+        when(dataMapper.selectCourseAverageScores(null)).thenReturn(List.of(
+                new ObeCourseScore(null, 0.5), new ObeCourseScore(100L, null), new ObeCourseScore(100L, 0.8)));
+        when(dataMapper.selectCourseNames()).thenReturn(new ArrayList<>());
+
+        List<ObeAttainmentVo> res = service.calculateCohort(3L, null);
+
+        assertEquals(1, res.size());
+        assertEquals(0.8, res.get(0).getAttainment(), 1e-9, "仅保留课程ID与成绩均非空的行");
+    }
 }
