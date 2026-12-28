@@ -30,14 +30,18 @@
              V8.20 补 FieldDiffUtils 字段级差异比对契约测试（9 例）后，干净全量实测 63.14%（3034/4805），
              按「实测取整减 2 点」上调到 0.61；
              V8.21 补 BizMetrics / DictUtils / XssFilter / FileUtils / FileUploadUtils / ImageUtils（37 例）后，
-             干净全量实测 68.76%（3304/4805），按「实测取整减 2 点」上调到 0.66。 -->
-        <jacoco.line.minimum>0.66</jacoco.line.minimum>
+             干净全量实测 68.76%（3304/4805），按「实测取整减 2 点」上调到 0.66；
+             V8.23 补防盗链/链路追踪/XSS 包装/HttpHelper/RedisCache/AjaxResult/BaseException/BaseController/
+             Arith/StrFormatter/SqlUtil/UUID/AddressUtils/SecurityUtils（57 例）后，干净全量实测 75.17%（3612/4805），
+             按「实测取整减 2 点」上调到 0.73。 -->
+        <jacoco.line.minimum>0.73</jacoco.line.minimum>
         <!-- 补 HttpUtils 本地回环契约测试后，分支实测 58.48%（1269/2170），按实测减 2 个百分点设棘轮；
              A-2/V6.99 缓存类下沉后实测 60.93%（1293/2122），上调到 0.58。
              V8.11 安全契约测试后分支实测 63.76%（1358/2130），按「实测 − 2 点」上调到 0.61；
              V8.20 补测后分支实测 66.38%（1414/2130），按「实测取整减 2 点」上调到 0.64；
-             V8.21 补测后分支实测 71.88%（1531/2130），按「实测取整减 2 点」上调到 0.69。 -->
-        <jacoco.branch.minimum>0.69</jacoco.branch.minimum>
+             V8.21 补测后分支实测 71.88%（1531/2130），按「实测取整减 2 点」上调到 0.69；
+             V8.23 补测后分支实测 77.28%（1646/2130），按「实测取整减 2 点」上调到 0.75。 -->
+        <jacoco.branch.minimum>0.75</jacoco.branch.minimum>
     </properties>
 
     <description>

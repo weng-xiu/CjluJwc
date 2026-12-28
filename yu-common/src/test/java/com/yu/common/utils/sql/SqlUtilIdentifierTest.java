@@ -115,4 +115,51 @@ class SqlUtilIdentifierTest
             assertThrows(UtilException.class, () -> SqlUtil.assertCreateTableStatement(bad), "必须拒绝：" + bad);
         }
     }
+
+    @Test
+    @DisplayName("escapeOrderBySql：空值/合法排序串放行，非法字符与超长串拒绝")
+    void escapeOrderBySqlGuards()
+    {
+        assertNull(SqlUtil.escapeOrderBySql(null));
+        assertEquals("", SqlUtil.escapeOrderBySql(""));
+        assertEquals("name asc, id desc", SqlUtil.escapeOrderBySql("name asc, id desc"));
+
+        UtilException bad = assertThrows(UtilException.class,
+                () -> SqlUtil.escapeOrderBySql("name; drop table sys_user"));
+        assertEquals(true, bad.getMessage().contains("参数不符合规范"));
+
+        UtilException tooLong = assertThrows(UtilException.class,
+                () -> SqlUtil.escapeOrderBySql("a".repeat(501)));
+        assertEquals(true, tooLong.getMessage().contains("超过最大限制"));
+    }
+
+    @Test
+    @DisplayName("filterKeyword：空值放行，含敏感关键字（含空白拆分）拒绝")
+    void filterKeywordGuards()
+    {
+        SqlUtil.filterKeyword(null);
+        SqlUtil.filterKeyword("");
+        SqlUtil.filterKeyword("normal_table_name");
+
+        UtilException direct = assertThrows(UtilException.class,
+                () -> SqlUtil.filterKeyword("1 and sleep(5)"));
+        assertEquals(true, direct.getMessage().contains("敏感关键词"));
+
+        UtilException splitBySpace = assertThrows(UtilException.class,
+                () -> SqlUtil.filterKeyword("s l e e p ( 5 )"));
+        assertEquals(true, splitBySpace.getMessage().contains("sleep"));
+
+        UtilException userFunc = assertThrows(UtilException.class,
+                () -> SqlUtil.filterKeyword("select user()"));
+        assertEquals(true, userFunc.getMessage().contains("user()"));
+    }
+
+    @Test
+    @DisplayName("白名单集合含 null 元素时跳过空项继续匹配")
+    void whitelistSkipsNullCandidates()
+    {
+        assertEquals("brm_teacher",
+                SqlUtil.assertIdentifierIn("brm_teacher", Arrays.asList(null, "brm_teacher"), "同步目标表名"));
+        SqlUtil.assertIdentifiers(Collections.emptyList(), "列名");
+    }
 }
