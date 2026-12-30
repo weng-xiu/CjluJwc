@@ -206,4 +206,62 @@ class DistributedLockTest
 
         assertNull(distributedLock.tryAcquire(BIZ_KEY, 0L, 3000L));
     }
+
+    @Test
+    @DisplayName("加锁：首次被占用时短暂退避后重试成功")
+    void tryLock_retriesUntilAcquired()
+    {
+        when(connection.set(any(byte[].class), any(byte[].class), any(Expiration.class), any(SetOption.class)))
+                .thenReturn(false, true);
+
+        assertNotNull(distributedLock.tryLock(BIZ_KEY, 200L, 30000L));
+    }
+
+    @Test
+    @DisplayName("解锁/续租：token 为空或脚本返回 null 时安全返回 false")
+    void unlockAndRenew_nullGuards()
+    {
+        assertFalse(distributedLock.unlock(BIZ_KEY, null));
+        assertFalse(distributedLock.renew(BIZ_KEY, null, 1000L));
+
+        when(connection.eval(any(byte[].class), eq(ReturnType.INTEGER), eq(1), any(byte[].class), any(byte[].class)))
+                .thenReturn(null);
+        assertFalse(distributedLock.unlock(BIZ_KEY, "t"));
+    }
+
+    @Test
+    @DisplayName("连接归还异常不影响加锁结果")
+    void closeFailureIsSwallowed()
+    {
+        Mockito.doThrow(new RuntimeException("close failed")).when(connection).close();
+        setReturns(true);
+
+        assertNotNull(distributedLock.tryLock(BIZ_KEY, 0L, 1000L));
+    }
+
+    @Test
+    @DisplayName("看门狗续期：锁失效、续期异常、关闭后不再续期及句柄字段读取")
+    void renewQuietly_failureExceptionAndReleased()
+    {
+        setReturns(true);
+        when(connection.eval(any(byte[].class), eq(ReturnType.INTEGER), eq(1),
+                any(byte[].class), any(byte[].class), any(byte[].class))).thenReturn(0L);
+        DistributedLock.LockHandle handle = distributedLock.tryAcquire(BIZ_KEY, 0L, 30000L);
+        assertNotNull(handle);
+        assertEquals(BIZ_KEY, handle.getKey());
+        assertNotNull(handle.getToken());
+        assertEquals(30000L, handle.getLeaseTimeMs());
+
+        org.springframework.test.util.ReflectionTestUtils.invokeMethod(handle, "renewQuietly");
+
+        when(connection.eval(any(byte[].class), eq(ReturnType.INTEGER), eq(1),
+                any(byte[].class), any(byte[].class), any(byte[].class)))
+                .thenThrow(new RuntimeException("redis down"));
+        org.springframework.test.util.ReflectionTestUtils.invokeMethod(handle, "renewQuietly");
+
+        when(connection.eval(any(byte[].class), eq(ReturnType.INTEGER), eq(1), any(byte[].class), any(byte[].class)))
+                .thenReturn(1L);
+        handle.close();
+        org.springframework.test.util.ReflectionTestUtils.invokeMethod(handle, "renewQuietly");
+    }
 }

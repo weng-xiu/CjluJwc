@@ -107,6 +107,30 @@ class DownloadFileCleanerTest
                 () -> DownloadFileCleaner.cleanup(tempDir, Duration.ofDays(-1), 10, NOW));
     }
 
+    @Test
+    @DisplayName("batchSize 小于 1 按 1 处理；目录不存在返回 0/0；空参数被拒绝")
+    void cleanup_edgeCases() throws Exception
+    {
+        Path downloadDir = Files.createDirectory(tempDir.resolve("edge"));
+        for (int i = 0; i < 2; i++)
+        {
+            Path file = Files.writeString(downloadDir.resolve("expired-" + i + ".xlsx"), "expired");
+            setModified(file, NOW.minus(Duration.ofDays(8)));
+        }
+
+        CleanupResult capped = DownloadFileCleaner.cleanup(downloadDir, RETENTION, 0, NOW);
+        assertEquals(1, capped.deleted());
+        assertEquals(0, capped.failed());
+
+        CleanupResult missing = DownloadFileCleaner.cleanup(tempDir.resolve("missing"), RETENTION, 10, NOW);
+        assertEquals(0, missing.deleted());
+        assertEquals(0, missing.failed());
+
+        assertThrows(IllegalArgumentException.class, () -> DownloadFileCleaner.cleanup(null, RETENTION, 10, NOW));
+        assertThrows(IllegalArgumentException.class, () -> DownloadFileCleaner.cleanup(tempDir, null, 10, NOW));
+        assertThrows(IllegalArgumentException.class, () -> DownloadFileCleaner.cleanup(tempDir, RETENTION, 10, null));
+    }
+
     private static void setModified(Path file, Instant modified) throws IOException
     {
         Files.setLastModifiedTime(file, FileTime.from(modified));
