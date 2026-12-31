@@ -26,6 +26,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
+import com.yu.sam.domain.dto.ProgramQualityExportVo;
+import com.yu.sam.exporter.SamProgramQualityExporter;
 import com.yu.sam.mapper.SamProgramQualityMapper;
 import com.yu.sam.service.impl.SamObeAttainmentServiceImpl;
 
@@ -43,6 +45,9 @@ class SamProgramQualityServiceImplTest
 
     @Mock
     private SamObeAttainmentServiceImpl obeAttainmentService;
+
+    @Mock
+    private SamProgramQualityExporter profileExporter;
 
     @InjectMocks
     private SamProgramQualityServiceImpl service;
@@ -134,5 +139,76 @@ class SamProgramQualityServiceImplTest
         assertNull(r.get("obeAttainment"));
         verify(obeAttainmentService, never()).dashboard(anyLong(), isNull());
         verify(programQualityMapper, never()).selectCourseStats(anyLong());
+    }
+
+    @Test
+    @DisplayName("listMajors 与 buildProfileExport：专业选项透传、导出器承接聚合结果")
+    void listMajors_and_exportDelegate()
+    {
+        when(programQualityMapper.selectMajorOptions()).thenReturn(List.of(map("majorId", 1L, "majorName", "计算机")));
+        assertEquals(1, service.listMajors().size());
+
+        when(programQualityMapper.selectMajorBase(1L)).thenReturn(map("majorName", "计算机"));
+        when(programQualityMapper.selectStudentStats(1L)).thenReturn(map("totalCount", 10L));
+        when(programQualityMapper.selectPublishedPlans(1L)).thenReturn(null);
+        List<ProgramQualityExportVo> vo = List.of(new ProgramQualityExportVo());
+        when(profileExporter.flatten(org.mockito.ArgumentMatchers.anyMap())).thenReturn(vo);
+
+        assertEquals(vo, service.buildProfileExport(1L));
+        verify(profileExporter).flatten(org.mockito.ArgumentMatchers.anyMap());
+    }
+
+    @Test
+    @DisplayName("专业基础信息为空 map：按不可用短路")
+    void buildProfile_emptyMajorMap()
+    {
+        when(programQualityMapper.selectMajorBase(3L)).thenReturn(new LinkedHashMap<>());
+
+        Map<String, Object> r = service.buildProfile(3L);
+
+        assertFalse((Boolean) r.get("available"));
+        assertEquals("未找到该专业基础信息，无法生成质量档案。", r.get("note"));
+    }
+
+    @Test
+    @DisplayName("字符串院系ID与非法方案ID：数字解析成功/异常回落均不中断聚合")
+    void buildProfile_stringDeptId_and_invalidPlanId()
+    {
+        when(programQualityMapper.selectMajorBase(4L)).thenReturn(map("majorName", "物理", "deptId", "13"));
+        when(programQualityMapper.selectStudentStats(4L)).thenReturn(new LinkedHashMap<>());
+        when(programQualityMapper.selectPublishedPlans(4L))
+                .thenReturn(List.of(map("planId", "NOT_A_NUMBER", "planName", "物理2023版")));
+        when(programQualityMapper.selectFacultySummary(13L)).thenReturn(null);
+
+        Map<String, Object> r = service.buildProfile(4L);
+
+        assertTrue((Boolean) r.get("available"));
+        assertEquals("物理2023版", ((Map<?, ?>) r.get("plan")).get("planName"));
+        assertNull(r.get("obeAttainment"));
+        assertEquals(0, ((List<?>) r.get("creditStructure")).size());
+        verify(programQualityMapper).selectFacultySummary(13L);
+        verify(obeAttainmentService, never()).dashboard(anyLong(), isNull());
+        @SuppressWarnings("unchecked")
+        Map<String, Object> c = (Map<String, Object>) r.get("completeness");
+        assertEquals(3, c.get("coveredSections"), "仅 faculty/plan/supervision 计为覆盖");
+    }
+
+    @Test
+    @DisplayName("院系ID缺失且无已发布方案：跳过师资/评教/督导与课程统计")
+    void buildProfile_noDeptAndNullPlans()
+    {
+        when(programQualityMapper.selectMajorBase(5L)).thenReturn(map("majorName", "化学"));
+        when(programQualityMapper.selectStudentStats(5L)).thenReturn(map("totalCount", 1L));
+        when(programQualityMapper.selectPublishedPlans(5L)).thenReturn(null);
+
+        Map<String, Object> r = service.buildProfile(5L);
+
+        assertTrue((Boolean) r.get("available"));
+        assertTrue(((Map<?, ?>) r.get("faculty")).isEmpty());
+        assertNull(r.get("plan"));
+        assertNull(r.get("evaluation"));
+        assertNull(r.get("supervision"));
+        verify(programQualityMapper, never()).selectFacultySummary(anyLong());
+        verify(programQualityMapper, never()).selectEvalStats(anyLong());
     }
 }
