@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yu.tpm.mapper.TpmTextbookOrderMapper">
+    <resultMap type="TpmTextbookOrder" id="TpmTextbookOrderResult">
+        <result property="orderId"       column="order_id"       />
+        <result property="semesterId"    column="semester_id"    />
+        <result property="classId"       column="class_id"       />
+        <result property="textbookId"    column="textbook_id"    />
+        <result property="studentCount"  column="student_count"  />
+        <result property="orderCount"    column="order_count"    />
+        <result property="status"        column="status"         />
+        <result property="delFlag"       column="del_flag"       />
+        <result property="createBy"      column="create_by"      />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"      column="update_by"      />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"        column="remark"         />
+        <result property="semesterName"  column="semester_name"  />
+        <result property="className"     column="class_name"     />
+        <result property="textbookCode"  column="textbook_code"  />
+        <result property="textbookTitle" column="textbook_title" />
+        <result property="publisher"     column="publisher"      />
+    </resultMap>
+
+    <sql id="selectTpmTextbookOrderVo">
+        select o.order_id, o.semester_id, o.class_id, o.textbook_id, o.student_count, o.order_count, o.status,
+               o.del_flag, o.create_by, o.create_time, o.update_by, o.update_time, o.remark,
+               sem.semester_name as semester_name, cl.class_name as class_name,
+               tb.textbook_code as textbook_code, tb.title as textbook_title, tb.publisher as publisher
+        from tpm_textbook_order o
+        left join tpm_textbook tb on o.textbook_id = tb.textbook_id
+        left join brm_class cl on o.class_id = cl.class_id
+        left join brm_semester sem on o.semester_id = sem.semester_id
+    </sql>
+
+    <select id="selectTpmTextbookOrderList" parameterType="TpmTextbookOrder" resultMap="TpmTextbookOrderResult">
+        <include refid="selectTpmTextbookOrderVo"/>
+        <where>
+            o.del_flag = '0'
+            <if test="semesterId != null"> and o.semester_id = #{semesterId}</if>
+            <if test="classId != null"> and o.class_id = #{classId}</if>
+            <if test="textbookId != null"> and o.textbook_id = #{textbookId}</if>
+            <if test="status != null and status.trim() != ''"> and o.status = #{status}</if>
+        </where>
+        order by o.order_id desc
+    </select>
+
+    <select id="selectTpmTextbookOrderByOrderId" parameterType="Long" resultMap="TpmTextbookOrderResult">
+        <include refid="selectTpmTextbookOrderVo"/> where o.order_id = #{orderId} and o.del_flag = '0'
+    </select>
+
+    <insert id="insertTpmTextbookOrder" parameterType="TpmTextbookOrder" useGeneratedKeys="true" keyProperty="orderId">
+        insert into tpm_textbook_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="semesterId != null">semester_id,</if>
+            <if test="classId != null">class_id,</if>
+            <if test="textbookId != null">textbook_id,</if>
+            <if test="studentCount != null">student_count,</if>
+            <if test="orderCount != null">order_count,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="semesterId != null">#{semesterId},</if>
+            <if test="classId != null">#{classId},</if>
+            <if test="textbookId != null">#{textbookId},</if>
+            <if test="studentCount != null">#{studentCount},</if>
+            <if test="orderCount != null">#{orderCount},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateTpmTextbookOrder" parameterType="TpmTextbookOrder">
+        update tpm_textbook_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="semesterId != null">semester_id = #{semesterId},</if>
+            <if test="classId != null">class_id = #{classId},</if>
+            <if test="textbookId != null">textbook_id = #{textbookId},</if>
+            <if test="studentCount != null">student_count = #{studentCount},</if>
+            <if test="orderCount != null">order_count = #{orderCount},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where order_id = #{orderId}
+    </update>
+
+    <delete id="deleteTpmTextbookOrderByOrderId" parameterType="Long">
+        update tpm_textbook_order set del_flag = '2' where order_id = #{orderId}
+    </delete>
+
+    <delete id="deleteTpmTextbookOrderByOrderIds" parameterType="String">
+        update tpm_textbook_order set del_flag = '2' where order_id in
+        <foreach item="orderId" collection="array" open="(" separator="," close=")">#{orderId}</foreach>
+    </delete>
+</mapper>

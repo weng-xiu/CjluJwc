@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yu.tpm.mapper.TpmTextbookReceiveMapper">
+    <resultMap type="TpmTextbookReceive" id="TpmTextbookReceiveResult">
+        <result property="receiveId"     column="receive_id"     />
+        <result property="semesterId"    column="semester_id"    />
+        <result property="receiverId"    column="receiver_id"    />
+        <result property="receiverName"  column="receiver_name"  />
+        <result property="receiverType"  column="receiver_type"  />
+        <result property="classId"       column="class_id"       />
+        <result property="textbookId"    column="textbook_id"    />
+        <result property="quantity"      column="quantity"       />
+        <result property="receiveTime"   column="receive_time"   />
+        <result property="status"        column="status"         />
+        <result property="delFlag"       column="del_flag"       />
+        <result property="createBy"      column="create_by"      />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"      column="update_by"      />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"        column="remark"         />
+        <result property="semesterName"  column="semester_name"  />
+        <result property="className"     column="class_name"     />
+        <result property="textbookCode"  column="textbook_code"  />
+        <result property="textbookTitle" column="textbook_title" />
+    </resultMap>
+
+    <sql id="selectTpmTextbookReceiveVo">
+        select r.receive_id, r.semester_id, r.receiver_id, r.receiver_name, r.receiver_type, r.class_id,
+               r.textbook_id, r.quantity, r.receive_time, r.status, r.del_flag, r.create_by, r.create_time,
+               r.update_by, r.update_time, r.remark,
+               sem.semester_name as semester_name, cl.class_name as class_name,
+               tb.textbook_code as textbook_code, tb.title as textbook_title
+        from tpm_textbook_receive r
+        left join tpm_textbook tb on r.textbook_id = tb.textbook_id
+        left join brm_class cl on r.class_id = cl.class_id
+        left join brm_semester sem on r.semester_id = sem.semester_id
+    </sql>
+
+    <select id="selectTpmTextbookReceiveList" parameterType="TpmTextbookReceive" resultMap="TpmTextbookReceiveResult">
+        <include refid="selectTpmTextbookReceiveVo"/>
+        <where>
+            r.del_flag = '0'
+            <if test="semesterId != null"> and r.semester_id = #{semesterId}</if>
+            <if test="classId != null"> and r.class_id = #{classId}</if>
+            <if test="textbookId != null"> and r.textbook_id = #{textbookId}</if>
+            <if test="receiverId != null"> and r.receiver_id = #{receiverId}</if>
+            <if test="receiverName != null and receiverName.trim() != ''"> and r.receiver_name like concat('%', #{receiverName}, '%')</if>
+            <if test="receiverType != null and receiverType.trim() != ''"> and r.receiver_type = #{receiverType}</if>
+            <if test="status != null and status.trim() != ''"> and r.status = #{status}</if>
+        </where>
+        order by r.receive_id desc
+    </select>
+
+    <select id="selectTpmTextbookReceiveByReceiveId" parameterType="Long" resultMap="TpmTextbookReceiveResult">
+        <include refid="selectTpmTextbookReceiveVo"/> where r.receive_id = #{receiveId} and r.del_flag = '0'
+    </select>
+
+    <insert id="insertTpmTextbookReceive" parameterType="TpmTextbookReceive" useGeneratedKeys="true" keyProperty="receiveId">
+        insert into tpm_textbook_receive
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="semesterId != null">semester_id,</if>
+            <if test="receiverId != null">receiver_id,</if>
+            <if test="receiverName != null and receiverName != ''">receiver_name,</if>
+            <if test="receiverType != null and receiverType != ''">receiver_type,</if>
+            <if test="classId != null">class_id,</if>
+            <if test="textbookId != null">textbook_id,</if>
+            <if test="quantity != null">quantity,</if>
+            <if test="receiveTime != null">receive_time,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="semesterId != null">#{semesterId},</if>
+            <if test="receiverId != null">#{receiverId},</if>
+            <if test="receiverName != null and receiverName != ''">#{receiverName},</if>
+            <if test="receiverType != null and receiverType != ''">#{receiverType},</if>
+            <if test="classId != null">#{classId},</if>
+            <if test="textbookId != null">#{textbookId},</if>
+            <if test="quantity != null">#{quantity},</if>
+            <if test="receiveTime != null">#{receiveTime},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateTpmTextbookReceive" parameterType="TpmTextbookReceive">
+        update tpm_textbook_receive
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="semesterId != null">semester_id = #{semesterId},</if>
+            <if test="receiverId != null">receiver_id = #{receiverId},</if>
+            <if test="receiverName != null and receiverName != ''">receiver_name = #{receiverName},</if>
+            <if test="receiverType != null and receiverType != ''">receiver_type = #{receiverType},</if>
+            <if test="classId != null">class_id = #{classId},</if>
+            <if test="textbookId != null">textbook_id = #{textbookId},</if>
+            <if test="quantity != null">quantity = #{quantity},</if>
+            <if test="receiveTime != null">receive_time = #{receiveTime},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where receive_id = #{receiveId}
+    </update>
+
+    <delete id="deleteTpmTextbookReceiveByReceiveId" parameterType="Long">
+        update tpm_textbook_receive set del_flag = '2' where receive_id = #{receiveId}
+    </delete>
+
+    <delete id="deleteTpmTextbookReceiveByReceiveIds" parameterType="String">
+        update tpm_textbook_receive set del_flag = '2' where receive_id in
+        <foreach item="receiveId" collection="array" open="(" separator="," close=")">#{receiveId}</foreach>
+    </delete>
+</mapper>

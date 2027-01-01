@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yu.tpm.mapper.TpmTextbookSelectionMapper">
+    <resultMap type="TpmTextbookSelection" id="TpmTextbookSelectionResult">
+        <result property="selectionId"     column="selection_id"     />
+        <result property="semesterId"      column="semester_id"      />
+        <result property="offeringId"      column="offering_id"      />
+        <result property="courseId"        column="course_id"        />
+        <result property="textbookId"      column="textbook_id"      />
+        <result property="selectType"      column="select_type"      />
+        <result property="status"          column="status"           />
+        <result property="applyReason"     column="apply_reason"     />
+        <result property="submitBy"        column="submit_by"        />
+        <result property="submitTime"      column="submit_time"      />
+        <result property="deptAuditBy"     column="dept_audit_by"    />
+        <result property="deptAuditTime"   column="dept_audit_time"  />
+        <result property="deptAuditRemark" column="dept_audit_remark"/>
+        <result property="eduAuditBy"      column="edu_audit_by"     />
+        <result property="eduAuditTime"    column="edu_audit_time"   />
+        <result property="eduAuditRemark"  column="edu_audit_remark" />
+        <result property="delFlag"         column="del_flag"         />
+        <result property="createBy"        column="create_by"        />
+        <result property="createTime"      column="create_time"      />
+        <result property="updateBy"        column="update_by"        />
+        <result property="updateTime"      column="update_time"      />
+        <result property="remark"          column="remark"           />
+        <result property="semesterName"    column="semester_name"    />
+        <result property="courseCode"      column="course_code"      />
+        <result property="courseName"      column="course_name"      />
+        <result property="textbookCode"    column="textbook_code"    />
+        <result property="textbookTitle"   column="textbook_title"   />
+    </resultMap>
+
+    <sql id="selectTpmTextbookSelectionVo">
+        select s.selection_id, s.semester_id, s.offering_id, s.course_id, s.textbook_id, s.select_type, s.status,
+               s.apply_reason, s.submit_by, s.submit_time, s.dept_audit_by, s.dept_audit_time, s.dept_audit_remark,
+               s.edu_audit_by, s.edu_audit_time, s.edu_audit_remark, s.del_flag, s.create_by, s.create_time,
+               s.update_by, s.update_time, s.remark,
+               sem.semester_name as semester_name, c.course_code as course_code, c.course_name as course_name,
+               tb.textbook_code as textbook_code, tb.title as textbook_title
+        from tpm_textbook_selection s
+        left join tpm_textbook tb on s.textbook_id = tb.textbook_id
+        left join tpm_course_library c on s.course_id = c.course_id
+        left join brm_semester sem on s.semester_id = sem.semester_id
+    </sql>
+
+    <select id="selectTpmTextbookSelectionList" parameterType="TpmTextbookSelection" resultMap="TpmTextbookSelectionResult">
+        <include refid="selectTpmTextbookSelectionVo"/>
+        <where>
+            s.del_flag = '0'
+            <if test="semesterId != null"> and s.semester_id = #{semesterId}</if>
+            <if test="courseId != null"> and s.course_id = #{courseId}</if>
+            <if test="textbookId != null"> and s.textbook_id = #{textbookId}</if>
+            <if test="selectType != null and selectType.trim() != ''"> and s.select_type = #{selectType}</if>
+            <if test="status != null and status.trim() != ''"> and s.status = #{status}</if>
+            <if test="courseName != null and courseName.trim() != ''"> and c.course_name like concat('%', #{courseName}, '%')</if>
+            <if test="textbookTitle != null and textbookTitle.trim() != ''"> and tb.title like concat('%', #{textbookTitle}, '%')</if>
+        </where>
+        order by s.selection_id desc
+    </select>
+
+    <select id="selectTpmTextbookSelectionBySelectionId" parameterType="Long" resultMap="TpmTextbookSelectionResult">
+        <include refid="selectTpmTextbookSelectionVo"/> where s.selection_id = #{selectionId} and s.del_flag = '0'
+    </select>
+
+    <insert id="insertTpmTextbookSelection" parameterType="TpmTextbookSelection" useGeneratedKeys="true" keyProperty="selectionId">
+        insert into tpm_textbook_selection
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="semesterId != null">semester_id,</if>
+            <if test="offeringId != null">offering_id,</if>
+            <if test="courseId != null">course_id,</if>
+            <if test="textbookId != null">textbook_id,</if>
+            <if test="selectType != null">select_type,</if>
+            <if test="status != null">status,</if>
+            <if test="applyReason != null">apply_reason,</if>
+            <if test="submitBy != null">submit_by,</if>
+            <if test="submitTime != null">submit_time,</if>
+            <if test="deptAuditBy != null">dept_audit_by,</if>
+            <if test="deptAuditTime != null">dept_audit_time,</if>
+            <if test="deptAuditRemark != null">dept_audit_remark,</if>
+            <if test="eduAuditBy != null">edu_audit_by,</if>
+            <if test="eduAuditTime != null">edu_audit_time,</if>
+            <if test="eduAuditRemark != null">edu_audit_remark,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="semesterId != null">#{semesterId},</if>
+            <if test="offeringId != null">#{offeringId},</if>
+            <if test="courseId != null">#{courseId},</if>
+            <if test="textbookId != null">#{textbookId},</if>
+            <if test="selectType != null">#{selectType},</if>
+            <if test="status != null">#{status},</if>
+            <if test="applyReason != null">#{applyReason},</if>
+            <if test="submitBy != null">#{submitBy},</if>
+            <if test="submitTime != null">#{submitTime},</if>
+            <if test="deptAuditBy != null">#{deptAuditBy},</if>
+            <if test="deptAuditTime != null">#{deptAuditTime},</if>
+            <if test="deptAuditRemark != null">#{deptAuditRemark},</if>
+            <if test="eduAuditBy != null">#{eduAuditBy},</if>
+            <if test="eduAuditTime != null">#{eduAuditTime},</if>
+            <if test="eduAuditRemark != null">#{eduAuditRemark},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateTpmTextbookSelection" parameterType="TpmTextbookSelection">
+        update tpm_textbook_selection
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="semesterId != null">semester_id = #{semesterId},</if>
+            <if test="offeringId != null">offering_id = #{offeringId},</if>
+            <if test="courseId != null">course_id = #{courseId},</if>
+            <if test="textbookId != null">textbook_id = #{textbookId},</if>
+            <if test="selectType != null">select_type = #{selectType},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="applyReason != null">apply_reason = #{applyReason},</if>
+            <if test="submitBy != null">submit_by = #{submitBy},</if>
+            <if test="submitTime != null">submit_time = #{submitTime},</if>
+            <if test="deptAuditBy != null">dept_audit_by = #{deptAuditBy},</if>
+            <if test="deptAuditTime != null">dept_audit_time = #{deptAuditTime},</if>
+            <if test="deptAuditRemark != null">dept_audit_remark = #{deptAuditRemark},</if>
+            <if test="eduAuditBy != null">edu_audit_by = #{eduAuditBy},</if>
+            <if test="eduAuditTime != null">edu_audit_time = #{eduAuditTime},</if>
+            <if test="eduAuditRemark != null">edu_audit_remark = #{eduAuditRemark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where selection_id = #{selectionId}
+    </update>
+
+    <delete id="deleteTpmTextbookSelectionBySelectionId" parameterType="Long">
+        update tpm_textbook_selection set del_flag = '2' where selection_id = #{selectionId}
+    </delete>
+
+    <delete id="deleteTpmTextbookSelectionBySelectionIds" parameterType="String">
+        update tpm_textbook_selection set del_flag = '2' where selection_id in
+        <foreach item="selectionId" collection="array" open="(" separator="," close=")">#{selectionId}</foreach>
+    </delete>
+</mapper>

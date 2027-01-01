@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yu.tpm.mapper.TpmTextbookMapper">
+    <resultMap type="TpmTextbook" id="TpmTextbookResult">
+        <result property="textbookId"   column="textbook_id"   />
+        <result property="textbookCode" column="textbook_code" />
+        <result property="isbn"         column="isbn"          />
+        <result property="title"        column="title"         />
+        <result property="author"       column="author"        />
+        <result property="publisher"    column="publisher"     />
+        <result property="edition"      column="edition"       />
+        <result property="price"        column="price"         />
+        <result property="category"     column="category"      />
+        <result property="status"       column="status"        />
+        <result property="delFlag"      column="del_flag"      />
+        <result property="createBy"     column="create_by"     />
+        <result property="createTime"   column="create_time"   />
+        <result property="updateBy"     column="update_by"     />
+        <result property="updateTime"   column="update_time"   />
+        <result property="remark"       column="remark"        />
+    </resultMap>
+
+    <sql id="selectTpmTextbookVo">
+        select textbook_id, textbook_code, isbn, title, author, publisher, edition, price, category, status, del_flag,
+               create_by, create_time, update_by, update_time, remark
+        from tpm_textbook
+    </sql>
+
+    <select id="selectTpmTextbookList" parameterType="TpmTextbook" resultMap="TpmTextbookResult">
+        <include refid="selectTpmTextbookVo"/>
+        <where>
+            del_flag = '0'
+            <if test="textbookCode != null and textbookCode.trim() != ''"> and textbook_code like concat('%', #{textbookCode}, '%')</if>
+            <if test="title != null and title.trim() != ''"> and title like concat('%', #{title}, '%')</if>
+            <if test="category != null and category.trim() != ''"> and category = #{category}</if>
+            <if test="status != null and status.trim() != ''"> and status = #{status}</if>
+        </where>
+        order by textbook_id desc
+    </select>
+
+    <select id="selectTpmTextbookByTextbookId" parameterType="Long" resultMap="TpmTextbookResult">
+        <include refid="selectTpmTextbookVo"/> where textbook_id = #{textbookId} and del_flag = '0'
+    </select>
+
+    <select id="selectTpmTextbookByTextbookCode" parameterType="String" resultMap="TpmTextbookResult">
+        <include refid="selectTpmTextbookVo"/> where textbook_code = #{textbookCode} and del_flag = '0' limit 1
+    </select>
+
+    <insert id="insertTpmTextbook" parameterType="TpmTextbook" useGeneratedKeys="true" keyProperty="textbookId">
+        insert into tpm_textbook
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="textbookCode != null and textbookCode != ''">textbook_code,</if>
+            <if test="isbn != null">isbn,</if>
+            <if test="title != null and title != ''">title,</if>
+            <if test="author != null">author,</if>
+            <if test="publisher != null">publisher,</if>
+            <if test="edition != null">edition,</if>
+            <if test="price != null">price,</if>
+            <if test="category != null">category,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="textbookCode != null and textbookCode != ''">#{textbookCode},</if>
+            <if test="isbn != null">#{isbn},</if>
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="author != null">#{author},</if>
+            <if test="publisher != null">#{publisher},</if>
+            <if test="edition != null">#{edition},</if>
+            <if test="price != null">#{price},</if>
+            <if test="category != null">#{category},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateTpmTextbook" parameterType="TpmTextbook">
+        update tpm_textbook
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="textbookCode != null and textbookCode != ''">textbook_code = #{textbookCode},</if>
+            <if test="isbn != null">isbn = #{isbn},</if>
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="author != null">author = #{author},</if>
+            <if test="publisher != null">publisher = #{publisher},</if>
+            <if test="edition != null">edition = #{edition},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where textbook_id = #{textbookId}
+    </update>
+
+    <delete id="deleteTpmTextbookByTextbookId" parameterType="Long">
+        update tpm_textbook set del_flag = '2' where textbook_id = #{textbookId}
+    </delete>
+
+    <delete id="deleteTpmTextbookByTextbookIds" parameterType="String">
+        update tpm_textbook set del_flag = '2' where textbook_id in
+        <foreach item="textbookId" collection="array" open="(" separator="," close=")">#{textbookId}</foreach>
+    </delete>
+</mapper>

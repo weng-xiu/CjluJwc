@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.yu.tpm.mapper.TpmTextbookStatMapper">
+    <select id="countTextbooks" resultType="int">
+        select count(*) from tpm_textbook where del_flag = '0'
+    </select>
+
+    <select id="countSelections" resultType="int">
+        select count(*) from tpm_textbook_selection
+        where del_flag = '0'
+        <if test="semesterId != null"> and semester_id = #{semesterId}</if>
+        <if test="status != null and status != ''"> and status = #{status}</if>
+    </select>
+
+    <select id="sumOrderCount" resultType="int">
+        select coalesce(sum(order_count), 0) from tpm_textbook_order
+        where del_flag = '0'
+        <if test="semesterId != null"> and semester_id = #{semesterId}</if>
+    </select>
+
+    <select id="sumReceiveQuantity" resultType="int">
+        select coalesce(sum(quantity), 0) from tpm_textbook_receive
+        where del_flag = '0' and status = '0'
+        <if test="semesterId != null"> and semester_id = #{semesterId}</if>
+    </select>
+
+    <!-- 未选用课程清单：该学期没有「已生效」教材选用的正常课程 -->
+    <select id="selectUnusedCourses" resultType="java.util.LinkedHashMap">
+        select c.course_id as courseId, c.course_code as courseCode, c.course_name as courseName, c.credit as credit
+        from tpm_course_library c
+        where c.del_flag = '0' and c.status = '0'
+        <if test="semesterId != null">
+            and not exists (
+                select 1 from tpm_textbook_selection s
+                where s.del_flag = '0' and s.status = '3'
+                  and s.semester_id = #{semesterId} and s.course_id = c.course_id
+            )
+        </if>
+        order by c.course_code
+    </select>
+</mapper>
