@@ -19,7 +19,7 @@
     </el-form>
 
     <!-- 绑定对话框：服务端渲染二维码，密钥不出服务器明文接口以外的路径 -->
-    <el-dialog title="绑定身份验证器" :visible.sync="bindVisible" width="440px" append-to-body>
+    <el-dialog :close-on-click-modal="false" title="绑定身份验证器" :visible.sync="bindVisible" width="440px" append-to-body :before-close="done => guardedSlotBeforeClose('bind', done)">
       <div style="text-align: center">
         <img v-if="qrImg" :src="qrImg" class="qr-img" alt="MFA 绑定二维码">
         <div v-else class="qr-loading">二维码生成中…</div>
@@ -35,13 +35,13 @@
         />
       </div>
       <div slot="footer">
-        <el-button @click="bindVisible = false">取消</el-button>
+        <el-button @click="guardedSlotCancel('bind', () => bindVisible = false)">取消</el-button>
         <el-button type="primary" :loading="confirming" @click="handleConfirm">确认启用</el-button>
       </div>
     </el-dialog>
 
     <!-- 解绑确认 -->
-    <el-dialog title="解绑 MFA" :visible.sync="unbindVisible" width="360px" append-to-body>
+    <el-dialog :close-on-click-modal="false" title="解绑 MFA" :visible.sync="unbindVisible" width="360px" append-to-body :before-close="done => guardedSlotBeforeClose('unbind', done)">
       <el-input
         v-model="unbindCode"
         maxlength="6"
@@ -49,7 +49,7 @@
         @keyup.enter.native="handleUnbind"
       />
       <div slot="footer">
-        <el-button @click="unbindVisible = false">取消</el-button>
+        <el-button @click="guardedSlotCancel('unbind', () => unbindVisible = false)">取消</el-button>
         <el-button type="danger" :loading="unbinding" @click="handleUnbind">确认解绑</el-button>
       </div>
     </el-dialog>
@@ -58,9 +58,13 @@
 
 <script>
 import { getMfaStatus, bindMfa, getMfaQrcode, confirmMfa, unbindMfa } from "@/api/mfa"
+import dialogGuard from "@/utils/dialogGuard"
 
 export default {
   name: "UserMfa",
+  mixins: [dialogGuard],
+  // 绑定/解绑各是一份独立的动态口令输入，分别建槽位
+  guardSlots: { bind: ["bindCode"], unbind: ["unbindCode"] },
   data() {
     return {
       status: { enabled: false, pending: false, bindTime: null },
@@ -106,6 +110,7 @@ export default {
         this.bindCode = ""
         this.qrImg = ""
         this.bindVisible = true
+        this.captureSlotSnapshot('bind')
         return getMfaQrcode()
       }).then(q => {
         this.qrImg = "data:image/png;base64," + q.img
@@ -130,6 +135,7 @@ export default {
     openUnbind() {
       this.unbindCode = ""
       this.unbindVisible = true
+      this.captureSlotSnapshot('unbind')
     },
     handleUnbind() {
       if (!/^\d{6}$/.test(this.unbindCode)) {

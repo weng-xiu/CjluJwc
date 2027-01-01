@@ -99,7 +99,7 @@
     </el-tabs>
 
     <!-- 通过 / 驳回 / 转办 -->
-    <el-dialog :title="actionTitle" v-model="actionOpen" width="600px" append-to-body>
+    <el-dialog :close-on-click-modal="false" :title="actionTitle" v-model="actionOpen" width="600px" append-to-body :before-close="done => guardedSlotBeforeClose('action', done)">
       <el-form ref="actionForm" :model="actionForm" label-width="90px">
         <el-form-item label="任务名称">
           <el-input v-model="actionForm.taskName" disabled />
@@ -127,13 +127,13 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitAction">确 定</el-button>
-          <el-button @click="actionOpen = false">取 消</el-button>
+          <el-button @click="guardedSlotCancel('action', () => actionOpen = false)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 加签 / 会签 / 委托 -->
-    <el-dialog :title="coTitle" v-model="coOpen" width="620px" append-to-body>
+    <el-dialog :close-on-click-modal="false" :title="coTitle" v-model="coOpen" width="620px" append-to-body :before-close="done => guardedSlotBeforeClose('co', done)">
       <el-form ref="coForm" :model="coForm" :rules="coRules" label-width="100px">
         <el-form-item label="任务名称">
           <el-input v-model="coForm.taskName" disabled />
@@ -171,13 +171,13 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitCoSign">确 定</el-button>
-          <el-button @click="coOpen = false">取 消</el-button>
+          <el-button @click="guardedSlotCancel('co', () => coOpen = false)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
 
     <!-- 发表加签/会签意见 -->
-    <el-dialog title="发表协同意见" v-model="opinionOpen" width="560px" append-to-body>
+    <el-dialog :close-on-click-modal="false" title="发表协同意见" v-model="opinionOpen" width="560px" append-to-body :before-close="done => guardedSlotBeforeClose('opinion', done)">
       <el-form ref="opinionForm" :model="opinionForm" label-width="90px">
         <el-form-item label="审批节点">
           <el-input :model-value="opinionForm.nodeName" disabled />
@@ -195,7 +195,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitOpinionForm">提 交</el-button>
-          <el-button @click="opinionOpen = false">取 消</el-button>
+          <el-button @click="guardedSlotCancel('opinion', () => opinionOpen = false)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -296,10 +296,14 @@ import {
   listCoSignUsers
 } from "@/api/oa/workflow"
 import ProcessDiagram from "@/components/ProcessDiagram"
+import dialogGuard from "@/utils/dialogGuard"
 
 export default {
   name: "OaTask",
   components: { ProcessDiagram },
+  mixins: [dialogGuard],
+  // 通过/驳回/转办、加签/会签/委托、发表意见三框各自独立快照槽位
+  guardSlots: { action: ["actionForm"], co: ["coForm"], opinion: ["opinionForm"] },
   dicts: ["oa_cosign_mode", "oa_cosign_vote", "oa_cosign_status"],
   data() {
     return {
@@ -435,6 +439,7 @@ export default {
         this.loadUserOptions()
       }
       this.actionOpen = true
+      this.captureSlotSnapshot('action')
     },
     handleComplete(row) {
       this.openAction(row, "complete", "完成任务")
@@ -466,6 +471,7 @@ export default {
       }
       this.loadUserOptions()
       this.coOpen = true
+      this.captureSlotSnapshot('co')
     },
     submitCoSign() {
       this.$refs.coForm.validate(valid => {
@@ -514,6 +520,7 @@ export default {
         opinion: undefined
       }
       this.opinionOpen = true
+      this.captureSlotSnapshot('opinion')
     },
     submitOpinionForm() {
       submitOpinion(this.opinionForm.itemId, {

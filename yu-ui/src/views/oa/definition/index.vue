@@ -82,7 +82,7 @@
       </div>
     </el-dialog>
 
-    <el-dialog :close-on-click-modal="false" :title="addTitle" :visible.sync="addOpen" width="800px" append-to-body v-dialogDrag>
+    <el-dialog :close-on-click-modal="false" :title="addTitle" :visible.sync="addOpen" width="800px" append-to-body v-dialogDrag :before-close="done => guardedSlotBeforeClose('add', done)">
       <el-tabs v-model="activeTab">
         <!-- 拖拽式可视化设计 -->
         <el-tab-pane name="design">
@@ -144,7 +144,7 @@
       </el-tabs>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitAdd" :loading="addLoading">提 交</el-button>
-        <el-button @click="addOpen = false">取 消</el-button>
+        <el-button @click="guardedSlotCancel('add', () => addOpen = false)">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -153,10 +153,14 @@
 <script>
 import { listDefinition, delDeployment, getDefinitionXml, deployProcess, createDefinition } from "@/api/oa/workflow"
 import Sortable from 'sortablejs'
+import dialogGuard from "@/utils/dialogGuard"
 import { req } from "@/utils/validate"
 
 export default {
   name: "OaDefinition",
+  mixins: [dialogGuard],
+  // 新增/编辑流程框：表单字段 + 拖拽节点列表共同参与脏比较
+  guardSlots: { add: ["addForm", "designSteps"] },
   data() {
     return {
       loading: true,
@@ -260,6 +264,7 @@ export default {
           this.initStepSortable()
           if (this.$refs.designForm) this.$refs.designForm.clearValidate()
           if (this.$refs.addForm) this.$refs.addForm.clearValidate()
+          this.captureSlotSnapshot('add')
         })
       })
     },

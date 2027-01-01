@@ -88,7 +88,7 @@
     </el-dialog>
 
     <!-- T1 时间片自动排课对话框 -->
-    <el-dialog :close-on-click-modal="false" title="时间片自动排课（T1）" :visible.sync="asVisible" width="900px" append-to-body>
+    <el-dialog :close-on-click-modal="false" title="时间片自动排课（T1）" :visible.sync="asVisible" width="900px" append-to-body :before-close="done => guardedSlotBeforeClose('as', done)">
       <el-alert title="对已确认且尚无排课记录的开课，自动决定星期/节次/周次并分配教室。硬约束：教室容量、教师/教室时间不冲突；软约束：教室类型匹配、跨校区同楼宇、周课时均衡、班级不连堂。可先预览确认再落库，落库后可在排课管理中人工调整。" type="info" :closable="false" show-icon style="margin-bottom:12px" />
       <el-form :inline="true" size="small">
         <el-form-item label="每周天数"><el-input-number v-model="asParam.daysPerWeek" :min="1" :max="7" controls-position="right" style="width:100px" /></el-form-item>
@@ -128,7 +128,7 @@
       <el-empty v-else description="点击「预览排课」查看算法生成的课表" :image-size="80" />
 
       <div slot="footer" class="dialog-footer">
-        <el-button @click="asVisible = false">取 消</el-button>
+        <el-button @click="guardedSlotCancel('as', () => asVisible = false)">取 消</el-button>
         <el-button type="primary" icon="el-icon-check" :loading="asApplying" :disabled="!asResult || !(asResult.items && asResult.items.length)" @click="runApply">确认落库</el-button>
       </div>
     </el-dialog>
@@ -163,9 +163,13 @@
 <script>
 import { detectConflicts, findAvailableClassrooms, autoAssignClassrooms, autoSchedulePreview, autoScheduleApply, comparePlans } from '@/api/tpm/scheduleOpt'
 import { listSemester } from '@/api/brm/semester'
+import dialogGuard from '@/utils/dialogGuard'
 
 export default {
   name: 'ScheduleOpt',
+  mixins: [dialogGuard],
+  // 自动排课参数框模型为 asParam（非默认 form），独立快照槽位
+  guardSlots: { as: ['asParam'] },
   data() {
     return {
       semesterId: null,
@@ -249,6 +253,7 @@ export default {
       if (!this.semesterId) { this.$message.warning('请选择学期'); return }
       this.asResult = null
       this.asVisible = true
+      this.captureSlotSnapshot('as')
     },
     openCompare() {
       if (!this.semesterId) { this.$message.warning('请选择学期'); return }
@@ -267,6 +272,7 @@ export default {
       this.csVisible = false
       this.asResult = null
       this.asVisible = true
+      this.captureSlotSnapshot('as')
       this.$message.info('已选择策略【' + strategy + '】，点击「预览排课」查看该策略方案')
     },
     runPreview() {

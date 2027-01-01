@@ -83,7 +83,7 @@
     <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
 
     <!-- 单张发放对话框 -->
-    <el-dialog title="发放电子凭证" :visible.sync="issueOpen" width="560px" append-to-body>
+    <el-dialog :close-on-click-modal="false" title="发放电子凭证" :visible.sync="issueOpen" width="560px" append-to-body :before-close="done => guardedSlotBeforeClose('issue', done)">
       <el-form ref="issueForm" :model="issueForm" :rules="issueRules" label-width="90px" size="small">
         <el-form-item label="凭证类型" prop="bizType">
           <el-select v-model="issueForm.bizType" placeholder="请选择凭证类型" style="width: 100%">
@@ -103,12 +103,12 @@
       <div slot="footer" class="dialog-footer">
         <el-button size="small" @click="handleIssuePreview" :loading="previewLoading">预览</el-button>
         <el-button type="primary" @click="handleIssue" :loading="issueLoading">发放并打印</el-button>
-        <el-button @click="issueOpen = false">取 消</el-button>
+        <el-button @click="guardedSlotCancel('issue', () => issueOpen = false)">取 消</el-button>
       </div>
     </el-dialog>
 
     <!-- 批量发放对话框 -->
-    <el-dialog title="批量发放电子凭证" :visible.sync="batchOpen" width="520px" append-to-body>
+    <el-dialog :close-on-click-modal="false" title="批量发放电子凭证" :visible.sync="batchOpen" width="520px" append-to-body :before-close="done => guardedSlotBeforeClose('batch', done)">
       <el-form ref="batchForm" :model="batchForm" :rules="batchRules" label-width="90px" size="small">
         <el-form-item label="凭证类型" prop="bizType">
           <el-select v-model="batchForm.bizType" placeholder="请选择凭证类型" style="width: 100%">
@@ -125,7 +125,7 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="handleBatchIssue" :loading="batchLoading">开始发放</el-button>
-        <el-button @click="batchOpen = false">取 消</el-button>
+        <el-button @click="guardedSlotCancel('batch', () => batchOpen = false)">取 消</el-button>
       </div>
     </el-dialog>
 
@@ -163,11 +163,14 @@ import { listSemester } from "@/api/brm/semester"
 import { listExamPlan } from "@/api/aem/examPlan"
 import RemoteSelect from "@/components/RemoteSelect"
 import crudPage from "@/mixins/crudPage"
+import dialogGuard from "@/utils/dialogGuard"
 import { reqChange, req } from "@/utils/validate"
 
 export default {
   name: "Credential",
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 单张发放 / 批量发放是两个独立的可编辑对话框，各自快照槽位
+  guardSlots: { issue: ["issueForm"], batch: ["batchForm"] },
   // 只读列表页：凭证由发放动作产生，列表只查询/导出；作废、打印、验真是独立业务动作
   crud: {
     readOnly: true,
@@ -238,6 +241,7 @@ export default {
     openIssue() {
       this.issueForm = { bizType: null, bizId: null, semesterId: null }
       this.issueOpen = true
+      this.captureSlotSnapshot('issue')
     },
     validateIssueForm() {
       let valid = false
@@ -265,6 +269,7 @@ export default {
     openBatch() {
       this.batchForm = { bizType: "GRADE", scopeId: null }
       this.batchOpen = true
+      this.captureSlotSnapshot('batch')
     },
     handleBatchIssue() {
       this.$refs["batchForm"].validate(valid => {

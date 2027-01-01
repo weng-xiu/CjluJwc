@@ -55,7 +55,7 @@
 
     <pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList" />
 
-    <el-dialog :close-on-click-modal="false" :title="approveTitle" :visible.sync="approveOpen" width="600px" append-to-body>
+    <el-dialog :close-on-click-modal="false" :title="approveTitle" :visible.sync="approveOpen" width="600px" append-to-body :before-close="done => guardedSlotBeforeClose('approve', done)">
       <el-form ref="approveForm" :model="approveForm" label-width="80px">
         <el-form-item label="公文标题">
           <el-input v-model="approveForm.title" disabled />
@@ -66,7 +66,7 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitApprove">确 定</el-button>
-        <el-button @click="approveOpen = false">取 消</el-button>
+        <el-button @click="guardedSlotCancel('approve', () => approveOpen = false)">取 消</el-button>
       </div>
     </el-dialog>
 
@@ -110,10 +110,13 @@
 <script>
 import { listTodoDocument, getDocument, approveDocument, rejectDocument } from "@/api/oa/document"
 import crudPage from "@/mixins/crudPage"
+import dialogGuard from "@/utils/dialogGuard"
 
 export default {
   name: "OaDocumentTodo",
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 审批对话框模型为 approveForm（非默认 form），独立快照槽位
+  guardSlots: { approve: ["approveForm"] },
   dicts: ['oa_document_type', 'oa_secret_level', 'oa_urgent_level', 'oa_document_status'],
   // 只读列表页：待办公文由流程引擎产生，本页只查询、查看与审批，不提供新增改删
   crud: {
@@ -162,6 +165,7 @@ export default {
         comment: undefined
       }
       this.approveOpen = true
+      this.captureSlotSnapshot('approve')
     },
     handleReject(row) {
       this.approveAction = "reject"
@@ -173,6 +177,7 @@ export default {
         comment: undefined
       }
       this.approveOpen = true
+      this.captureSlotSnapshot('approve')
     },
     submitApprove() {
       const data = {
