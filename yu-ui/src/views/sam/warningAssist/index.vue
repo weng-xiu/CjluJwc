@@ -58,7 +58,7 @@
     <pagination v-show="total>0" :total="total" :page.sync="queryParams.pageNum" :limit.sync="queryParams.pageSize" @pagination="getList"/>
 
     <!-- 手动派发对话框 -->
-    <el-dialog :close-on-click-modal="false" title="手动派发帮扶任务" :visible.sync="dispatchOpen" width="560px" append-to-body>
+    <el-dialog :close-on-click-modal="false" title="手动派发帮扶任务" :visible.sync="dispatchOpen" width="560px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="dispatchForm" :model="dispatchForm" :rules="dispatchRules" label-width="100px">
         <el-form-item label="关联预警ID" prop="warningId"><el-input v-model="dispatchForm.warningId" placeholder="请输入 sam_warning 的预警ID"/></el-form-item>
         <el-form-item label="学生ID" prop="studentId"><el-input v-model="dispatchForm.studentId" placeholder="请输入学生ID"/></el-form-item>
@@ -74,11 +74,11 @@
         <el-form-item label="帮扶人姓名"><el-input v-model="dispatchForm.helperName" placeholder="选填"/></el-form-item>
         <el-form-item label="帮扶措施"><el-input v-model="dispatchForm.measure" type="textarea" :rows="2" placeholder="派发说明/初步措施"/></el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer"><el-button type="primary" @click="submitDispatch">确 定</el-button><el-button @click="dispatchOpen=false">取 消</el-button></div>
+      <div slot="footer" class="dialog-footer"><el-button type="primary" @click="submitDispatch">确 定</el-button><el-button @click="guardedCancel(() => dispatchOpen = false)">取 消</el-button></div>
     </el-dialog>
 
     <!-- 跟踪登记对话框 -->
-    <el-dialog :close-on-click-modal="false" title="登记帮扶跟踪" :visible.sync="followOpen" width="520px" append-to-body>
+    <el-dialog :close-on-click-modal="false" title="登记帮扶跟踪" :visible.sync="followOpen" width="520px" append-to-body :before-close="done => guardedSlotBeforeClose('follow', done)">
       <el-form ref="followForm" :model="followForm" :rules="followRules" label-width="90px">
         <el-form-item label="跟踪方式">
           <el-select v-model="followForm.followType" placeholder="请选择" style="width:100%">
@@ -87,16 +87,16 @@
         </el-form-item>
         <el-form-item label="跟踪内容" prop="followContent"><el-input v-model="followForm.followContent" type="textarea" :rows="4" placeholder="本次帮扶沟通/干预情况"/></el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer"><el-button type="primary" @click="submitFollow">确 定</el-button><el-button @click="followOpen=false">取 消</el-button></div>
+      <div slot="footer" class="dialog-footer"><el-button type="primary" @click="submitFollow">确 定</el-button><el-button @click="guardedSlotCancel('follow', () => followOpen=false)">取 消</el-button></div>
     </el-dialog>
 
     <!-- 完结对话框 -->
-    <el-dialog :close-on-click-modal="false" title="完结帮扶任务" :visible.sync="finishOpen" width="520px" append-to-body>
+    <el-dialog :close-on-click-modal="false" title="完结帮扶任务" :visible.sync="finishOpen" width="520px" append-to-body :before-close="done => guardedSlotBeforeClose('finish', done)">
       <el-form ref="finishForm" :model="finishForm" label-width="120px">
         <el-form-item label="完结说明"><el-input v-model="finishForm.finishRemark" type="textarea" :rows="3" placeholder="帮扶成效总结"/></el-form-item>
         <el-form-item label="同步解除预警"><el-switch aria-label="同步解除预警" v-model="finishForm.resolveWarning"/></el-form-item>
       </el-form>
-      <div slot="footer" class="dialog-footer"><el-button type="primary" @click="submitFinish">确 定</el-button><el-button @click="finishOpen=false">取 消</el-button></div>
+      <div slot="footer" class="dialog-footer"><el-button type="primary" @click="submitFinish">确 定</el-button><el-button @click="guardedSlotCancel('finish', () => finishOpen=false)">取 消</el-button></div>
     </el-dialog>
 
     <!-- 详情对话框 -->
@@ -130,11 +130,16 @@
 <script>
 import { listWarningAssist, getWarningAssist, dispatchWarningAssist, claimWarningAssist, followWarningAssist, finishWarningAssist, delWarningAssist } from "@/api/sam/warningAssist"
 import { req } from "@/utils/validate"
+import dialogGuard from "@/utils/dialogGuard"
 import crudPage from "@/mixins/crudPage"
 
 export default {
   name: "WarningAssist",
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 派发框模型为 dispatchForm（非默认 form），显式纳入脏检查基线
+  guardWatch: ["dispatchForm"],
+  // 跟踪/完结是第二个、第三个可编辑对话框，各自独立快照槽位
+  guardSlots: { follow: ["followForm"], finish: ["finishForm"] },
   dicts: ['sam_assist_status', 'sam_follow_type'],
   // 只读列表页：帮扶任务由预警派发产生，写操作是行内的认领/跟踪/完结/删除
   crud: {
@@ -181,6 +186,7 @@ export default {
     handleDispatch() {
       this.dispatchForm = { warningId: null, studentId: null, studentNo: null, studentName: null, warningType: null, warningLevel: null, helperUserId: null, helperName: null, measure: null }
       this.dispatchOpen = true
+      this.captureDialogSnapshot()
     },
     submitDispatch() {
       this.$refs.dispatchForm.validate(valid => {
@@ -194,7 +200,7 @@ export default {
       this.$modal.confirm('确认认领该帮扶任务？').then(() => claimWarningAssist(row.assistId))
         .then(() => { this.getList(); this.$modal.msgSuccess("认领成功") }).catch(() => {})
     },
-    openFollow(row) { this.followForm = { assistId: row.assistId, followType: '0', followContent: null }; this.followOpen = true },
+    openFollow(row) { this.followForm = { assistId: row.assistId, followType: '0', followContent: null }; this.followOpen = true; this.captureSlotSnapshot('follow') },
     submitFollow() {
       this.$refs.followForm.validate(valid => {
         if (!valid) return
@@ -203,7 +209,7 @@ export default {
         })
       })
     },
-    openFinish(row) { this.finishForm = { assistId: row.assistId, finishRemark: "", resolveWarning: false }; this.finishOpen = true },
+    openFinish(row) { this.finishForm = { assistId: row.assistId, finishRemark: "", resolveWarning: false }; this.finishOpen = true; this.captureSlotSnapshot('finish') },
     submitFinish() {
       finishWarningAssist(this.finishForm.assistId, this.finishForm.finishRemark, this.finishForm.resolveWarning).then(() => {
         this.$modal.msgSuccess("帮扶已完结"); this.finishOpen = false; this.getList()

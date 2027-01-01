@@ -80,7 +80,7 @@
     </el-dialog>
 
     <!-- 跟踪登记对话框 -->
-    <el-dialog title="登记帮扶跟踪" v-model="followOpen" width="520px" append-to-body>
+    <el-dialog title="登记帮扶跟踪" v-model="followOpen" width="520px" append-to-body :before-close="done => guardedSlotBeforeClose('follow', done)">
       <el-form ref="followForm" :model="followForm" :rules="followRules" label-width="90px">
         <el-form-item label="跟踪方式">
           <el-select v-model="followForm.followType" placeholder="请选择" style="width:100%">
@@ -90,18 +90,18 @@
         <el-form-item label="跟踪内容" prop="followContent"><el-input v-model="followForm.followContent" type="textarea" :rows="4" placeholder="本次帮扶沟通/干预情况"/></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitFollow">确 定</el-button><el-button @click="followOpen=false">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitFollow">确 定</el-button><el-button @click="guardedSlotCancel('follow', () => followOpen=false)">取 消</el-button></div>
       </template>
     </el-dialog>
 
     <!-- 完结对话框 -->
-    <el-dialog title="完结帮扶任务" v-model="finishOpen" width="520px" append-to-body>
+    <el-dialog title="完结帮扶任务" v-model="finishOpen" width="520px" append-to-body :before-close="done => guardedSlotBeforeClose('finish', done)">
       <el-form ref="finishForm" :model="finishForm" label-width="120px">
         <el-form-item label="完结说明"><el-input v-model="finishForm.finishRemark" type="textarea" :rows="3" placeholder="帮扶成效总结"/></el-form-item>
         <el-form-item label="同步解除预警"><el-switch aria-label="同步解除预警" v-model="finishForm.resolveWarning"/></el-form-item>
       </el-form>
       <template #footer>
-        <div class="dialog-footer"><el-button type="primary" @click="submitFinish">确 定</el-button><el-button @click="finishOpen=false">取 消</el-button></div>
+        <div class="dialog-footer"><el-button type="primary" @click="submitFinish">确 定</el-button><el-button @click="guardedSlotCancel('finish', () => finishOpen=false)">取 消</el-button></div>
       </template>
     </el-dialog>
 
@@ -156,6 +156,8 @@ export default {
   },
   // 派发对话框模型为 dispatchForm（非默认 form），显式纳入脏检查基线
   guardWatch: ['dispatchForm'],
+  // 跟踪/完结是第二个、第三个可编辑对话框，各自独立快照槽位
+  guardSlots: { follow: ['followForm'], finish: ['finishForm'] },
   data() {
     return {
       warningTypeOptions: [
@@ -203,7 +205,7 @@ export default {
       this.$modal.confirm('确认认领该帮扶任务？').then(() => claimWarningAssist(row.assistId))
         .then(() => { this.getList(); this.$modal.msgSuccess("认领成功") }).catch(() => {})
     },
-    openFollow(row) { this.followForm = { assistId: row.assistId, followType: '0', followContent: null }; this.followOpen = true },
+    openFollow(row) { this.followForm = { assistId: row.assistId, followType: '0', followContent: null }; this.followOpen = true; this.captureSlotSnapshot('follow') },
     submitFollow() {
       this.$refs.followForm.validate(valid => {
         if (!valid) return
@@ -212,7 +214,7 @@ export default {
         })
       })
     },
-    openFinish(row) { this.finishForm = { assistId: row.assistId, finishRemark: "", resolveWarning: false }; this.finishOpen = true },
+    openFinish(row) { this.finishForm = { assistId: row.assistId, finishRemark: "", resolveWarning: false }; this.finishOpen = true; this.captureSlotSnapshot('finish') },
     submitFinish() {
       finishWarningAssist(this.finishForm.assistId, this.finishForm.finishRemark, this.finishForm.resolveWarning).then(() => {
         this.$modal.msgSuccess("帮扶已完结"); this.finishOpen = false; this.getList()

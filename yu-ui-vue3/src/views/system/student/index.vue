@@ -83,7 +83,7 @@
     <pagination v-show="total > 0" :total="total" v-model:page="queryParams.pageNum" v-model:limit="queryParams.pageSize" @pagination="getList" />
 
     <!-- 新增/修改学生对话框 -->
-    <el-dialog :title="title" v-model="open" width="600px" append-to-body>
+    <el-dialog :close-on-click-modal="false" :title="title" v-model="open" width="600px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="form" :model="form" :rules="studentRules" label-width="100px">
         <el-row>
           <el-col :span="12">
@@ -167,7 +167,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="guardedCancel(cancel)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -182,11 +182,12 @@ import { ElMessageBox } from 'element-plus'
 import { listStudent, getStudent, addStudent, updateStudent, delStudent, changeStudentStatus } from '@/api/system/student'
 import { deptTreeSelect } from '@/api/system/user'
 import crudPage from '@/mixins/crudPage'
+import dialogGuard from '@/utils/dialogGuard'
 import { req } from '@/utils/validate'
 
 export default {
   name: 'Student',
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listStudent, get: getStudent, add: addStudent, update: updateStudent, del: delStudent },
     idKey: 'studentId',

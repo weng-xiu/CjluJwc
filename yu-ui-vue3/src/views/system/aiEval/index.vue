@@ -138,7 +138,7 @@
     </el-tabs>
 
     <!-- 添加或修改评测用例对话框 -->
-    <el-dialog :title="title" v-model="open" width="620px" append-to-body>
+    <el-dialog :close-on-click-modal="false" :title="title" v-model="open" width="620px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="110px">
         <el-form-item label="评测提问" prop="question">
           <el-input v-model="form.question" type="textarea" :rows="2" placeholder="请输入评测提问" maxlength="500" />
@@ -174,7 +174,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
+          <el-button @click="guardedCancel(cancel)">取 消</el-button>
         </div>
       </template>
     </el-dialog>
@@ -230,11 +230,12 @@ import {
 } from '@/api/system/aiEval'
 import { req } from '@/utils/validate'
 import crudPage from '@/mixins/crudPage'
+import dialogGuard from '@/utils/dialogGuard'
 
 export default {
   name: 'AiEval',
   dicts: ['sys_ai_eval_result', 'sys_ai_answer_source', 'sys_ai_moderation_result'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
   crud: {
     api: { list: listEvalCase, get: getEvalCase, add: addEvalCase, update: updateEvalCase, del: delEvalCase },
     idKey: 'caseId',

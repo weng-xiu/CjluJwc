@@ -51,7 +51,7 @@
       </div>
     </el-table>
 
-    <el-dialog :title="dialogTitle" :visible.sync="dialogOpen" width="600px" append-to-body :close-on-click-modal="false">
+    <el-dialog :title="dialogTitle" :visible.sync="dialogOpen" width="600px" append-to-body :close-on-click-modal="false" :before-close="guardedBeforeClose">
       <el-form ref="childForm" :model="form" :rules="formRules" label-width="100px" size="small">
         <el-form-item
           v-for="col in editableColumns"
@@ -74,15 +74,18 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" size="small" @click="submitForm">确 定</el-button>
-        <el-button size="small" @click="dialogOpen = false">取 消</el-button>
+        <el-button size="small" @click="guardedCancel(() => dialogOpen = false)">取 消</el-button>
       </div>
     </el-dialog>
   </div>
 </template>
 
 <script>
+import dialogGuard from '@/utils/dialogGuard'
+
 export default {
   name: 'MasterDetailPanel',
+  mixins: [dialogGuard],
   dicts() {
     // 收集列配置中声明的字典类型，交给若依全局混入加载
     return (this.columns || []).filter(c => c.dict).map(c => c.dict)
@@ -186,6 +189,7 @@ export default {
       this.dialogOpen = true
       this.$nextTick(() => {
         this.$refs.childForm && this.$refs.childForm.clearValidate()
+        this.captureDialogSnapshot()
       })
     },
     handleEdit(row) {
@@ -194,6 +198,7 @@ export default {
       this.dialogOpen = true
       this.$nextTick(() => {
         this.$refs.childForm && this.$refs.childForm.clearValidate()
+        this.captureDialogSnapshot()
       })
     },
     submitForm() {

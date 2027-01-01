@@ -168,7 +168,7 @@
     <app-empty v-else description="请搜索并选择学生以生成全息数字档案" />
 
     <!-- 干预登记对话框：基线/效果学期决定了现算口径，登记前可先「效果预览」 -->
-    <el-dialog :close-on-click-modal="false" :title="interventionForm.interventionId ? '编辑干预记录' : '新增干预记录'" :visible.sync="interventionOpen" width="680px" append-to-body>
+    <el-dialog :close-on-click-modal="false" :title="interventionForm.interventionId ? '编辑干预记录' : '新增干预记录'" :visible.sync="interventionOpen" width="680px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="interventionForm" :model="interventionForm" :rules="interventionRules" label-width="110px">
         <el-row :gutter="12">
           <el-col :span="12"><el-form-item label="干预类型" prop="interventionType">
@@ -216,7 +216,7 @@
       <div slot="footer" class="dialog-footer">
         <el-button size="mini" icon="el-icon-data-analysis" @click="refreshPreview">效果预览</el-button>
         <el-button type="primary" @click="submitIntervention">确 定</el-button>
-        <el-button @click="interventionOpen = false">取 消</el-button>
+        <el-button @click="guardedCancel(() => interventionOpen = false)">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -228,10 +228,12 @@ import { getStudentProfile } from "@/api/sam/studentProfile"
 import { listStudent } from "@/api/sam/student"
 import { listIntervention, addIntervention, updateIntervention, delIntervention, previewInterventionEffect } from "@/api/sam/intervention"
 import { listSemester } from "@/api/brm/semester"
+import dialogGuard from "@/utils/dialogGuard"
 import { reqChange, req } from "@/utils/validate"
 
 export default {
   name: "StudentProfile",
+  mixins: [dialogGuard],
   data() {
     return {
       studentId: null, studentOptions: [], searchLoading: false,
@@ -240,6 +242,8 @@ export default {
       // F4 干预闭环台账：记录只存学期口径与定性结论，GPA/及格率由后端按 aem_grade_record 现算
       interventions: [], interventionLoading: false, semesters: [],
       interventionOpen: false, interventionForm: {}, preview: null,
+      // dialogGuard 除 form 外的脏检查字段
+      guardWatch: ["interventionForm"],
       interventionTypes: [
         { value: '0', label: '学业辅导' }, { value: '1', label: '心理疏导' },
         { value: '2', label: '家校联系' }, { value: '3', label: '课程重修' },
@@ -305,7 +309,7 @@ export default {
         startDate: null, endDate: null, effectNote: null
       }
       this.interventionOpen = true
-      this.$nextTick(() => { if (this.$refs.interventionForm) this.$refs.interventionForm.clearValidate() })
+      this.$nextTick(() => { if (this.$refs.interventionForm) this.$refs.interventionForm.clearValidate(); this.captureDialogSnapshot() })
     },
     submitIntervention() {
       this.$refs.interventionForm.validate(valid => {

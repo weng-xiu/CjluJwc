@@ -191,7 +191,7 @@
       </el-card>
 
       <!-- F3 台账登记/修改弹窗 -->
-      <el-dialog :title="impTitle" v-model="impOpen" width="640px" append-to-body>
+      <el-dialog :close-on-click-modal="false" :title="impTitle" v-model="impOpen" width="640px" append-to-body :before-close="done => guardedSlotBeforeClose('imp', done)">
         <el-form ref="impForm" :model="impForm" :rules="impRules" label-width="110px" size="small">
           <el-form-item label="毕业要求">
             <el-select v-model="impForm.grId" placeholder="请选择毕业要求" clearable filterable style="width:100%" @change="onImpGrChange">
@@ -218,7 +218,7 @@
         </el-form>
         <template #footer>
           <el-button type="primary" @click="submitImp">保 存</el-button>
-          <el-button @click="impOpen = false">取 消</el-button>
+          <el-button @click="guardedSlotCancel('imp', () => impOpen = false)">取 消</el-button>
         </template>
       </el-dialog>
     </template>
@@ -230,10 +230,14 @@ import { obeDashboard, calculateByStudent, listImprovement, addImprovement, upda
 import { listPlan } from "@/api/tpm/plan"
 import { listSemester } from "@/api/brm/semester"
 import { listStudent } from "@/api/sam/student"
+import dialogGuard from "@/utils/dialogGuard"
 import { req } from "@/utils/validate"
 
 export default {
   name: "ObeAttainment",
+  mixins: [dialogGuard],
+  // 改进台账对话框模型为 impForm（非默认 form），独立快照槽位
+  guardSlots: { imp: ["impForm"] },
   data() {
     return {
       loading: false, error: "",
@@ -375,12 +379,14 @@ export default {
       if (row) { this.impForm.grId = row.grId; this.onImpGrChange(row.grId) }
       this.impTitle = '登记改进措施'
       this.impOpen = true
+      this.captureSlotSnapshot('imp')
     },
     handleUpdateImp(row) {
       this.resetImpForm()
       Object.assign(this.impForm, row)
       this.impTitle = '修改改进台账'
       this.impOpen = true
+      this.captureSlotSnapshot('imp')
     },
     submitImp() {
       this.$refs.impForm.validate(valid => {

@@ -1,5 +1,5 @@
 <template>
-  <el-dialog title="重置密码" v-model="visible" width="450px" append-to-body>
+  <el-dialog :close-on-click-modal="false" title="重置密码" v-model="visible" width="450px" append-to-body :before-close="guardedBeforeClose">
     <el-form ref="resetPwdFormRef" :model="form" :rules="rules" label-width="80px">
       <el-form-item label="用户">
         <span>{{ userName }}</span>
@@ -12,7 +12,7 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="cancel">取 消</el-button>
+        <el-button @click="guardedCancel(cancel)">取 消</el-button>
       </div>
     </template>
   </el-dialog>
@@ -21,9 +21,11 @@
 <script>
 // Vue2→Vue3 迁移：:visible.sync → v-model；slot="footer" → <template #footer>；ref form → resetPwdFormRef。
 import { resetUserPwd } from '@/api/system/user'
+import dialogGuard from '@/utils/dialogGuard'
 
 export default {
   name: 'UserResetPwd',
+  mixins: [dialogGuard],
   data() {
     const validatePwd = (rule, value, callback) => {
       if (!value) {
@@ -59,6 +61,7 @@ export default {
       this.visible = true
       this.$nextTick(() => {
         this.$refs.resetPwdFormRef && this.$refs.resetPwdFormRef.clearValidate()
+        this.captureDialogSnapshot()
       })
     },
     /** 提交重置密码 */

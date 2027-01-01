@@ -1,5 +1,5 @@
 <template>
-  <el-dialog title="变更用户状态" v-model="visible" width="500px" append-to-body>
+  <el-dialog :close-on-click-modal="false" title="变更用户状态" v-model="visible" width="500px" append-to-body :before-close="guardedBeforeClose">
     <el-form ref="lifecycleFormRef" :model="form" :rules="rules" label-width="100px">
       <el-form-item label="当前状态">
         <el-tag>{{ currentStatus }}</el-tag>
@@ -19,7 +19,7 @@
     <template #footer>
       <div class="dialog-footer">
         <el-button type="primary" @click="submitForm">确 定</el-button>
-        <el-button @click="visible = false">取 消</el-button>
+        <el-button @click="guardedCancel(() => visible = false)">取 消</el-button>
       </div>
     </template>
   </el-dialog>
@@ -29,6 +29,7 @@
 // Vue2→Vue3 迁移：:visible.sync → v-model；slot="footer" → <template #footer>；
 // value-format yyyy-MM-dd → YYYY-MM-DD；ref form → lifecycleFormRef。业务逻辑不变。
 import { changeLifecycle } from '@/api/system/user'
+import dialogGuard from '@/utils/dialogGuard'
 
 // 学生状态选项
 const studentStatusOptions = [
@@ -58,6 +59,7 @@ const adminStatusOptions = [
 
 export default {
   name: 'LifecycleDialog',
+  mixins: [dialogGuard],
   data() {
     return {
       visible: false,
@@ -88,6 +90,7 @@ export default {
       this.currentStatus = row.accountStatus || '未设置'
       this.userCategory = row.userCategory || 'admin'
       this.form = { accountStatus: '', effectDate: '', remark: '' }
+      this.captureDialogSnapshot()
     },
     submitForm() {
       this.$refs.lifecycleFormRef.validate(valid => {

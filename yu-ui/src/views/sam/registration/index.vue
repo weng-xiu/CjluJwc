@@ -98,7 +98,7 @@
     </el-tabs>
 
     <!-- 延迟原因对话框 -->
-    <el-dialog :close-on-click-modal="false" title="标记延迟注册" :visible.sync="deferOpen" width="460px" append-to-body>
+    <el-dialog :close-on-click-modal="false" title="标记延迟注册" :visible.sync="deferOpen" width="460px" append-to-body :before-close="done => guardedSlotBeforeClose('defer', done)">
       <el-form label-width="90px">
         <el-form-item label="延迟原因">
           <el-input v-model="deferReason" type="textarea" :rows="3" placeholder="请填写延迟注册原因（如因故保留学籍）"/>
@@ -106,7 +106,7 @@
       </el-form>
       <div slot="footer" class="dialog-footer">
         <el-button type="primary" @click="submitDefer">确 定</el-button>
-        <el-button @click="deferOpen=false">取 消</el-button>
+        <el-button @click="guardedSlotCancel('defer', () => deferOpen=false)">取 消</el-button>
       </div>
     </el-dialog>
   </div>
@@ -116,11 +116,14 @@
 import { listRegistration, initRegistration, batchRegister, delRegistration, getCurrentSemester, statOverview, statByDept } from "@/api/sam/registration"
 import { listSemester } from "@/api/brm/semester"
 import crudPage from '@/mixins/crudPage'
+import dialogGuard from '@/utils/dialogGuard'
 
 export default {
   name: "Registration",
   dicts: ['sam_register_status'],
-  mixins: [crudPage],
+  mixins: [dialogGuard, crudPage],
+  // 延迟原因对话框绑的是裸标量 deferReason（非默认 form），独立快照槽位
+  guardSlots: { defer: ['deferReason'] },
   // 只读列表形态：注册记录由初始化/批量标记维护，页面保留批量、行内、删除与导出动作
   crud: {
     readOnly: true,
@@ -167,7 +170,7 @@ export default {
       this.$modal.confirm(map[status]).then(() => batchRegister({ registrationIds: this.ids, status: status })).then(() => { this.$modal.msgSuccess("操作成功"); this.getList() }).catch(() => {})
     },
     handleRow(row, status) {
-      if (status === '2') { this.ids = [row.registrationId]; this.deferReason = ""; this.deferOpen = true; return }
+      if (status === '2') { this.ids = [row.registrationId]; this.deferReason = ""; this.deferOpen = true; this.captureSlotSnapshot('defer'); return }
       const label = status === '1' ? '注册' : '撤销为未注册'
       this.$modal.confirm('确认对该生执行「' + label + '」？').then(() => batchRegister({ registrationIds: [row.registrationId], status: status }))
         .then(() => { this.$modal.msgSuccess("操作成功"); this.getList() }).catch(() => {})
