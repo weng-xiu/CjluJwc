@@ -125,4 +125,21 @@ class HttpUtilsTest
             output.write(bytes);
         }
     }
+
+    @Test
+    @DisplayName("异常分支：本地无监听端口触发 ConnectException 返回空串")
+    void connectFailureReturnsEmpty()
+    {
+        assertEquals("", HttpUtils.sendGet("http://127.0.0.1:1/closed", "a=1", StandardCharsets.UTF_8.name()));
+        assertEquals("", HttpUtils.sendPost("http://127.0.0.1:1/closed", "a=1"));
+        assertEquals("", HttpUtils.sendSSLPost("https://127.0.0.1:1/closed", "a=1"));
+    }
+
+    @Test
+    @DisplayName("异常分支：非法 URL 触发 IOException 返回空串")
+    void malformedUrlReturnsEmpty()
+    {
+        assertEquals("", HttpUtils.sendGet("http ://bad", "", StandardCharsets.UTF_8.name()));
+        assertEquals("", HttpUtils.sendSSLPost("https ://bad", "a=1"));
+    }
 }

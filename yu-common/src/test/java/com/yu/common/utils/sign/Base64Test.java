@@ -2,6 +2,7 @@ package com.yu.common.utils.sign;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.nio.charset.StandardCharsets;
 
@@ -54,5 +55,21 @@ class Base64Test
             binary[i] = (byte) i;
         }
         assertArrayEquals(binary, Base64.decode(Base64.encode(binary)), "全字节域回环失败");
+    }
+
+    @Test
+    @DisplayName("decode 边界：null/非4倍数/空白字符/非法字符/非法填充均安全处理")
+    void decodeEdgeCases()
+    {
+        assertNull(Base64.decode(null));
+        assertNull(Base64.decode("abc"), "长度非 4 倍数返回 null");
+        assertArrayEquals("hello".getBytes(StandardCharsets.UTF_8), Base64.decode("aGVs\n bG8="), "允许 MIME 空白");
+        assertNull(Base64.decode("!abc"), "尾组非法字符返回 null");
+        assertNull(Base64.decode("!abc defg"), "非尾组非法字符返回 null");
+        assertNull(Base64.decode("aGl="), "单字节尾组填充前低 4 位必须为 0");
+        assertNull(Base64.decode("aGV="), "双字节尾组填充前低 2 位必须为 0");
+        assertNull(Base64.decode("aG=l"), "PAD 位置非法返回 null");
+        assertArrayEquals(new byte[] { 'h' }, Base64.decode("aA=="));
+        assertArrayEquals("he".getBytes(StandardCharsets.UTF_8), Base64.decode("aGU="));
     }
 }

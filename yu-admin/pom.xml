@@ -27,11 +27,14 @@
              V8.17 补 F6 服务大厅 OA 时效/好差评端点与 F8 第三方免登（SsoLoginService/SsoHttpClient/SsoController）测试后，
              干净全量实测 LINE 81.45%（1291/1585），按「实测取整减 2 点」上调到 0.79；
              V8.25 补 AI 知识库列表/导出/增删改/推荐问法、缓存监控信息与清理、用户导出/模板/导入（7 例）后，
-             干净全量实测 LINE 83.72%（1327/1585），按「实测取整减 2 点」上调到 0.81。 -->
-        <jacoco.line.minimum>0.81</jacoco.line.minimum>
+             干净全量实测 LINE 83.72%（1327/1585），按「实测取整减 2 点」上调到 0.81；
+             V8.31 补数据分类/角色/学生/岗位导出与编辑分支、个人中心改密与头像上传（4 例）后，
+             干净全量实测 LINE 86.06%（1364/1585），按「实测取整减 2 点」上调到 0.84。 -->
+        <jacoco.line.minimum>0.84</jacoco.line.minimum>
         <!-- JaCoCo BRANCH 防回归棘轮：V6.20 干净全量基线 212/408=51.96%，实测减 2 点取 0.49；
-             V6.44 干净全量复跑实测 79.66%（325/408），按「实测 − 2 点」上调到 0.77 -->
-        <jacoco.branch.minimum>0.77</jacoco.branch.minimum>
+             V6.44 干净全量复跑实测 79.66%（325/408），按「实测 − 2 点」上调到 0.77；
+             V8.31 补测后实测 81.25%（403/496），按「实测取整减 2 点」上调到 0.79 -->
+        <jacoco.branch.minimum>0.79</jacoco.branch.minimum>
         <!-- G4 集成测试隔离：默认套件排除 integration 标签（未起本地栈不会红）；
              显式执行：mvn -o -pl yu-admin test -Dexcluded.groups= -Dgroups=integration -->
         <excluded.groups>integration</excluded.groups>
