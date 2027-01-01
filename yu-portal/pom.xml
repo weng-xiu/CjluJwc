@@ -15,10 +15,14 @@
         <!-- JaCoCo 行覆盖率防回归棘轮（当前实测 ~7.3%，下限保守取 0.06；G5/V6.6 全量复跑实测 63.35%（899/1419），下限上调至 0.61，留 2 个百分点。
              V6.42 新增 PortalAiServiceImplCoverageTest（13 例：选课推荐五类信号/冲突/TOP-N/配置降级/候选上限与学业画像六维两端）
              与 PortalContentServiceImplTest（8 例：文章审核状态机 + 栏目/通知/轮播 CRUD 委托），未改生产代码；
-             干净全量复跑（206 例）实测 LINE 90.65%（1289/1422），按「实测 − 2 点」上调到 0.88） -->
+             干净全量复跑（206 例）实测 LINE 90.65%（1289/1422），按「实测 − 2 点」上调到 0.88；
+             V8.36 新增 PortalAiRecommendSupportTest（6 例：无课程号候选、方案不匹配、模块零要求/已达标、
+             冲突校验返回 null、已修读学期为 0、开课列表为 null）与 PortalAiValueUtilsTest（6 例：空输入/非法数值/配置降级/取整裁剪），
+             干净全量实测 LINE 90.19%（1499/1662），按「实测取整减 2 点」维持 0.88） -->
         <jacoco.line.minimum>0.88</jacoco.line.minimum>
-        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 281/608=46.22%，实测减 2 点取 0.44；V6.42 干净全量复跑实测 82.40%（501/608），上调到 0.80） -->
-        <jacoco.branch.minimum>0.80</jacoco.branch.minimum>
+        <!-- JaCoCo BRANCH 防回归棘轮（本批干净全量基线 281/608=46.22%，实测减 2 点取 0.44；V6.42 干净全量复跑实测 82.40%（501/608），上调到 0.80；
+             V8.36 补测后分支实测 85.69%（521/608），按「实测取整减 2 点」上调到 0.83） -->
+        <jacoco.branch.minimum>0.83</jacoco.branch.minimum>
     </properties>
 
     <description>
