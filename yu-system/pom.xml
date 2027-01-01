@@ -38,11 +38,17 @@
               V8.17 补 F6 服务大厅已办时效/好差评/待办评价标记与 F8 手机号查询后，
               干净全量实测 LINE 87.63%（3626/4138），按「实测取整减 2 点」上调到 0.85；
               V8.26 补学生信息服务 CRUD/唯一性校验/删除联动/状态变更边界与部门数据权限/更新分支（7 例）后，
-              干净全量实测 LINE 88.83%（3880/4368），按「实测取整减 2 点」上调到 0.86。 -->
-        <jacoco.line.minimum>0.86</jacoco.line.minimum>
+              干净全量实测 LINE 88.83%（3880/4368），按「实测取整减 2 点」上调到 0.86；
+              V8.37 补 AiLlmClientImpl（启用判定四参数短路/引擎描述与模型名降级/非法 JSON/缺 choices/
+              空回答/非法数值配置回落/baseUrl 归一化/错误体截断，7 例）与 ThirdPartyNotifySenderImpl
+              （空接收人/钉钉错误码/换 token 缺 access_token/非 2xx 状态码/JSON null/非法 JSON/
+              agentId 非数字/钉钉 token 缓存，8 例）后，干净全量实测 LINE 89.61%（3914/4368），
+              按「实测取整减 2 点」上调到 0.87。 -->
+        <jacoco.line.minimum>0.87</jacoco.line.minimum>
         <!-- V6.22 同批干净全量复跑分支实测 83.76%（1197/1429），按实测减 2 个百分点设棘轮；
-             V8.26 补测后分支实测 84.50%（1368/1619），按「实测取整减 2 点」上调到 0.82。 -->
-        <jacoco.branch.minimum>0.82</jacoco.branch.minimum>
+             V8.26 补测后分支实测 84.50%（1368/1619），按「实测取整减 2 点」上调到 0.82；
+             V8.37 补测后分支实测 86.23%（1396/1619），按「实测取整减 2 点」上调到 0.84。 -->
+        <jacoco.branch.minimum>0.84</jacoco.branch.minimum>
     </properties>
 
     <description>

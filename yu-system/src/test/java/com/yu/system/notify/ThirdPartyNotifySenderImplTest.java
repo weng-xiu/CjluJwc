@@ -58,6 +58,16 @@ class ThirdPartyNotifySenderImplTest
 
     private volatile int wecomSendErrcode = 0;
 
+    private volatile int dingSendErrcode = 0;
+
+    private volatile int wecomTokenStatus = 200;
+
+    private volatile int dingTokenStatus = 200;
+
+    private volatile String wecomTokenBody = "{\"errcode\":0,\"access_token\":\"wecom-tok\",\"expires_in\":7200}";
+
+    private volatile String dingTokenBody = "{\"errcode\":0,\"access_token\":\"ding-tok\",\"expires_in\":7200}";
+
     @BeforeEach
     void setUp() throws IOException
     {
@@ -65,7 +75,7 @@ class ThirdPartyNotifySenderImplTest
         server.createContext("/cgi-bin/gettoken", exchange ->
         {
             wecomTokenCalls.incrementAndGet();
-            respond(exchange, "{\"errcode\":0,\"access_token\":\"wecom-tok\",\"expires_in\":7200}");
+            respond(exchange, wecomTokenStatus, wecomTokenBody);
         });
         server.createContext("/cgi-bin/message/send", exchange ->
         {
@@ -73,22 +83,29 @@ class ThirdPartyNotifySenderImplTest
             wecomSendBody.set(readBody(exchange));
             if (wecomSendErrcode == 0)
             {
-                respond(exchange, "{\"errcode\":0,\"errmsg\":\"ok\"}");
+                respond(exchange, 200, "{\"errcode\":0,\"errmsg\":\"ok\"}");
             }
             else
             {
-                respond(exchange, "{\"errcode\":" + wecomSendErrcode + ",\"errmsg\":\"user not found\"}");
+                respond(exchange, 200, "{\"errcode\":" + wecomSendErrcode + ",\"errmsg\":\"user not found\"}");
             }
         });
         server.createContext("/gettoken", exchange ->
         {
             dingTokenCalls.incrementAndGet();
-            respond(exchange, "{\"errcode\":0,\"access_token\":\"ding-tok\",\"expires_in\":7200}");
+            respond(exchange, dingTokenStatus, dingTokenBody);
         });
         server.createContext("/topapi/message/corpconversation/asyncsend_v2", exchange ->
         {
             dingSendBody.set(readBody(exchange));
-            respond(exchange, "{\"errcode\":0,\"errmsg\":\"ok\"}");
+            if (dingSendErrcode == 0)
+            {
+                respond(exchange, 200, "{\"errcode\":0,\"errmsg\":\"ok\"}");
+            }
+            else
+            {
+                respond(exchange, 200, "{\"errcode\":" + dingSendErrcode + ",\"errmsg\":\"invalid userid\"}");
+            }
         });
         server.start();
         baseUrl = "http://127.0.0.1:" + server.getAddress().getPort();
@@ -100,10 +117,10 @@ class ThirdPartyNotifySenderImplTest
         server.stop(0);
     }
 
-    private void respond(HttpExchange exchange, String body) throws IOException
+    private void respond(HttpExchange exchange, int status, String body) throws IOException
     {
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
-        exchange.sendResponseHeaders(200, bytes.length);
+        exchange.sendResponseHeaders(status, bytes.length);
         exchange.getResponseBody().write(bytes);
         exchange.close();
     }
@@ -208,5 +225,117 @@ class ThirdPartyNotifySenderImplTest
         IllegalStateException failed = assertThrows(IllegalStateException.class,
                 () -> sender.send("zhangsan", "标题", "正文"));
         assertTrue(failed.getMessage().contains("企业微信消息发送失败"));
+    }
+
+    @Test
+    @DisplayName("接收人账号为空时直接拒绝，不发起任何请求")
+    void send_rejectsEmptyUser()
+    {
+        config(wecomConfig());
+
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> sender.send("   ", "标题", "正文"));
+
+        assertTrue(e.getMessage().contains("接收人账号为空"));
+        assertEquals(0, wecomTokenCalls.get());
+        assertEquals(0, dingTokenCalls.get());
+    }
+
+    @Test
+    @DisplayName("仅钉钉渠道且发送返回错误码时抛出钉钉异常")
+    void sendDingtalk_errcodeFails()
+    {
+        config(dingtalkConfig());
+        dingSendErrcode = 81013;
+
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> sender.send("lisi", "预警", "正文"));
+
+        assertTrue(e.getMessage().contains("钉钉消息发送失败"));
+        assertTrue(e.getMessage().contains("81013"));
+    }
+
+    @Test
+    @DisplayName("换 token 响应缺少 access_token 时提示各渠道获取失败")
+    void send_failsWhenTokenMissing()
+    {
+        config(wecomConfig());
+        wecomTokenBody = "{\"errcode\":40013,\"errmsg\":\"invalid corpid\"}";
+        IllegalStateException wecom = assertThrows(IllegalStateException.class,
+                () -> sender.send("zhangsan", "标题", "正文"));
+        assertTrue(wecom.getMessage().contains("企业微信 access_token 获取失败"));
+        assertTrue(wecom.getMessage().contains("invalid corpid"));
+
+        config(dingtalkConfig());
+        dingTokenBody = "{\"errcode\":40089,\"errmsg\":\"invalid appkey\"}";
+        IllegalStateException ding = assertThrows(IllegalStateException.class,
+                () -> sender.send("lisi", "标题", "正文"));
+        assertTrue(ding.getMessage().contains("钉钉 access_token 获取失败"));
+    }
+
+    @Test
+    @DisplayName("接口返回非 2xx 状态码时抛出带状态码的异常")
+    void send_rejectsNonSuccessStatus()
+    {
+        config(wecomConfig());
+        wecomTokenStatus = 502;
+        wecomTokenBody = "bad gateway";
+
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> sender.send("zhangsan", "标题", "正文"));
+
+        assertTrue(e.getMessage().contains("状态码 502"));
+    }
+
+    @Test
+    @DisplayName("响应体为 JSON null 时提示响应为空")
+    void send_rejectsNullJsonBody()
+    {
+        config(wecomConfig());
+        wecomTokenBody = "null";
+
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> sender.send("zhangsan", "标题", "正文"));
+
+        assertTrue(e.getMessage().contains("企业微信 access_token响应为空"));
+    }
+
+    @Test
+    @DisplayName("响应体非法 JSON 时包装为解析失败")
+    void send_wrapsMalformedJsonBody()
+    {
+        config(wecomConfig());
+        wecomTokenBody = "oops{{";
+
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> sender.send("zhangsan", "标题", "正文"));
+
+        assertTrue(e.getMessage().contains("企业微信 access_token响应解析失败"));
+    }
+
+    @Test
+    @DisplayName("agentId 非数字时提示配置非法")
+    void send_rejectsNonNumericAgentId()
+    {
+        Map<String, String> map = wecomConfig();
+        map.put("sso.wecom.agentId", "abc");
+        config(map);
+
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> sender.send("zhangsan", "标题", "正文"));
+
+        assertTrue(e.getMessage().contains("必须为数字"));
+    }
+
+    @Test
+    @DisplayName("钉钉 access_token 有效期内复用缓存")
+    void sendDingtalk_reusesCachedToken() throws Exception
+    {
+        config(dingtalkConfig());
+
+        assertEquals("dingtalk", sender.send("lisi", "标题", "正文"));
+        assertEquals("dingtalk", sender.send("lisi", "标题2", "正文2"));
+
+        assertEquals(1, dingTokenCalls.get(), "token 未过期时应复用缓存");
     }
 }

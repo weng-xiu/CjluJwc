@@ -1,7 +1,9 @@
 package com.yu.system.service.impl;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
@@ -156,5 +158,129 @@ class AiLlmClientImplTest
 
         assertThrows(HttpTimeoutException.class, () -> client.complete("系统提示", "用户问题"));
         assertEquals(1, requests.get());
+    }
+
+    @Test
+    @DisplayName("启用判定要求开关与四项参数齐备，任一缺失即视为未启用")
+    void isEnabled_requiresSwitchAndAllParams()
+    {
+        config.clear();
+        assertFalse(client.isEnabled(), "未配置任何参数不应启用");
+
+        config.put("ai.llm.enabled", "true");
+        assertFalse(client.isEnabled(), "缺少 baseUrl 不应启用");
+
+        config.put("ai.llm.baseUrl", "http://127.0.0.1/v1");
+        assertFalse(client.isEnabled(), "缺少 model 不应启用");
+
+        config.put("ai.llm.model", "test-model");
+        assertFalse(client.isEnabled(), "缺少 apiKey 不应启用");
+
+        config.put("ai.llm.apiKey", "test-key");
+        assertTrue(client.isEnabled());
+
+        config.put("ai.llm.enabled", " TRUE ");
+        assertTrue(client.isEnabled(), "开关应忽略大小写与首尾空白");
+
+        config.put("ai.llm.enabled", "false");
+        assertFalse(client.isEnabled());
+    }
+
+    @Test
+    @DisplayName("未启用时引擎描述与模型名降级为本地检索口径")
+    void describeEngineAndModelName_degradeWhenDisabled()
+    {
+        config.clear();
+
+        assertEquals("本地知识库检索（未接入大模型，回答由命中条目原文抽取生成）", client.describeEngine());
+        assertEquals("", client.getModelName());
+
+        config.put("ai.llm.enabled", "true");
+        config.put("ai.llm.baseUrl", "http://127.0.0.1/v1");
+        config.put("ai.llm.model", " qwen-plus ");
+        config.put("ai.llm.apiKey", "test-key");
+
+        assertEquals("大模型：qwen-plus", client.describeEngine());
+        assertEquals("qwen-plus", client.getModelName());
+    }
+
+    @Test
+    @DisplayName("响应体为 JSON null 时不当作合法回答")
+    void complete_rejectsNullBody()
+    {
+        responseBody = "null";
+
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> client.complete("系统提示", "用户问题"));
+        assertTrue(e.getMessage().contains("不是合法 JSON"));
+    }
+
+    @Test
+    @DisplayName("缺少 choices、choices 为空或回答内容为空都抛出明确异常")
+    void complete_rejectsMissingChoicesOrBlankContent()
+    {
+        config.put("ai.llm.breaker.failureThreshold", "20");
+
+        responseBody = "{\"usage\":{\"total_tokens\":1}}";
+        IllegalStateException missing = assertThrows(IllegalStateException.class,
+                () -> client.complete("系统提示", "用户问题"));
+        assertTrue(missing.getMessage().contains("缺少 choices"));
+
+        responseBody = "{\"choices\":[]}";
+        IllegalStateException empty = assertThrows(IllegalStateException.class,
+                () -> client.complete("系统提示", "用户问题"));
+        assertTrue(empty.getMessage().contains("缺少 choices"));
+
+        responseBody = "{\"choices\":[{\"finish_reason\":\"stop\"}]}";
+        IllegalStateException noMessage = assertThrows(IllegalStateException.class,
+                () -> client.complete("系统提示", "用户问题"));
+        assertTrue(noMessage.getMessage().contains("返回空回答"));
+
+        responseBody = "{\"choices\":[{\"message\":{\"content\":\"   \"}}]}";
+        IllegalStateException blank = assertThrows(IllegalStateException.class,
+                () -> client.complete("系统提示", "用户问题"));
+        assertTrue(blank.getMessage().contains("返回空回答"));
+    }
+
+    @Test
+    @DisplayName("数值配置非法时回落到默认值继续调用")
+    void complete_toleratesInvalidNumericConfig() throws Exception
+    {
+        config.put("ai.llm.temperature", "hot");
+        config.put("ai.llm.maxTokens", "many");
+        config.put("ai.llm.timeoutSeconds", "abc");
+        config.put("ai.llm.breaker.failureThreshold", "abc");
+        config.put("ai.llm.breaker.openSeconds", "abc");
+        config.put("ai.llm.breaker.halfOpenMaxCalls", "abc");
+
+        assertEquals("答案", client.complete("系统提示", "用户问题"));
+        assertEquals(1, requests.get());
+    }
+
+    @Test
+    @DisplayName("baseUrl 带尾斜杠或已含 /chat/completions 时都能拼出正确端点")
+    void complete_normalizesBaseUrl() throws Exception
+    {
+        String base = config.get("ai.llm.baseUrl");
+
+        config.put("ai.llm.baseUrl", base + "/");
+        assertEquals("答案", client.complete("系统提示", "用户问题"));
+
+        config.put("ai.llm.baseUrl", base + "/chat/completions");
+        assertEquals("答案", client.complete("系统提示", "用户问题"));
+        assertEquals(2, requests.get());
+    }
+
+    @Test
+    @DisplayName("上游错误响应体过长时截断，避免异常信息膨胀")
+    void complete_truncatesLongErrorBody()
+    {
+        responseStatus = 500;
+        responseBody = "x".repeat(300);
+
+        IllegalStateException e = assertThrows(IllegalStateException.class,
+                () -> client.complete("系统提示", "用户问题"));
+        assertTrue(e.getMessage().contains("状态码 500"));
+        assertTrue(e.getMessage().contains("……"));
     }
 }
