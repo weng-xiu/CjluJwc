@@ -67,12 +67,33 @@ class DisQualityTicketServiceImplTest
         assertEquals("0", ticket.getDelFlag());
         assertNotNull(ticket.getCreateTime());
 
+        DisQualityTicket emptyStatus = new DisQualityTicket();
+        emptyStatus.setStatus("");
+        service.insertDisQualityTicket(emptyStatus);
+        assertEquals("0", emptyStatus.getStatus());
+
         DisQualityTicket custom = new DisQualityTicket();
         custom.setStatus("1");
         custom.setDelFlag("2");
         service.insertDisQualityTicket(custom);
         assertEquals("1", custom.getStatus());
         assertEquals("2", custom.getDelFlag());
+    }
+
+    @Test
+    @DisplayName("状态非已解决时回填更新中时间但不补解决时间；异常检测跳过空计数")
+    void updateNonResolvedAndNullCounts()
+    {
+        DisQualityTicket ticket = new DisQualityTicket();
+        ticket.setStatus("1");
+        when(disQualityTicketMapper.updateDisQualityTicket(any())).thenReturn(1);
+        service.updateDisQualityTicket(ticket);
+        assertNull(ticket.getResolvedTime());
+        assertNotNull(ticket.getUpdateTime());
+
+        when(disSyncTaskService.selectDisSyncTaskList(any()))
+                .thenReturn(Collections.singletonList(task(5L, "空计数", null, null)));
+        assertEquals(0, service.detectAndGenerate(10, "admin"));
     }
 
     @Test

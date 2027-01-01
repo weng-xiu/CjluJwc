@@ -150,6 +150,12 @@ class DisSourcePriorityServiceImplTest
             Map<String, Object> result = service.preview(empty);
             assertEquals("S001", result.get("businessKey"));
             assertTrue(((List<?>) result.get("candidates")).isEmpty());
+
+            ArbitrationPreviewRequest emptyCandidates = new ArbitrationPreviewRequest();
+            emptyCandidates.setBusinessKey("S002");
+            emptyCandidates.setCandidates(Collections.emptyList());
+            Map<String, Object> emptyResult = service.preview(emptyCandidates);
+            assertEquals("未提供候选源，无法裁决。", emptyResult.get("note"));
             verify(masterDataArbiter, never()).pickWinner(any());
         }
 

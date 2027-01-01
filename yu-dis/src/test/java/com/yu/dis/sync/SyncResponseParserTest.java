@@ -152,4 +152,41 @@ class SyncResponseParserTest
         assertFalse(SyncResponseParser.isSafeIdentifier("1abc"));
         assertFalse(SyncResponseParser.isSafeIdentifier(null));
     }
+
+    @Test
+    @DisplayName("分支补齐：空映射、缺失源字段、非对象元素、嵌套定位与路径异常")
+    void parseEdgeBranches()
+    {
+        // 合法 JSON 但映射为 null / 空：在定位记录前直接返回空
+        assertTrue(parser.parse("{\"data\":[{\"x\":1}]}", null).isEmpty());
+        assertTrue(parser.parse("{\"data\":[{\"x\":1}]}", new ArrayList<>()).isEmpty());
+
+        // 源字段 null / 空白跳过，其余映射照常解析
+        List<DisFieldMapping> mappings = new ArrayList<>();
+        mappings.add(mapping("t_src", null, "c1"));
+        mappings.add(mapping("t_src", "   ", "c2"));
+        mappings.add(mapping("t_src", "x", "c3"));
+        assertEquals(1, parser.parse("{\"data\":[{\"x\":1}]}", mappings).get("t_src").size());
+
+        // 数据数组里混入非对象元素时跳过
+        assertTrue(parser.parse("{\"data\":[1,\"text\"]}", mappings).isEmpty());
+
+        // 顶层原始类型（非对象/数组）返回空结果
+        assertTrue(parser.parse("123", mappings).isEmpty());
+
+        // data.list 嵌套命中 / 嵌套对象无数组时回退到其它键的数组
+        List<DisFieldMapping> simple = new ArrayList<>();
+        simple.add(mapping("t_nested", "x", "c"));
+        assertEquals(1, parser.parse("{\"data\":{\"list\":[{\"x\":1}]}}", simple).get("t_nested").size());
+        assertEquals(1, parser.parse("{\"data\":{\"foo\":\"bar\"},\"other\":[{\"x\":3}]}", simple).get("t_nested").size());
+        assertEquals(1, parser.parse("{\"foo\":[{\"x\":2}]}", simple).get("t_nested").size());
+
+        // 点分路径中间缺失 / 中途为非对象
+        List<DisFieldMapping> missingPath = new ArrayList<>();
+        missingPath.add(mapping("t_path", "user.info.name", "c"));
+        assertTrue(parser.parse("{\"data\":[{\"user\":{}}]}", missingPath).isEmpty());
+        List<DisFieldMapping> nonObjectPath = new ArrayList<>();
+        nonObjectPath.add(mapping("t_path2", "user.length.x", "c"));
+        assertTrue(parser.parse("{\"data\":[{\"user\":\"abc\"}]}", nonObjectPath).isEmpty());
+    }
 }

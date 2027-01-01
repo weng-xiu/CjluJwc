@@ -539,6 +539,133 @@ class DisSyncTaskServiceImplTest
         }
     }
 
+    @Nested
+    @DisplayName("CRUD 与配置边界（V8.33 补齐）")
+    class CrudAndEdges
+    {
+        @Test
+        @DisplayName("基础 CRUD 方法直通 Mapper 并补齐创建/更新时间")
+        void crudDelegates()
+        {
+            DisSyncTask t = task();
+            when(disSyncTaskMapper.selectDisSyncTaskByTaskId(TASK_ID)).thenReturn(t);
+            when(disSyncTaskMapper.selectDisSyncTaskList(any())).thenReturn(Collections.singletonList(t));
+            when(disSyncTaskMapper.insertDisSyncTask(any())).thenReturn(1);
+            when(disSyncTaskMapper.deleteDisSyncTaskByTaskId(TASK_ID)).thenReturn(1);
+            when(disSyncTaskMapper.deleteDisSyncTaskByTaskIds(any(Long[].class))).thenReturn(2);
+
+            assertTrue(service.selectDisSyncTaskByTaskId(TASK_ID) == t);
+            assertEquals(1, service.selectDisSyncTaskList(new DisSyncTask()).size());
+            assertEquals(1, service.insertDisSyncTask(t));
+            assertNotNull(t.getCreateTime());
+            assertEquals(1, service.updateDisSyncTask(t));
+            assertNotNull(t.getUpdateTime());
+            assertEquals(1, service.deleteDisSyncTaskByTaskId(TASK_ID));
+            assertEquals(2, service.deleteDisSyncTaskByTaskIds(new Long[] { 1L, 2L }));
+        }
+
+        @Test
+        @DisplayName("请求路径为 null 拒绝；任务无 systemId 时不查询外部系统，绝对地址可直连")
+        void nullPathAndNullSystemId()
+        {
+            DisInterfaceConfig noPath = config("GET");
+            noPath.setRequestPath(null);
+            when(disInterfaceConfigMapper.selectDisInterfaceConfigByInterfaceId(INTERFACE_ID)).thenReturn(noPath);
+            assertEquals("接口请求路径未配置", service.executeSyncTask(TASK_ID).get("message"));
+
+            DisSyncTask noSystem = task();
+            noSystem.setSystemId(null);
+            when(disSyncTaskMapper.selectDisSyncTaskByTaskId(TASK_ID)).thenReturn(noSystem);
+            DisInterfaceConfig abs = config("GET");
+            abs.setRequestPath(baseUrl + "/abs-no-system");
+            when(disInterfaceConfigMapper.selectDisInterfaceConfigByInterfaceId(INTERFACE_ID)).thenReturn(abs);
+            responses.add(new Stub(200, "{}"));
+
+            Map<String, Object> result = service.executeSyncTask(TASK_ID);
+
+            assertEquals(true, result.get("success"));
+            assertEquals("/api/abs-no-system", recorded.get(0).path);
+            verify(disExternalSystemMapper, never()).selectDisExternalSystemBySystemId(any());
+        }
+
+        @Test
+        @DisplayName("可选配置缺省：method 默认 GET、重试/超时默认值；POST 空模板与 PUT 无请求体")
+        void defaultConfigAndMethods()
+        {
+            DisInterfaceConfig defaults = config(null);
+            defaults.setRetryCount(null);
+            defaults.setTimeoutSeconds(null);
+            when(disInterfaceConfigMapper.selectDisInterfaceConfigByInterfaceId(INTERFACE_ID)).thenReturn(defaults);
+            responses.add(new Stub(200, "{}"));
+            assertEquals(true, service.executeSyncTask(TASK_ID).get("success"));
+            assertEquals("GET", recorded.get(0).method);
+
+            DisInterfaceConfig post = config("POST");
+            post.setRequestTemplate(null);
+            when(disInterfaceConfigMapper.selectDisInterfaceConfigByInterfaceId(INTERFACE_ID)).thenReturn(post);
+            responses.add(new Stub(200, "{}"));
+            service.executeSyncTask(TASK_ID);
+            assertEquals("POST", recorded.get(1).method);
+            assertEquals("", recorded.get(1).body);
+
+            DisInterfaceConfig put = config("PUT");
+            put.setRequestTemplate(null);
+            when(disInterfaceConfigMapper.selectDisInterfaceConfigByInterfaceId(INTERFACE_ID)).thenReturn(put);
+            responses.add(new Stub(200, "{}"));
+            service.executeSyncTask(TASK_ID);
+            assertEquals("PUT", recorded.get(2).method);
+        }
+
+        @Test
+        @DisplayName("增量水位三种取值：lastWatermark / lastExecuteTime / 纪元兜底")
+        void watermarkFallbacks()
+        {
+            java.util.Date wm = new java.util.Date(1_760_000_000_000L);
+            DisInterfaceConfig pathWithWatermark = config("GET");
+            pathWithWatermark.setRequestPath("/sync/${watermark}");
+            when(disInterfaceConfigMapper.selectDisInterfaceConfigByInterfaceId(INTERFACE_ID))
+                    .thenReturn(pathWithWatermark);
+
+            DisSyncTask byWatermark = task();
+            byWatermark.setSyncMode("1");
+            byWatermark.setLastWatermark(wm);
+            when(disSyncTaskMapper.selectDisSyncTaskByTaskId(TASK_ID)).thenReturn(byWatermark);
+            responses.add(new Stub(200, "{}"));
+            assertEquals(true, service.executeSyncTask(TASK_ID).get("success"));
+
+            DisSyncTask byLastExecute = task();
+            byLastExecute.setSyncMode("1");
+            byLastExecute.setLastExecuteTime(wm);
+            when(disSyncTaskMapper.selectDisSyncTaskByTaskId(TASK_ID)).thenReturn(byLastExecute);
+            responses.add(new Stub(200, "{}"));
+            assertEquals(true, service.executeSyncTask(TASK_ID).get("success"));
+
+            DisSyncTask byEpoch = task();
+            byEpoch.setSyncMode("1");
+            when(disSyncTaskMapper.selectDisSyncTaskByTaskId(TASK_ID)).thenReturn(byEpoch);
+            responses.add(new Stub(200, "{}"));
+            assertEquals(true, service.executeSyncTask(TASK_ID).get("success"));
+            assertEquals(3, recorded.size());
+        }
+
+        @Test
+        @DisplayName("计数为 null 的任务失败后正确初始化为 1")
+        void nullCountsOnFailure()
+        {
+            DisSyncTask task = task();
+            task.setExecuteCount(null);
+            task.setFailCount(null);
+            when(disSyncTaskMapper.selectDisSyncTaskByTaskId(TASK_ID)).thenReturn(task);
+            responses.add(new Stub(500, "err"));
+
+            Map<String, Object> result = service.executeSyncTask(TASK_ID);
+
+            assertEquals(false, result.get("success"));
+            assertEquals(1, task.getExecuteCount());
+            assertEquals(1, task.getFailCount());
+        }
+    }
+
     // ------------------------------------------------------------------
     // 本地桩服务与夹具
     // ------------------------------------------------------------------
