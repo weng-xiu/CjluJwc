@@ -576,6 +576,49 @@ final class ExcelUtilFixtures
         }
     }
 
+    /** 导入扩展实体：文本日期、targetAttr 嵌套写入、自定义处理器。 */
+    public static class ImportExtrasVo
+    {
+        @Excel(name = "文本日期")
+        private Date textDate;
+
+        @Excel(name = "班级", targetAttr = "className")
+        private Nested nested = new Nested();
+
+        @Excel(name = "处理", handler = PrefixHandler.class, args = { "P" })
+        private String handled;
+
+        public Date getTextDate()
+        {
+            return textDate;
+        }
+
+        public void setTextDate(Date textDate)
+        {
+            this.textDate = textDate;
+        }
+
+        public Nested getNested()
+        {
+            return nested;
+        }
+
+        public void setNested(Nested nested)
+        {
+            this.nested = nested;
+        }
+
+        public String getHandled()
+        {
+            return handled;
+        }
+
+        public void setHandled(String handled)
+        {
+            this.handled = handled;
+        }
+    }
+
     /** 图片列导入实体。 */
     public static class ImageVo
     {

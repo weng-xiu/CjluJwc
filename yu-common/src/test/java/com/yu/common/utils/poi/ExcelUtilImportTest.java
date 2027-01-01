@@ -46,6 +46,7 @@ import com.yu.common.core.redis.RedisCache;
 import com.yu.common.exception.UtilException;
 import com.yu.common.utils.date.DateUtils;
 import com.yu.common.utils.poi.ExcelUtilFixtures.ImageVo;
+import com.yu.common.utils.poi.ExcelUtilFixtures.ImportExtrasVo;
 import com.yu.common.utils.poi.ExcelUtilFixtures.ImportVo;
 
 /**
@@ -371,6 +372,31 @@ class ExcelUtilImportTest
             assertEquals(1, list.size());
             assertNull(list.get(0), "没有任何列命中，实体不该被创建");
         }
+    }
+
+    @Test
+    @DisplayName("importExcel：文本日期按日期格式解析、targetAttr 写入嵌套属性、自定义处理器生效")
+    void importExtrasDateTextTargetAttrAndHandler() throws Exception
+    {
+        List<ImportExtrasVo> list;
+        try (XSSFWorkbook wb = new XSSFWorkbook())
+        {
+            Sheet sheet = wb.createSheet("扩展");
+            header(sheet, 0, "文本日期", "班级", "处理");
+            Row data = sheet.createRow(1);
+            data.createCell(0).setCellValue("2020-01-02");
+            data.createCell(1).setCellValue("三班");
+            data.createCell(2).setCellValue("abc");
+
+            list = new ExcelUtil<>(ImportExtrasVo.class).importExcel(toStream(wb), 0);
+        }
+
+        assertEquals(1, list.size());
+        ImportExtrasVo vo = list.get(0);
+        assertEquals("2020-01-02", DateUtils.parseDateToStr("yyyy-MM-dd", vo.getTextDate()),
+                "Date 字段收到文本时走 DateUtils.parseDate");
+        assertEquals("三班", vo.getNested().getClassName(), "targetAttr 按 field.targetAttr 写入嵌套对象");
+        assertEquals("P-abc", vo.getHandled(), "handler 列的 format 结果写回实体");
     }
 
     // ---------------------------------------------------------------- 图片列

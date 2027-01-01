@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -224,6 +226,42 @@ class ExcelUtilCellTest
 
             row.createCell(2).setCellErrorValue(FormulaError.DIV0.getCode());
             assertEquals(FormulaError.DIV0.getCode(), ExcelCellUtils.getCellValue(row, 2));
+        }
+        catch (Exception e)
+        {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @Test
+    @DisplayName("getCellValue：单元格读取抛异常时记录日志并返回空串，不中断整批解析")
+    void getCellValueExceptionFallsBackToEmpty()
+    {
+        Row row = mock(Row.class);
+        when(row.getCell(0)).thenThrow(new IllegalStateException("cell boom"));
+        when(row.getRowNum()).thenReturn(3);
+
+        assertEquals("", ExcelCellUtils.getCellValue(row, 0));
+    }
+
+    @Test
+    @DisplayName("isRowEmpty：null 行按空行处理，空白单元格行算空行，有值行不算空行")
+    void isRowEmptyBoundaries()
+    {
+        assertTrue(ExcelCellUtils.isRowEmpty(null));
+
+        try (Workbook wb = new XSSFWorkbook())
+        {
+            Sheet sheet = wb.createSheet("s");
+            Row emptyRow = sheet.createRow(0);
+            emptyRow.createCell(0);
+            emptyRow.createCell(1);
+            assertTrue(ExcelCellUtils.isRowEmpty(emptyRow), "只有空白单元格的行视为空行");
+
+            Row valued = sheet.createRow(1);
+            valued.createCell(0);
+            valued.createCell(1).setCellValue("x");
+            assertFalse(ExcelCellUtils.isRowEmpty(valued));
         }
         catch (Exception e)
         {

@@ -5,17 +5,23 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mockStatic;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
 import java.time.Duration;
 import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.mockito.MockedStatic;
 import com.yu.common.utils.file.DownloadFileCleaner.CleanupResult;
 
 /** 下载目录清理的安全边界与批量语义测试。 */
@@ -129,6 +135,82 @@ class DownloadFileCleanerTest
         assertThrows(IllegalArgumentException.class, () -> DownloadFileCleaner.cleanup(null, RETENTION, 10, NOW));
         assertThrows(IllegalArgumentException.class, () -> DownloadFileCleaner.cleanup(tempDir, null, 10, NOW));
         assertThrows(IllegalArgumentException.class, () -> DownloadFileCleaner.cleanup(tempDir, RETENTION, 10, null));
+    }
+
+    @Test
+    @DisplayName("读取文件属性失败计入失败数并跳过该文件，不影响其余文件清理")
+    void cleanup_countsAttributeReadFailure() throws Exception
+    {
+        Path downloadDir = Files.createDirectory(tempDir.resolve("attr-fail"));
+        Path bad = Files.writeString(downloadDir.resolve("bad.xlsx"), "expired");
+        Path good = Files.writeString(downloadDir.resolve("good.xlsx"), "expired");
+        setModified(bad, NOW.minus(Duration.ofDays(8)));
+        setModified(good, NOW.minus(Duration.ofDays(8)));
+
+        CleanupResult result;
+        try (MockedStatic<Files> files = mockStatic(Files.class, CALLS_REAL_METHODS))
+        {
+            files.when(() -> Files.readAttributes(eq(bad), eq(BasicFileAttributes.class), any(LinkOption[].class)))
+                    .thenThrow(new IOException("denied"));
+            result = DownloadFileCleaner.cleanup(downloadDir, RETENTION, 10, NOW);
+        }
+
+        assertEquals(1, result.deleted(), "另一个可读的过期文件仍应被清理");
+        assertEquals(1, result.failed());
+        assertTrue(Files.exists(bad), "属性读取失败的文件必须保留并计入失败数");
+        assertFalse(Files.exists(good));
+    }
+
+    @Test
+    @DisplayName("删除过期文件抛异常时计入失败数，继续处理其余文件")
+    void cleanup_countsDeleteFailure() throws Exception
+    {
+        Path downloadDir = Files.createDirectory(tempDir.resolve("delete-fail"));
+        Path locked = Files.writeString(downloadDir.resolve("locked.xlsx"), "expired");
+        Path good = Files.writeString(downloadDir.resolve("good.xlsx"), "expired");
+        setModified(locked, NOW.minus(Duration.ofDays(8)));
+        setModified(good, NOW.minus(Duration.ofDays(8)));
+
+        CleanupResult result;
+        try (MockedStatic<Files> files = mockStatic(Files.class, CALLS_REAL_METHODS))
+        {
+            files.when(() -> Files.deleteIfExists(eq(locked))).thenThrow(new IOException("locked"));
+            result = DownloadFileCleaner.cleanup(downloadDir, RETENTION, 10, NOW);
+        }
+
+        assertEquals(1, result.deleted());
+        assertEquals(1, result.failed());
+        assertTrue(Files.exists(locked), "删除失败的文件保留原样");
+        assertFalse(Files.exists(good));
+    }
+
+    @Test
+    @DisplayName("删除前复查已不是普通文件或已不存在时不计数")
+    void cleanup_skipsWhenRecheckFailsOrAlreadyGone() throws Exception
+    {
+        Path downloadDir = Files.createDirectory(tempDir.resolve("recheck"));
+        Path replaced = Files.writeString(downloadDir.resolve("replaced.xlsx"), "expired");
+        setModified(replaced, NOW.minus(Duration.ofDays(8)));
+
+        CleanupResult notRegular;
+        try (MockedStatic<Files> files = mockStatic(Files.class, CALLS_REAL_METHODS))
+        {
+            files.when(() -> Files.isRegularFile(eq(replaced), any(LinkOption[].class))).thenReturn(false);
+            notRegular = DownloadFileCleaner.cleanup(downloadDir, RETENTION, 10, NOW);
+        }
+        assertEquals(0, notRegular.deleted(), "扫描期间被替换成非普通文件时不能计数为删除");
+        assertEquals(0, notRegular.failed());
+        assertTrue(Files.exists(replaced));
+
+        CleanupResult alreadyGone;
+        try (MockedStatic<Files> files = mockStatic(Files.class, CALLS_REAL_METHODS))
+        {
+            files.when(() -> Files.deleteIfExists(eq(replaced))).thenReturn(false);
+            alreadyGone = DownloadFileCleaner.cleanup(downloadDir, RETENTION, 10, NOW);
+        }
+        assertEquals(0, alreadyGone.deleted(), "deleteIfExists 返回 false 时不计入删除数");
+        assertEquals(0, alreadyGone.failed());
+        assertTrue(Files.exists(replaced));
     }
 
     private static void setModified(Path file, Instant modified) throws IOException
