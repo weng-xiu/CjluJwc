@@ -88,7 +88,7 @@ public class TpmScheduleAdjustmentController extends BaseController
     @Log(title = "调停课审批通过", businessType = BusinessType.UPDATE)
     @PutMapping("/approve/{adjustId}")
     public AjaxResult approve(@PathVariable("adjustId") Long adjustId,
-                              @RequestBody TpmScheduleAdjustmentApprovalForm form)
+                              @Validated @RequestBody TpmScheduleAdjustmentApprovalForm form)
     {
         tpmScheduleAdjustmentService.approve(adjustId, form.getApproveComment());
         return success();
@@ -98,7 +98,7 @@ public class TpmScheduleAdjustmentController extends BaseController
     @Log(title = "调停课审批驳回", businessType = BusinessType.UPDATE)
     @PutMapping("/reject/{adjustId}")
     public AjaxResult reject(@PathVariable("adjustId") Long adjustId,
-                             @RequestBody TpmScheduleAdjustmentApprovalForm form)
+                             @Validated @RequestBody TpmScheduleAdjustmentApprovalForm form)
     {
         tpmScheduleAdjustmentService.reject(adjustId, form.getApproveComment());
         return success();

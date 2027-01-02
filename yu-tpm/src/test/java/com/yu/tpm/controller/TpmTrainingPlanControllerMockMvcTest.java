@@ -189,6 +189,30 @@ class TpmTrainingPlanControllerMockMvcTest {
     }
 
     @Test
+    @DisplayName("saveWithChildren：缺失必填plan被@NotNull拦截返回400，不落库")
+    void saveWithChildren_missingPlanRejected() throws Exception {
+        String body = "{\"courseList\":[],\"creditList\":[]}";
+        mockMvc.perform(post("/tpm/plan/saveWithChildren")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+
+        verify(tpmTrainingPlanService, never()).savePlanWithChildren(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("saveWithChildren：plan名称空白被级联@NotBlank拦截返回400，不落库")
+    void saveWithChildren_blankPlanNameRejected() throws Exception {
+        String body = "{\"plan\":{\"planId\":5,\"planName\":\"\"},\"courseList\":[],\"creditList\":[]}";
+        mockMvc.perform(post("/tpm/plan/saveWithChildren")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+
+        verify(tpmTrainingPlanService, never()).savePlanWithChildren(any(), any(), any());
+    }
+
+    @Test
     @DisplayName("list：查询条件绑定进域对象并返回表格分页结构")
     void list_bindsQueryFields() throws Exception {
         when(tpmTrainingPlanService.selectTpmTrainingPlanList(any(TpmTrainingPlan.class)))

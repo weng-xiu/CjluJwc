@@ -2,10 +2,10 @@ package com.yu.tpm.controller;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,6 +19,7 @@ import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
+import com.yu.tpm.controller.dto.BrmBorrowApproveForm;
 import com.yu.tpm.service.impl.BrmBorrowFlowServiceImpl;
 
 /**
@@ -53,11 +54,9 @@ public class BrmBorrowFlowController extends BaseController
     @Log(title = "教室借用院系审批", businessType = BusinessType.UPDATE)
     @PutMapping("/deptApprove/{borrowId}")
     public AjaxResult deptApprove(@PathVariable("borrowId") Long borrowId,
-                                  @RequestBody Map<String, Object> body)
+                                  @Validated @RequestBody BrmBorrowApproveForm form)
     {
-        boolean approved = Boolean.parseBoolean(String.valueOf(body.get("approved")));
-        String opinion = body.get("opinion") != null ? String.valueOf(body.get("opinion")) : null;
-        brmBorrowFlowService.deptApprove(borrowId, approved, opinion);
+        brmBorrowFlowService.deptApprove(borrowId, form.getApproved(), form.getOpinion());
         return success();
     }
 
@@ -66,11 +65,9 @@ public class BrmBorrowFlowController extends BaseController
     @Log(title = "教室借用教务处审批", businessType = BusinessType.UPDATE)
     @PutMapping("/aaApprove/{borrowId}")
     public AjaxResult aaApprove(@PathVariable("borrowId") Long borrowId,
-                                @RequestBody Map<String, Object> body)
+                                @Validated @RequestBody BrmBorrowApproveForm form)
     {
-        boolean approved = Boolean.parseBoolean(String.valueOf(body.get("approved")));
-        String opinion = body.get("opinion") != null ? String.valueOf(body.get("opinion")) : null;
-        brmBorrowFlowService.aaApprove(borrowId, approved, opinion);
+        brmBorrowFlowService.aaApprove(borrowId, form.getApproved(), form.getOpinion());
         return success();
     }
 

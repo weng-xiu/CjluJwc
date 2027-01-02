@@ -21,6 +21,7 @@ import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.enums.LimitType;
+import com.yu.tpm.controller.dto.TpmSelectionConflictCheckForm;
 import com.yu.tpm.controller.dto.TpmSelectionEnrollForm;
 import com.yu.tpm.controller.dto.TpmSelectionEnrollmentForm;
 import com.yu.tpm.domain.TpmLotteryTask;
@@ -119,7 +120,7 @@ public class TpmSelectionEnrollmentController extends BaseController
     @PreAuthorize("@ss.hasPermi('tpm:selection:validate')")
     @PostMapping("/validate")
     @Log(title = "选课冲突检测", businessType = BusinessType.OTHER)
-    public AjaxResult validateSelection(@RequestBody TpmSelectionEnrollForm form)
+    public AjaxResult validateSelection(@Validated @RequestBody TpmSelectionConflictCheckForm form)
     {
         List<ConflictWarning> warnings = tpmSelectionEnrollmentService
                 .checkSelectionConflicts(form.getStudentId(), form.getCourseOfferingId(), form.getRoundId());
@@ -146,7 +147,7 @@ public class TpmSelectionEnrollmentController extends BaseController
     @RateLimiter(time = 60, count = 30, limitType = LimitType.IP)
     @PostMapping("/enrollWithValidation")
     @Log(title = "带验证选课", businessType = BusinessType.INSERT)
-    public AjaxResult enrollWithValidation(@RequestBody TpmSelectionEnrollForm form)
+    public AjaxResult enrollWithValidation(@Validated @RequestBody TpmSelectionEnrollForm form)
     {
         // A1：削峰闸门——超过平滑速率的请求在此被快速拒绝并领取排队号，不触达 DB（容量超卖仍由下游原子扣减+分布式锁兜底）
         SelectionAdmission.Admission admission = selectionAdmission.tryAdmit(form.getRoundId());

@@ -137,6 +137,18 @@ class TpmCourseOfferingControllerMockMvcTest {
     }
 
     @Test
+    @DisplayName("batchGenerate：缺失必填planId被@NotNull拦截返回400，不进服务")
+    void batchGenerate_missingPlanIdRejected() throws Exception {
+        String body = "{\"semesterId\":1,\"classCount\":2}";
+        mockMvc.perform(post("/tpm/offering/batchGenerate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest());
+
+        verify(tpmCourseOfferingService, never()).batchGenerateOfferings(any());
+    }
+
+    @Test
     @DisplayName("confirm：确认开课路径变量绑定，成功影响行数→200")
     void confirm_bindsIdSuccess() throws Exception {
         when(tpmCourseOfferingService.confirmOffering(eq(4L))).thenReturn(1);

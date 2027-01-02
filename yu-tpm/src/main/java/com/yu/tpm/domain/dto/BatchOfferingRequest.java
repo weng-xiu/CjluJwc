@@ -1,5 +1,7 @@
 package com.yu.tpm.domain.dto;
 
+import jakarta.validation.constraints.NotNull;
+
 /**
  * 批量生成开课计划请求（T4）。
  *
@@ -11,9 +13,11 @@ package com.yu.tpm.domain.dto;
 public class BatchOfferingRequest
 {
     /** 培养方案ID（必填） */
+    @NotNull(message = "培养方案ID不能为空")
     private Long planId;
 
     /** 学期ID（必填） */
+    @NotNull(message = "学期ID不能为空")
     private Long semesterId;
 
     /** 建议修读学期序号（可选，用于仅生成该学期课程；为空则生成方案全部课程） */

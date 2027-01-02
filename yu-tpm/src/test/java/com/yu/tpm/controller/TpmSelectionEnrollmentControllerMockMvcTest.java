@@ -30,6 +30,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.cache.DistributedLock;
+import com.yu.common.core.cache.SelectionAdmission;
 import com.yu.tpm.domain.TpmLotteryTask;
 import com.yu.tpm.domain.TpmSelectionEnrollment;
 import com.yu.tpm.service.impl.TpmLotteryTaskServiceImpl;
@@ -60,6 +61,10 @@ class TpmSelectionEnrollmentControllerMockMvcTest {
 
     @InjectMocks
     private TpmSelectionEnrollmentController controller;
+
+    /** A1：选课入口削峰闸门，standalone 需显式提供 mock，否则控制器字段为 null */
+    @Mock
+    private SelectionAdmission selectionAdmission;
 
     private MockMvc mockMvc;
 
@@ -139,6 +144,63 @@ class TpmSelectionEnrollmentControllerMockMvcTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray())
                 .andExpect(jsonPath("$.data").isEmpty());
+    }
+
+    @Test
+    @DisplayName("validate：门户预检只传开课+轮次（studentId缺省）仍放行，不要求代选学生")
+    void validateSelection_allowsMissingStudentForPortal() throws Exception {
+        when(tpmSelectionEnrollmentService.checkSelectionConflicts(isNull(), eq(20L), eq(1L)))
+                .thenReturn(Collections.emptyList());
+
+        mockMvc.perform(post("/tpm/enroll/validate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"courseOfferingId\":20,\"roundId\":1}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isArray());
+
+        verify(tpmSelectionEnrollmentService).checkSelectionConflicts(isNull(), eq(20L), eq(1L));
+    }
+
+    @Test
+    @DisplayName("validate：缺失必填开课ID被@NotNull拦截返回400")
+    void validateSelection_missingOfferingRejected() throws Exception {
+        mockMvc.perform(post("/tpm/enroll/validate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"roundId\":1}"))
+                .andExpect(status().isBadRequest());
+
+        verify(tpmSelectionEnrollmentService, never()).checkSelectionConflicts(any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("enrollWithValidation：缺失必填studentId被@NotNull拦截返回400，不领排队号")
+    void enrollWithValidation_missingStudentRejected() throws Exception {
+        mockMvc.perform(post("/tpm/enroll/enrollWithValidation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"courseOfferingId\":20,\"roundId\":1}"))
+                .andExpect(status().isBadRequest());
+
+        verify(selectionAdmission, never()).tryAdmit(any());
+        verify(tpmSelectionEnrollmentService, never()).enrollWithValidation(any(), any(), any(), any());
+    }
+
+    @Test
+    @DisplayName("enrollWithValidation：放行后透传志愿优先级，回执附带排队号")
+    void enrollWithValidation_passesPriorityAndQueueNumber() throws Exception {
+        when(selectionAdmission.tryAdmit(eq(1L)))
+                .thenReturn(new SelectionAdmission.Admission(true, 7L));
+        when(tpmSelectionEnrollmentService.enrollWithValidation(eq(10L), eq(20L), eq(1L), eq(2)))
+                .thenReturn(AjaxResult.success("选课成功"));
+
+        mockMvc.perform(post("/tpm/enroll/enrollWithValidation")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"studentId\":10,\"courseOfferingId\":20,\"roundId\":1,\"priority\":2}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.queueNumber").value(7));
+
+        verify(selectionAdmission).tryAdmit(eq(1L));
+        verify(tpmSelectionEnrollmentService).enrollWithValidation(eq(10L), eq(20L), eq(1L), eq(2));
     }
 
     @Test

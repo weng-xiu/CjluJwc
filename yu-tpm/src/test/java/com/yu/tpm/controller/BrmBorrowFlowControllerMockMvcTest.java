@@ -1,7 +1,9 @@
 package com.yu.tpm.controller;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -88,6 +90,29 @@ class BrmBorrowFlowControllerMockMvcTest {
                 .andExpect(jsonPath("$.code").value(200));
 
         verify(brmBorrowFlowService).aaApprove(eq(3L), eq(false), eq("时间冲突"));
+    }
+
+    @Test
+    @DisplayName("deptApprove：缺失审批结论approved被@NotNull拦截返回400，不误判为驳回")
+    void deptApprove_missingApprovedRejected() throws Exception {
+        mockMvc.perform(put("/brm/borrowFlow/deptApprove/2")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"opinion\":\"院系同意\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(brmBorrowFlowService, never()).deptApprove(any(), anyBoolean(), any());
+    }
+
+    @Test
+    @DisplayName("aaApprove：审批意见超长（>500）被@Size拦截返回400")
+    void aaApprove_oversizedOpinionRejected() throws Exception {
+        String opinion = "意".repeat(501);
+        mockMvc.perform(put("/brm/borrowFlow/aaApprove/3")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"approved\":true,\"opinion\":\"" + opinion + "\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(brmBorrowFlowService, never()).aaApprove(any(), anyBoolean(), any());
     }
 
     @Test

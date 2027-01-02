@@ -20,6 +20,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.tpm.controller.dto.TpmCourseOfferingForm;
 import com.yu.tpm.domain.TpmCourseOffering;
+import com.yu.tpm.domain.dto.BatchOfferingRequest;
 import com.yu.tpm.service.impl.TpmCourseOfferingServiceImpl;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
@@ -79,7 +80,7 @@ public class TpmCourseOfferingController extends BaseController
     @PreAuthorize("@ss.hasPermi('tpm:offering:add')")
     @Log(title = "开课计划", businessType = BusinessType.INSERT)
     @PostMapping("/batchGenerate")
-    public AjaxResult batchGenerate(@RequestBody com.yu.tpm.domain.dto.BatchOfferingRequest request)
+    public AjaxResult batchGenerate(@Validated @RequestBody BatchOfferingRequest request)
     {
         return success(tpmCourseOfferingService.batchGenerateOfferings(request));
     }
