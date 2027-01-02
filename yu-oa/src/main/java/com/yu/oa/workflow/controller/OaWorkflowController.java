@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.validation.annotation.Validated;
 
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
@@ -31,6 +32,16 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.security.SecurityUtils;
+import com.yu.oa.workflow.controller.dto.OaAddSignForm;
+import com.yu.oa.workflow.controller.dto.OaCounterSignForm;
+import com.yu.oa.workflow.controller.dto.OaDefinitionCreateForm;
+import com.yu.oa.workflow.controller.dto.OaDelegateForm;
+import com.yu.oa.workflow.controller.dto.OaInstanceCancelForm;
+import com.yu.oa.workflow.controller.dto.OaOpinionForm;
+import com.yu.oa.workflow.controller.dto.OaReclaimForm;
+import com.yu.oa.workflow.controller.dto.OaTaskCompleteForm;
+import com.yu.oa.workflow.controller.dto.OaTaskRejectForm;
+import com.yu.oa.workflow.controller.dto.OaTaskTransferForm;
 import com.yu.oa.workflow.domain.OaCountersignItem;
 import com.yu.oa.workflow.service.impl.OaCountersignServiceImpl;
 import com.yu.oa.workflow.service.impl.OaProcessDiagramServiceImpl;
@@ -144,15 +155,10 @@ public class OaWorkflowController extends BaseController
     @PreAuthorize("@ss.hasPermi('oa:instance:cancel')")
     @Log(title = "流程实例", businessType = BusinessType.DELETE)
     @PostMapping("/instance/cancel")
-    public AjaxResult cancelInstance(@RequestBody Map<String, String> params)
+    public AjaxResult cancelInstance(@Validated @RequestBody OaInstanceCancelForm form)
     {
-        String processInstanceId = params.get("processInstanceId");
-        if (processInstanceId == null || processInstanceId.trim().isEmpty())
-        {
-            return error("流程实例ID不能为空");
-        }
-        String reason = params.get("reason");
-        oaWorkflowService.cancelProcessInstance(processInstanceId,
+        String reason = form.getReason();
+        oaWorkflowService.cancelProcessInstance(form.getProcessInstanceId(),
                 (reason == null || reason.trim().isEmpty()) ? "管理员终止" : reason);
         return success();
     }
@@ -215,12 +221,11 @@ public class OaWorkflowController extends BaseController
     @Log(title = "待办任务", businessType = BusinessType.UPDATE)
     @PostMapping("/task/complete/{taskId}")
     public AjaxResult complete(@PathVariable("taskId") String taskId,
-                               @RequestBody(required = false) Map<String, Object> params)
+                               @Validated @RequestBody(required = false) OaTaskCompleteForm form)
     {
         String assignee = SecurityUtils.getUsername();
-        String comment = params != null ? (String) params.get("comment") : null;
-        @SuppressWarnings("unchecked")
-        Map<String, Object> variables = params != null ? (Map<String, Object>) params.get("variables") : null;
+        String comment = form != null ? form.getComment() : null;
+        Map<String, Object> variables = form != null ? form.getVariables() : null;
         oaWorkflowService.completeTask(taskId, assignee, variables, comment);
         return success();
     }
@@ -232,10 +237,10 @@ public class OaWorkflowController extends BaseController
     @Log(title = "待办任务", businessType = BusinessType.UPDATE)
     @PostMapping("/task/reject/{taskId}")
     public AjaxResult reject(@PathVariable("taskId") String taskId,
-                             @RequestBody(required = false) Map<String, String> params)
+                             @Validated @RequestBody(required = false) OaTaskRejectForm form)
     {
         String assignee = SecurityUtils.getUsername();
-        String comment = params != null ? params.get("comment") : null;
+        String comment = form != null ? form.getComment() : null;
         oaWorkflowService.rejectTask(taskId, assignee, comment);
         return success();
     }
@@ -247,12 +252,10 @@ public class OaWorkflowController extends BaseController
     @Log(title = "待办任务", businessType = BusinessType.UPDATE)
     @PostMapping("/task/transfer/{taskId}")
     public AjaxResult transfer(@PathVariable("taskId") String taskId,
-                               @RequestBody Map<String, String> params)
+                               @Validated @RequestBody OaTaskTransferForm form)
     {
         String originalAssignee = SecurityUtils.getUsername();
-        String newAssignee = params.get("newAssignee");
-        String comment = params.get("comment");
-        oaWorkflowService.transferTask(taskId, originalAssignee, newAssignee, comment);
+        oaWorkflowService.transferTask(taskId, originalAssignee, form.getNewAssignee(), form.getComment());
         return success();
     }
 
@@ -278,12 +281,11 @@ public class OaWorkflowController extends BaseController
     @Log(title = "待办任务", businessType = BusinessType.UPDATE)
     @PostMapping("/task/addSign/{taskId}")
     public AjaxResult addSign(@PathVariable("taskId") String taskId,
-                             @RequestBody Map<String, Object> params)
+                             @Validated @RequestBody OaAddSignForm form)
     {
-        String mode = params.get("mode") == null ? "0" : String.valueOf(params.get("mode"));
-        String reason = params.get("reason") == null ? null : String.valueOf(params.get("reason"));
+        String mode = form.getMode() == null ? "0" : form.getMode();
         Long batchId = oaCountersignService.addSign(taskId, SecurityUtils.getUsername(), mode,
-                extractHandlers(params), reason);
+                form.resolveHandlers(), form.getReason());
         return AjaxResult.success("加签发起成功", batchId);
     }
 
@@ -294,12 +296,11 @@ public class OaWorkflowController extends BaseController
     @Log(title = "待办任务", businessType = BusinessType.UPDATE)
     @PostMapping("/task/counterSign/{taskId}")
     public AjaxResult counterSign(@PathVariable("taskId") String taskId,
-                                 @RequestBody Map<String, Object> params)
+                                 @Validated @RequestBody OaCounterSignForm form)
     {
-        String rule = params.get("rule") == null ? "ALL" : String.valueOf(params.get("rule"));
-        String reason = params.get("reason") == null ? null : String.valueOf(params.get("reason"));
+        String rule = form.getRule() == null ? "ALL" : form.getRule();
         Long batchId = oaCountersignService.counterSign(taskId, SecurityUtils.getUsername(),
-                extractHandlers(params), rule, reason);
+                form.resolveHandlers(), rule, form.getReason());
         return AjaxResult.success("会签发起成功", batchId);
     }
 
@@ -310,10 +311,10 @@ public class OaWorkflowController extends BaseController
     @Log(title = "待办任务", businessType = BusinessType.UPDATE)
     @PostMapping("/task/delegate/{taskId}")
     public AjaxResult delegate(@PathVariable("taskId") String taskId,
-                              @RequestBody Map<String, String> params)
+                              @Validated @RequestBody OaDelegateForm form)
     {
         Long batchId = oaCountersignService.delegate(taskId, SecurityUtils.getUsername(),
-                params.get("handler"), params.get("reason"));
+                form.getHandler(), form.getReason());
         return AjaxResult.success("委托成功", batchId);
     }
 
@@ -324,10 +325,10 @@ public class OaWorkflowController extends BaseController
     @Log(title = "待办任务", businessType = BusinessType.UPDATE)
     @PostMapping("/task/delegate/reclaim/{taskId}")
     public AjaxResult reclaimDelegate(@PathVariable("taskId") String taskId,
-                                     @RequestBody(required = false) Map<String, String> params)
+                                     @Validated @RequestBody(required = false) OaReclaimForm form)
     {
         oaCountersignService.reclaimDelegate(taskId, SecurityUtils.getUsername(),
-                params == null ? null : params.get("reason"));
+                form == null ? null : form.getReason());
         return success();
     }
 
@@ -338,12 +339,10 @@ public class OaWorkflowController extends BaseController
     @Log(title = "待办任务", businessType = BusinessType.UPDATE)
     @PostMapping("/task/opinion/{itemId}")
     public AjaxResult submitOpinion(@PathVariable("itemId") Long itemId,
-                                   @RequestBody Map<String, Object> params)
+                                   @Validated @RequestBody OaOpinionForm form)
     {
-        Object agree = params.get("agree");
-        boolean approved = agree != null && Boolean.parseBoolean(String.valueOf(agree));
-        String opinion = params.get("opinion") == null ? null : String.valueOf(params.get("opinion"));
-        oaCountersignService.submitOpinion(itemId, SecurityUtils.getUsername(), approved, opinion);
+        boolean approved = form.getAgree() != null && form.getAgree();
+        oaCountersignService.submitOpinion(itemId, SecurityUtils.getUsername(), approved, form.getOpinion());
         return success();
     }
 
@@ -385,52 +384,11 @@ public class OaWorkflowController extends BaseController
     @PreAuthorize("@ss.hasPermi('oa:definition:deploy')")
     @Log(title = "流程定义", businessType = BusinessType.INSERT)
     @PostMapping("/definition/create")
-    public AjaxResult createDefinition(@RequestBody Map<String, String> params)
+    public AjaxResult createDefinition(@Validated @RequestBody OaDefinitionCreateForm form)
     {
-        String processName = params.get("processName");
-        String bpmnXml = params.get("bpmnXml");
-        if (processName == null || bpmnXml == null)
-        {
-            return error("流程名称和BPMN XML不能为空");
-        }
-        Deployment deployment = oaWorkflowService.deployProcess(processName, bpmnXml);
+        Deployment deployment = oaWorkflowService.deployProcess(form.getProcessName(), form.getBpmnXml());
         // 避免 success(String) 重载：部署ID应放入 data 而非 msg
         return AjaxResult.success("新增流程定义成功", deployment.getId());
-    }
-
-    /**
-     * 从请求体中取协同办理人列表（兼容 handlers 数组与 handler 逗号分隔字符串）
-     */
-    @SuppressWarnings("unchecked")
-    private List<String> extractHandlers(Map<String, Object> params)
-    {
-        List<String> handlers = new ArrayList<>();
-        Object raw = params.get("handlers");
-        if (raw == null)
-        {
-            raw = params.get("handler");
-        }
-        if (raw instanceof List)
-        {
-            for (Object item : (List<Object>) raw)
-            {
-                if (item != null)
-                {
-                    handlers.add(String.valueOf(item));
-                }
-            }
-        }
-        else if (raw != null)
-        {
-            for (String item : String.valueOf(raw).split(","))
-            {
-                if (!item.trim().isEmpty())
-                {
-                    handlers.add(item.trim());
-                }
-            }
-        }
-        return handlers;
     }
 
     /**

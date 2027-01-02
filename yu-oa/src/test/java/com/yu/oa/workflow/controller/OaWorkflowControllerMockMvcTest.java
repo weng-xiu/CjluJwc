@@ -154,14 +154,12 @@ class OaWorkflowControllerMockMvcTest {
     }
 
     @Test
-    @DisplayName("createDefinition：缺少 bpmnXml 拦截返回 error，不调用部署")
+    @DisplayName("createDefinition：缺少 bpmnXml 被表单校验拦截，不调用部署")
     void createDefinition_missingXmlRejected() throws Exception {
         String body = "{\"processName\":\"请假流程\"}";
         mockMvc.perform(post("/oa/workflow/definition/create")
                         .contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(500))
-                .andExpect(jsonPath("$.msg").value("流程名称和BPMN XML不能为空"));
+                .andExpect(status().isBadRequest());
 
         verify(oaWorkflowService, never()).deployProcess(any(), any(String.class));
     }
@@ -212,14 +210,12 @@ class OaWorkflowControllerMockMvcTest {
     }
 
     @Test
-    @DisplayName("cancelInstance：processInstanceId 为空拦截，不调用终止")
+    @DisplayName("cancelInstance：processInstanceId 为空被表单校验拦截，不调用终止")
     void cancelInstance_blankIdRejected() throws Exception {
         String body = "{\"processInstanceId\":\"  \"}";
         mockMvc.perform(post("/oa/workflow/instance/cancel")
                         .contentType(MediaType.APPLICATION_JSON).content(body))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(500))
-                .andExpect(jsonPath("$.msg").value("流程实例ID不能为空"));
+                .andExpect(status().isBadRequest());
 
         verify(oaWorkflowService, never()).cancelProcessInstance(any(), any());
     }
@@ -323,6 +319,17 @@ class OaWorkflowControllerMockMvcTest {
         verify(oaWorkflowService).transferTask(eq("t-6"), eq("tester"), eq("lisi"), eq("出差转办"));
     }
 
+    @Test
+    @DisplayName("transfer：新办理人为空被表单校验拦截，不调用转办")
+    void transfer_blankAssigneeRejected() throws Exception {
+        String body = "{\"newAssignee\":\"  \"}";
+        mockMvc.perform(post("/oa/workflow/task/transfer/t-6")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest());
+
+        verify(oaWorkflowService, never()).transferTask(any(), any(), any(), any());
+    }
+
     // ================= 流程图 =================
 
     @Test
@@ -394,6 +401,17 @@ class OaWorkflowControllerMockMvcTest {
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").value(77));
+    }
+
+    @Test
+    @DisplayName("delegate：受托人为空被表单校验拦截，不发起委托")
+    void delegate_blankHandlerRejected() throws Exception {
+        String body = "{\"handler\":\" \"}";
+        mockMvc.perform(post("/oa/workflow/task/delegate/t-3")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest());
+
+        verify(oaCountersignService, never()).delegate(any(), any(), any(), any());
     }
 
     @Test
