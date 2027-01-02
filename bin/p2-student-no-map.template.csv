@@ -1,0 +1,5 @@
+student_id,old_student_no,new_student_no
+# 说明：一行一条，student_id 必填（定位学生）；old_student_no 可留空，填了必须与种子当前值一致；
+# new_student_no 必填，仅字母数字与连字符、4-20 位。校验项：存在性、格式、表内重复、与存量学号撞号。
+# 用法：node bin/p2-student-no-backfill.js --map <本文件副本>  （先 dry-run，再 --apply-seed --emit）
+10002,,2024001020102
