@@ -29,6 +29,7 @@ import com.yu.system.facade.SystemUserFacade;
 import com.yu.web.domain.dto.RoleAuthUserCancelRequest;
 import com.yu.web.domain.dto.RoleDataScopeRequest;
 import com.yu.web.domain.dto.RoleStatusChangeRequest;
+import com.yu.web.domain.dto.SysRoleForm;
 
 /**
  * 角色信息
@@ -90,8 +91,9 @@ public class SysRoleController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:role:add')")
     @Log(title = "角色管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysRole role)
+    public AjaxResult add(@Validated @RequestBody SysRoleForm form)
     {
+        SysRole role = toEntity(form);
         if (!roleService.checkRoleNameUnique(role))
         {
             return error("新增角色'" + role.getRoleName() + "'失败，角色名称已存在");
@@ -111,8 +113,9 @@ public class SysRoleController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysRole role)
+    public AjaxResult edit(@Validated @RequestBody SysRoleForm form)
     {
+        SysRole role = toEntity(form);
         roleService.checkRoleAllowed(role);
         roleService.checkRoleDataScope(role.getRoleId());
         if (!roleService.checkRoleNameUnique(role))
@@ -132,6 +135,24 @@ public class SysRoleController extends BaseController
             return success();
         }
         return error("修改角色'" + role.getRoleName() + "'失败，请联系管理员");
+    }
+
+    /** 表单 → 领域实体：只搬运客户端可写字段，审计列按登录态回填 */
+    private SysRole toEntity(SysRoleForm form)
+    {
+        SysRole role = new SysRole();
+        role.setRoleId(form.getRoleId());
+        role.setRoleName(form.getRoleName());
+        role.setRoleKey(form.getRoleKey());
+        role.setRoleSort(form.getRoleSort());
+        role.setDataScope(form.getDataScope());
+        role.setMenuCheckStrictly(form.isMenuCheckStrictly());
+        role.setDeptCheckStrictly(form.isDeptCheckStrictly());
+        role.setStatus(form.getStatus());
+        role.setMenuIds(form.getMenuIds());
+        role.setDeptIds(form.getDeptIds());
+        role.setRemark(form.getRemark());
+        return role;
     }
 
     /**

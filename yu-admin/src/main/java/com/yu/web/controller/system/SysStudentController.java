@@ -22,6 +22,7 @@ import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.system.domain.SysStudent;
 import com.yu.system.domain.dto.StudentStatusChangeRequest;
 import com.yu.system.facade.SystemUserFacade;
+import com.yu.web.domain.dto.SysStudentForm;
 
 /**
  * 学生账号管理Controller
@@ -74,8 +75,9 @@ public class SysStudentController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:student:add')")
     @Log(title = "学生管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysStudent student)
+    public AjaxResult add(@Validated @RequestBody SysStudentForm form)
     {
+        SysStudent student = toEntity(form);
         if (!studentService.checkStudentCodeUnique(student))
         {
             return error("新增学生'" + student.getStudentCode() + "'失败，学号已存在");
@@ -90,10 +92,29 @@ public class SysStudentController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:student:edit')")
     @Log(title = "学生管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysStudent student)
+    public AjaxResult edit(@Validated @RequestBody SysStudentForm form)
     {
+        SysStudent student = toEntity(form);
         student.setUpdateBy(getUsername());
         return toAjax(studentService.updateStudent(student));
+    }
+
+    /** 表单 → 领域实体：只搬运客户端可写字段，审计列按登录态回填 */
+    private SysStudent toEntity(SysStudentForm form)
+    {
+        SysStudent student = new SysStudent();
+        student.setStudentId(form.getStudentId());
+        student.setUserId(form.getUserId());
+        student.setStudentCode(form.getStudentCode());
+        student.setClassId(form.getClassId());
+        student.setMajorId(form.getMajorId());
+        student.setDeptId(form.getDeptId());
+        student.setGrade(form.getGrade());
+        student.setEnrollmentYear(form.getEnrollmentYear());
+        student.setEducationLevel(form.getEducationLevel());
+        student.setStudentStatus(form.getStudentStatus());
+        student.setRemark(form.getRemark());
+        return student;
     }
 
     /**

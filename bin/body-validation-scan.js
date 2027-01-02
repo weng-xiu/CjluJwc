@@ -13,7 +13,7 @@
  *
  * 规则：
  *  R1 FAIL  新增的 @RequestBody 既无参数级 @Valid/@Validated、类上也无 @Validated，且不在基线
- *  R2 FAIL  新增的 @RequestBody 直接绑定领域实体（domain 包、非 dto/vo/form），且不在基线
+ *  R2 FAIL  新增的 @RequestBody 直接绑定领域实体（domain 包、非 dto/vo/model/form），且不在基线
  *  R3 FAIL  BaseEntity 的 createBy/createTime/updateBy/updateTime 丢掉 @JsonProperty(READ_ONLY)
  *           —— 这条是「守卫守卫」，改回可写就等于把 R1/R2 的成果一次性抹掉
  *  R4 WARN  基线里有、代码里已不存在的条目（陈旧），提示执行 --update-baseline 收敛
@@ -144,8 +144,10 @@ function pkgOf(file) {
 }
 
 function isEntityPkg(pkg) {
+  // model 与 dto 同级：本项目 com.yu.common.core.domain.model 只放传输/视图模型
+  // （LoginBody/RegisterBody/LoginUser/TreeSelect），没有一个落库实体，故不算实体包。
   return /(^|\.)domain$/.test(pkg)
-    || (/(^|\.)domain\./.test(pkg) && !/\.(dto|vo|req|request|param|query|form|excel)(\.|$)/.test(pkg));
+    || (/(^|\.)domain\./.test(pkg) && !/\.(dto|vo|req|request|param|query|form|excel|model)(\.|$)/.test(pkg));
 }
 
 /** 收集待扫文件：显式 --paths 优先，否则全仓模块 */

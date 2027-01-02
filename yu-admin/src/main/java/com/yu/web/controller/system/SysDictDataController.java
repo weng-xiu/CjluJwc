@@ -24,6 +24,7 @@ import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.system.facade.SystemConfigFacade;
 import com.yu.system.facade.SystemConfigFacade;
+import com.yu.web.domain.dto.SysDictDataForm;
 
 /**
  * 数据字典信息
@@ -90,8 +91,9 @@ public class SysDictDataController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:dict:add')")
     @Log(title = "字典数据", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysDictData dict)
+    public AjaxResult add(@Validated @RequestBody SysDictDataForm form)
     {
+        SysDictData dict = toEntity(form);
         dict.setCreateBy(getUsername());
         return toAjax(dictDataService.insertDictData(dict));
     }
@@ -102,10 +104,28 @@ public class SysDictDataController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:dict:edit')")
     @Log(title = "字典数据", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysDictData dict)
+    public AjaxResult edit(@Validated @RequestBody SysDictDataForm form)
     {
+        SysDictData dict = toEntity(form);
         dict.setUpdateBy(getUsername());
         return toAjax(dictDataService.updateDictData(dict));
+    }
+
+    /** 表单 → 领域实体：只搬运客户端可写字段，审计列按登录态回填 */
+    private SysDictData toEntity(SysDictDataForm form)
+    {
+        SysDictData dict = new SysDictData();
+        dict.setDictCode(form.getDictCode());
+        dict.setDictSort(form.getDictSort());
+        dict.setDictLabel(form.getDictLabel());
+        dict.setDictValue(form.getDictValue());
+        dict.setDictType(form.getDictType());
+        dict.setCssClass(form.getCssClass());
+        dict.setListClass(form.getListClass());
+        dict.setIsDefault(form.getIsDefault());
+        dict.setStatus(form.getStatus());
+        dict.setRemark(form.getRemark());
+        return dict;
     }
 
     /**

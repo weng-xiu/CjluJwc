@@ -28,6 +28,7 @@ import com.yu.system.domain.SysAiEvalResult;
 import com.yu.system.domain.SysAiEvalRun;
 import com.yu.system.facade.SystemAiFacade;
 import com.yu.system.facade.SystemConfigFacade;
+import com.yu.web.domain.dto.SysAiEvalCaseForm;
 
 /**
  * 智能体发布前评测 信息操作处理（K4 AI 治理 · 评测集存档 + 发布门禁）
@@ -86,8 +87,9 @@ public class SysAiEvalController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:aiEval:add')")
     @Log(title = "AI评测用例", businessType = BusinessType.INSERT)
     @PostMapping("/case")
-    public AjaxResult addCase(@Validated @RequestBody SysAiEvalCase evalCase)
+    public AjaxResult addCase(@Validated @RequestBody SysAiEvalCaseForm form)
     {
+        SysAiEvalCase evalCase = toEntity(form);
         evalCase.setCreateBy(getUsername());
         return toAjax(evalService.insertEvalCase(evalCase));
     }
@@ -96,10 +98,26 @@ public class SysAiEvalController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:aiEval:edit')")
     @Log(title = "AI评测用例", businessType = BusinessType.UPDATE)
     @PutMapping("/case")
-    public AjaxResult editCase(@Validated @RequestBody SysAiEvalCase evalCase)
+    public AjaxResult editCase(@Validated @RequestBody SysAiEvalCaseForm form)
     {
+        SysAiEvalCase evalCase = toEntity(form);
         evalCase.setUpdateBy(getUsername());
         return toAjax(evalService.updateEvalCase(evalCase));
+    }
+
+    /** 表单 → 领域实体：只搬运客户端可写字段，审计列按登录态回填 */
+    private SysAiEvalCase toEntity(SysAiEvalCaseForm form)
+    {
+        SysAiEvalCase evalCase = new SysAiEvalCase();
+        evalCase.setCaseId(form.getCaseId());
+        evalCase.setQuestion(form.getQuestion());
+        evalCase.setExpectKnowledgeIds(form.getExpectKnowledgeIds());
+        evalCase.setExpectKeywords(form.getExpectKeywords());
+        evalCase.setCategory(form.getCategory());
+        evalCase.setSort(form.getSort());
+        evalCase.setEnabled(form.getEnabled());
+        evalCase.setRemark(form.getRemark());
+        return evalCase;
     }
 
     /** 删除评测用例 */

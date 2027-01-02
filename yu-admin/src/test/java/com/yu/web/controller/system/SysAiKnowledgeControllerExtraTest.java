@@ -18,6 +18,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
@@ -35,6 +36,7 @@ import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.utils.web.PageUtils;
 import com.yu.system.domain.SysAiKnowledge;
 import com.yu.system.facade.SystemAiFacade;
+import com.yu.web.domain.dto.SysAiKnowledgeForm;
 
 /**
  * AI 知识库控制器补充测试：列表/导出/增删改与推荐问法。
@@ -105,15 +107,25 @@ class SysAiKnowledgeControllerExtraTest
         when(sysAiKnowledgeService.updateSysAiKnowledge(any(SysAiKnowledge.class))).thenReturn(1);
         when(sysAiKnowledgeService.deleteSysAiKnowledgeByKnowledgeIds(any())).thenReturn(2);
 
-        SysAiKnowledge add = new SysAiKnowledge();
+        SysAiKnowledgeForm add = new SysAiKnowledgeForm();
+        add.setCategory("教务");
+        add.setTitle("如何办理休学");
+        add.setContent("提交休学申请");
         AjaxResult addRes = controller().add(add);
         assertTrue(addRes.isSuccess());
-        assertEquals("admin", add.getCreateBy());
+        ArgumentCaptor<SysAiKnowledge> addCaptor = ArgumentCaptor.forClass(SysAiKnowledge.class);
+        verify(sysAiKnowledgeService).insertSysAiKnowledge(addCaptor.capture());
+        assertEquals("admin", addCaptor.getValue().getCreateBy());
+        assertEquals("如何办理休学", addCaptor.getValue().getTitle());
 
-        SysAiKnowledge edit = new SysAiKnowledge();
+        SysAiKnowledgeForm edit = new SysAiKnowledgeForm();
+        edit.setKnowledgeId(9L);
         AjaxResult editRes = controller().edit(edit);
         assertTrue(editRes.isSuccess());
-        assertEquals("admin", edit.getUpdateBy());
+        ArgumentCaptor<SysAiKnowledge> editCaptor = ArgumentCaptor.forClass(SysAiKnowledge.class);
+        verify(sysAiKnowledgeService).updateSysAiKnowledge(editCaptor.capture());
+        assertEquals("admin", editCaptor.getValue().getUpdateBy());
+        assertEquals(9L, editCaptor.getValue().getKnowledgeId());
 
         AjaxResult removeRes = controller().remove(new Long[] { 1L, 2L });
         assertTrue(removeRes.isSuccess());

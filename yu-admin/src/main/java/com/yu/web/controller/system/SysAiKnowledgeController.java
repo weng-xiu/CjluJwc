@@ -30,6 +30,7 @@ import com.yu.system.facade.SystemAiFacade;
 import com.yu.system.facade.SystemAiFacade;
 import com.yu.system.facade.SystemAiFacade;
 import com.yu.system.facade.SystemAiFacade;
+import com.yu.web.domain.dto.SysAiKnowledgeForm;
 
 /**
  * 教务政策AI知识库Controller（Phase34 AI应用试点）
@@ -147,8 +148,9 @@ public class SysAiKnowledgeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:aiKnowledge:add')")
     @Log(title = "AI知识库", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysAiKnowledge sysAiKnowledge)
+    public AjaxResult add(@Validated @RequestBody SysAiKnowledgeForm form)
     {
+        SysAiKnowledge sysAiKnowledge = toEntity(form);
         sysAiKnowledge.setCreateBy(getUsername());
         return toAjax(sysAiKnowledgeService.insertSysAiKnowledge(sysAiKnowledge));
     }
@@ -159,10 +161,28 @@ public class SysAiKnowledgeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:aiKnowledge:edit')")
     @Log(title = "AI知识库", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysAiKnowledge sysAiKnowledge)
+    public AjaxResult edit(@Validated @RequestBody SysAiKnowledgeForm form)
     {
+        SysAiKnowledge sysAiKnowledge = toEntity(form);
         sysAiKnowledge.setUpdateBy(getUsername());
         return toAjax(sysAiKnowledgeService.updateSysAiKnowledge(sysAiKnowledge));
+    }
+
+    /** 表单 → 领域实体：只搬运客户端可写字段，审计列按登录态回填 */
+    private SysAiKnowledge toEntity(SysAiKnowledgeForm form)
+    {
+        SysAiKnowledge knowledge = new SysAiKnowledge();
+        knowledge.setKnowledgeId(form.getKnowledgeId());
+        knowledge.setCategory(form.getCategory());
+        knowledge.setTitle(form.getTitle());
+        knowledge.setKeywords(form.getKeywords());
+        knowledge.setContent(form.getContent());
+        knowledge.setSource(form.getSource());
+        knowledge.setRefUrl(form.getRefUrl());
+        knowledge.setOrderNum(form.getOrderNum());
+        knowledge.setStatus(form.getStatus());
+        knowledge.setRemark(form.getRemark());
+        return knowledge;
     }
 
     /**

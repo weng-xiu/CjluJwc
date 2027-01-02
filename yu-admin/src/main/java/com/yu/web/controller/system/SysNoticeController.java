@@ -21,6 +21,7 @@ import com.yu.common.core.text.Convert;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.html.RichTextSanitizer;
 import com.yu.system.domain.SysNotice;
+import com.yu.web.domain.dto.SysNoticeForm;
 import com.yu.system.facade.SystemContentFacade;
 import com.yu.system.facade.SystemContentFacade;
 
@@ -67,8 +68,9 @@ public class SysNoticeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:notice:add')")
     @Log(title = "通知公告", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysNotice notice)
+    public AjaxResult add(@Validated @RequestBody SysNoticeForm form)
     {
+        SysNotice notice = toEntity(form);
         // S-2：/system/notice 已从 XssFilter 排除（保留富文本），正文必须在此按白名单净化，
         // Service 落库前会再清洗一次，双重校验兜住直接调用 Service 的旁路。
         notice.setNoticeContent(RichTextSanitizer.sanitize(notice.getNoticeContent()));
@@ -82,12 +84,26 @@ public class SysNoticeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:notice:edit')")
     @Log(title = "通知公告", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysNotice notice)
+    public AjaxResult edit(@Validated @RequestBody SysNoticeForm form)
     {
+        SysNotice notice = toEntity(form);
         // S-2：同 add，编辑入口同样必须先过白名单清洗，避免“先存干净、再改脏”绕过。
         notice.setNoticeContent(RichTextSanitizer.sanitize(notice.getNoticeContent()));
         notice.setUpdateBy(getUsername());
         return toAjax(noticeService.updateNotice(notice));
+    }
+
+    /** 表单 → 领域实体：只搬运客户端可写字段，审计列按登录态回填 */
+    private SysNotice toEntity(SysNoticeForm form)
+    {
+        SysNotice notice = new SysNotice();
+        notice.setNoticeId(form.getNoticeId());
+        notice.setNoticeTitle(form.getNoticeTitle());
+        notice.setNoticeType(form.getNoticeType());
+        notice.setNoticeContent(form.getNoticeContent());
+        notice.setStatus(form.getStatus());
+        notice.setRemark(form.getRemark());
+        return notice;
     }
 
     /**

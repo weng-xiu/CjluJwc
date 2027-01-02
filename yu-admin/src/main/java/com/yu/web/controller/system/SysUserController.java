@@ -33,6 +33,7 @@ import com.yu.system.facade.SystemUserFacade;
 import com.yu.system.domain.dto.UserLifecycleChangeRequest;
 import com.yu.system.domain.dto.UserPasswordResetRequest;
 import com.yu.system.domain.dto.UserStatusChangeRequest;
+import com.yu.web.domain.dto.SysUserForm;
 
 /**
  * 用户信息
@@ -134,8 +135,9 @@ public class SysUserController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:user:add')")
     @Log(title = "用户管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysUser user)
+    public AjaxResult add(@Validated @RequestBody SysUserForm form)
     {
+        SysUser user = toEntity(form);
         deptService.checkDeptDataScope(user.getDeptId());
         roleService.checkRoleDataScope(user.getRoleIds());
         if ("teacher".equals(user.getUserCategory()) && StringUtils.isEmpty(user.getTeacherCode()))
@@ -165,8 +167,9 @@ public class SysUserController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:user:edit')")
     @Log(title = "用户管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysUser user)
+    public AjaxResult edit(@Validated @RequestBody SysUserForm form)
     {
+        SysUser user = toEntity(form);
         userService.checkUserAllowed(user);
         userService.checkUserDataScope(user.getUserId());
         deptService.checkDeptDataScope(user.getDeptId());
@@ -189,6 +192,35 @@ public class SysUserController extends BaseController
         }
         user.setUpdateBy(getUsername());
         return toAjax(userService.updateUser(user));
+    }
+
+    /** 表单 → 领域实体：只搬运客户端可写字段，审计列与登录痕迹由服务端维护 */
+    private SysUser toEntity(SysUserForm form)
+    {
+        SysUser user = new SysUser();
+        user.setUserId(form.getUserId());
+        user.setDeptId(form.getDeptId());
+        user.setUserName(form.getUserName());
+        user.setNickName(form.getNickName());
+        user.setEmail(form.getEmail());
+        user.setPhonenumber(form.getPhonenumber());
+        user.setSex(form.getSex());
+        user.setAvatar(form.getAvatar());
+        user.setPassword(form.getPassword());
+        user.setStatus(form.getStatus());
+        user.setRoleIds(form.getRoleIds());
+        user.setPostIds(form.getPostIds());
+        user.setRoleId(form.getRoleId());
+        user.setUserCategory(form.getUserCategory());
+        user.setIdentityId(form.getIdentityId());
+        user.setAccountStatus(form.getAccountStatus());
+        user.setEnrollmentDate(form.getEnrollmentDate());
+        user.setGraduationDate(form.getGraduationDate());
+        user.setTeacherCode(form.getTeacherCode());
+        user.setTitle(form.getTitle());
+        user.setEducation(form.getEducation());
+        user.setRemark(form.getRemark());
+        return user;
     }
 
     /**

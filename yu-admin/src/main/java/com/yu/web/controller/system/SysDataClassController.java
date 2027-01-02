@@ -24,6 +24,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.system.domain.SysDataClass;
 import com.yu.system.facade.SystemConfigFacade;
+import com.yu.web.domain.dto.SysDataClassForm;
 
 /**
  * 数据分类分级台账 信息操作处理（K1 等保数据新规）
@@ -81,8 +82,9 @@ public class SysDataClassController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:dataClass:add')")
     @Log(title = "数据分类分级", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysDataClass dataClass)
+    public AjaxResult add(@Validated @RequestBody SysDataClassForm form)
     {
+        SysDataClass dataClass = toEntity(form);
         if (!dataClassService.checkColumnUnique(dataClass))
         {
             return error("新增登记'" + dataClass.getTableName() + "." + dataClass.getColumnName() + "'失败，该表字段已登记");
@@ -97,14 +99,33 @@ public class SysDataClassController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:dataClass:edit')")
     @Log(title = "数据分类分级", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysDataClass dataClass)
+    public AjaxResult edit(@Validated @RequestBody SysDataClassForm form)
     {
+        SysDataClass dataClass = toEntity(form);
         if (!dataClassService.checkColumnUnique(dataClass))
         {
             return error("修改登记'" + dataClass.getTableName() + "." + dataClass.getColumnName() + "'失败，该表字段已登记");
         }
         dataClass.setUpdateBy(getUsername());
         return toAjax(dataClassService.updateDataClass(dataClass));
+    }
+
+    /** 表单 → 领域实体：只搬运客户端可写字段，审计列按登录态回填 */
+    private SysDataClass toEntity(SysDataClassForm form)
+    {
+        SysDataClass dataClass = new SysDataClass();
+        dataClass.setClassId(form.getClassId());
+        dataClass.setTableName(form.getTableName());
+        dataClass.setTableComment(form.getTableComment());
+        dataClass.setColumnName(form.getColumnName());
+        dataClass.setColumnComment(form.getColumnComment());
+        dataClass.setDataCategory(form.getDataCategory());
+        dataClass.setSecurityLevel(form.getSecurityLevel());
+        dataClass.setProtectionMeasure(form.getProtectionMeasure());
+        dataClass.setIsPersonalInfo(form.getIsPersonalInfo());
+        dataClass.setStatus(form.getStatus());
+        dataClass.setRemark(form.getRemark());
+        return dataClass;
     }
 
     /**

@@ -20,6 +20,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedConstruction;
@@ -49,6 +50,10 @@ import com.yu.framework.web.service.TokenService;
 import com.yu.system.facade.SystemConfigFacade;
 import com.yu.system.facade.SystemUserFacade;
 import com.yu.web.controller.system.SysProfileController;
+import com.yu.web.domain.dto.SysDataClassForm;
+import com.yu.web.domain.dto.SysPostForm;
+import com.yu.web.domain.dto.SysRoleForm;
+import com.yu.web.domain.dto.SysStudentForm;
 
 /**
  * 管理端控制器补充测试：数据分类/角色/学生/岗位导出与编辑分支、个人中心改密与头像。
@@ -158,46 +163,51 @@ class AdminControllerExtraTest
     {
         loginAdmin();
 
-        SysDataClass dc = new SysDataClass();
+        SysDataClassForm dc = new SysDataClassForm();
         dc.setTableName("sys_user");
         dc.setColumnName("user_name");
-        when(dataClassService.checkColumnUnique(dc)).thenReturn(false);
+        when(dataClassService.checkColumnUnique(any(SysDataClass.class))).thenReturn(false);
         AjaxResult dup = dataClassCtrl().edit(dc);
         assertFalse(dup.isSuccess());
         assertTrue(String.valueOf(dup.get(AjaxResult.MSG_TAG)).contains("该表字段已登记"));
-        when(dataClassService.checkColumnUnique(dc)).thenReturn(true);
-        when(dataClassService.updateDataClass(dc)).thenReturn(1);
+        when(dataClassService.checkColumnUnique(any(SysDataClass.class))).thenReturn(true);
+        when(dataClassService.updateDataClass(any(SysDataClass.class))).thenReturn(1);
         assertTrue(dataClassCtrl().edit(dc).isSuccess());
-        assertEquals("admin", dc.getUpdateBy());
+        ArgumentCaptor<SysDataClass> dcCaptor = ArgumentCaptor.forClass(SysDataClass.class);
+        verify(dataClassService, org.mockito.Mockito.atLeastOnce()).updateDataClass(dcCaptor.capture());
+        assertEquals("admin", dcCaptor.getValue().getUpdateBy());
+        assertEquals("sys_user", dcCaptor.getValue().getTableName());
 
-        SysRole role = new SysRole();
+        SysRoleForm role = new SysRoleForm();
         role.setRoleId(2L);
         role.setRoleName("教师");
-        when(roleService.checkRoleNameUnique(role)).thenReturn(false);
+        when(roleService.checkRoleNameUnique(any(SysRole.class))).thenReturn(false);
         assertFalse(roleCtrl().edit(role).isSuccess());
-        when(roleService.checkRoleNameUnique(role)).thenReturn(true);
-        when(roleService.checkRoleKeyUnique(role)).thenReturn(false);
+        when(roleService.checkRoleNameUnique(any(SysRole.class))).thenReturn(true);
+        when(roleService.checkRoleKeyUnique(any(SysRole.class))).thenReturn(false);
         assertFalse(roleCtrl().edit(role).isSuccess());
-        when(roleService.checkRoleKeyUnique(role)).thenReturn(true);
-        when(roleService.updateRole(role)).thenReturn(1);
+        when(roleService.checkRoleKeyUnique(any(SysRole.class))).thenReturn(true);
+        when(roleService.updateRole(any(SysRole.class))).thenReturn(1);
         assertTrue(roleCtrl().edit(role).isSuccess());
         verify(tokenService).refreshPermissionByRoleId(eq(2L), eq(permissionService));
 
-        SysPost post = new SysPost();
+        SysPostForm post = new SysPostForm();
         post.setPostName("教务岗");
-        when(postService.checkPostNameUnique(post)).thenReturn(false);
+        when(postService.checkPostNameUnique(any(SysPost.class))).thenReturn(false);
         assertFalse(postCtrl().edit(post).isSuccess());
-        when(postService.checkPostNameUnique(post)).thenReturn(true);
-        when(postService.checkPostCodeUnique(post)).thenReturn(false);
+        when(postService.checkPostNameUnique(any(SysPost.class))).thenReturn(true);
+        when(postService.checkPostCodeUnique(any(SysPost.class))).thenReturn(false);
         assertFalse(postCtrl().edit(post).isSuccess());
-        when(postService.checkPostCodeUnique(post)).thenReturn(true);
-        when(postService.updatePost(post)).thenReturn(1);
+        when(postService.checkPostCodeUnique(any(SysPost.class))).thenReturn(true);
+        when(postService.updatePost(any(SysPost.class))).thenReturn(1);
         assertTrue(postCtrl().edit(post).isSuccess());
 
-        SysStudent student = new SysStudent();
-        when(studentService.updateStudent(student)).thenReturn(1);
+        SysStudentForm student = new SysStudentForm();
+        when(studentService.updateStudent(any(SysStudent.class))).thenReturn(1);
         assertTrue(studentCtrl().edit(student).isSuccess());
-        assertEquals("admin", student.getUpdateBy());
+        ArgumentCaptor<SysStudent> studentCaptor = ArgumentCaptor.forClass(SysStudent.class);
+        verify(studentService).updateStudent(studentCaptor.capture());
+        assertEquals("admin", studentCaptor.getValue().getUpdateBy());
     }
 
     @Test

@@ -25,6 +25,7 @@ import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.system.domain.SysConfig;
 import com.yu.system.facade.SystemConfigFacade;
+import com.yu.web.domain.dto.SysConfigForm;
 
 /**
  * 参数配置 信息操作处理
@@ -120,8 +121,9 @@ public class SysConfigController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:config:add')")
     @Log(title = "参数管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysConfig config)
+    public AjaxResult add(@Validated @RequestBody SysConfigForm form)
     {
+        SysConfig config = toEntity(form);
         if (!configService.checkConfigKeyUnique(config))
         {
             return error("新增参数'" + config.getConfigName() + "'失败，参数键名已存在");
@@ -136,14 +138,28 @@ public class SysConfigController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:config:edit')")
     @Log(title = "参数管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysConfig config)
+    public AjaxResult edit(@Validated @RequestBody SysConfigForm form)
     {
+        SysConfig config = toEntity(form);
         if (!configService.checkConfigKeyUnique(config))
         {
             return error("修改参数'" + config.getConfigName() + "'失败，参数键名已存在");
         }
         config.setUpdateBy(getUsername());
         return toAjax(configService.updateConfig(config));
+    }
+
+    /** 表单 → 领域实体：只搬运客户端可写字段，审计列按登录态回填 */
+    private SysConfig toEntity(SysConfigForm form)
+    {
+        SysConfig config = new SysConfig();
+        config.setConfigId(form.getConfigId());
+        config.setConfigName(form.getConfigName());
+        config.setConfigKey(form.getConfigKey());
+        config.setConfigValue(form.getConfigValue());
+        config.setConfigType(form.getConfigType());
+        config.setRemark(form.getRemark());
+        return config;
     }
 
     /**

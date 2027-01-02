@@ -22,6 +22,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.system.facade.SystemContentFacade;
 import com.yu.web.domain.dto.MenuSortRequest;
+import com.yu.web.domain.dto.SysMenuForm;
 
 /**
  * 菜单信息
@@ -104,8 +105,9 @@ public class SysMenuController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:menu:add')")
     @Log(title = "菜单管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysMenu menu)
+    public AjaxResult add(@Validated @RequestBody SysMenuForm form)
     {
+        SysMenu menu = toEntity(form);
         if (!menuService.checkMenuNameUnique(menu))
         {
             return error("新增菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
@@ -128,8 +130,9 @@ public class SysMenuController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:menu:edit')")
     @Log(title = "菜单管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysMenu menu)
+    public AjaxResult edit(@Validated @RequestBody SysMenuForm form)
     {
+        SysMenu menu = toEntity(form);
         if (!menuService.checkMenuNameUnique(menu))
         {
             return error("修改菜单'" + menu.getMenuName() + "'失败，菜单名称已存在");
@@ -148,6 +151,29 @@ public class SysMenuController extends BaseController
         }
         menu.setUpdateBy(getUsername());
         return toAjax(menuService.updateMenu(menu));
+    }
+
+    /** 表单 → 领域实体：只搬运客户端可写字段，审计列按登录态回填 */
+    private SysMenu toEntity(SysMenuForm form)
+    {
+        SysMenu menu = new SysMenu();
+        menu.setMenuId(form.getMenuId());
+        menu.setMenuName(form.getMenuName());
+        menu.setParentId(form.getParentId());
+        menu.setOrderNum(form.getOrderNum());
+        menu.setPath(form.getPath());
+        menu.setComponent(form.getComponent());
+        menu.setQuery(form.getQuery());
+        menu.setRouteName(form.getRouteName());
+        menu.setIsFrame(form.getIsFrame());
+        menu.setIsCache(form.getIsCache());
+        menu.setMenuType(form.getMenuType());
+        menu.setVisible(form.getVisible());
+        menu.setStatus(form.getStatus());
+        menu.setPerms(form.getPerms());
+        menu.setIcon(form.getIcon());
+        menu.setRemark(form.getRemark());
+        return menu;
     }
 
     /**

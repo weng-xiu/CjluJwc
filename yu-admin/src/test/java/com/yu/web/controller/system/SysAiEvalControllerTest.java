@@ -19,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
@@ -35,6 +36,7 @@ import com.yu.system.domain.SysAiEvalResult;
 import com.yu.system.domain.SysAiEvalRun;
 import com.yu.system.facade.SystemAiFacade;
 import com.yu.system.facade.SystemConfigFacade;
+import com.yu.web.domain.dto.SysAiEvalCaseForm;
 
 /**
  * 智能体发布前评测控制器单元测试（G5 覆盖率爬坡 · V6.44 · yu-admin）。
@@ -80,17 +82,26 @@ class SysAiEvalControllerTest
     @DisplayName("用例 CRUD：新增/修改回填操作人，删除按 ID 数组，详情返回实体")
     void caseCrud()
     {
+        SysAiEvalCaseForm form = new SysAiEvalCaseForm();
+        form.setCaseId(3L);
+        form.setQuestion("如何办理休学");
         SysAiEvalCase evalCase = evalCase(3L);
         when(evalService.insertEvalCase(any())).thenReturn(1);
         when(evalService.updateEvalCase(any())).thenReturn(1);
         when(evalService.deleteEvalCaseByIds(any())).thenReturn(2);
         when(evalService.selectEvalCaseById(3L)).thenReturn(evalCase);
 
-        assertEquals(200, controller.addCase(evalCase).get(AjaxResult.CODE_TAG));
-        assertEquals("admin", evalCase.getCreateBy());
+        assertEquals(200, controller.addCase(form).get(AjaxResult.CODE_TAG));
+        ArgumentCaptor<SysAiEvalCase> insertCaptor = ArgumentCaptor.forClass(SysAiEvalCase.class);
+        verify(evalService).insertEvalCase(insertCaptor.capture());
+        assertEquals("admin", insertCaptor.getValue().getCreateBy());
+        assertEquals("如何办理休学", insertCaptor.getValue().getQuestion());
 
-        assertEquals(200, controller.editCase(evalCase).get(AjaxResult.CODE_TAG));
-        assertEquals("admin", evalCase.getUpdateBy());
+        assertEquals(200, controller.editCase(form).get(AjaxResult.CODE_TAG));
+        ArgumentCaptor<SysAiEvalCase> updateCaptor = ArgumentCaptor.forClass(SysAiEvalCase.class);
+        verify(evalService).updateEvalCase(updateCaptor.capture());
+        assertEquals("admin", updateCaptor.getValue().getUpdateBy());
+        assertEquals(3L, updateCaptor.getValue().getCaseId());
 
         assertEquals(200, controller.removeCase(new Long[] { 3L, 4L }).get(AjaxResult.CODE_TAG));
         assertSame(evalCase, controller.getCase(3L).get(AjaxResult.DATA_TAG));

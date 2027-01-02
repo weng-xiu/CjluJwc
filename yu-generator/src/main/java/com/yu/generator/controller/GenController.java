@@ -34,6 +34,7 @@ import com.yu.common.utils.sql.SqlUtil;
 import com.yu.generator.config.GenConfig;
 import com.yu.generator.domain.GenTable;
 import com.yu.generator.domain.GenTableColumn;
+import com.yu.generator.domain.dto.GenTableForm;
 import com.yu.generator.service.GenTableColumnServiceImpl;
 import com.yu.generator.service.GenTableServiceImpl;
 
@@ -174,11 +175,47 @@ public class GenController extends BaseController
     @PreAuthorize("@ss.hasPermi('tool:gen:edit')")
     @Log(title = "代码生成", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult editSave(@Validated @RequestBody GenTable genTable)
+    public AjaxResult editSave(@Validated @RequestBody GenTableForm form)
     {
+        GenTable genTable = toEntity(form);
         genTableService.validateEdit(genTable);
         genTableService.updateGenTable(genTable);
         return success();
+    }
+
+    /** 表单 → 领域实体：只搬运客户端可写字段，审计列不接受请求体写入 */
+    private GenTable toEntity(GenTableForm form)
+    {
+        GenTable genTable = new GenTable();
+        genTable.setTableId(form.getTableId());
+        genTable.setTableName(form.getTableName());
+        genTable.setTableComment(form.getTableComment());
+        genTable.setSubTableName(form.getSubTableName());
+        genTable.setSubTableFkName(form.getSubTableFkName());
+        genTable.setClassName(form.getClassName());
+        genTable.setTplCategory(form.getTplCategory());
+        genTable.setTplWebType(form.getTplWebType());
+        genTable.setPackageName(form.getPackageName());
+        genTable.setModuleName(form.getModuleName());
+        genTable.setBusinessName(form.getBusinessName());
+        genTable.setFunctionName(form.getFunctionName());
+        genTable.setFunctionAuthor(form.getFunctionAuthor());
+        genTable.setFormColNum(form.getFormColNum());
+        genTable.setGenType(form.getGenType());
+        genTable.setGenPath(form.getGenPath());
+        genTable.setPkColumn(form.getPkColumn());
+        genTable.setSubTable(form.getSubTable());
+        genTable.setColumns(form.getColumns());
+        genTable.setOptions(form.getOptions());
+        genTable.setTreeCode(form.getTreeCode());
+        genTable.setTreeParentCode(form.getTreeParentCode());
+        genTable.setTreeName(form.getTreeName());
+        genTable.setParentMenuId(form.getParentMenuId());
+        genTable.setParentMenuName(form.getParentMenuName());
+        genTable.setView(form.isView());
+        genTable.setRemark(form.getRemark());
+        genTable.setParams(form.getParams());
+        return genTable;
     }
 
     /**

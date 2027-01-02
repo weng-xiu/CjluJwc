@@ -22,6 +22,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.system.facade.SystemUserFacade;
 import com.yu.web.domain.dto.DeptSortRequest;
+import com.yu.web.domain.dto.SysDeptForm;
 
 /**
  * 部门信息
@@ -75,8 +76,9 @@ public class SysDeptController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:dept:add')")
     @Log(title = "部门管理", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysDept dept)
+    public AjaxResult add(@Validated @RequestBody SysDeptForm form)
     {
+        SysDept dept = toEntity(form);
         if (!deptService.checkDeptNameUnique(dept))
         {
             return error("新增部门'" + dept.getDeptName() + "'失败，部门名称已存在");
@@ -91,8 +93,9 @@ public class SysDeptController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:dept:edit')")
     @Log(title = "部门管理", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysDept dept)
+    public AjaxResult edit(@Validated @RequestBody SysDeptForm form)
     {
+        SysDept dept = toEntity(form);
         Long deptId = dept.getDeptId();
         deptService.checkDeptDataScope(deptId);
         if (!deptService.checkDeptNameUnique(dept))
@@ -109,6 +112,22 @@ public class SysDeptController extends BaseController
         }
         dept.setUpdateBy(getUsername());
         return toAjax(deptService.updateDept(dept));
+    }
+
+    /** 表单 → 领域实体：只搬运客户端可写字段，祖级列表由服务层按父部门重算 */
+    private SysDept toEntity(SysDeptForm form)
+    {
+        SysDept dept = new SysDept();
+        dept.setDeptId(form.getDeptId());
+        dept.setParentId(form.getParentId());
+        dept.setDeptName(form.getDeptName());
+        dept.setOrderNum(form.getOrderNum());
+        dept.setLeader(form.getLeader());
+        dept.setPhone(form.getPhone());
+        dept.setEmail(form.getEmail());
+        dept.setStatus(form.getStatus());
+        dept.setRemark(form.getRemark());
+        return dept;
     }
 
     /**

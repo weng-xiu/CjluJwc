@@ -21,6 +21,7 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.system.facade.SystemConfigFacade;
+import com.yu.web.domain.dto.SysDictTypeForm;
 
 /**
  * 数据字典信息
@@ -69,8 +70,9 @@ public class SysDictTypeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:dict:add')")
     @Log(title = "字典类型", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@Validated @RequestBody SysDictType dict)
+    public AjaxResult add(@Validated @RequestBody SysDictTypeForm form)
     {
+        SysDictType dict = toEntity(form);
         if (!dictTypeService.checkDictTypeUnique(dict))
         {
             return error("新增字典'" + dict.getDictName() + "'失败，字典类型已存在");
@@ -85,14 +87,27 @@ public class SysDictTypeController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:dict:edit')")
     @Log(title = "字典类型", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@Validated @RequestBody SysDictType dict)
+    public AjaxResult edit(@Validated @RequestBody SysDictTypeForm form)
     {
+        SysDictType dict = toEntity(form);
         if (!dictTypeService.checkDictTypeUnique(dict))
         {
             return error("修改字典'" + dict.getDictName() + "'失败，字典类型已存在");
         }
         dict.setUpdateBy(getUsername());
         return toAjax(dictTypeService.updateDictType(dict));
+    }
+
+    /** 表单 → 领域实体：只搬运客户端可写字段，审计列按登录态回填 */
+    private SysDictType toEntity(SysDictTypeForm form)
+    {
+        SysDictType dict = new SysDictType();
+        dict.setDictId(form.getDictId());
+        dict.setDictName(form.getDictName());
+        dict.setDictType(form.getDictType());
+        dict.setStatus(form.getStatus());
+        dict.setRemark(form.getRemark());
+        return dict;
     }
 
     /**
