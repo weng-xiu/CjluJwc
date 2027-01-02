@@ -98,7 +98,7 @@ public class DisSourcePriorityController extends BaseController
     /** 试裁决：按当前优先级配置对多源候选裁决权威版本（纯预览，不落库）。 */
     @PreAuthorize("@ss.hasPermi('dis:priority:query')")
     @PostMapping("/preview")
-    public AjaxResult preview(@RequestBody ArbitrationPreviewRequest request)
+    public AjaxResult preview(@Validated @RequestBody ArbitrationPreviewRequest request)
     {
         return success(disSourcePriorityService.preview(request));
     }

@@ -98,7 +98,7 @@ public class SamRegistrationController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:registration:edit')")
     @Log(title = "学期注册", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody SamRegistrationForm form)
+    public AjaxResult edit(@Validated @RequestBody SamRegistrationForm form)
     {
         SamRegistration samRegistration = new SamRegistration();
         BeanUtils.copyProperties(form, samRegistration);

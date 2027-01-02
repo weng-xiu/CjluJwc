@@ -98,7 +98,7 @@ public class SamGraduationReviewController extends BaseController
     @PreAuthorize("@ss.hasPermi('sam:graduationReview:audit')")
     @Log(title = "毕业批量审核", businessType = BusinessType.INSERT)
     @PostMapping("/batchReview")
-    public AjaxResult batchReview(@RequestBody List<Long> studentIds) {
+    public AjaxResult batchReview(@Validated @RequestBody List<Long> studentIds) {
         Map<String, Object> result = samGraduationReviewService.batchAutoReview(studentIds);
         return success(result);
     }

@@ -159,6 +159,24 @@ class GpaAlgorithmConfigControllerMockMvcTest {
     }
 
     @Test
+    @DisplayName("saveMappings：客户端多传的 configId/审计字段被表单白名单丢弃")
+    void saveMappings_dropsNonWritableFields() throws Exception {
+        when(gpaAlgorithmConfigService.saveScoreMappings(eq(3L), anyList())).thenReturn(1);
+
+        mockMvc.perform(post("/aem/gpaConfig/mappings/3")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[{\"gradePoint\":3.5,\"minScore\":80,\"configId\":999,\"createBy\":\"hacker\"}]"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200));
+
+        ArgumentCaptor<List<AemGpaScoreMapping>> captor = ArgumentCaptor.forClass(List.class);
+        verify(gpaAlgorithmConfigService).saveScoreMappings(eq(3L), captor.capture());
+        AemGpaScoreMapping saved = captor.getValue().get(0);
+        org.junit.jupiter.api.Assertions.assertNull(saved.getConfigId());
+        org.junit.jupiter.api.Assertions.assertEquals(0, new java.math.BigDecimal("3.5").compareTo(saved.getGradePoint()));
+    }
+
+    @Test
     @DisplayName("recalculate：解析半参委托成绩服务批量重算，回执落msg")
     void recalculate_parsesParamsAndDelegates() throws Exception {
         mockMvc.perform(post("/aem/gpaConfig/recalculate")

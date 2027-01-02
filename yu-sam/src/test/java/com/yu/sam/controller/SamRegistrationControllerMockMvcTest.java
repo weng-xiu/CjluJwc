@@ -2,6 +2,7 @@ package com.yu.sam.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -130,13 +131,24 @@ class SamRegistrationControllerMockMvcTest {
     }
 
     @Test
-    @DisplayName("edit：未加@Validated，仅回填updateBy后透传更新")
-    void edit_notValidatedStillPersists() throws Exception {
+    @DisplayName("edit：缺 semesterId 被 @NotNull 拦截返回 400，不落库")
+    void edit_missingSemesterRejected() throws Exception {
+        mockMvc.perform(put("/sam/registration")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"registrationId\":8,\"status\":\"1\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(samRegistrationService, never()).updateSamRegistration(any(SamRegistration.class));
+    }
+
+    @Test
+    @DisplayName("edit：合法请求体回填 updateBy 后透传更新")
+    void edit_validBodyFillsUpdateBy() throws Exception {
         when(samRegistrationService.updateSamRegistration(any(SamRegistration.class))).thenReturn(1);
 
         mockMvc.perform(put("/sam/registration")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"registrationId\":8,\"status\":\"1\"}"))
+                        .content("{\"registrationId\":8,\"semesterId\":3,\"status\":\"1\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200));
 

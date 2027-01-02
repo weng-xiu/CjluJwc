@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
@@ -52,7 +53,7 @@ public class DisFieldMappingController extends BaseController
     @PreAuthorize("@ss.hasPermi('dis:fieldMapping:add')")
     @Log(title = "字段映射", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody DisFieldMappingForm form)
+    public AjaxResult add(@Validated @RequestBody DisFieldMappingForm form)
     {
         DisFieldMapping disFieldMapping = new DisFieldMapping();
         BeanUtils.copyProperties(form, disFieldMapping);
@@ -62,7 +63,7 @@ public class DisFieldMappingController extends BaseController
     @PreAuthorize("@ss.hasPermi('dis:fieldMapping:edit')")
     @Log(title = "字段映射", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody DisFieldMappingForm form)
+    public AjaxResult edit(@Validated @RequestBody DisFieldMappingForm form)
     {
         DisFieldMapping disFieldMapping = new DisFieldMapping();
         BeanUtils.copyProperties(form, disFieldMapping);

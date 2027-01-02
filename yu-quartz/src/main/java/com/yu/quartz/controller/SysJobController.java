@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 import com.yu.common.annotation.Log;
 import com.yu.common.constant.Constants;
 import com.yu.common.core.controller.BaseController;
@@ -23,6 +24,9 @@ import com.yu.common.exception.job.TaskException;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.quartz.domain.SysJob;
+import com.yu.quartz.domain.dto.SysJobForm;
+import com.yu.quartz.domain.dto.SysJobRunForm;
+import com.yu.quartz.domain.dto.SysJobStatusForm;
 import com.yu.quartz.service.impl.SysJobServiceImpl;
 import com.yu.quartz.util.CronUtils;
 import com.yu.quartz.util.ScheduleUtils;
@@ -80,8 +84,9 @@ public class SysJobController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:job:add')")
     @Log(title = "定时任务", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody SysJob job) throws SchedulerException, TaskException
+    public AjaxResult add(@Validated @RequestBody SysJobForm form) throws SchedulerException, TaskException
     {
+        SysJob job = toEntity(form);
         if (!CronUtils.isValid(job.getCronExpression()))
         {
             return error("新增任务'" + job.getJobName() + "'失败，Cron表达式不正确");
@@ -116,8 +121,9 @@ public class SysJobController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:job:edit')")
     @Log(title = "定时任务", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody SysJob job) throws SchedulerException, TaskException
+    public AjaxResult edit(@Validated @RequestBody SysJobForm form) throws SchedulerException, TaskException
     {
+        SysJob job = toEntity(form);
         if (!CronUtils.isValid(job.getCronExpression()))
         {
             return error("修改任务'" + job.getJobName() + "'失败，Cron表达式不正确");
@@ -152,10 +158,10 @@ public class SysJobController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:job:changeStatus')")
     @Log(title = "定时任务", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
-    public AjaxResult changeStatus(@RequestBody SysJob job) throws SchedulerException
+    public AjaxResult changeStatus(@Validated @RequestBody SysJobStatusForm form) throws SchedulerException
     {
-        SysJob newJob = jobService.selectJobById(job.getJobId());
-        newJob.setStatus(job.getStatus());
+        SysJob newJob = jobService.selectJobById(form.getJobId());
+        newJob.setStatus(form.getStatus());
         return toAjax(jobService.changeStatus(newJob));
     }
 
@@ -165,8 +171,11 @@ public class SysJobController extends BaseController
     @PreAuthorize("@ss.hasPermi('monitor:job:changeStatus')")
     @Log(title = "定时任务", businessType = BusinessType.UPDATE)
     @PutMapping("/run")
-    public AjaxResult run(@RequestBody SysJob job) throws SchedulerException
+    public AjaxResult run(@Validated @RequestBody SysJobRunForm form) throws SchedulerException
     {
+        SysJob job = new SysJob();
+        job.setJobId(form.getJobId());
+        job.setJobGroup(form.getJobGroup());
         boolean result = jobService.run(job);
         return result ? success() : error("任务不存在或已过期！");
     }
@@ -181,5 +190,21 @@ public class SysJobController extends BaseController
     {
         jobService.deleteJobByIds(jobIds);
         return success();
+    }
+
+    /** 表单 → 领域实体：只搬运客户端可写字段，审计列由调用方按登录态回填 */
+    private SysJob toEntity(SysJobForm form)
+    {
+        SysJob job = new SysJob();
+        job.setJobId(form.getJobId());
+        job.setJobName(form.getJobName());
+        job.setJobGroup(form.getJobGroup());
+        job.setInvokeTarget(form.getInvokeTarget());
+        job.setCronExpression(form.getCronExpression());
+        job.setMisfirePolicy(form.getMisfirePolicy());
+        job.setConcurrent(form.getConcurrent());
+        job.setStatus(form.getStatus());
+        job.setRemark(form.getRemark());
+        return job;
     }
 }

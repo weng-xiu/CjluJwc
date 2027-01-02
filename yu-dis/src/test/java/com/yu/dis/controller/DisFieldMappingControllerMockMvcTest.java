@@ -2,6 +2,7 @@ package com.yu.dis.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -74,7 +75,7 @@ class DisFieldMappingControllerMockMvcTest {
     void add_validBodyPersists() throws Exception {
         when(disFieldMappingService.insertDisFieldMapping(any(DisFieldMapping.class))).thenReturn(1);
 
-        String body = "{\"interfaceId\":3,\"sourceField\":\"XH\",\"targetColumn\":\"student_no\",\"keyFlag\":\"1\"}";
+        String body = "{\"interfaceId\":3,\"targetTable\":\"sys_student\",\"sourceField\":\"XH\",\"targetColumn\":\"student_no\",\"keyFlag\":\"1\"}";
         mockMvc.perform(post("/dis/fieldMapping")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
@@ -88,17 +89,14 @@ class DisFieldMappingControllerMockMvcTest {
     }
 
     @Test
-    @DisplayName("add：未加@Validated，缺失interfaceId仍按现状直接落库（固化契约差异）")
-    void add_withoutValidationStillPersists() throws Exception {
-        when(disFieldMappingService.insertDisFieldMapping(any(DisFieldMapping.class))).thenReturn(1);
-
+    @DisplayName("add：缺失必填interfaceId被@NotNull拦截返回400，不落库")
+    void add_missingInterfaceIdRejected() throws Exception {
         mockMvc.perform(post("/dis/fieldMapping")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"sourceField\":\"XH\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(200));
+                        .content("{\"targetTable\":\"sys_student\",\"sourceField\":\"XH\",\"targetColumn\":\"student_no\"}"))
+                .andExpect(status().isBadRequest());
 
-        verify(disFieldMappingService).insertDisFieldMapping(any(DisFieldMapping.class));
+        verify(disFieldMappingService, never()).insertDisFieldMapping(any(DisFieldMapping.class));
     }
 
     @Test
@@ -106,7 +104,7 @@ class DisFieldMappingControllerMockMvcTest {
     void edit_zeroRowsDegrades() throws Exception {
         when(disFieldMappingService.updateDisFieldMapping(any(DisFieldMapping.class))).thenReturn(0);
 
-        String body = "{\"mappingId\":2,\"interfaceId\":3,\"sourceField\":\"XM\",\"targetColumn\":\"student_name\"}";
+        String body = "{\"mappingId\":2,\"interfaceId\":3,\"targetTable\":\"sys_student\",\"sourceField\":\"XM\",\"targetColumn\":\"student_name\"}";
         mockMvc.perform(put("/dis/fieldMapping")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))

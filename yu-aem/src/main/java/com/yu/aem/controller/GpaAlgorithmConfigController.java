@@ -1,5 +1,6 @@
 package com.yu.aem.controller;
 
+import java.util.ArrayList;
 import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -23,6 +24,8 @@ import com.yu.common.core.page.TableDataInfo;
 import com.yu.aem.domain.AemGpaAlgorithmConfig;
 import com.yu.aem.domain.AemGpaScoreMapping;
 import com.yu.aem.controller.dto.AemGpaAlgorithmConfigForm;
+import com.yu.aem.controller.dto.GpaRecalculateRequest;
+import com.yu.aem.controller.dto.GpaScoreMappingForm;
 import com.yu.aem.service.impl.GpaAlgorithmConfigServiceImpl;
 import com.yu.aem.service.impl.AemGradeRecordServiceImpl;
 
@@ -114,19 +117,29 @@ public class GpaAlgorithmConfigController extends BaseController
     @PreAuthorize("@ss.hasPermi('aem:gpaConfig:edit')")
     @Log(title = "GPA算法配置", businessType = BusinessType.UPDATE)
     @PostMapping("/mappings/{configId}")
-    public AjaxResult saveMappings(@PathVariable("configId") Long configId, @RequestBody List<AemGpaScoreMapping> mappings)
+    public AjaxResult saveMappings(@PathVariable("configId") Long configId,
+                                   @Validated @RequestBody List<GpaScoreMappingForm> mappings)
     {
-        return toAjax(gpaAlgorithmConfigService.saveScoreMappings(configId, mappings));
+        // 报文形状保持为数组（前端直接提交映射行列表），逐行映射进领域实体，客户端多传字段被丢弃
+        List<AemGpaScoreMapping> entities = new ArrayList<>();
+        if (mappings != null)
+        {
+            for (GpaScoreMappingForm form : mappings)
+            {
+                AemGpaScoreMapping mapping = new AemGpaScoreMapping();
+                BeanUtils.copyProperties(form, mapping);
+                entities.add(mapping);
+            }
+        }
+        return toAjax(gpaAlgorithmConfigService.saveScoreMappings(configId, entities));
     }
 
     @PreAuthorize("@ss.hasPermi('aem:gpaConfig:edit')")
     @Log(title = "GPA算法配置", businessType = BusinessType.OTHER)
     @PostMapping("/recalculate")
-    public AjaxResult recalculate(@RequestBody java.util.Map<String, Object> params)
+    public AjaxResult recalculate(@Validated @RequestBody GpaRecalculateRequest params)
     {
-        Long semesterId = params.get("semesterId") != null ? Long.valueOf(params.get("semesterId").toString()) : null;
-        String algorithmCode = params.get("algorithmCode") != null ? params.get("algorithmCode").toString() : null;
-        aemGradeRecordService.batchRecalculateGpa(semesterId, algorithmCode);
+        aemGradeRecordService.batchRecalculateGpa(params.getSemesterId(), params.getAlgorithmCode());
         return success("重算完成");
     }
 }

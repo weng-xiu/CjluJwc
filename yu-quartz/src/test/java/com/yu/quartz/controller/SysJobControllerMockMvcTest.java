@@ -117,6 +117,18 @@ class SysJobControllerMockMvcTest
     }
 
     @Test
+    @DisplayName("add：缺 jobName 被 @NotBlank 拦截返回 400，不落库")
+    void add_missingJobNameRejected() throws Exception
+    {
+        mockMvc.perform(post("/monitor/job")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"cronExpression\":\"0/5 * * * * ?\",\"invokeTarget\":\"com.yu.quartz.task.ryTask.ryNoParams()\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(jobService, never()).insertJob(any());
+    }
+
+    @Test
     @DisplayName("add：Cron 表达式非法时返回 500 且不落库")
     void add_invalidCron_rejected() throws Exception
     {
@@ -296,6 +308,30 @@ class SysJobControllerMockMvcTest
                         .content("{\"jobId\":9,\"jobGroup\":\"DEFAULT\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(500));
+    }
+
+    @Test
+    @DisplayName("changeStatus：缺 status 被 @NotBlank 拦截返回 400，不查库不改状态")
+    void changeStatus_missingStatusRejected() throws Exception
+    {
+        mockMvc.perform(put("/monitor/job/changeStatus")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"jobId\":8}"))
+                .andExpect(status().isBadRequest());
+
+        verify(jobService, never()).changeStatus(any());
+    }
+
+    @Test
+    @DisplayName("run：缺 jobId 被 @NotNull 拦截返回 400，不触发执行")
+    void run_missingJobIdRejected() throws Exception
+    {
+        mockMvc.perform(put("/monitor/job/run")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"jobGroup\":\"DEFAULT\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(jobService, never()).run(any());
     }
 
     @Test
