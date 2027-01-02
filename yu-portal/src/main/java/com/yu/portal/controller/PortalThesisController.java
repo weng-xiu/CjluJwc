@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.core.domain.entity.SysUser;
@@ -16,6 +17,11 @@ import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.core.page.TableDataInfo;
 import com.yu.common.exception.ServiceException;
 import com.yu.common.utils.security.SecurityUtils;
+import com.yu.portal.controller.dto.PortalThesisArchiveForm;
+import com.yu.portal.controller.dto.PortalThesisAuditForm;
+import com.yu.portal.controller.dto.PortalThesisCheckForm;
+import com.yu.portal.controller.dto.PortalThesisChooseForm;
+import com.yu.portal.controller.dto.PortalThesisSubmitForm;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.domain.SamThesis;
 import com.yu.sam.domain.SamThesisTopic;
@@ -60,10 +66,10 @@ public class PortalThesisController extends BaseController
     /** 学生选题 */
     @PreAuthorize("@ss.hasPermi('portal:thesis:submit')")
     @PostMapping("/choose")
-    public AjaxResult choose(@RequestBody ThesisAction action)
+    public AjaxResult choose(@Validated @RequestBody PortalThesisChooseForm form)
     {
         SamStudent mine = requireMyStudent();
-        SamThesis thesis = samThesisService.chooseTopic(mine.getStudentId(), action.getTopicId(), getUsername());
+        SamThesis thesis = samThesisService.chooseTopic(mine.getStudentId(), form.getTopicId(), getUsername());
         return success(thesis);
     }
 
@@ -86,11 +92,11 @@ public class PortalThesisController extends BaseController
     /** 学生提交环节材料（开题、中期、答辩） */
     @PreAuthorize("@ss.hasPermi('portal:thesis:submit')")
     @PostMapping("/submit")
-    public AjaxResult submit(@RequestBody ThesisAction action)
+    public AjaxResult submit(@Validated @RequestBody PortalThesisSubmitForm form)
     {
-        SamThesis thesis = requireOwnedThesis(action.getThesisId());
-        int rows = samThesisService.submitStage(thesis.getThesisId(), action.getStage(), action.getTitle(),
-                action.getContent(), action.getAttachment(), getUsername());
+        SamThesis thesis = requireOwnedThesis(form.getThesisId());
+        int rows = samThesisService.submitStage(thesis.getThesisId(), form.getStage(), form.getTitle(),
+                form.getContent(), form.getAttachment(), getUsername());
         return toAjax(rows);
     }
 
@@ -128,33 +134,33 @@ public class PortalThesisController extends BaseController
     /** 环节审核（开题、中期检查、答辩） */
     @PreAuthorize("@ss.hasPermi('portal:thesis:audit')")
     @PostMapping("/audit")
-    public AjaxResult audit(@RequestBody ThesisAction action)
+    public AjaxResult audit(@Validated @RequestBody PortalThesisAuditForm form)
     {
-        SamThesis thesis = requireAuditableThesis(action.getThesisId());
-        int rows = samThesisService.auditStage(thesis.getThesisId(), action.getStage(),
-                Boolean.TRUE.equals(action.getPass()), action.getScore(), action.getOpinion(), getUsername());
+        SamThesis thesis = requireAuditableThesis(form.getThesisId());
+        int rows = samThesisService.auditStage(thesis.getThesisId(), form.getStage(),
+                Boolean.TRUE.equals(form.getPass()), form.getScore(), form.getOpinion(), getUsername());
         return toAjax(rows);
     }
 
     /** 查重结果登记 */
     @PreAuthorize("@ss.hasPermi('portal:thesis:audit')")
     @PostMapping("/check")
-    public AjaxResult check(@RequestBody ThesisAction action)
+    public AjaxResult check(@Validated @RequestBody PortalThesisCheckForm form)
     {
-        SamThesis thesis = requireAuditableThesis(action.getThesisId());
-        int rows = samThesisService.recordCheck(thesis.getThesisId(), action.getScore(),
-                action.getAttachment(), action.getOpinion(), getUsername());
+        SamThesis thesis = requireAuditableThesis(form.getThesisId());
+        int rows = samThesisService.recordCheck(thesis.getThesisId(), form.getScore(),
+                form.getAttachment(), form.getOpinion(), getUsername());
         return toAjax(rows);
     }
 
     /** 成绩归档 */
     @PreAuthorize("@ss.hasPermi('portal:thesis:audit')")
     @PostMapping("/archive")
-    public AjaxResult archive(@RequestBody ThesisAction action)
+    public AjaxResult archive(@Validated @RequestBody PortalThesisArchiveForm form)
     {
-        SamThesis thesis = requireAuditableThesis(action.getThesisId());
-        int rows = samThesisService.archiveGrade(thesis.getThesisId(), action.getTotalScore(),
-                action.getDefenseScore(), action.getOpinion(), getUsername());
+        SamThesis thesis = requireAuditableThesis(form.getThesisId());
+        int rows = samThesisService.archiveGrade(thesis.getThesisId(), form.getTotalScore(),
+                form.getDefenseScore(), form.getOpinion(), getUsername());
         return toAjax(rows);
     }
 
@@ -242,46 +248,5 @@ public class PortalThesisController extends BaseController
         }
         return loginUser.getPermissions() != null
                 && (loginUser.getPermissions().contains("*:*:*") || loginUser.getPermissions().contains("sam:thesis:audit"));
-    }
-
-    /**
-     * 门户端论文动作入参
-     */
-    public static class ThesisAction
-    {
-        private Long thesisId;
-        private Long topicId;
-        private String stage;
-        private String title;
-        private String content;
-        private String attachment;
-        private Boolean pass;
-        private Double score;
-        private Double defenseScore;
-        private Double totalScore;
-        private String opinion;
-
-        public Long getThesisId() { return thesisId; }
-        public void setThesisId(Long thesisId) { this.thesisId = thesisId; }
-        public Long getTopicId() { return topicId; }
-        public void setTopicId(Long topicId) { this.topicId = topicId; }
-        public String getStage() { return stage; }
-        public void setStage(String stage) { this.stage = stage; }
-        public String getTitle() { return title; }
-        public void setTitle(String title) { this.title = title; }
-        public String getContent() { return content; }
-        public void setContent(String content) { this.content = content; }
-        public String getAttachment() { return attachment; }
-        public void setAttachment(String attachment) { this.attachment = attachment; }
-        public Boolean getPass() { return pass; }
-        public void setPass(Boolean pass) { this.pass = pass; }
-        public Double getScore() { return score; }
-        public void setScore(Double score) { this.score = score; }
-        public Double getDefenseScore() { return defenseScore; }
-        public void setDefenseScore(Double defenseScore) { this.defenseScore = defenseScore; }
-        public Double getTotalScore() { return totalScore; }
-        public void setTotalScore(Double totalScore) { this.totalScore = totalScore; }
-        public String getOpinion() { return opinion; }
-        public void setOpinion(String opinion) { this.opinion = opinion; }
     }
 }

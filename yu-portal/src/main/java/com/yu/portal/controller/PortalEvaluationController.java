@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 import com.yu.common.annotation.Log;
 import com.yu.common.core.controller.BaseController;
 import com.yu.common.core.domain.response.AjaxResult;
@@ -78,12 +79,8 @@ public class PortalEvaluationController extends BaseController
     @PreAuthorize("@ss.hasPermi('portal:evaluation:submit')")
     @Log(title = "评教提交", businessType = BusinessType.INSERT)
     @PostMapping("/submit")
-    public AjaxResult submit(@RequestBody PortalEvaluationForm form)
+    public AjaxResult submit(@Validated @RequestBody PortalEvaluationForm form)
     {
-        if (form.getQuestionnaireId() == null)
-        {
-            return error("问卷ID不能为空");
-        }
         AemEvaluationResult aemEvaluationResult = new AemEvaluationResult();
         BeanUtils.copyProperties(form, aemEvaluationResult);
         Long studentId = getUserId();

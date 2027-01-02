@@ -138,7 +138,7 @@ public class PortalAdjustmentController extends BaseController
     @Log(title = "调停课审批通过", businessType = BusinessType.UPDATE)
     @PostMapping("/approve/{adjustId}")
     public AjaxResult approve(@PathVariable("adjustId") Long adjustId,
-                              @RequestBody(required = false) PortalAdjustmentApprovalForm body)
+                              @Validated @RequestBody(required = false) PortalAdjustmentApprovalForm body)
     {
         checkApprover();
         tpmScheduleAdjustmentService.approve(adjustId, body != null ? body.getApproveComment() : null);
@@ -150,7 +150,7 @@ public class PortalAdjustmentController extends BaseController
     @Log(title = "调停课审批驳回", businessType = BusinessType.UPDATE)
     @PostMapping("/reject/{adjustId}")
     public AjaxResult reject(@PathVariable("adjustId") Long adjustId,
-                             @RequestBody(required = false) PortalAdjustmentApprovalForm body)
+                             @Validated @RequestBody(required = false) PortalAdjustmentApprovalForm body)
     {
         checkApprover();
         tpmScheduleAdjustmentService.reject(adjustId, body != null ? body.getApproveComment() : null);

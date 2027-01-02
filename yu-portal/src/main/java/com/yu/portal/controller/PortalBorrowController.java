@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 import com.yu.brm.domain.BrmClassroomBorrow;
 import com.yu.brm.facade.BrmCollaborationFacade;
 import com.yu.common.annotation.Log;
@@ -86,7 +87,7 @@ public class PortalBorrowController extends BaseController
     @Log(title = "教室借用申请", businessType = BusinessType.INSERT)
     @Transactional(rollbackFor = Exception.class)
     @PostMapping("/apply")
-    public AjaxResult apply(@RequestBody PortalBorrowForm form)
+    public AjaxResult apply(@Validated @RequestBody PortalBorrowForm form)
     {
         BrmClassroomBorrow borrow = new BrmClassroomBorrow();
         BeanUtils.copyProperties(form, borrow);

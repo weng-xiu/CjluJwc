@@ -1,6 +1,7 @@
 package com.yu.portal.controller.dto;
 
 import java.io.Serializable;
+import jakarta.validation.constraints.Size;
 
 /**
  * 门户调停课审批动作表单（approve/reject），只声明客户端可写字段。
@@ -16,6 +17,7 @@ public class PortalAdjustmentApprovalForm implements Serializable
     private static final long serialVersionUID = 1L;
 
     /** 审批意见 */
+    @Size(max = 500, message = "审批意见长度不能超过500个字符")
     private String approveComment;
 
     public String getApproveComment() { return approveComment; }

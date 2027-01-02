@@ -1,7 +1,6 @@
 package com.yu.portal.controller;
 
 import java.util.List;
-import java.util.Map;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +20,7 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.html.RichTextSanitizer;
 import com.yu.portal.controller.dto.PortalArticleForm;
+import com.yu.portal.controller.dto.PortalArticleReviewForm;
 import com.yu.portal.domain.PortalArticle;
 import com.yu.portal.service.impl.PortalArticleServiceImpl;
 import com.yu.common.core.page.TableDataInfo;
@@ -106,21 +106,21 @@ public class PortalArticleManageController extends BaseController
     @PreAuthorize("@ss.hasPermi('portal:article:review')")
     @Log(title = "门户文章", businessType = BusinessType.UPDATE)
     @PutMapping("/approve/{articleId}")
-    public AjaxResult approve(@PathVariable("articleId") Long articleId, @RequestBody Map<String, String> body)
+    public AjaxResult approve(@PathVariable("articleId") Long articleId,
+                              @Validated @RequestBody PortalArticleReviewForm form)
     {
         Long reviewerId = SecurityUtils.getUserId();
-        String comment = body.get("reviewComment");
-        return toAjax(portalArticleService.approveArticle(articleId, reviewerId, comment));
+        return toAjax(portalArticleService.approveArticle(articleId, reviewerId, form.getReviewComment()));
     }
 
     @PreAuthorize("@ss.hasPermi('portal:article:review')")
     @Log(title = "门户文章", businessType = BusinessType.UPDATE)
     @PutMapping("/reject/{articleId}")
-    public AjaxResult reject(@PathVariable("articleId") Long articleId, @RequestBody Map<String, String> body)
+    public AjaxResult reject(@PathVariable("articleId") Long articleId,
+                             @Validated @RequestBody PortalArticleReviewForm form)
     {
         Long reviewerId = SecurityUtils.getUserId();
-        String comment = body.get("reviewComment");
-        return toAjax(portalArticleService.rejectArticle(articleId, reviewerId, comment));
+        return toAjax(portalArticleService.rejectArticle(articleId, reviewerId, form.getReviewComment()));
     }
 
     @PreAuthorize("@ss.hasPermi('portal:article:publish')")

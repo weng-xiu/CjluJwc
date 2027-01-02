@@ -35,7 +35,9 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
 import com.yu.common.exception.ServiceException;
-import com.yu.portal.controller.PortalThesisController.ThesisAction;
+import com.yu.portal.controller.dto.PortalThesisAuditForm;
+import com.yu.portal.controller.dto.PortalThesisChooseForm;
+import com.yu.portal.controller.dto.PortalThesisSubmitForm;
 import com.yu.sam.domain.SamDegreeReview;
 import com.yu.sam.domain.SamStudent;
 import com.yu.sam.domain.SamThesis;
@@ -170,9 +172,9 @@ class PortalThesisControllerMockMvcTest {
     @DisplayName("choose：登录账号未关联学籍时抛 ServiceException")
     void choose_noStudentThrows() {
         // 未 stub 学籍 → 两次查询均返回 null
-        ThesisAction action = new ThesisAction();
-        action.setTopicId(7L);
-        Assertions.assertThrows(ServiceException.class, () -> controller.choose(action));
+        PortalThesisChooseForm form = new PortalThesisChooseForm();
+        form.setTopicId(7L);
+        Assertions.assertThrows(ServiceException.class, () -> controller.choose(form));
         verify(samThesisService, never()).chooseTopic(anyLong(), anyLong(), anyString());
     }
 
@@ -198,10 +200,10 @@ class PortalThesisControllerMockMvcTest {
         when(samStudentService.selectSamStudentByUserId(1L)).thenReturn(student(10L));
         when(samThesisService.selectSamThesisByThesisId(1L)).thenReturn(thesis(1L, 99L, "someone"));
 
-        ThesisAction action = new ThesisAction();
-        action.setThesisId(1L);
-        action.setStage("开题");
-        Assertions.assertThrows(ServiceException.class, () -> controller.submit(action));
+        PortalThesisSubmitForm form = new PortalThesisSubmitForm();
+        form.setThesisId(1L);
+        form.setStage("开题");
+        Assertions.assertThrows(ServiceException.class, () -> controller.submit(form));
         verify(samThesisService, never()).submitStage(anyLong(), anyString(), any(), any(), any(), anyString());
     }
 
@@ -291,10 +293,10 @@ class PortalThesisControllerMockMvcTest {
         loginAs(100L);
         when(samThesisService.selectSamThesisByThesisId(1L)).thenReturn(thesis(1L, 10L, "someoneElse"));
 
-        ThesisAction action = new ThesisAction();
-        action.setThesisId(1L);
-        action.setStage("中期");
-        Assertions.assertThrows(ServiceException.class, () -> controller.audit(action));
+        PortalThesisAuditForm form = new PortalThesisAuditForm();
+        form.setThesisId(1L);
+        form.setStage("中期");
+        Assertions.assertThrows(ServiceException.class, () -> controller.audit(form));
     }
 
     @Test

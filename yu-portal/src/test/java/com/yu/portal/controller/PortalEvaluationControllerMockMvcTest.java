@@ -134,12 +134,11 @@ class PortalEvaluationControllerMockMvcTest {
     }
 
     @Test
-    @DisplayName("submit：缺问卷ID返回 error 且不落库")
+    @DisplayName("submit：缺问卷ID被表单校验拦截且不落库")
     void submit_missingQuestionnaireIdError() throws Exception {
         mockMvc.perform(post("/portal/evaluation/submit")
                         .contentType(MediaType.APPLICATION_JSON).content("{\"totalScore\":90}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(500));
+                .andExpect(status().isBadRequest());
 
         verify(aemEvaluationResultService, never()).insertAemEvaluationResult(any());
     }
@@ -151,7 +150,8 @@ class PortalEvaluationControllerMockMvcTest {
                 .thenReturn(List.of(new AemEvaluationResult()));
 
         mockMvc.perform(post("/portal/evaluation/submit")
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"questionnaireId\":1}"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"questionnaireId\":1,\"courseId\":2,\"teacherId\":3}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(500));
 
@@ -167,7 +167,7 @@ class PortalEvaluationControllerMockMvcTest {
 
         mockMvc.perform(post("/portal/evaluation/submit")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"questionnaireId\":1,\"studentId\":999,\"totalScore\":90}"))
+                        .content("{\"questionnaireId\":1,\"courseId\":2,\"teacherId\":3,\"studentId\":999,\"totalScore\":90}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200));
 
