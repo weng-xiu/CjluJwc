@@ -281,9 +281,10 @@ jobs:
 
       # V6.4 E7：dialogGuard「主槽 + 命名槽位」契约门禁。mixin 的槽位靠字符串名约定，
       # 槽位名拼错、声明了却不采集、把 guardSlots 写进 data() 都不会报错——只是静默退化成
-      # “永不判脏”，评审时几乎看不出来。R7 进一步比对「开框次数 vs 采集次数」，抓同一槽位
-      # 多条打开路径漏采集（V8.41 oa/definition 实例）。本步纯文本扫描两栈全部 .vue
-      # （不需要 npm install），R1~R4 判 FAIL、R5~R7 判 WARN，见脚本头注释。
+      # “永不判脏”，评审时几乎看不出来。R7 比对「开框次数 vs 采集次数」，抓同一槽位多条
+      # 打开路径漏采集；R8 用 bin/dialog-guard-baseline.json 把「未接入的可编辑对话框页」
+      # 做成棘轮（新增即 FAIL）。本步纯文本扫描两栈全部 .vue（不需要 npm install），
+      # R1~R4、R8 判 FAIL，R5~R7 判 WARN，见脚本头注释。
       - name: Check dialogGuard slot contract (E7)
         run: node bin/dialog-guard-contract-check.js
 

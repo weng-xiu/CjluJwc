@@ -20,11 +20,15 @@
  *  R7 WARN：同一槽位的「开框次数」多于 captureSlotSnapshot 调用次数 → 存在某条打开路径漏采集，
  *           该路径会沿用上一次的快照（新增框未改动即关闭时误报脏，或改动被判为未改动）。
  *           触发场景：一页两条开框路径缩进不同导致批量替换只改到一条（V8.41 oa/definition 实例）。
+ *  R8 FAIL：页面含「el-form + v-model」的可编辑对话框，却整体没有引入 dialogGuard，且不在
+ *           bin/dialog-guard-baseline.json 基线内；基线页可编辑对话框数量变多也 FAIL。
+ *           基线内页面若已接入或已无候选，报 WARN 提示清理，避免基线长期腐化。
  *
  * 用法：
  *   node bin/dialog-guard-contract-check.js            # 全量扫描（CI 用）
  *   node bin/dialog-guard-contract-check.js --json     # 机器可读
  *   node bin/dialog-guard-contract-check.js --paths a.vue  # 指定文件（自测用）
+ *   node bin/dialog-guard-contract-check.js --update-baseline  # 人工复核后刷新 R8 基线
  */
 'use strict';
 const fs = require('fs');
@@ -33,9 +37,11 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const ROOTS = ['yu-ui/src', 'yu-ui-vue3/src'];
 const SLOT_METHODS = ['captureSlotSnapshot', 'resetSlotSnapshot', 'isSlotDirty'];
+const BASELINE_PATH = path.join(__dirname, 'dialog-guard-baseline.json');
 
 const argv = process.argv.slice(2);
 const asJson = argv.includes('--json');
+const updateBaseline = argv.includes('--update-baseline');
 
 function takeValues(flag) {
   const i = argv.indexOf(flag);
@@ -182,11 +188,43 @@ function report(level, file, rule, message, line) {
   problems.push({ level, rule, file: path.relative(ROOT, file).replace(/\\/g, '/'), line: line || null, message });
 }
 
+/**
+ * 统计「可编辑对话框」数量：对话框内同时出现 el-form 与 v-model 绑定。
+ * 只读详情页的 el-form 通常只做展示（无 v-model 输入），会被这条口径排除。
+ */
+function countEditableDialogs(text) {
+  let count = 0;
+  const re = /<el-dialog\b[\s\S]*?<\/el-dialog>/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    if (m[0].includes('<el-form') && /v-model\s*=/.test(m[0])) count += 1;
+  }
+  return count;
+}
+
+function loadBaseline() {
+  if (!fs.existsSync(BASELINE_PATH)) return { pages: {} };
+  try {
+    const json = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
+    return { pages: json.pages || {} };
+  } catch (e) {
+    console.error(`R8 基线解析失败：${BASELINE_PATH}：${e.message}`);
+    process.exit(2);
+  }
+}
+
+const unguarded = []; // { rel, count }
+
 function check(file) {
   const text = fs.readFileSync(file, 'utf8');
   const rel = path.relative(ROOT, file).replace(/\\/g, '/');
   const importsGuard = /from\s+['"]@\/utils\/dialogGuard['"]/.test(text);
-  if (!importsGuard) return;
+  if (!importsGuard) {
+    // 未接入：记录可编辑对话框数量，交给 R8 与基线比对
+    const count = countEditableDialogs(text);
+    if (count > 0) unguarded.push({ rel, count });
+    return;
+  }
 
   // R1：import 了但没挂 mixin
   if (!/mixins\s*:\s*\[[^\]]*dialogGuard/.test(text)) {
@@ -263,6 +301,45 @@ if (!files.length) {
   files = files.map(f => path.resolve(process.cwd(), f));
 }
 files.forEach(check);
+const partialRun = argv.includes('--paths') && files.length > 0;
+
+// R8：未接入页与基线比对（棘轮：只允许减少，不允许新增或扩大）
+if (updateBaseline) {
+  const oldPages = loadBaseline().pages;
+  const pages = {};
+  unguarded
+    .slice()
+    .sort((a, b) => a.rel.localeCompare(b.rel))
+    .forEach((u) => {
+      // 已有条目沿用人工写的 note，避免刷新一次就把理由冲掉
+      const note = (oldPages[u.rel] && oldPages[u.rel].note) || '待补理由';
+      pages[u.rel] = { editableDialogs: u.count, note };
+    });
+  fs.writeFileSync(BASELINE_PATH, JSON.stringify({ note: 'R8 未接入 dialogGuard 的可编辑对话框页基线（人工复核后维护）', pages }, null, 2) + '\n', 'utf8');
+  console.log(`[OK] 已刷新 R8 基线：${BASELINE_PATH}（${unguarded.length} 页），请逐页补 note 并复核`);
+  process.exit(0);
+}
+
+const baseline = loadBaseline();
+const matched = new Set();
+const unguardedByRel = new Map(unguarded.map(u => [u.rel, u.count]));
+unguarded.forEach(({ rel, count }) => {
+  const base = baseline.pages[rel];
+  if (!base) {
+    report('FAIL', path.join(ROOT, rel), 'R8', `含 ${count} 个可编辑对话框但未引入 dialogGuard，且不在 R8 基线内`);
+  } else if (count > (base.editableDialogs || 0)) {
+    report('FAIL', path.join(ROOT, rel), 'R8', `可编辑对话框由基线 ${base.editableDialogs} 个增至 ${count} 个，新增的对话框未接入 dialogGuard`);
+  } else {
+    matched.add(rel);
+  }
+});
+Object.keys(baseline.pages).forEach((rel) => {
+  // 指定 --paths 的部分扫描下不判基线过期：未扫到的页当然「不命中」
+  if (partialRun) return;
+  if (matched.has(rel)) return;
+  if (unguardedByRel.has(rel)) return;
+  report('WARN', path.join(ROOT, rel), 'R8', 'R8 基线中的页面已不再命中（已接入 dialogGuard 或候选已删除），请用 --update-baseline 清理');
+});
 
 const fails = problems.filter(p => p.level === 'FAIL');
 const warns = problems.filter(p => p.level === 'WARN');

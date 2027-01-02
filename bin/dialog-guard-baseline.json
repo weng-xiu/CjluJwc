@@ -1,0 +1,45 @@
+{
+  "note": "R8：含可编辑对话框但未接入 dialogGuard 的页面基线（棘轮）。只允许减少；新增页面或基线页新增对话框会 FAIL，需接入或人工复核后 --update-baseline。",
+  "pages": {
+    "yu-ui-vue3/src/views/dis/exchangeLog/index.vue": {
+      "editableDialogs": 1,
+      "note": "只读「交换日志详情」，form 仅展示字段，无编辑态"
+    },
+    "yu-ui-vue3/src/views/system/notice/ReadUsers.vue": {
+      "editableDialogs": 1,
+      "note": "只读「已读用户」列表，无待保存草稿"
+    },
+    "yu-ui-vue3/src/views/system/role/selectUser.vue": {
+      "editableDialogs": 1,
+      "note": "用户选择器：勾选即回填父表单，关闭无草稿（框架原生交互）"
+    },
+    "yu-ui-vue3/src/views/tool/gen/importTable.vue": {
+      "editableDialogs": 1,
+      "note": "导入表选择器（框架原生工具页）"
+    },
+    "yu-ui/src/views/dis/exchangeLog/index.vue": {
+      "editableDialogs": 1,
+      "note": "只读「交换日志详情」，form 仅展示字段，无编辑态"
+    },
+    "yu-ui/src/views/system/notice/ReadUsers.vue": {
+      "editableDialogs": 1,
+      "note": "只读「已读用户」列表，无待保存草稿"
+    },
+    "yu-ui/src/views/system/role/selectUser.vue": {
+      "editableDialogs": 1,
+      "note": "用户选择器：勾选即回填父表单，关闭无草稿（框架原生交互）"
+    },
+    "yu-ui/src/views/tool/build/CodeTypeDialog.vue": {
+      "editableDialogs": 1,
+      "note": "代码生成器内部配置弹窗，输入即时写入父表单，非最终提交面（框架原生工具页）"
+    },
+    "yu-ui/src/views/tool/build/TreeNodeDialog.vue": {
+      "editableDialogs": 1,
+      "note": "代码生成器树节点弹窗，输入即时写入父表单，非最终提交面（框架原生工具页）"
+    },
+    "yu-ui/src/views/tool/gen/importTable.vue": {
+      "editableDialogs": 1,
+      "note": "导入表选择器（框架原生工具页）"
+    }
+  }
+}
