@@ -324,6 +324,7 @@ export default {
         this.initStepSortable()
         if (this.$refs.designForm) this.$refs.designForm.clearValidate()
         if (this.$refs.addForm) this.$refs.addForm.clearValidate()
+        this.captureSlotSnapshot('add')
       })
     },
     /** 创建新节点（uid 保证拖拽时 v-for key 稳定） */
