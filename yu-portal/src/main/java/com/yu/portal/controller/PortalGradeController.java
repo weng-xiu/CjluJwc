@@ -1,6 +1,8 @@
 package com.yu.portal.controller;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
@@ -12,7 +14,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.validation.annotation.Validated;
 import com.yu.common.annotation.Log;
 import com.yu.common.annotation.RateLimiter;
 import com.yu.common.core.controller.BaseController;
@@ -22,10 +26,15 @@ import com.yu.common.enums.BusinessType;
 import com.yu.common.enums.LimitType;
 import com.yu.common.security.PortalDataScope;
 import com.yu.common.utils.poi.ExcelUtil;
+import com.yu.common.utils.security.SecurityUtils;
 import com.yu.portal.controller.dto.PortalGradeEntryForm;
+import com.yu.portal.controller.dto.PortalGradeSubmitForm;
 import com.yu.aem.domain.AemGradeRecord;
 import com.yu.aem.domain.AemGradeStatistics;
 import com.yu.aem.facade.AemPortalFacade;
+import com.yu.tpm.domain.TpmCourseOffering;
+import com.yu.tpm.domain.TpmSelectionEnrollment;
+import com.yu.tpm.facade.TpmPortalFacade;
 
 /**
  * 成绩查询与录入门户Controller
@@ -42,6 +51,9 @@ public class PortalGradeController extends BaseController
 
     @Autowired
     private AemPortalFacade aemGradeStatisticsService;
+
+    @Autowired
+    private TpmPortalFacade tpmPortalFacade;
 
     /** 学生端：成绩查询（强制只查本人，避开部门数据范围 SQL 报错） */
     @PreAuthorize("@ss.hasPermi('portal:grade:list')")
@@ -77,13 +89,67 @@ public class PortalGradeController extends BaseController
         return getDataTable(list);
     }
 
+    /**
+     * 教师端：单条录入下拉数据（本人教学班 + 该教学班选课学生）。
+     *
+     * <p>aem_grade_record 的 student_id/course_id/semester_id 均为必填，而单条录入弹窗原先只有
+     * 课程名/学生名两个自由文本，提交时拿不到 ID。此端点把「教学班 → 学生」的两级选项供给弹窗：
+     * 不传 offeringId 只回教学班列表，传了再附该班选课成功（result_status=1）的学生名单。
+     * 教学班按登录教师收敛（管理员放行全部），避免越权看到他人课堂。</p>
+     */
+    @PreAuthorize("@ss.hasPermi('portal:gradeEntry:list') and @ss.hasAnyRoles('admin,teacher')")
+    @GetMapping("/entryOptions")
+    public AjaxResult entryOptions(@RequestParam(value = "semesterId", required = false) Long semesterId,
+                                   @RequestParam(value = "offeringId", required = false) Long offeringId)
+    {
+        Map<String, Object> result = new LinkedHashMap<>();
+        TpmCourseOffering offeringQuery = new TpmCourseOffering();
+        offeringQuery.setSemesterId(semesterId);
+        offeringQuery.setStatus("0");
+        if (!SecurityUtils.isAdmin(getUserId()))
+        {
+            offeringQuery.setTeacherId(getUserId());
+        }
+        List<Map<String, Object>> offerings = new ArrayList<>();
+        for (TpmCourseOffering offering : tpmPortalFacade.selectTpmCourseOfferingList(offeringQuery))
+        {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("offeringId", offering.getOfferingId());
+            item.put("courseId", offering.getCourseId());
+            item.put("courseName", offering.getCourseName());
+            item.put("courseCode", offering.getCourseCode());
+            item.put("semesterId", offering.getSemesterId());
+            item.put("semesterName", offering.getSemesterName());
+            offerings.add(item);
+        }
+        result.put("offerings", offerings);
+
+        List<Map<String, Object>> students = new ArrayList<>();
+        if (offeringId != null)
+        {
+            TpmSelectionEnrollment enrollmentQuery = new TpmSelectionEnrollment();
+            enrollmentQuery.setCourseOfferingId(offeringId);
+            enrollmentQuery.setResultStatus("1");
+            for (TpmSelectionEnrollment enrollment : tpmPortalFacade.selectTpmSelectionEnrollmentList(enrollmentQuery))
+            {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("studentId", enrollment.getStudentId());
+                item.put("studentNo", enrollment.getStudentCode());
+                item.put("studentName", enrollment.getStudentName());
+                students.add(item);
+            }
+        }
+        result.put("students", students);
+        return success(result);
+    }
+
     /** 教师端：录入成绩 */
     @PreAuthorize("@ss.hasPermi('portal:gradeEntry:add') and @ss.hasAnyRoles('admin,teacher')")
     // V4.0 §7.3/A1：成绩录入写接口限流（IP 维度 120 次/分，容纳录入矩阵逐格保存）
     @RateLimiter(time = 60, count = 120, limitType = LimitType.IP)
     @Log(title = "成绩录入", businessType = BusinessType.INSERT)
     @PostMapping("/entry")
-    public AjaxResult entry(@RequestBody PortalGradeEntryForm form)
+    public AjaxResult entry(@Validated @RequestBody PortalGradeEntryForm form)
     {
         AemGradeRecord aemGradeRecord = new AemGradeRecord();
         BeanUtils.copyProperties(form, aemGradeRecord);
@@ -95,7 +161,7 @@ public class PortalGradeController extends BaseController
     @RateLimiter(time = 60, count = 120, limitType = LimitType.IP)
     @Log(title = "成绩修改", businessType = BusinessType.UPDATE)
     @PutMapping("/entry")
-    public AjaxResult editEntry(@RequestBody PortalGradeEntryForm form)
+    public AjaxResult editEntry(@Validated @RequestBody PortalGradeEntryForm form)
     {
         AemGradeRecord aemGradeRecord = new AemGradeRecord();
         BeanUtils.copyProperties(form, aemGradeRecord);
@@ -107,21 +173,12 @@ public class PortalGradeController extends BaseController
     @RateLimiter(time = 60, count = 60, limitType = LimitType.IP)
     @Log(title = "成绩提交", businessType = BusinessType.INSERT)
     @PostMapping("/submit")
-    public AjaxResult submit(@RequestBody Map<String, Object> params)
+    public AjaxResult submit(@Validated @RequestBody PortalGradeSubmitForm form)
     {
         AemGradeRecord record = new AemGradeRecord();
-        Object recordId = params.get("recordId");
-        if (recordId != null) {
-            record.setGradeId(Long.valueOf(recordId.toString()));
-        }
-        Object regularScore = params.get("regularScore");
-        if (regularScore != null) {
-            record.setRegularScore(Double.valueOf(regularScore.toString()));
-        }
-        Object finalScore = params.get("finalScore");
-        if (finalScore != null) {
-            record.setExamScore(Double.valueOf(finalScore.toString()));
-        }
+        record.setGradeId(form.getRecordId());
+        record.setRegularScore(form.getRegularScore());
+        record.setExamScore(form.getFinalScore());
         return toAjax(aemGradeRecordService.updateAemGradeRecord(record));
     }
 

@@ -61,17 +61,32 @@
     <!-- 单条成绩录入/修改 -->
     <el-dialog :title="title" v-model="open" width="500px" append-to-body :before-close="guardedBeforeClose">
       <el-form ref="formRef" :model="form" :rules="rules" label-width="100px">
-        <el-form-item label="课程" prop="courseName">
-          <el-input v-model="form.courseName" placeholder="请输入课程名称" />
+        <el-form-item v-if="form.gradeId == null" label="教学班" prop="courseOfferingId">
+          <el-select v-model="form.courseOfferingId" placeholder="请选择教学班" filterable @change="handleOfferingChange">
+            <el-option v-for="o in offeringOptions" :key="o.offeringId" :label="offeringLabel(o)" :value="o.offeringId" />
+          </el-select>
         </el-form-item>
-        <el-form-item label="学生" prop="studentName">
-          <el-input v-model="form.studentName" placeholder="请输入学生姓名" />
+        <el-form-item v-if="form.gradeId == null" label="学生" prop="studentId">
+          <el-select v-model="form.studentId" placeholder="请选择学生" filterable>
+            <el-option v-for="s in studentOptions" :key="s.studentId" :label="studentLabel(s)" :value="s.studentId" />
+          </el-select>
+        </el-form-item>
+        <el-form-item v-if="form.gradeId != null" label="课程">
+          <el-input :model-value="form.courseName" disabled />
+        </el-form-item>
+        <el-form-item v-if="form.gradeId != null" label="学生">
+          <el-input :model-value="form.studentName" disabled />
         </el-form-item>
         <el-form-item label="平时成绩" prop="regularScore">
           <el-input-number v-model="form.regularScore" controls-position="right" :min="0" :max="100" :precision="1" />
         </el-form-item>
         <el-form-item label="考试成绩" prop="examScore">
           <el-input-number v-model="form.examScore" controls-position="right" :min="0" :max="100" :precision="1" />
+        </el-form-item>
+        <el-form-item label="学期" prop="semesterId">
+          <el-select v-model="form.semesterId" placeholder="请选择学期" filterable @change="handleSemesterChange">
+            <el-option v-for="s in semesterOptions" :key="s.semesterId" :label="s.semesterName" :value="s.semesterId" />
+          </el-select>
         </el-form-item>
         <el-form-item label="考试类型" prop="examType">
           <el-select v-model="form.examType" placeholder="请选择">
@@ -104,7 +119,7 @@
 // 与考试计划 aem_exam_plan.exam_type 的「0期末考试 1补考 2重修考试」标签不同一套。
 // 单条录入与 Vue2 同流程（成绩拆为平时/考试两项，与服务端校验字段一致）；
 // 「批量录入」接入新封装的 GradeEntryMatrix（§6.1 N7 核心交互组件）。
-import { listGradeEntry, addGradeEntry, updateGradeEntry } from '@/api/portal/grade'
+import { listGradeEntry, addGradeEntry, updateGradeEntry, listSemesterOptions, gradeEntryOptions } from '@/api/portal/grade'
 import { GRADE_EXAM_TYPE, PORTAL_SUBMIT_STATUS } from '@/views/portal/dicts'
 import GradeEntryMatrix from '@/components/GradeEntryMatrix'
 import dialogGuard from '@/utils/dialogGuard'
@@ -128,9 +143,15 @@ export default {
   data() {
     return {
       matrixOpen: false,
+      semesterOptions: [],
+      offeringOptions: [],
+      studentOptions: [],
       examTypeOptions: GRADE_EXAM_TYPE,
       submitStatusOptions: PORTAL_SUBMIT_STATUS,
       rules: {
+        semesterId: [req("学期")],
+        courseOfferingId: [req("教学班")],
+        studentId: [req("学生")],
         regularScore: [req("平时成绩")],
         examScore: [req("考试成绩")]
       }
@@ -138,26 +159,85 @@ export default {
   },
   created() {
     this.getList()
+    this.loadSemesters()
   },
   methods: {
+    /** 学期下拉：aem_grade_record.semester_id 为 NOT NULL，单条录入必须带学期 */
+    loadSemesters() {
+      listSemesterOptions().then((res) => {
+        this.semesterOptions = res.data || []
+      }).catch(() => {
+        this.semesterOptions = []
+      })
+    },
+    /** 教学班下拉：本人（管理员全部）在该学期的开课 */
+    loadOfferings() {
+      gradeEntryOptions({ semesterId: this.form.semesterId }).then((res) => {
+        this.offeringOptions = (res.data && res.data.offerings) || []
+      }).catch(() => {
+        this.offeringOptions = []
+      })
+    },
+    /** 学生下拉：该教学班选课成功的学生名单 */
+    loadStudents(offeringId) {
+      gradeEntryOptions({ offeringId }).then((res) => {
+        this.studentOptions = (res.data && res.data.students) || []
+      }).catch(() => {
+        this.studentOptions = []
+      })
+    },
+    /** 换学期后教学班与学生都要重选 */
+    handleSemesterChange() {
+      this.form.courseOfferingId = undefined
+      this.form.courseId = undefined
+      this.form.courseName = undefined
+      this.form.studentId = undefined
+      this.studentOptions = []
+      this.loadOfferings()
+    },
+    /** 换教学班后回填 courseId/courseName，并重载学生名单 */
+    handleOfferingChange(offeringId) {
+      const target = this.offeringOptions.find((o) => o.offeringId === offeringId)
+      this.form.courseId = target ? target.courseId : undefined
+      this.form.courseName = target ? target.courseName : undefined
+      this.form.studentId = undefined
+      this.studentOptions = []
+      if (offeringId) {
+        this.loadStudents(offeringId)
+      }
+    },
+    offeringLabel(o) {
+      return o.courseCode ? `${o.courseName}（${o.courseCode}）` : o.courseName
+    },
+    studentLabel(s) {
+      return s.studentNo ? `${s.studentName}（${s.studentNo}）` : s.studentName
+    },
+    /** 新增时默认选中最新学期（下拉已按学期ID倒序），修改时沿用记录自带学期 */
+    defaultSemesterId() {
+      return this.semesterOptions.length ? this.semesterOptions[0].semesterId : undefined
+    },
     /** 表单重置 */
     reset() {
       this.form = {
         gradeId: undefined,
+        courseOfferingId: undefined,
         studentId: undefined,
         courseId: undefined,
         courseName: undefined,
         studentName: undefined,
+        semesterId: this.defaultSemesterId(),
         regularScore: undefined,
         examScore: undefined,
         examType: '0',
         remark: undefined
       }
+      this.studentOptions = []
       this.resetForm('formRef')
     },
     /** 单条录入按钮操作 */
     handleAdd() {
       this.reset()
+      this.loadOfferings()
       this.open = true
       this.title = '录入成绩'
       this.captureDialogSnapshot()

@@ -35,6 +35,9 @@ import com.yu.aem.domain.AemGradeRecord;
 import com.yu.aem.facade.AemPortalFacade;
 import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.core.domain.model.LoginUser;
+import com.yu.tpm.domain.TpmCourseOffering;
+import com.yu.tpm.domain.TpmSelectionEnrollment;
+import com.yu.tpm.facade.TpmPortalFacade;
 
 /**
  * 门户成绩接口层测试（Q1 第六批：MockMvc standalone）。
@@ -52,6 +55,9 @@ class PortalGradeControllerMockMvcTest {
 
     @Mock
     private AemPortalFacade aemGradeStatisticsService;
+
+    @Mock
+    private TpmPortalFacade tpmPortalFacade;
 
     @InjectMocks
     private PortalGradeController controller;
@@ -135,7 +141,7 @@ class PortalGradeControllerMockMvcTest {
     void entry_bindsBodyAndSucceeds() throws Exception {
         when(aemGradeRecordService.insertAemGradeRecord(any(AemGradeRecord.class))).thenReturn(1);
 
-        String body = "{\"studentId\":10,\"courseId\":20,\"regularScore\":80,\"examScore\":90}";
+        String body = "{\"studentId\":10,\"courseId\":20,\"semesterId\":30,\"regularScore\":80,\"examScore\":90}";
         mockMvc.perform(post("/portal/grade/entry")
                         .contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk())
@@ -154,7 +160,7 @@ class PortalGradeControllerMockMvcTest {
 
         mockMvc.perform(put("/portal/grade/entry")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"gradeId\":5,\"totalScore\":60}"))
+                        .content("{\"gradeId\":5,\"studentId\":10,\"courseId\":20,\"semesterId\":30,\"totalScore\":60}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(500));
     }
@@ -178,20 +184,64 @@ class PortalGradeControllerMockMvcTest {
     }
 
     @Test
-    @DisplayName("submit：键全部缺省时以空记录调用更新（不抛 NPE），字段保持 null")
-    void submit_allKeysAbsent() throws Exception {
-        when(aemGradeRecordService.updateAemGradeRecord(any(AemGradeRecord.class))).thenReturn(1);
-
+    @DisplayName("submit：recordId 缺省被表单校验拦截，不发出无条件更新")
+    void submit_missingRecordIdRejected() throws Exception {
         mockMvc.perform(post("/portal/grade/submit")
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(200));
+                .andExpect(status().isBadRequest());
 
-        ArgumentCaptor<AemGradeRecord> captor = ArgumentCaptor.forClass(AemGradeRecord.class);
-        verify(aemGradeRecordService).updateAemGradeRecord(captor.capture());
-        Assertions.assertNull(captor.getValue().getGradeId());
-        Assertions.assertNull(captor.getValue().getRegularScore());
-        Assertions.assertNull(captor.getValue().getExamScore());
+        verify(aemGradeRecordService, never()).updateAemGradeRecord(any(AemGradeRecord.class));
+    }
+
+    @Test
+    @DisplayName("entryOptions：不传 offeringId 只回教学班列表，学生为空")
+    void entryOptions_offeringsOnly() throws Exception {
+        TpmCourseOffering offering = new TpmCourseOffering();
+        offering.setOfferingId(9L);
+        offering.setCourseId(20L);
+        offering.setCourseName("高等数学");
+        offering.setSemesterId(30L);
+        when(tpmPortalFacade.selectTpmCourseOfferingList(any(TpmCourseOffering.class)))
+                .thenReturn(List.of(offering));
+
+        mockMvc.perform(get("/portal/grade/entryOptions").param("semesterId", "30"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data.offerings[0].offeringId").value(9))
+                .andExpect(jsonPath("$.data.offerings[0].courseId").value(20))
+                .andExpect(jsonPath("$.data.offerings[0].courseName").value("高等数学"))
+                .andExpect(jsonPath("$.data.students").isEmpty());
+
+        ArgumentCaptor<TpmCourseOffering> captor = ArgumentCaptor.forClass(TpmCourseOffering.class);
+        verify(tpmPortalFacade).selectTpmCourseOfferingList(captor.capture());
+        Assertions.assertEquals(Long.valueOf(30L), captor.getValue().getSemesterId());
+        Assertions.assertEquals("0", captor.getValue().getStatus());
+        // userId=1 为管理员，不绑定 teacherId
+        Assertions.assertNull(captor.getValue().getTeacherId());
+    }
+
+    @Test
+    @DisplayName("entryOptions：传 offeringId 时附该教学班选课成功的学生名单")
+    void entryOptions_withRoster() throws Exception {
+        when(tpmPortalFacade.selectTpmCourseOfferingList(any(TpmCourseOffering.class)))
+                .thenReturn(List.of());
+        TpmSelectionEnrollment enrollment = new TpmSelectionEnrollment();
+        enrollment.setStudentId(10L);
+        enrollment.setStudentCode("2024001");
+        enrollment.setStudentName("张三");
+        when(tpmPortalFacade.selectTpmSelectionEnrollmentList(any(TpmSelectionEnrollment.class)))
+                .thenReturn(List.of(enrollment));
+
+        mockMvc.perform(get("/portal/grade/entryOptions").param("offeringId", "9"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.students[0].studentId").value(10))
+                .andExpect(jsonPath("$.data.students[0].studentNo").value("2024001"))
+                .andExpect(jsonPath("$.data.students[0].studentName").value("张三"));
+
+        ArgumentCaptor<TpmSelectionEnrollment> captor = ArgumentCaptor.forClass(TpmSelectionEnrollment.class);
+        verify(tpmPortalFacade).selectTpmSelectionEnrollmentList(captor.capture());
+        Assertions.assertEquals(Long.valueOf(9L), captor.getValue().getCourseOfferingId());
+        Assertions.assertEquals("1", captor.getValue().getResultStatus());
     }
 
     @Test
