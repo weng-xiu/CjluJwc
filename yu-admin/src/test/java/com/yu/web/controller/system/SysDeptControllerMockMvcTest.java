@@ -248,6 +248,31 @@ class SysDeptControllerMockMvcTest {
     }
 
     @Test
+    @DisplayName("updateSort：空 body 返回参数为空提示而不是 NPE")
+    void updateSort_emptyBodyRejected() throws Exception {
+        mockMvc.perform(put("/system/dept/updateSort")
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(500))
+                .andExpect(jsonPath("$.msg").value("部门ID与排序值不能为空"));
+
+        verify(deptService, never()).updateDeptSort(any(), any());
+    }
+
+    @Test
+    @DisplayName("updateSort：ID 与排序值数量不一致返回提示且不落库")
+    void updateSort_lengthMismatchRejected() throws Exception {
+        String body = "{\"deptIds\":\"3,1\",\"orderNums\":\"1\"}";
+        mockMvc.perform(put("/system/dept/updateSort")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(500))
+                .andExpect(jsonPath("$.msg").value("部门ID与排序值数量不一致"));
+
+        verify(deptService, never()).updateDeptSort(any(), any());
+    }
+
+    @Test
     @DisplayName("remove：存在下级部门返回 warn(601) 且不删除")
     void remove_withChildrenWarns() throws Exception {
         when(deptService.hasChildByDeptId(eq(8L))).thenReturn(true);

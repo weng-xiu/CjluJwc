@@ -15,8 +15,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -41,6 +39,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.system.domain.SysPost;
 import com.yu.system.domain.SysStudent;
 import com.yu.system.domain.SysDataClass;
+import com.yu.system.domain.dto.UserPasswordChangeRequest;
 import com.yu.common.utils.file.FileUploadUtils;
 import com.yu.common.utils.file.FileUtils;
 import com.yu.common.utils.poi.ExcelUtil;
@@ -210,28 +209,32 @@ class AdminControllerExtraTest
         dbUser.setUserId(1L);
         dbUser.setPassword("enc-old");
         when(userService.selectUserById(1L)).thenReturn(dbUser);
-        Map<String, String> params = new LinkedHashMap<>();
-        params.put("oldPassword", "old");
-        params.put("newPassword", "new");
+        UserPasswordChangeRequest request = new UserPasswordChangeRequest();
+        request.setOldPassword("old");
+        request.setNewPassword("new");
         SysProfileController ctrl = profileCtrl();
 
         try (MockedStatic<SecurityUtils> sec = mockStatic(SecurityUtils.class))
         {
             sec.when(SecurityUtils::getLoginUser).thenReturn(loginUser);
             sec.when(() -> SecurityUtils.matchesPassword("old", "enc-old")).thenReturn(false);
-            assertFalse(ctrl.updatePwd(params).isSuccess());
+            when(userService.selectUserById(1L)).thenReturn(null);
+            assertFalse(ctrl.updatePwd(request).isSuccess(), "用户被删后应提示重新登录而不是 NPE");
+
+            when(userService.selectUserById(1L)).thenReturn(dbUser);
+            assertFalse(ctrl.updatePwd(request).isSuccess());
 
             sec.when(() -> SecurityUtils.matchesPassword("old", "enc-old")).thenReturn(true);
             sec.when(() -> SecurityUtils.matchesPassword("new", "enc-old")).thenReturn(true);
-            assertFalse(ctrl.updatePwd(params).isSuccess());
+            assertFalse(ctrl.updatePwd(request).isSuccess());
 
             sec.when(() -> SecurityUtils.matchesPassword("new", "enc-old")).thenReturn(false);
             sec.when(() -> SecurityUtils.encryptPassword(anyString())).thenReturn("enc-new");
             when(userService.resetUserPwd(1L, "enc-new")).thenReturn(0);
-            assertFalse(ctrl.updatePwd(params).isSuccess());
+            assertFalse(ctrl.updatePwd(request).isSuccess());
 
             when(userService.resetUserPwd(1L, "enc-new")).thenReturn(1);
-            assertTrue(ctrl.updatePwd(params).isSuccess());
+            assertTrue(ctrl.updatePwd(request).isSuccess());
             assertEquals("enc-new", loginUser.getUser().getPassword());
             verify(tokenService).setLoginUser(loginUser);
         }

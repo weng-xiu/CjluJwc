@@ -119,8 +119,18 @@ public class SysDeptController extends BaseController
     @PutMapping("/updateSort")
     public AjaxResult updateSort(@RequestBody Map<String, String> params)
     {
-        String[] deptIds = params.get("deptIds").split(",");
-        String[] orderNums = params.get("orderNums").split(",");
+        String deptIdsText = params.get("deptIds");
+        String orderNumsText = params.get("orderNums");
+        if (StringUtils.isEmpty(deptIdsText) || StringUtils.isEmpty(orderNumsText))
+        {
+            return error("部门ID与排序值不能为空");
+        }
+        String[] deptIds = deptIdsText.split(",");
+        String[] orderNums = orderNumsText.split(",");
+        if (deptIds.length != orderNums.length)
+        {
+            return error("部门ID与排序值数量不一致");
+        }
         deptService.updateDeptSort(deptIds, orderNums);
         return success();
     }

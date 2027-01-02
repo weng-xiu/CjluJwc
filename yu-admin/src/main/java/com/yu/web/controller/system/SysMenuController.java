@@ -158,8 +158,18 @@ public class SysMenuController extends BaseController
     @PutMapping("/updateSort")
     public AjaxResult updateSort(@RequestBody Map<String, String> params)
     {
-        String[] menuIds = params.get("menuIds").split(",");
-        String[] orderNums = params.get("orderNums").split(",");
+        String menuIdsText = params.get("menuIds");
+        String orderNumsText = params.get("orderNums");
+        if (StringUtils.isEmpty(menuIdsText) || StringUtils.isEmpty(orderNumsText))
+        {
+            return error("菜单ID与排序值不能为空");
+        }
+        String[] menuIds = menuIdsText.split(",");
+        String[] orderNums = orderNumsText.split(",");
+        if (menuIds.length != orderNums.length)
+        {
+            return error("菜单ID与排序值数量不一致");
+        }
         menuService.updateMenuSort(menuIds, orderNums);
         return success();
     }

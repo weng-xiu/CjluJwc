@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20",
+  "updatedAt": "2027-01-02",
   "note": "S-6 入参校验存量基线。unvalidated=未带 @Valid/@Validated 的请求体；entityBound=直接绑定领域实体的请求体（mass assignment 面）。新增接口若落入其中任一，先补 DTO/校验或显式说明理由再进基线。",
   "unvalidated": [
     "yu-tpm/src/main/java/com/yu/tpm/controller/BrmBorrowFlowController.java#BrmBorrowFlowController.deptApprove",
@@ -57,7 +57,6 @@
     "yu-admin/src/main/java/com/yu/web/controller/system/SysPrintTemplateController.java#SysPrintTemplateController.add",
     "yu-admin/src/main/java/com/yu/web/controller/system/SysPrintTemplateController.java#SysPrintTemplateController.edit",
     "yu-admin/src/main/java/com/yu/web/controller/system/SysProfileController.java#SysProfileController.updateProfile",
-    "yu-admin/src/main/java/com/yu/web/controller/system/SysProfileController.java#SysProfileController.updatePwd",
     "yu-admin/src/main/java/com/yu/web/controller/system/SysRegisterController.java#SysRegisterController.register",
     "yu-admin/src/main/java/com/yu/web/controller/system/SysRoleController.java#SysRoleController.dataScope",
     "yu-admin/src/main/java/com/yu/web/controller/system/SysRoleController.java#SysRoleController.changeStatus",

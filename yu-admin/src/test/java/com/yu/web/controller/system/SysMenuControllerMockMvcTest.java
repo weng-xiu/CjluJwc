@@ -311,6 +311,31 @@ class SysMenuControllerMockMvcTest {
     }
 
     @Test
+    @DisplayName("updateSort：空 body 返回参数为空提示而不是 NPE")
+    void updateSort_emptyBodyRejected() throws Exception {
+        mockMvc.perform(put("/system/menu/updateSort")
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(500))
+                .andExpect(jsonPath("$.msg").value("菜单ID与排序值不能为空"));
+
+        verify(menuService, never()).updateMenuSort(any(), any());
+    }
+
+    @Test
+    @DisplayName("updateSort：ID 与排序值数量不一致返回提示且不落库")
+    void updateSort_lengthMismatchRejected() throws Exception {
+        String body = "{\"menuIds\":\"3,1\",\"orderNums\":\"1\"}";
+        mockMvc.perform(put("/system/menu/updateSort")
+                        .contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(500))
+                .andExpect(jsonPath("$.msg").value("菜单ID与排序值数量不一致"));
+
+        verify(menuService, never()).updateMenuSort(any(), any());
+    }
+
+    @Test
     @DisplayName("remove：存在子菜单返回 warn(601) 且不删除")
     void remove_withChildrenWarns() throws Exception {
         when(menuService.hasChildByMenuId(eq(8L))).thenReturn(true);

@@ -1,6 +1,5 @@
 package com.yu.web.controller.system;
 
-import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.validation.annotation.Validated;
 import com.yu.common.annotation.Log;
 import com.yu.common.config.RuoYiConfig;
 import com.yu.common.core.controller.BaseController;
@@ -26,6 +26,7 @@ import com.yu.common.utils.file.FileUtils;
 import com.yu.common.utils.file.MimeTypeUtils;
 import com.yu.framework.web.service.TokenService;
 import com.yu.system.facade.SystemUserFacade;
+import com.yu.system.domain.dto.UserPasswordChangeRequest;
 
 /**
  * 个人信息 业务处理
@@ -94,13 +95,17 @@ public class SysProfileController extends BaseController
     @PreAuthorize("isAuthenticated()")
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping("/updatePwd")
-    public AjaxResult updatePwd(@RequestBody Map<String, String> params)
+    public AjaxResult updatePwd(@Validated @RequestBody UserPasswordChangeRequest request)
     {
-        String oldPassword = params.get("oldPassword");
-        String newPassword = params.get("newPassword");
+        String oldPassword = request.getOldPassword();
+        String newPassword = request.getNewPassword();
         LoginUser loginUser = getLoginUser();
         Long userId = loginUser.getUserId();
         SysUser user = userService.selectUserById(userId);
+        if (user == null)
+        {
+            return error("用户不存在，请重新登录");
+        }
         String password = user.getPassword();
         if (!SecurityUtils.matchesPassword(oldPassword, password))
         {
