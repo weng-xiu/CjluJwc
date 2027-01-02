@@ -16,7 +16,10 @@
  *  R4 FAIL：guardSlots 写在了 data() 的 return 里 → 读不到（组件级选项才是契约位置）；
  *  R5 WARN：组件调用了 captureDialogSnapshot / guardedBeforeClose 却没在任何 el-dialog
  *           上绑定 before-close → 只有「取消」按钮受保护，X / 遮罩 / ESC 仍然直接丢数据；
- *  R6 WARN：guardWatch 里的键在 data() 中找不到声明 → 大概率是拼写错误（采集到 undefined）。
+ *  R6 WARN：guardWatch 里的键在 data() 中找不到声明 → 大概率是拼写错误（采集到 undefined）；
+ *  R7 WARN：同一槽位的「开框次数」多于 captureSlotSnapshot 调用次数 → 存在某条打开路径漏采集，
+ *           该路径会沿用上一次的快照（新增框未改动即关闭时误报脏，或改动被判为未改动）。
+ *           触发场景：一页两条开框路径缩进不同导致批量替换只改到一条（V8.41 oa/definition 实例）。
  *
  * 用法：
  *   node bin/dialog-guard-contract-check.js            # 全量扫描（CI 用）
@@ -107,8 +110,48 @@ function collectSlotUsages(text) {
   return used;
 }
 
-/** 取 guardWatch 里的键名 */
-function parseGuardWatchKeys(text) {
+/** 统计每个槽位 captureSlotSnapshot 的调用次数（R7 用） */
+function countSlotCaptures(text) {
+  const counts = new Map();
+  const re = /captureSlotSnapshot\(\s*['"]([\w$]+)['"]/g;
+  let m;
+  while ((m = re.exec(text)) !== null) counts.set(m[1], (counts.get(m[1]) || 0) + 1);
+  return counts;
+}
+
+/** 从一个标签的起点读到闭合的 '>'，跳过引号内的字符（`:before-close="done => ..."` 里有 '>'） */
+function readTag(text, start) {
+  let quote = null;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (quote) {
+      if (c === quote) quote = null;
+      continue;
+    }
+    if (c === '"' || c === "'") { quote = c; continue; }
+    if (c === '>') return text.slice(start, i + 1);
+  }
+  return null;
+}
+
+/** 收集绑定了 guardedSlotBeforeClose('slot') 的对话框及其可见标志 */
+function collectGuardedDialogs(text) {
+  const out = [];
+  let idx = text.indexOf('<el-dialog');
+  while (idx >= 0) {
+    const tag = readTag(text, idx);
+    if (!tag) break;
+    const slot = tag.match(/guardedSlotBeforeClose\(\s*['"]([\w$]+)['"]/);
+    const visible = tag.match(/:visible\.sync\s*=\s*"([\w$.]+)"/) || tag.match(/v-model\s*=\s*"([\w$.]+)"/);
+    if (slot && visible) {
+      out.push({ slot: slot[1], visible: visible[1], line: text.slice(0, idx).split('\n').length });
+    }
+    idx = text.indexOf('<el-dialog', idx + tag.length);
+  }
+  return out;
+}
+
+/** 取 guardWatch 里的键名 */function parseGuardWatchKeys(text) {
   const m = text.match(/^ {2}guardWatch:\s*\[([^\]]*)\]/m);
   if (!m) return [];
   return m[1].split(',').map(s => s.trim().replace(/^['"]|['"]$/g, '')).filter(Boolean);
@@ -177,6 +220,21 @@ function check(file) {
       }
     });
   }
+
+  // R7：同一槽位开框次数 > 采集次数 → 有某条打开路径漏采集，会沿用上一次快照
+  const captures = countSlotCaptures(text);
+  collectGuardedDialogs(text).forEach(({ slot, visible, line }) => {
+    const name = visible.split('.').pop();
+    if (!/^[A-Za-z_$][\w$]*$/.test(name)) return;
+    // 前置断言防子串误判：`bindVisible` 不能匹配到 `this.unbindVisible`
+    const opens = (text.match(new RegExp(`(?<![\\w$.])(?:this\\.)?${name}\\s*=\\s*true`, 'g')) || []).length;
+    const caps = captures.get(slot) || 0;
+    if (opens > caps) {
+      report('WARN', file, 'R7',
+        `槽位 "${slot}"：${visible} 被置 true ${opens} 次，但 captureSlotSnapshot('${slot}') 只有 ${caps} 次，存在打开路径漏采集`,
+        line);
+    }
+  });
 
   // R5：主槽采集了，但没有对话框绑 before-close
   const usesMainSlot = /captureDialogSnapshot\s*\(/.test(text) || /guardedBeforeClose/.test(text);

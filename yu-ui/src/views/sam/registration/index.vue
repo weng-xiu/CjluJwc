@@ -175,7 +175,7 @@ export default {
       this.$modal.confirm('确认对该生执行「' + label + '」？').then(() => batchRegister({ registrationIds: [row.registrationId], status: status }))
         .then(() => { this.$modal.msgSuccess("操作成功"); this.getList() }).catch(() => {})
     },
-    openDeferDialog() { this.deferReason = ""; this.deferOpen = true },
+    openDeferDialog() { this.deferReason = ""; this.deferOpen = true; this.captureSlotSnapshot('defer') },
     submitDefer() {
       if (!this.deferReason || !this.deferReason.trim()) { this.$modal.msgError("请填写延迟原因"); return }
       batchRegister({ registrationIds: this.ids, status: '2', deferReason: this.deferReason }).then(() => {
