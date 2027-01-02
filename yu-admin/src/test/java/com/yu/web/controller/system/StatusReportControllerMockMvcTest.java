@@ -130,12 +130,29 @@ class StatusReportControllerMockMvcTest
                 .thenReturn(new StatusReportBatch());
 
         mockMvc.perform(post("/system/statusReport/generate")
-                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reportType\":\"01\",\"reportYear\":\"2026\",\"scopeDeptId\":10}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data").exists());
 
-        verify(statusReportService).generateBatch(any(StatusReportBatch.class), eq("tester"));
+        ArgumentCaptor<StatusReportBatch> captor = ArgumentCaptor.forClass(StatusReportBatch.class);
+        verify(statusReportService).generateBatch(captor.capture(), eq("tester"));
+        assertEquals("01", captor.getValue().getReportType());
+        assertEquals("2026", captor.getValue().getReportYear());
+        assertEquals(10L, captor.getValue().getScopeDeptId());
+    }
+
+    @Test
+    @DisplayName("POST /generate：缺少上报类型被 @Validated 拦截返回 400，不触达服务层")
+    void generateMissingReportTypeRejected() throws Exception
+    {
+        mockMvc.perform(post("/system/statusReport/generate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reportYear\":\"2026\"}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(statusReportService);
     }
 
     @Test

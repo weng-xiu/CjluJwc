@@ -1,8 +1,8 @@
 package com.yu.web.controller.system;
 
-import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,6 +13,7 @@ import com.yu.common.core.domain.entity.SysUser;
 import com.yu.common.utils.security.SecurityUtils;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.system.facade.SystemUserFacade;
+import com.yu.web.domain.dto.UnlockScreenRequest;
 
 /**
  * 首页
@@ -44,13 +45,9 @@ public class SysIndexController
      */
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/unlockscreen")
-    public AjaxResult unlockScreen(@RequestBody Map<String, String> body)
+    public AjaxResult unlockScreen(@Validated @RequestBody UnlockScreenRequest request)
     {
-        String password = body.get("password");
-        if (StringUtils.isEmpty(password))
-        {
-            return AjaxResult.error("密码不能为空");
-        }
+        String password = request.getPassword();
         String username = SecurityUtils.getUsername();
         SysUser user = userService.selectUserByUserName(username);
         if (user == null)

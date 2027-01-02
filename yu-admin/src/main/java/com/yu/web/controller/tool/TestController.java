@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import jakarta.validation.constraints.NotNull;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -76,7 +78,7 @@ public class TestController extends BaseController
     
     @Operation(summary = "更新用户")
     @PutMapping("/update")
-    public AjaxResult update(@RequestBody
+    public AjaxResult update(@Validated @RequestBody
     UserEntity user)
     {
         if (StringUtils.isNull(user) || StringUtils.isNull(user.getUserId()))
@@ -113,6 +115,7 @@ public class TestController extends BaseController
 class UserEntity
 {
     @Schema(title = "用户ID")
+    @NotNull(message = "用户ID不能为空")
     private Integer userId;
     
     @Schema(title = "用户名称")

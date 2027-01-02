@@ -27,6 +27,7 @@ import com.yu.common.utils.file.MimeTypeUtils;
 import com.yu.framework.web.service.TokenService;
 import com.yu.system.facade.SystemUserFacade;
 import com.yu.system.domain.dto.UserPasswordChangeRequest;
+import com.yu.web.domain.dto.ProfileUpdateRequest;
 
 /**
  * 个人信息 业务处理
@@ -64,19 +65,19 @@ public class SysProfileController extends BaseController
     @PreAuthorize("isAuthenticated()")
     @Log(title = "个人信息", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult updateProfile(@RequestBody SysUser user)
+    public AjaxResult updateProfile(@Validated @RequestBody ProfileUpdateRequest request)
     {
         LoginUser loginUser = getLoginUser();
         SysUser currentUser = loginUser.getUser();
-        currentUser.setNickName(user.getNickName());
-        currentUser.setEmail(user.getEmail());
-        currentUser.setPhonenumber(user.getPhonenumber());
-        currentUser.setSex(user.getSex());
-        if (StringUtils.isNotEmpty(user.getPhonenumber()) && !userService.checkPhoneUnique(currentUser))
+        currentUser.setNickName(request.getNickName());
+        currentUser.setEmail(request.getEmail());
+        currentUser.setPhonenumber(request.getPhonenumber());
+        currentUser.setSex(request.getSex());
+        if (StringUtils.isNotEmpty(request.getPhonenumber()) && !userService.checkPhoneUnique(currentUser))
         {
             return error("修改用户'" + loginUser.getUsername() + "'失败，手机号码已存在");
         }
-        if (StringUtils.isNotEmpty(user.getEmail()) && !userService.checkEmailUnique(currentUser))
+        if (StringUtils.isNotEmpty(request.getEmail()) && !userService.checkEmailUnique(currentUser))
         {
             return error("修改用户'" + loginUser.getUsername() + "'失败，邮箱账号已存在");
         }

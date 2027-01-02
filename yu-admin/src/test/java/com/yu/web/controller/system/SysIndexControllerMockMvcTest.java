@@ -94,14 +94,13 @@ class SysIndexControllerMockMvcTest
     }
 
     @Test
-    @DisplayName("unlockScreen：空密码早退，不查库")
+    @DisplayName("unlockScreen：空密码被 @Validated 拦截返回 400，不查库")
     void unlockEmptyPassword() throws Exception
     {
         mockMvc.perform(post("/unlockscreen")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"password\":\"\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(500));
+                .andExpect(status().isBadRequest());
 
         verify(userService, never()).selectUserByUserName(anyString());
     }

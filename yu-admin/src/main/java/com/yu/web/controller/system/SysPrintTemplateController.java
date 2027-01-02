@@ -4,6 +4,7 @@ import java.util.List;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -18,6 +19,7 @@ import com.yu.common.core.domain.response.AjaxResult;
 import com.yu.common.enums.BusinessType;
 import com.yu.system.domain.SysPrintTemplate;
 import com.yu.system.facade.SystemPrintFacade;
+import com.yu.web.domain.dto.PrintTemplateForm;
 import com.yu.common.utils.poi.ExcelUtil;
 import com.yu.common.core.page.TableDataInfo;
 
@@ -75,8 +77,9 @@ public class SysPrintTemplateController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:printTemplate:add')")
     @Log(title = "打印凭证模板", businessType = BusinessType.INSERT)
     @PostMapping
-    public AjaxResult add(@RequestBody SysPrintTemplate sysPrintTemplate)
+    public AjaxResult add(@Validated @RequestBody PrintTemplateForm form)
     {
+        SysPrintTemplate sysPrintTemplate = toEntity(form);
         sysPrintTemplate.setCreateBy(getUsername());
         return toAjax(sysPrintService.insertTemplate(sysPrintTemplate));
     }
@@ -87,8 +90,9 @@ public class SysPrintTemplateController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:printTemplate:edit')")
     @Log(title = "打印凭证模板", businessType = BusinessType.UPDATE)
     @PutMapping
-    public AjaxResult edit(@RequestBody SysPrintTemplate sysPrintTemplate)
+    public AjaxResult edit(@Validated @RequestBody PrintTemplateForm form)
     {
+        SysPrintTemplate sysPrintTemplate = toEntity(form);
         sysPrintTemplate.setUpdateBy(getUsername());
         return toAjax(sysPrintService.updateTemplate(sysPrintTemplate));
     }
@@ -112,5 +116,19 @@ public class SysPrintTemplateController extends BaseController
     public AjaxResult preview(@PathVariable("templateId") Long templateId)
     {
         return success((Object) sysPrintService.previewTemplate(templateId));
+    }
+
+    /** 请求 DTO → 领域实体，只映射客户端可编辑字段 */
+    private static SysPrintTemplate toEntity(PrintTemplateForm form)
+    {
+        SysPrintTemplate entity = new SysPrintTemplate();
+        entity.setTemplateId(form.getTemplateId());
+        entity.setTemplateCode(form.getTemplateCode());
+        entity.setTemplateName(form.getTemplateName());
+        entity.setBizType(form.getBizType());
+        entity.setContent(form.getContent());
+        entity.setStatus(form.getStatus());
+        entity.setRemark(form.getRemark());
+        return entity;
     }
 }

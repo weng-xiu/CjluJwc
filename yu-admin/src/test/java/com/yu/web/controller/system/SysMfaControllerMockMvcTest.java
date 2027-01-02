@@ -135,14 +135,13 @@ class SysMfaControllerMockMvcTest
     }
 
     @Test
-    @DisplayName("confirm：空口令早退，不进入服务层校验")
+    @DisplayName("confirm：空口令被 @Validated 拦截返回 400，不进入服务层校验")
     void confirmBlankCodeRejected() throws Exception
     {
         mockMvc.perform(post("/mfa/confirm")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"code\":\"\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(500));
+                .andExpect(status().isBadRequest());
 
         verify(mfaService, never()).confirmBind(anyLong(), org.mockito.ArgumentMatchers.anyString());
     }
@@ -175,14 +174,13 @@ class SysMfaControllerMockMvcTest
     }
 
     @Test
-    @DisplayName("unbind：空口令早退；有效口令服务成功 → 解绑成功")
+    @DisplayName("unbind：空口令被 @Validated 拦截；有效口令服务成功 → 解绑成功")
     void unbindBranches() throws Exception
     {
         mockMvc.perform(post("/mfa/unbind")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(500));
+                .andExpect(status().isBadRequest());
 
         verify(mfaService, never()).unbind(anyLong(), org.mockito.ArgumentMatchers.anyString());
 

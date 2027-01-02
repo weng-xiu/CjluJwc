@@ -1,7 +1,6 @@
 package com.yu.web.controller.system;
 
 import java.util.List;
-import java.util.Map;
 import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,6 +21,7 @@ import com.yu.common.core.domain.entity.SysDept;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.system.facade.SystemUserFacade;
+import com.yu.web.domain.dto.DeptSortRequest;
 
 /**
  * 部门信息
@@ -117,16 +117,10 @@ public class SysDeptController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:dept:edit')")
     @Log(title = "保存部门排序", businessType = BusinessType.UPDATE)
     @PutMapping("/updateSort")
-    public AjaxResult updateSort(@RequestBody Map<String, String> params)
+    public AjaxResult updateSort(@Validated @RequestBody DeptSortRequest request)
     {
-        String deptIdsText = params.get("deptIds");
-        String orderNumsText = params.get("orderNums");
-        if (StringUtils.isEmpty(deptIdsText) || StringUtils.isEmpty(orderNumsText))
-        {
-            return error("部门ID与排序值不能为空");
-        }
-        String[] deptIds = deptIdsText.split(",");
-        String[] orderNums = orderNumsText.split(",");
+        String[] deptIds = request.getDeptIds().split(",");
+        String[] orderNums = request.getOrderNums().split(",");
         if (deptIds.length != orderNums.length)
         {
             return error("部门ID与排序值数量不一致");

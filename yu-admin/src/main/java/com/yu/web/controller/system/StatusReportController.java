@@ -24,6 +24,7 @@ import com.yu.common.enums.LimitType;
 import com.yu.common.office.OfficeTask;
 import com.yu.common.office.OfficeTaskService;
 import com.yu.web.domain.StatusReportBatch;
+import com.yu.web.domain.dto.StatusReportGenerateRequest;
 import com.yu.web.service.impl.StatusReportServiceImpl;
 import com.yu.web.task.StatusReportExportTaskHandler;
 
@@ -90,8 +91,12 @@ public class StatusReportController extends BaseController
     @RateLimiter(time = 60, count = 10)
     @Log(title = "状态数据上报", businessType = BusinessType.INSERT)
     @PostMapping("/generate")
-    public AjaxResult generate(@RequestBody StatusReportBatch batch)
+    public AjaxResult generate(@Validated @RequestBody StatusReportGenerateRequest request)
     {
+        StatusReportBatch batch = new StatusReportBatch();
+        batch.setReportType(request.getReportType());
+        batch.setReportYear(request.getReportYear());
+        batch.setScopeDeptId(request.getScopeDeptId());
         return success(statusReportService.generateBatch(batch, getUsername()));
     }
 

@@ -2,6 +2,7 @@ package com.yu.web.controller.system;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
@@ -104,13 +105,27 @@ class SysPrintTemplateControllerMockMvcTest {
         when(sysPrintService.insertTemplate(any(SysPrintTemplate.class))).thenReturn(1);
 
         mockMvc.perform(post("/system/printTemplate")
-                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                        .contentType(MediaType.APPLICATION_JSON).content(
+                                "{\"templateCode\":\"TRANSCRIPT_2026\",\"templateName\":\"成绩单模板\","
+                                        + "\"bizType\":\"TRANSCRIPT\",\"content\":\"<html></html>\",\"status\":\"0\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200));
 
         ArgumentCaptor<SysPrintTemplate> captor = ArgumentCaptor.forClass(SysPrintTemplate.class);
         verify(sysPrintService).insertTemplate(captor.capture());
         Assertions.assertEquals("tester", captor.getValue().getCreateBy());
+        Assertions.assertEquals("TRANSCRIPT_2026", captor.getValue().getTemplateCode());
+    }
+
+    @Test
+    @DisplayName("add：缺少模板编码被 @Validated 拦截返回 400，不落库")
+    void add_missingTemplateCodeRejected() throws Exception {
+        mockMvc.perform(post("/system/printTemplate")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"templateName\":\"成绩单模板\",\"bizType\":\"TRANSCRIPT\"}"))
+                .andExpect(status().isBadRequest());
+
+        verify(sysPrintService, never()).insertTemplate(any(SysPrintTemplate.class));
     }
 
     @Test
@@ -119,7 +134,9 @@ class SysPrintTemplateControllerMockMvcTest {
         when(sysPrintService.insertTemplate(any(SysPrintTemplate.class))).thenReturn(0);
 
         mockMvc.perform(post("/system/printTemplate")
-                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                        .contentType(MediaType.APPLICATION_JSON).content(
+                                "{\"templateCode\":\"CERT_2026\",\"templateName\":\"证书模板\","
+                                        + "\"bizType\":\"CERTIFICATE\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(500))
                 .andExpect(jsonPath("$.msg").value("操作失败"));
@@ -131,7 +148,9 @@ class SysPrintTemplateControllerMockMvcTest {
         when(sysPrintService.updateTemplate(any(SysPrintTemplate.class))).thenReturn(1);
 
         mockMvc.perform(put("/system/printTemplate")
-                        .contentType(MediaType.APPLICATION_JSON).content("{\"templateId\":3}"))
+                        .contentType(MediaType.APPLICATION_JSON).content(
+                                "{\"templateId\":3,\"templateCode\":\"EXAM_TICKET_2026\","
+                                        + "\"templateName\":\"准考证模板\",\"bizType\":\"EXAM_TICKET\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200));
 

@@ -248,13 +248,11 @@ class SysDeptControllerMockMvcTest {
     }
 
     @Test
-    @DisplayName("updateSort：空 body 返回参数为空提示而不是 NPE")
+    @DisplayName("updateSort：空 body 被 @Validated 拦截返回 400，不落库")
     void updateSort_emptyBodyRejected() throws Exception {
         mockMvc.perform(put("/system/dept/updateSort")
                         .contentType(MediaType.APPLICATION_JSON).content("{}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.code").value(500))
-                .andExpect(jsonPath("$.msg").value("部门ID与排序值不能为空"));
+                .andExpect(status().isBadRequest());
 
         verify(deptService, never()).updateDeptSort(any(), any());
     }

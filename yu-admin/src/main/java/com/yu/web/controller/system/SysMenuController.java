@@ -1,7 +1,6 @@
 package com.yu.web.controller.system;
 
 import java.util.List;
-import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -22,6 +21,7 @@ import com.yu.common.core.domain.entity.SysMenu;
 import com.yu.common.enums.BusinessType;
 import com.yu.common.utils.text.StringUtils;
 import com.yu.system.facade.SystemContentFacade;
+import com.yu.web.domain.dto.MenuSortRequest;
 
 /**
  * 菜单信息
@@ -156,16 +156,10 @@ public class SysMenuController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:menu:edit')")
     @Log(title = "保存菜单排序", businessType = BusinessType.UPDATE)
     @PutMapping("/updateSort")
-    public AjaxResult updateSort(@RequestBody Map<String, String> params)
+    public AjaxResult updateSort(@Validated @RequestBody MenuSortRequest request)
     {
-        String menuIdsText = params.get("menuIds");
-        String orderNumsText = params.get("orderNums");
-        if (StringUtils.isEmpty(menuIdsText) || StringUtils.isEmpty(orderNumsText))
-        {
-            return error("菜单ID与排序值不能为空");
-        }
-        String[] menuIds = menuIdsText.split(",");
-        String[] orderNums = orderNumsText.split(",");
+        String[] menuIds = request.getMenuIds().split(",");
+        String[] orderNums = request.getOrderNums().split(",");
         if (menuIds.length != orderNums.length)
         {
             return error("菜单ID与排序值数量不一致");

@@ -26,8 +26,9 @@ import com.yu.framework.web.service.SysPermissionService;
 import com.yu.framework.web.service.TokenService;
 import com.yu.system.domain.SysUserRole;
 import com.yu.system.facade.SystemUserFacade;
-import com.yu.system.facade.SystemUserFacade;
-import com.yu.system.facade.SystemUserFacade;
+import com.yu.web.domain.dto.RoleAuthUserCancelRequest;
+import com.yu.web.domain.dto.RoleDataScopeRequest;
+import com.yu.web.domain.dto.RoleStatusChangeRequest;
 
 /**
  * 角色信息
@@ -139,8 +140,12 @@ public class SysRoleController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/dataScope")
-    public AjaxResult dataScope(@RequestBody SysRole role)
+    public AjaxResult dataScope(@Validated @RequestBody RoleDataScopeRequest request)
     {
+        SysRole role = new SysRole();
+        role.setRoleId(request.getRoleId());
+        role.setDataScope(request.getDataScope());
+        role.setDeptIds(request.getDeptIds());
         roleService.checkRoleAllowed(role);
         roleService.checkRoleDataScope(role.getRoleId());
         return toAjax(roleService.authDataScope(role));
@@ -152,8 +157,11 @@ public class SysRoleController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.UPDATE)
     @PutMapping("/changeStatus")
-    public AjaxResult changeStatus(@RequestBody SysRole role)
+    public AjaxResult changeStatus(@Validated @RequestBody RoleStatusChangeRequest request)
     {
+        SysRole role = new SysRole();
+        role.setRoleId(request.getRoleId());
+        role.setStatus(request.getStatus());
         roleService.checkRoleAllowed(role);
         roleService.checkRoleDataScope(role.getRoleId());
         role.setUpdateBy(getUsername());
@@ -211,8 +219,11 @@ public class SysRoleController extends BaseController
     @PreAuthorize("@ss.hasPermi('system:role:edit')")
     @Log(title = "角色管理", businessType = BusinessType.GRANT)
     @PutMapping("/authUser/cancel")
-    public AjaxResult cancelAuthUser(@RequestBody SysUserRole userRole)
+    public AjaxResult cancelAuthUser(@Validated @RequestBody RoleAuthUserCancelRequest request)
     {
+        SysUserRole userRole = new SysUserRole();
+        userRole.setUserId(request.getUserId());
+        userRole.setRoleId(request.getRoleId());
         return toAjax(roleService.deleteAuthUser(userRole));
     }
 

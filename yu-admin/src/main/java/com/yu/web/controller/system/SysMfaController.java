@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -22,6 +23,7 @@ import com.yu.common.utils.text.StringUtils;
 import com.yu.common.utils.sign.TotpUtils;
 import com.yu.system.domain.SysUserMfa;
 import com.yu.system.facade.SystemUserFacade;
+import com.yu.web.domain.dto.MfaCodeRequest;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.EncodeHintType;
 import com.google.zxing.common.BitMatrix;
@@ -87,15 +89,10 @@ public class SysMfaController
      */
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/confirm")
-    public AjaxResult confirm(@RequestBody Map<String, String> body)
+    public AjaxResult confirm(@Validated @RequestBody MfaCodeRequest request)
     {
-        String code = body == null ? null : body.get("code");
-        if (StringUtils.isBlank(code))
-        {
-            return AjaxResult.error("请输入身份验证器中的 6 位口令");
-        }
         Long userId = SecurityUtils.getUserId();
-        boolean ok = mfaService.confirmBind(userId, code.trim());
+        boolean ok = mfaService.confirmBind(userId, request.getCode().trim());
         return ok ? AjaxResult.success("MFA 已启用") : AjaxResult.error("口令不正确或已过期，请重试");
     }
 
@@ -104,15 +101,10 @@ public class SysMfaController
      */
     @PreAuthorize("isAuthenticated()")
     @PostMapping("/unbind")
-    public AjaxResult unbind(@RequestBody Map<String, String> body)
+    public AjaxResult unbind(@Validated @RequestBody MfaCodeRequest request)
     {
-        String code = body == null ? null : body.get("code");
-        if (StringUtils.isBlank(code))
-        {
-            return AjaxResult.error("请输入身份验证器中的 6 位口令以确认解绑");
-        }
         Long userId = SecurityUtils.getUserId();
-        boolean ok = mfaService.unbind(userId, code.trim());
+        boolean ok = mfaService.unbind(userId, request.getCode().trim());
         return ok ? AjaxResult.success("MFA 已解绑") : AjaxResult.error("口令不正确，解绑失败");
     }
 
